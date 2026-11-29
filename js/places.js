@@ -141,14 +141,15 @@ async function viaProxy(body) {
 let overpassDownUntil = 0; // nach einem Ausfall für ein paar Minuten direkt die Ausweich-Suche nehmen
 let health = null;
 let healthAt = 0;
+let healthOk = false;
 
-/** Kurzer Test (max. 6 s), ob ein Overpass-Server antwortet – sonst gleich die Ausweich-Suche. */
+/** Test, ob ein Overpass-Server antwortet (max. 15 s – manche Server brauchen länger), sonst die Ausweich-Suche. */
 function overpassHealthy() {
-  if (health && Date.now() - healthAt < 5 * 60 * 1000) return health;
+  if (health && Date.now() - healthAt < (healthOk ? 5 : 1) * 60 * 1000) return health;
   healthAt = Date.now();
   health = Promise.any(OVERPASS.map(async (url) => {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent('[out:json][timeout:5];node(1);out ids;'), signal: ctrl.signal });
       if (!res.ok) throw new Error(String(res.status));
@@ -159,8 +160,9 @@ function overpassHealthy() {
   })).then((url) => {
     // Den Server, der zuerst antwortet, zuerst fragen
     OVERPASS.sort((a, b) => (b === url) - (a === url));
+    healthOk = true;
     return true;
-  }, () => false);
+  }, () => (healthOk = false));
   return health;
 }
 
@@ -204,7 +206,7 @@ async function overpassNow(query) {
     for (const url of OVERPASS) {
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), url === OVERPASS[0] ? 25000 : 15000);
+        const timer = setTimeout(() => ctrl.abort(), url === OVERPASS[0] ? 45000 : 30000);
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -258,6 +260,16 @@ function cuisineFilters(cuisineId) {
 }
 
 /** Radien von innen nach außen bis zum gewählten Umkreis – so kommen die nächsten Orte zuerst. */
+/** Overpass-Kopf mit Rechteck um den Mittelpunkt – deutlich schneller als eine Umkreis-Suche je Filter. */
+function bboxHead(center, radius) {
+  const dLat = radius / 111000;
+  const dLon = radius / (111000 * Math.cos((center.lat * Math.PI) / 180));
+  const b = [center.lat - dLat, center.lon - dLon, center.lat + dLat, center.lon + dLon].map((x) => x.toFixed(4)).join(',');
+  return `[out:json][timeout:40][bbox:${b}]`;
+}
+// Ecken des Rechtecks liegen weiter weg als der Umkreis – die bleiben draußen
+const inRadius = (radius) => (p) => p && p.km * 1000 <= radius * 1.05;
+
 export function radiusLadder(radius) {
   return [...[3000, 10000, 30000, 70000].filter((r) => r < radius), radius];
 }
@@ -419,12 +431,13 @@ export async function searchNearby(categoryId, center, radius, cuisineId = '') {
 async function searchOnce(categoryId, center, radius, cuisineId) {
   const cat = categoryById(categoryId);
   const extra = cuisineId ? cuisineFilters(cuisineId) : [''];
-  const parts = cat.filters.flatMap((f) => extra.map((x) => `nwr${f}${x}(around:${radius},${center.lat},${center.lon});`)).join('');
-  const query = `[out:json][timeout:25];(${parts});out center tags 60;`;
+  const parts = cat.filters.flatMap((f) => extra.map((x) => `nwr${f}${x};`)).join('');
+  const query = `${bboxHead(center, radius)};(${parts});out center tags 60;`;
   const json = await overpass(query, 1);
   const seen = new Set();
   const places = json.elements
     .map((el) => toPlace(el, cat, center))
+    .filter(inRadius(radius))
     .filter((p) => p && !seen.has(p.name + p.street) && seen.add(p.name + p.street))
     .sort((a, b) => a.km - b.km)
     .slice(0, 30);
@@ -699,8 +712,8 @@ async function overpassGroups(catIds, center, radius, prio) {
 async function mixedOnce(catIds, center, radius, prio = 0) {
   const cats = catIds.map(categoryById).filter(Boolean);
   // Je Kategorie eine eigene Obergrenze – sonst verdrängen z. B. viele Restaurants alle anderen Orte
-  const parts = cats.map((c, k) => `(${c.filters.map((f) => `nwr${f}(around:${radius},${center.lat},${center.lon});`).join('')})->.s${k};.s${k} out center tags 40;`).join('');
-  const query = `[out:json][timeout:25];${parts}`;
+  const parts = cats.map((c, k) => `(${c.filters.map((f) => `nwr${f};`).join('')})->.s${k};.s${k} out center tags 40;`).join('');
+  const query = `${bboxHead(center, radius)};${parts}`;
   const json = await overpass(query, prio);
   const groups = Object.fromEntries(cats.map((c) => [c.id, []]));
   const seen = new Set();
@@ -708,7 +721,7 @@ async function mixedOnce(catIds, center, radius, prio = 0) {
     const cat = cats.find((c) => c.filters.some((f) => matchesFilter(el.tags ?? {}, f)));
     if (!cat) continue;
     const p = toPlace(el, cat, center);
-    if (!p || seen.has(p.name + p.street)) continue;
+    if (!inRadius(radius)(p) || seen.has(p.name + p.street)) continue;
     seen.add(p.name + p.street);
     groups[cat.id].push(p);
   }
@@ -727,11 +740,12 @@ export async function searchByName(term, center, radius) {
   if (memo.has(key)) return memo.get(key);
   let places = [];
   for (const r of radiusLadder(Math.min(radius, 60000))) {
-    const parts = ['amenity', 'leisure', 'tourism', 'shop'].map((k) => `nwr["name"~"${clean}",i]["${k}"](around:${r},${center.lat},${center.lon});`).join('');
-    const json = await overpass(`[out:json][timeout:25];(${parts});out center tags 60;`, 1);
+    const parts = ['amenity', 'leisure', 'tourism', 'shop'].map((k) => `nwr["name"~"${clean}",i]["${k}"];`).join('');
+    const json = await overpass(`${bboxHead(center, r)};(${parts});out center tags 60;`, 1);
     const seen = new Set();
     places = json.elements
       .map((el) => toPlace(el, CATEGORIES.find((c) => !c.hidden && c.filters.some((f) => matchesFilter(el.tags ?? {}, f))) ?? categoryById('ort'), center))
+      .filter(inRadius(r))
       .filter((p) => p && !seen.has(p.name + p.street) && seen.add(p.name + p.street))
       .sort((a, b) => a.km - b.km)
       .slice(0, 15);
