@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v69';
+const APP_VERSION = 'v70';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3295,7 +3295,7 @@ function appBg() {
 
 const COUPLE_LINES = [['l', 'Was machen wir heute?'], ['r', 'Keine Ahnung. Was willst du?'], ['l', 'Egal. Du?'], ['r', '…']];
 const DW_LINE_1 = 'Wir hätten da eine Idee.';
-const DW_LINE_2 = 'Ideen für euch zwei, passend zu Wetter und Budget. Sollen wir?';
+const DW_LINE_2 = 'Bevor ihr wieder 40 Minuten durch Serien scrollt und dann doch Pizza bestellt.';
 
 const bubble = (side, text, cls = '') => `<div class="ib ib-${side} ${cls}">${esc(text)}</div>`;
 const dwBubble = (text, cls = '', withHead = false) => `
@@ -3324,7 +3324,7 @@ function renderIntro() {
       </header>
       <div class="intro-chat" aria-live="polite"></div>
       <div class="intro-chips" ${animate ? 'hidden' : ''}>
-        <button type="button" class="ichip solid" data-intro="registrieren">Ja, zeig her!</button>
+        <button type="button" class="ichip solid" data-intro="registrieren">Okay, überzeugt!</button>
         <button type="button" class="ichip ghost" data-intro="anmelden">Ich hab schon ein Konto</button>
       </div>
       <nav class="intro-legal"><a href="#impressum" data-legal="impressum">Impressum</a> · <a href="#datenschutz" data-legal="datenschutz">Datenschutz</a> · <a href="#agb" data-legal="agb">AGB</a></nav>
