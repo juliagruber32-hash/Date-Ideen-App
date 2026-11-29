@@ -116,7 +116,35 @@ window.addEventListener('popstate', (e) => {
   }, { passive: true });
 })();
 
+// Beim Öffnen: ruhiger Startbildschirm, bis klar ist, wer angemeldet ist und wer du im Paar bist.
+// Sonst blitzt kurz der alte Zwischenstand auf (z. B. „Wer bist du?“).
+let booting = true;
+const bootDone = () => {
+  const sync = store.syncInfo();
+  if (!SUPABASE.url && !getConfig()?.url) return true; // ohne Konto: nur dieses Gerät
+  return auth.needed || !!remoteError || sync.stale || (sync.backend === 'supabase' && (sync.ready || !!myRole()));
+};
+setTimeout(() => {
+  if (!booting) return;
+  booting = false;
+  render();
+}, 8000);
+
 function render(scrollTop = false) {
+  if (booting && bootDone()) booting = false;
+  if (booting && !OPEN_ROUTES.has(current.name) && !auth.needed) {
+    // Keine gespeicherte Anmeldung → gleich im Bordeaux des Intros, damit nichts hell aufblitzt
+    let signedIn = true;
+    try {
+      signedIn = !!(localStorage.getItem('dately-auth') || sessionStorage.getItem('dately-auth'));
+    } catch {
+      /* egal */
+    }
+    document.body.classList.add('auth-screen');
+    document.body.classList.toggle('intro-screen', !signedIn);
+    root.innerHTML = `<section class="boot-splash ${signedIn ? '' : 'dark'}" aria-label="Datewell wird geladen">${icon('rings', 'boot-rings')}<span class="logo">Date<i>well</i></span></section>`;
+    return;
+  }
   if (auth.needed && !OPEN_ROUTES.has(current.name)) current = { name: 'konto', param: null };
   const obStep = !auth.needed && !OPEN_ROUTES.has(current.name) ? onboardingStep() : null;
   document.body.classList.toggle('auth-screen', current.name === 'konto' || !!obStep);
@@ -893,7 +921,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v75';
+const APP_VERSION = 'v76';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
