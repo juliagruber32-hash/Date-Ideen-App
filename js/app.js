@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v68';
+const APP_VERSION = 'v69';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3278,14 +3278,10 @@ const invitePending = () => {
 
 /* ================================================================ Intro: „Was machen wir heute?“ */
 
-const INTRO_KEY = 'datewell.intro.v1';
-const introSeen = () => {
-  try {
-    return !!localStorage.getItem(INTRO_KEY);
-  } catch {
-    return true;
-  }
-};
+// Ohne Anmeldung spielt das Intro bei jedem Öffnen der App von vorn.
+// Innerhalb einer Sitzung (z. B. Zurück aus der Anmeldung) gibt es direkt den Endzustand.
+let introPlayed = false;
+const introSeen = () => introPlayed;
 const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /** Farbe der Statusleiste (Safari, Android): auf Bordeaux hell, auf Creme dunkel. */
 function setThemeColor(color) {
@@ -3344,12 +3340,8 @@ function renderIntro() {
     $('.intro-chips').hidden = false;
     $('.intro-skip').hidden = true;
   };
+  introPlayed = true;
   if (animate) {
-    try {
-      localStorage.setItem(INTRO_KEY, String(Date.now()));
-    } catch {
-      /* egal */
-    }
     playIntro(chat, finalState);
   } else {
     finalState();
