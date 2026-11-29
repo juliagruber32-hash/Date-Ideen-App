@@ -921,7 +921,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v76';
+const APP_VERSION = 'v77';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3800,8 +3800,8 @@ async function loadInvite() {
 }
 
 const inviteMessage = (inv) => {
-  const p = (inv?.partner_name || partnerName()).trim();
-  return `Hey${p ? ` ${p}` : ''} 💛 Ich habe uns bei Datewell angemeldet – da finden wir zusammen schöne Date-Ideen, passend zu Wetter und Budget. Komm dazu: ${inviteLinkFor(inv.code)} Oder gib in der App den Code ${inv.code} ein.`;
+  const p = (inv?.partner_name || partnerName() || '').trim();
+  return [`Hey${p ? ` ${p}` : ''} 💌`, 'Schluss mit „Was machen wir heute?“ – it\'s date o\'clock!', inviteLinkFor(inv.code), '', `Code: ${inv.code}`].join('\n');
 };
 async function shareInvite(inv) {
   const text = inviteMessage(inv);
