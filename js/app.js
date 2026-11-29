@@ -479,7 +479,7 @@ function inviteCard() {
     return `${noteHTML}
     <section class="invite-row">
       <span class="invite-ico">${icon('clock')}</span>
-      <span class="grow"><strong>${esc(p || 'Dein Lieblingsmensch')} ist noch nicht dabei</strong><small>Code ${esc(partnerState.invite.code)}</small></span>
+      <span class="grow"><strong>${esc(p || 'Dein Lieblingsmensch')} ist noch nicht dabei</strong><button type="button" class="code-chip" id="invite-code" aria-label="Code ${esc(partnerState.invite.code)} kopieren" aria-live="polite">Code ${esc(partnerState.invite.code)}</button></span>
       <button type="button" class="btn sm" id="invite-remind">Erinnern</button>
     </section>`;
   }
@@ -492,6 +492,20 @@ function inviteCard() {
 }
 function bindInviteCard() {
   $('#invite-remind')?.addEventListener('click', () => shareInvite(partnerState.invite));
+  $('#invite-code')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(partnerState.invite.code);
+    } catch {
+      return prompt('Einladungscode', partnerState.invite.code);
+    }
+    btn.textContent = 'Kopiert ✓';
+    btn.classList.add('ok');
+    setTimeout(() => {
+      btn.textContent = `Code ${partnerState.invite.code}`;
+      btn.classList.remove('ok');
+    }, 1800);
+  });
   const rv = $('#invite-revoke');
   if (rv) armed(rv, async () => {
     try {
@@ -877,7 +891,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v62';
+const APP_VERSION = 'v64';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2878,7 +2892,7 @@ function renderForYou(head) {
   if (center && eventsAvailable() && !d.events && !d.eventsLoading && !store.inArtifact()) loadEvents();
   // Persönliche Empfehlungen erst, wenn ihr schon Dates bewertet habt
   const rated = S().dates.some((x) => Object.values(x.ratings ?? {}).some((v) => v > 0));
-  const recos = rated ? recommend(S().dates.map(fullPlanOrMeta), 3) : [];
+  const recos = rated ? recommend(S().dates.map(fullPlanOrMeta), 3, { date: feedDate(), weather: discover.feedWeather }) : [];
   const season = recos.length ? null : seasonalPicks(feedDate());
   const topCommunity = (d.community ?? []).filter((r) => r.rating_count).sort((a, b) => b.avg_stars - a.avg_stars).slice(0, 3);
   if (community.api && !d.community && !d.cLoading) loadCommunity();
@@ -3198,25 +3212,56 @@ function fullPlanOrMeta(d) {
 /** Dauer kurz für kleine Karten: „2 Std.“, „halber Tag“, „ganzer Tag“. */
 const shortDur = (min) => (min >= 420 ? 'ganzer Tag' : min >= 270 ? 'halber Tag' : fmtDuration(min).replace('ca. ', ''));
 
+/** Wetter für heute Abend am Zuhause-Ort – einmal pro Sitzung im Hintergrund laden. */
+function homeWeather() {
+  if (discover.feedWeather?.known) return discover.feedWeather;
+  if (session.homeWx === undefined) {
+    session.homeWx = null;
+    const c = discoverCenter();
+    if (c && !store.inArtifact()) {
+      getWeather(c, isoDate(today()), 'abend').then((w) => {
+        session.homeWx = w;
+        if (w?.known && current.name === 'start') render();
+      }).catch(() => {});
+    }
+  }
+  return session.homeWx;
+}
+
 function recommendationsHTML() {
   const role = myRole();
   const budget = S().settings.prefs?.[role]?.budget ?? L().lastSearch?.budget ?? null;
-  const all = recommend(S().dates.map(fullPlanOrMeta), 8);
+  const day = isoDate(today());
+  const weather = homeWeather();
+  const pool = recommend(S().dates.map(fullPlanOrMeta), 500, { date: day, weather }); // alle, die heute passen
+  const all = pool.slice(0, 12);
   // Über dem Budget (mit 15 % Spielraum): nur, wenn sonst zu wenig passt – dann als „Etwas Besonderes“
   const over = (i) => budget != null && budget < 200 && (i.cost ?? 0) > budget * 1.15;
-  const fit = all.filter(({ idea }) => !over(idea));
-  const recos = [...fit, ...all.filter(({ idea }) => over(idea))].slice(0, 3);
+  const ranked = [...all.filter(({ idea }) => !over(idea)), ...all.filter(({ idea }) => over(idea))];
+  // Für den ganzen Tag dieselbe Auswahl – neu nur über „Neu mischen“ oder am nächsten Tag
+  const keep = L().recos;
+  const byId = new Map(pool.map((x) => [x.idea.id, x]));
+  let recos = keep?.day === day && keep.ids?.length && keep.ids.every((id) => byId.has(id)) ? keep.ids.map((id) => byId.get(id)) : null;
+  if (!recos) {
+    const skip = new Set(keep?.day === day ? keep.skip ?? [] : []);
+    recos = ranked.filter(({ idea }) => !skip.has(idea.id)).slice(0, 3);
+    if (recos.length < 3) recos = ranked.slice(0, 3);
+    if (recos.length) {
+      L().recos = { day, ids: recos.map((x) => x.idea.id), skip: [...skip] };
+      store.saveLocal();
+    }
+  }
   if (!recos.length) return '';
   return `
     <section class="stack">
-      <h2 class="section-title">Für euch empfohlen</h2>
+      <div class="row between"><h2 class="section-title">Für euch empfohlen</h2>${ranked.length > 3 ? `<button type="button" class="linkish small" id="reco-mix">${icon('dice')}Neu mischen</button>` : ''}</div>
       <div class="reco-row">
-        ${recos.map(({ idea, reason }) => `
+        ${recos.map(({ idea, reason, warm }) => `
           <button class="reco ${over(idea) ? 'is-special' : ''}" data-reco="${idea.id}">
             <span class="reco-media">${ideaThumb(idea, 'wide reco-img')}${over(idea) ? '<span class="reco-badge">Etwas Besonderes</span>' : ''}</span>
             <strong class="reco-title">${esc(idea.title)}</strong>
             <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaDuration(idea))}</small>
-            ${over(idea) ? `<span class="mood-tag special">über eurem Budget</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
+            ${over(idea) ? `<span class="mood-tag special">über eurem Budget</span>` : warm ? `<span class="mood-tag warm">${icon('snow')}Warm anziehen</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
           </button>`).join('')}
       </div>
     </section>`;
@@ -4458,8 +4503,8 @@ RENDER.start = () => {
       </div>
       ${r.done ? `<p class="mc-done">${partnerJoined() || store.syncInfo().backend !== 'supabase' ? 'Ein schöner Monat für euch zwei.' : 'Ein schöner Monat voller Dates.'}</p>` : pairLocked() ? '' : `<p class="mc-turn">${turnMine ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `${esc(nameOf(np))} ist dran – lass dich überraschen.`} <button type="button" class="linkish small" id="swap-turn">Tauschen</button></p>`}
       ${r.done
-        ? `<button type="button" class="oclock-cta soft" data-go-neu><span><small class="pre">Lust auf mehr?</small> <b>It’s date</b> <i>o’clock</i></span>${icon('right')}</button>`
-        : `<button type="button" class="oclock-cta" data-go-neu><span><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small>${icon('right')}</button>`}
+        ? `<button type="button" class="oclock-cta soft" data-go-neu><span class="cta-text"><span class="cta-big"><b>It’s date</b> <i>o’clock</i></span><small>Lust auf mehr?</small></span>${icon('right')}</button>`
+        : `<button type="button" class="oclock-cta" data-go-neu><span class="cta-text"><span class="cta-big"><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small></span>${icon('right')}</button>`}
       <button type="button" class="linkish own-link" data-go-own>${icon('plus')}Schon etwas vor? Eintragen</button>
     </section>` : ''}
 
@@ -4531,6 +4576,12 @@ RENDER.start = () => {
   on('[data-report-seen]', 'click', (_, el) => {
     community.api.reportSeen(el.dataset.reportSeen).catch(() => {});
     session.reportUpdates = (session.reportUpdates ?? []).filter((u) => u.id !== el.dataset.reportSeen);
+    render();
+  });
+  $('#reco-mix')?.addEventListener('click', () => {
+    const k = L().recos ?? {};
+    L().recos = { day: k.day, ids: null, skip: [...(k.skip ?? []), ...(k.ids ?? [])].slice(-24) };
+    store.saveLocal();
     render();
   });
   $('#tip-close')?.addEventListener('click', () => {

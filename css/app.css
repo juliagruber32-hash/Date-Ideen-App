@@ -1442,3 +1442,38 @@ details[open] > summary::after { transform: rotate(90deg); }
 @media (max-width: 380px) {
   .main-card .oclock-cta small { white-space: normal; overflow: visible; text-overflow: clip; text-align: right; max-width: 6.5em; line-height: 1.25; }
 }
+
+/* Herzstück-Knopf: Spruch groß in einer Zeile, Hinweis klein darunter, Pfeil rechts */
+.oclock-cta .cta-text { display: grid; gap: 3px; flex: 1; min-width: 0; font-family: inherit; font-size: inherit; line-height: normal; }
+.oclock-cta .cta-big { font-family: var(--font-display); font-size: clamp(1.35rem, 6.2vw, 1.7rem); line-height: 1.05; white-space: nowrap; }
+.oclock-cta .cta-big b { font-weight: 500; }
+.oclock-cta .cta-big i { font-style: italic; font-weight: 400; }
+.oclock-cta .cta-text small { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: .82rem; opacity: .85; white-space: nowrap; overflow: visible; max-width: none; text-align: left; }
+.oclock-cta > .ico { flex: none; }
+.main-card .oclock-cta .cta-text small, .main-card .oclock-cta small.pre { white-space: nowrap; text-align: left; max-width: none; }
+.oclock-cta.soft .cta-big { font-size: clamp(1.2rem, 5.4vw, 1.4rem); }
+.oclock-cta.soft .cta-text small { color: var(--muted); opacity: 1; }
+
+/* Zählzeile: Zahlen gut lesbar (DM Sans statt Italiana) */
+.mc-status .kicker { font-family: 'DM Sans', system-ui, sans-serif; font-weight: 600; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: lining-nums tabular-nums; color: var(--muted); }
+
+/* Empfehlungen: Preis direkt unter dem Titel, Karten gleich hoch, Label unten */
+.reco .reco-title { min-height: 0; }
+.reco-row { align-items: stretch; }
+.reco .mood-tag { margin-top: auto; }
+.reco .mood-tag.warm { color: #4f6a80; background: color-mix(in srgb, #4f6a80 12%, var(--surface)); }
+
+/* Code antippen = kopieren */
+.code-chip { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: .8rem; color: var(--muted); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; font-variant-numeric: lining-nums; }
+.code-chip.ok { color: var(--ok, #4c7a4c); }
+.code-chip .copied { margin-left: 4px; font-weight: 600; }
+.invite-row strong { white-space: normal; overflow: visible; line-height: 1.25; }
+.code-chip { white-space: nowrap; }
+.stack > .row.between { flex-wrap: nowrap; gap: 10px; }
+.stack > .row.between .section-title { min-width: 0; }
+.stack > .row.between .linkish { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.stack > .row.between .linkish .ico { width: 15px; height: 15px; }
+.reco .reco-title { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.reco .mood-tag { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .74rem; }
+.reco .mood-tag.warm { padding: 3px 9px; }
+.reco .mood-tag.warm .ico { width: 12px; height: 12px; }

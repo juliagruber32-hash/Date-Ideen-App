@@ -155,6 +155,18 @@ await test('Monatsstand: „Date fällig“ erst in der letzten Woche', async ()
   assert.equal(done.due, false);
 });
 
+await test('Empfehlungen passen zu Jahreszeit und Wetter', async () => {
+  const eng = await import(pathToFileURL(join(root, 'js/engine.js')).href);
+  const ideas = JSON.parse(readFileSync(join(root, 'data/ideas.json'), 'utf8'));
+  const byId = (id) => ideas.find((i) => i.id === id);
+  const frost = { known: true, temp: -2, cold: true, wet: false };
+  assert.equal(eng.weatherFit(byId('picknick-see'), { date: '2026-11-29', weather: frost }), false, 'kein Picknick am See im November');
+  assert.equal(eng.weatherFit(byId('nachtspaziergang'), { date: '2026-11-29', weather: frost }), 'warm', 'Nachtspaziergang mit „Warm anziehen“');
+  assert.equal(eng.weatherFit(byId('picknick-park'), { date: '2026-11-29' }), false, 'ohne Vorhersage gilt November als kalt');
+  assert.equal(eng.weatherFit(byId('picknick-park'), { date: '2026-07-10', weather: { known: true, temp: 25, wet: true } }), false, 'bei Regen nichts draußen');
+  assert.equal(eng.weatherFit(byId('picknick-park'), { date: '2026-07-10', weather: { known: true, temp: 25, wet: false } }), true);
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);

@@ -1,6 +1,6 @@
 // Vorschlags-Logik: Ideen filtern, bewerten, auswählen und zu einem Plan mit Uhrzeiten machen.
 
-import { addMinutes, daysBetween, parseISO, today } from './util.js';
+import { addMinutes, daysBetween, isoDate, parseISO, today } from './util.js';
 import { learnScore } from './taste.js';
 
 let ideasCache = null;
@@ -89,13 +89,33 @@ function tasteScore(idea, profile) {
 }
 
 /** Empfehlungen, die euch nach euren Bewertungen gefallen könnten – mit Begründung. */
-export function recommend(dates, count = 3) {
+// Draußen-Ideen, die auch bei Kälte schön sind (dann mit „Warm anziehen“)
+const COLD_OK = new Set(['nachtspaziergang', 'weihnachtsmarkt', 'weihnachtsmarkt-hopping', 'eisstock', 'nachtwaechter', 'sternegucken', 'eislaufen-fondue', 'eislaufen']);
+
+/**
+ * Passt eine Idee zu Jahreszeit und Wetter? Gibt false (raus), true oder 'warm' (passt, aber warm anziehen) zurück.
+ * Ohne Wettervorhersage gilt November bis März als kalt.
+ */
+export function weatherFit(idea, { date, weather } = {}) {
+  const iso = date ?? isoDate(today());
+  if (!inSeason(idea, iso)) return false;
+  if (idea.place !== 'draußen') return true;
+  const m = Number(iso.slice(5, 7));
+  const wet = weather?.known && weather.wet;
+  const cold = weather?.known ? weather.cold || (weather.temp != null && weather.temp < 8) : m >= 11 || m <= 3;
+  if (wet) return false;
+  if (cold) return COLD_OK.has(idea.id) || (idea.season && inSeason(idea, iso)) ? 'warm' : false;
+  return true;
+}
+
+export function recommend(dates, count = 3, opts = {}) {
   const profile = tasteProfile(dates);
   if (!profile.count) return [];
   const done = new Set(dates.map((d) => d.ideaId));
   const liked = Object.entries(profile.moods).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([m]) => m);
   return allIdeas()
     .filter((i) => !done.has(i.id))
+    .filter((i) => weatherFit(i, opts) !== false)
     .map((i) => ({ idea: i, score: tasteScore(i, profile) + Math.random() * 0.15 }))
     .filter((x) => x.score > 0.1)
     .sort((a, b) => b.score - a.score)
@@ -106,7 +126,7 @@ export function recommend(dates, count = 3) {
         .filter((d) => Object.values(d.ratings ?? {}).some((v) => v >= 4))
         .find((d) => (d.moods ?? allIdeas().find((i) => i.id === d.ideaId)?.moods ?? []).some((m) => shared.includes(m)));
       const reason = best?.title ? `Weil euch „${best.title}“ gefallen hat` : shared.length ? `Passt zu euren Vorlieben: ${shared.slice(0, 2).map(moodLabel).join(' & ').toLowerCase()}` : 'Passt zu euren Bewertungen';
-      return { idea, reason };
+      return { idea, reason, warm: weatherFit(idea, opts) === 'warm' };
     });
 }
 
