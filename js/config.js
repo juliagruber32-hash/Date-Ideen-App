@@ -7,3 +7,6 @@ export const SUPABASE = {
   // „Mit Apple anmelden“ – erst einschalten, wenn Apple in Supabase eingerichtet ist (siehe README)
   apple: false,
 };
+
+// Google Kalender: OAuth-Client-ID (öffentlich, kein Geheimnis). Wird einmal hier eingetragen – nie von Nutzern.
+export const GOOGLE = { clientId: '' };

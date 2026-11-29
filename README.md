@@ -66,7 +66,7 @@ Supabase-Dashboard auf **Restore** tippen – die Daten bleiben erhalten.
 ### 3. Google Kalender (optional, ca. 10 Minuten)
 
 Ohne Einrichtung funktioniert immer der Knopf **„Zu Google Kalender“** beim Date (öffnet Google Kalender mit
-vorausgefülltem Termin) sowie **„Handy-Kalender (.ics)“** für iPhone und Android.
+vorausgefülltem Termin) sowie **„Apple Kalender“** (Kalenderdatei) für iPhone und Mac.
 
 Damit die App eure Termine **lesen** kann (zeigt, wann ihr schon etwas vorhabt) und Dates **automatisch**
 einträgt, braucht sie eine Client-ID von Google:
@@ -81,13 +81,16 @@ einträgt, braucht sie eine Client-ID von Google:
 6. Unter **Clients** → **Client erstellen** → Typ **Webanwendung** →
    **Autorisierte JavaScript-Quellen**: `https://juliagruber32-hash.github.io` → **Erstellen**.
 7. Die **Client-ID** (endet auf `.apps.googleusercontent.com`) kopieren.
-8. In der App: **Zahnrad → Google Kalender** → Client-ID einfügen → **Mit Google verbinden**.
-   Google zeigt einen Hinweis „App nicht überprüft“ – das ist bei privaten Apps normal: **Weiter**.
+8. Die Client-ID in [`js/config.js`](js/config.js) bei `GOOGLE.clientId` eintragen (einmal für alle – Nutzer sehen
+   kein Eingabefeld). In der App dann: **Kalender → Kalender verbinden → Mit Google verbinden**.
+   Für eine öffentliche App muss Google die App vorher prüfen (Google Auth Platform → **Veröffentlichen**).
 
 Ihr verbindet beide euren eigenen Google Kalender. Die andere Person sieht von deinen Terminen nur „belegt“, keine Titel.
 Die Google-Verbindung hält etwa eine Stunde; danach im Kalender-Tab auf **Verbinden** tippen.
 
 ### 4. Google-Bewertungen (optional)
+
+**Google-Daten:** Bewertungen kommen nur über den Server (Schlüssel `GOOGLE_PLACES_KEY` in den Supabase-Secrets), stehen mit dem Hinweis „Google Maps“ in der App und werden höchstens 24 Stunden zwischengespeichert. Bitte die aktuellen Nutzungsbedingungen der Google Maps Platform vor dem Start prüfen (lassen).
 
 **Bildrechte:** Datewell zeigt nur frei lizenzierte Fotos von Wikimedia Commons (mit Urheber und Lizenz direkt
 am Foto) und eure eigenen Fotos. Fotos aus Google Maps werden nicht angezeigt – sie gehören den jeweiligen
@@ -107,13 +110,10 @@ damit möglichst wenige Abfragen anfallen.
 
 ### 5. Veranstaltungen in der Nähe (optional, ca. 3 Minuten)
 
-Konzerte, Shows, Theater und Festivals kommen von Ticketmaster (kostenlos):
-
-1. Auf **developer.ticketmaster.com** ein Konto anlegen.
-2. Unter **My Apps** steht der **Consumer Key** – kopieren.
-3. In Datewell: **Zahnrad → Weitere Datenquellen → Ticketmaster API Key** einfügen.
-
-Weihnachtsmärkte, Eislaufen, Open-Air-Kinos und Badeseen findet Datewell auch ohne Schlüssel über die Kartendaten (OpenStreetMap) – passend zur Jahreszeit.
+Der Ticketmaster-Schlüssel liegt auf dem Server – Nutzer sehen und tippen nie einen Schlüssel ein.
+1. Kostenlosen Schlüssel holen: developer.ticketmaster.com → „Get your API Key“ (Consumer Key).
+2. Supabase → **Edge Functions** → **Secrets** → `TICKETMASTER_KEY` = Schlüssel → **Save**.
+3. Die Funktion `places` (Schritt 6) muss eingerichtet sein. Danach erscheinen Veranstaltungen automatisch.
 
 ### 6. Datewell-Server für Orte & Google (empfohlen, ca. 10 Minuten)
 
@@ -205,7 +205,7 @@ Blockieren und Moderation. Das ist eingebaut:
 
 Einrichten:
 1. Supabase → **SQL Editor** → Inhalt von [`supabase/community.sql`](supabase/community.sql) einfügen → **Run**.
-2. Dich als Moderatorin eintragen – die letzte Zeile der Datei mit deiner E-Mail-Adresse ausführen:
+2. Dich als Moderatorin eintragen (die Moderation erreichst du danach über `…/#moderation` oder den Hinweis auf deiner Startseite – normale Nutzer sehen davon nichts) – die letzte Zeile der Datei mit deiner E-Mail-Adresse ausführen:
    `insert into public.community_moderators (user_id) select id from auth.users where email = 'deine@adresse.de';`
 3. Wichtig: Meldungen wirklich zeitnah prüfen (Apple erwartet eine Reaktion innerhalb von 24 Stunden).
    Die Kontakt-E-Mail im Impressum ist zugleich die Kontaktstelle nach dem Digital Services Act.

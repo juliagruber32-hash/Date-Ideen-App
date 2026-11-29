@@ -48,11 +48,11 @@ export function relDay(iso) {
   return null;
 }
 
+/** Dauer ruhig und gerundet: „45 Min.“, „ca. 2 Std.“, „ca. 2,5 Std.“ */
 export function fmtDuration(min) {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (!h) return `${m} Min.`;
-  return m ? `${h} Std. ${m} Min.` : `${h} Std.`;
+  if (min < 60) return `${Math.max(5, Math.round(min / 5) * 5)} Min.`;
+  const h = Math.round(min / 30) / 2;
+  return `ca. ${String(h).replace('.', ',')} Std.`;
 }
 
 export const fmtEuro = (n) => (n === 0 ? 'kostenlos' : `ca. ${n} €`);

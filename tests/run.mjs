@@ -133,6 +133,15 @@ await test('Mitteilungen rund um Einladung, Ruhezeit und Abschalten', async () =
   assert.equal(dueNotifications({ docs: { 'shared/settings': solo }, now: day, invites: [inv(1, 29)] }).length, 0);
 });
 
+await test('Theaterkarte und Dauer schön formuliert', async () => {
+  const util = await import(pathToFileURL(join(root, 'js/util.js')).href);
+  assert.equal(util.fmtDuration(150), 'ca. 2,5 Std.');
+  assert.equal(util.fmtDuration(120), 'ca. 2 Std.');
+  assert.equal(util.fmtDuration(45), '45 Min.');
+  assert.equal(gen.soloTitle({ category: 'theatre', name: 'Theaterstadl' }), 'Abend im Theaterstadl');
+  assert.equal(gen.soloTitle({ category: 'theatre', name: 'Residenztheater am Max-Joseph-Platz' }), 'Theaterabend');
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);

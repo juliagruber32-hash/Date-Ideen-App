@@ -1,5 +1,5 @@
 // Veranstaltungen in der Nähe (Konzerte, Shows, Theater, Festivals) über die Ticketmaster Discovery API.
-// Kostenloser Schlüssel: developer.ticketmaster.com → „Get your API Key“. Ohne Schlüssel bleibt der Bereich aus.
+// Der Schlüssel liegt als TICKETMASTER_KEY auf dem Server (Funktion „places“). Ohne Schlüssel bleibt der Bereich aus.
 
 import { distanceKm, fmtKm, travelEstimates } from './places.js';
 
@@ -11,12 +11,16 @@ const pad = (n) => String(n).padStart(2, '0');
 const isoUtc = (d) => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 /** Veranstaltungen im Umkreis zwischen zwei Tagen (YYYY-MM-DD). */
-export async function fetchEvents({ key, center, radiusKm, from, to }) {
-  if (!key) return [];
+let proxy = null;
+/** Veranstaltungen kommen über den Datewell-Server (der Schlüssel liegt dort, nicht in der App). */
+export const setEventsProxy = (fn) => (proxy = fn);
+export const eventsAvailable = () => !!proxy;
+
+export async function fetchEvents({ center, radiusKm, from, to }) {
+  if (!proxy) return [];
   const k = `${center.lat.toFixed(2)}|${center.lon.toFixed(2)}|${radiusKm}|${from}|${to}`;
   if (memo.has(k)) return memo.get(k);
   const params = new URLSearchParams({
-    apikey: key,
     latlong: `${center.lat},${center.lon}`,
     radius: String(Math.min(200, Math.max(1, Math.round(radiusKm)))),
     unit: 'km',
@@ -26,10 +30,8 @@ export async function fetchEvents({ key, center, radiusKm, from, to }) {
     startDateTime: isoUtc(new Date(`${from}T00:00:00`)),
     endDateTime: isoUtc(new Date(`${to}T23:59:59`)),
   });
-  const res = await fetch(`https://app.ticketmaster.com/discovery/v2/events.json?${params}`);
-  if (res.status === 401) throw new Error('Ticketmaster-Schlüssel ungültig.');
-  if (!res.ok) throw new Error('Veranstaltungen gerade nicht verfügbar.');
-  const json = await res.json();
+  const json = await proxy({ action: 'events', params: Object.fromEntries(params) });
+  if (json?.error) throw new Error('Veranstaltungen gerade nicht verfügbar.');
   const seen = new Set();
   const events = (json._embedded?.events ?? [])
     .map((e) => {

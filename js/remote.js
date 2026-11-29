@@ -83,10 +83,15 @@ function loadLib() {
   });
 }
 
+/** Fehler, die nur bei unvollständiger Einrichtung auftreten: Nutzer sehen einen neutralen Text, die Details stehen in der Konsole. */
+const setupError = (detail, text = 'Diese Funktion ist gerade nicht verfügbar. Bitte versuch es später noch einmal.') => {
+  console.warn(`[Datewell Einrichtung] ${detail}`);
+  return text;
+};
 const unavailable = (msg = 'Verbindung zu eurem Konto gerade nicht möglich.') => Object.assign(new Error(msg), { code: 'unavailable' });
 // Fehlende Datenbank-Rechte (Supabase-Einrichtung unvollständig) klar benennen statt endlos neu zu versuchen
 const dbError = (error) => (error?.code === '42501' || /permission denied/i.test(error?.message ?? '')
-  ? Object.assign(new Error('In der Datenbank fehlen noch Zugriffsrechte. Bitte supabase/grants.sql im Supabase SQL Editor ausführen.'), { code: 'setup' })
+  ? Object.assign(new Error(setupError('grants.sql fehlt', 'Gerade kann nichts gespeichert werden. Bitte versuch es später noch einmal.')), { code: 'setup' })
   : unavailable());
 const errCode = (e) => (e?.code === '42501' || /row-level security/i.test(e?.message ?? '') ? 'invalid_argument' : 'unavailable');
 
@@ -270,7 +275,7 @@ export async function connectSupabase(cfg) {
     // Erst das eigene Konto sicherstellen (sonst gäbe es nichts mitzunehmen), dann der Einladung folgen
     const { data, error } = await client.rpc('accept_invitation', { p_code: normCode(invite) });
     if (error) {
-      if (/accept_invitation|schema cache|could not find/i.test(error.message)) inviteError = 'Einladungen sind in der Datenbank noch nicht eingerichtet (partner.sql ausführen).';
+      if (/accept_invitation|schema cache|could not find/i.test(error.message)) inviteError = setupError('partner.sql fehlt', 'Einladungen sind gerade nicht verfügbar. Bitte versuch es später noch einmal.');
       else if (/fetch|network/i.test(error.message)) throw unavailable();
       else inviteError = error.message;
     } else if (data?.error) {
@@ -308,7 +313,7 @@ export async function connectSupabase(cfg) {
   }
   if (!coupleId) {
     const { data, error } = await client.rpc('create_couple');
-    if (error) throw new Error(/create_couple|schema cache|could not find the function/i.test(error.message) ? 'Die Datenbank ist noch nicht eingerichtet. Führe setup.sql im SQL Editor aus.' : `Anlegen fehlgeschlagen. Die Datenbank meldet: ${error.message}`);
+    if (error) throw new Error(/create_couple|schema cache|could not find the function/i.test(error.message) ? setupError('setup.sql fehlt', 'Dein Konto ist gerade nicht erreichbar. Bitte versuch es später noch einmal.') : setupError(error.message, 'Dein Konto ist gerade nicht erreichbar. Bitte versuch es später noch einmal.'));
     coupleId = data.id;
   }
   const saved = { url: cfg.url, key: cfg.key, coupleId };
@@ -427,7 +432,7 @@ function photoApi(client, uid, coupleId) {
       const bucket = isPublic ? 'public-photos' : 'couple-photos';
       const path = isPublic ? `${uid}/${dateId}/${name}` : `${coupleId}/${dateId}/${name}`;
       const { error } = await client.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
-      if (error) throw new Error(/bucket|not found/i.test(error.message) ? 'Der Foto-Speicher ist noch nicht eingerichtet (setup.sql erneut ausführen).' : `Upload fehlgeschlagen: ${error.message}`);
+      if (error) throw new Error(/bucket|not found/i.test(error.message) ? setupError('Foto-Speicher fehlt (setup.sql)', 'Fotos können gerade nicht hochgeladen werden.') : setupError(error.message, 'Das Foto konnte nicht hochgeladen werden. Bitte versuch es noch einmal.'));
       return { bucket, path };
     },
     /** Anzeige-URL: öffentlich direkt, privat als zeitlich begrenzter Link. */
@@ -455,7 +460,7 @@ function photoApi(client, uid, coupleId) {
 function partnerApi(client) {
   const fail = (error) => {
     if (!error) return;
-    if (/schema cache|could not find the function/i.test(error.message)) throw new Error('Einladungen sind in der Datenbank noch nicht eingerichtet (partner.sql ausführen).');
+    if (/schema cache|could not find the function/i.test(error.message)) throw new Error(setupError('partner.sql fehlt', 'Einladungen sind gerade nicht verfügbar. Bitte versuch es später noch einmal.'));
     if (/fetch|network/i.test(error.message)) throw new Error(inviteErrorText('netz'));
     throw new Error(error.message === 'schon_verbunden' ? 'Ihr seid schon verbunden.' : error.message);
   };
@@ -493,7 +498,7 @@ function partnerApi(client) {
 
 function communityApi(client, uid) {
   const fail = (error) => {
-    if (error) throw new Error(/community|relation|schema cache/i.test(error.message) ? 'Die Community ist in der Datenbank noch nicht eingerichtet (setup.sql erneut ausführen).' : error.message);
+    if (error) throw new Error(/community|relation|schema cache/i.test(error.message) ? setupError('Community-Tabellen fehlen (setup.sql/community.sql)', 'Die Community ist gerade nicht verfügbar.') : error.message);
   };
   return {
     uid,
@@ -619,7 +624,7 @@ export async function callPlaces(cfg, body) {
 export async function callNotify(cfg, body) {
   const c = await getClient(cfg);
   const { data, error } = await c.functions.invoke('notify', { body });
-  if (error) throw new Error(error.message || 'Mitteilungen sind auf dem Server noch nicht eingerichtet');
+  if (error) throw new Error(error.message || setupError('Funktion notify fehlt', 'Mitteilungen sind gerade nicht verfügbar.'));
   if (data?.error) throw new Error(data.error);
   return data;
 }

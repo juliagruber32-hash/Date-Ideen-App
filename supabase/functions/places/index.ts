@@ -16,6 +16,7 @@ const env = (k, d = '') => (globalThis.Deno?.env.get(k) ?? d);
 const SUPABASE_URL = env('SUPABASE_URL');
 const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
 const GOOGLE_KEY = env('GOOGLE_PLACES_KEY');
+const TICKETMASTER_KEY = env('TICKETMASTER_KEY'); // Veranstaltungen – der Schlüssel bleibt auf dem Server
 const DAILY_LIMIT = Number(env('GOOGLE_DAILY_LIMIT', '300')) || 300;
 const APP_ORIGIN = env('APP_ORIGIN', 'https://juliagruber32-hash.github.io');
 const TTL_MS = 7 * 24 * 3600 * 1000;
@@ -51,10 +52,13 @@ async function rest(path, init = {}) {
   return text ? JSON.parse(text) : true;
 }
 
+// Google-Inhalte nur kurz zwischenspeichern (Nutzungsbedingungen der Google Maps Platform)
+const GOOGLE_TTL_MS = 24 * 3600 * 1000;
 async function cacheGet(key) {
   const rows = await rest(`place_cache?key=eq.${encodeURIComponent(key)}&select=data,created_at`).catch(() => null);
   const row = rows?.[0];
-  if (!row || Date.now() - new Date(row.created_at).getTime() > TTL_MS) return undefined;
+  const ttl = /^g[ds]\|/.test(key) ? GOOGLE_TTL_MS : /^tm\|/.test(key) ? 3 * 3600 * 1000 : TTL_MS;
+  if (!row || Date.now() - new Date(row.created_at).getTime() > ttl) return undefined;
   return row.data;
 }
 
@@ -213,7 +217,22 @@ export async function handle(req) {
   try {
     switch (body.action) {
       case 'status':
-        return json({ ok: true, google: !!GOOGLE_KEY });
+        return json({ ok: true, google: !!GOOGLE_KEY, events: !!TICKETMASTER_KEY });
+      case 'events': {
+        // Ticketmaster Discovery API über den Server
+        if (!TICKETMASTER_KEY) return json({ _embedded: { events: [] } });
+        const p = body.params ?? {};
+        const params = new URLSearchParams({ apikey: TICKETMASTER_KEY });
+        for (const k of ['latlong', 'radius', 'unit', 'locale', 'size', 'sort', 'startDateTime', 'endDateTime']) if (p[k] != null) params.set(k, String(p[k]).slice(0, 60));
+        const key = `tm|${await sha(params.toString())}`;
+        const hit = await cacheGet(key);
+        if (hit !== undefined) return json(hit);
+        const res = await fetch(`https://app.ticketmaster.com/discovery/v2/events.json?${params}`);
+        if (!res.ok) return json({ error: 'Veranstaltungen gerade nicht verfügbar' }, 502);
+        const data = await res.json();
+        await cachePut(key, data);
+        return json(data);
+      }
       case 'overpass': {
         if (typeof body.query !== 'string' || body.query.length > 20000) return json({ error: 'Ungültige Abfrage' }, 400);
         const key = `op|${await sha(body.query)}`;

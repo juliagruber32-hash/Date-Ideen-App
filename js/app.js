@@ -9,12 +9,13 @@ import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, category
 import { googleDetails, googleSearch, googleViaServer, setGoogleProxy } from './gplaces.js';
 import { setPlacesProxy } from './places.js';
 import { generateLocalDates, travelLine } from './generate.js';
-import { eventWhen, fetchEvents, ideaFromEvent } from './events.js';
+import { eventsAvailable, eventWhen, fetchEvents, ideaFromEvent, setEventsProxy } from './events.js';
 import { allowedImage, findImage, imageCredit, topicFor } from './images.js';
 import { areaProgress, ensureArea, getArea, onAreaChange } from './area.js';
 import { buildProfile, learnScore, mainCat } from './taste.js';
 import * as photos from './photos.js';
-import { SUPABASE } from './config.js';
+import * as CONFIG from './config.js';
+const SUPABASE = CONFIG.SUPABASE;
 import * as gcal from './gcal.js';
 import { callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, getRemember, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
 import { nearSpecial, specialsOn, upcomingSpecials } from './special.js';
@@ -186,6 +187,9 @@ root.addEventListener('focusout', () => {
 
 /* ================================================================ Bausteine */
 
+/** Graue Platzhalter-Karten beim Laden (statt Kreisel). */
+const skeletons = (n, kind = 'row') => `<div class="skel-list skel-${kind}" aria-busy="true" aria-label="Wird geladen">${Array.from({ length: n }, () => `<div class="skel"><span class="skel-img"></span><span class="skel-lines"><i></i><i></i><i></i></span></div>`).join('')}</div>`;
+
 /** Paar-Funktionen sind ohne verbundenen Partner sichtbar, aber ausgegraut. */
 const pairLocked = () => store.syncInfo().backend === 'supabase' && !!myRole() && !partnerJoined();
 const lockAttr = () => (pairLocked() ? ' data-pair-lock aria-disabled="true"' : '');
@@ -207,8 +211,8 @@ document.addEventListener('click', (e) => {
 }, true);
 
 /** Leere Datumsfelder zeigen „TT.MM.JJJJ“ (iPhone zeigt sonst ein leeres Feld). */
-function enhanceDateInputs() {
-  $$('input[type="date"]', root).forEach((inp) => {
+function enhanceDateInputs(scope = root) {
+  $$('input[type="date"]', scope).forEach((inp) => {
     if (inp.parentNode.classList.contains('date-wrap')) return;
     const wrap = document.createElement('span');
     wrap.className = 'date-wrap';
@@ -656,7 +660,7 @@ function upcomingICS() {
 
 function openCalendarSheet() {
   const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
-  const gId = S().settings.googleClientId;
+  const gId = googleClientId();
   const hasFeed = feedAvailable();
   const tok = hasFeed ? feedToken() : '';
   const order = apple ? ['apple', 'google'] : ['google', 'apple'];
@@ -677,7 +681,7 @@ function openCalendarSheet() {
         ${gId ? (gcal.isConnected()
           ? `<p class="small">Verbunden: ${L().gcal.events.length} Termine geladen. Belegte Zeiten (ohne Titel) helfen bei der Planung.</p><button type="button" class="btn" id="gcal-refresh-s">${icon('repeat')}Aktualisieren</button>`
           : `<p class="small">Datewell zeigt deine Termine im Kalender und trägt Dates direkt ein.</p><button type="button" class="btn primary" id="gcal-connect-s">${icon('calendar')}Mit Google verbinden</button>`)
-          : hasFeed ? '<p class="small">Abonniere eure Dates in Google: Kopiere den Link und füge ihn bei Google Kalender unter „Weitere Kalender → Per URL“ ein.</p>' : '<p class="small">Google-Verbindung ist in dieser Version noch nicht eingerichtet.</p>'}
+          : hasFeed ? '<p class="small">Abonniere eure Dates in Google: Kopiere den Link und füge ihn bei Google Kalender unter „Weitere Kalender → Per URL“ ein.</p>' : '<p class="small">Tippe beim Date auf „Zu Google Kalender“, dann landet es direkt dort.</p>'}
         ${hasFeed ? `<button type="button" class="btn soft" id="feed-copy">${icon('share')}Kalender-Link kopieren</button>` : ''}
       </article>`,
   };
@@ -728,7 +732,7 @@ function bindGcalBar() {
 
 async function connectGcal() {
   try {
-    await gcal.connect(S().settings.googleClientId);
+    await gcal.connect(googleClientId());
     await syncGcal();
   } catch (e) {
     toast(e.message);
@@ -818,6 +822,7 @@ async function enableServerPlaces(cfg) {
     if (!st?.ok) return;
     setPlacesProxy((body) => callPlaces(cfg, body));
     if (st.google) setGoogleProxy((body) => callPlaces(cfg, body));
+    if (st.events) setEventsProxy((body) => callPlaces(cfg, body));
     serverStatus = st;
     if (current.name === 'entdecken' || current.name === 'plan') render();
   } catch {
@@ -826,7 +831,8 @@ async function enableServerPlaces(cfg) {
 }
 let serverStatus = null;
 /** Google-Daten verfügbar (eigener Schlüssel oder über den Server)? Liefert den Schlüssel bzw. 'server'. */
-const googleKey = () => S().settings.googlePlacesKey || (googleViaServer() ? 'server' : '');
+const googleClientId = () => CONFIG.GOOGLE?.clientId || S().settings.googleClientId || '';
+const googleKey = () => (googleViaServer() ? 'server' : ''); // Google nur über den Server – kein Schlüssel in der App
 
 async function doConnectRemote(cfg, announce) {
   remoteError = null;
@@ -872,7 +878,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v57';
+const APP_VERSION = 'v58';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -935,42 +941,6 @@ function sharingHTML() {
       <p class="muted small">Standort, Wetter und Ortssuche funktionieren nur in der Webseiten-Version der App.</p>`;
   }
   const cfg = getConfig();
-  if (sync.backend === 'supabase' && auth.user) {
-    const state = coupleState();
-    const inv = partnerState.invite;
-    const p = partnerName();
-    const since = S().settings.connectedSince;
-    return `
-      ${state === 'verbunden' ? `
-      <p>${icon('rings')} Verbunden mit <strong>${esc(p || nameOf(other(myRole())))}</strong>${since ? ` seit ${esc(fmtDate(since, { day: 'numeric', month: 'long', year: 'numeric' }))}` : ''}.</p>
-      <button class="btn soft" type="button" data-ob-open="tage">${icon('heart')}Eure besonderen Tage bearbeiten</button>`
-      : state === 'offen' ? `
-      <p><strong>${esc(inv.partner_name || p || 'Dein Lieblingsmensch')}</strong> ist eingeladen, aber noch nicht dabei.</p>
-      <p class="muted small">Code <strong>${esc(inv.code)}</strong> · gültig bis ${esc(fmtExpiry(inv.expires_at))}</p>
-      <div class="row gap wrap">
-        <button class="btn primary" type="button" id="pt-share">${icon('share')}Erneut teilen</button>
-        <button class="btn" type="button" id="pt-copy">Code kopieren</button>
-        <button class="btn ghost" type="button" data-go="einladen">Name ändern · Zurückziehen</button>
-      </div>`
-      : `
-      <p>Du nutzt Datewell gerade allein. Zu zweit plant ihr abwechselnd, wischt beim Date-Match und überrascht euch.</p>
-      <div class="row gap wrap">
-        <button class="btn primary" type="button" data-go="einladen">${icon('heart')}Partner einladen</button>
-        <button class="btn" type="button" data-go="code">Ich habe einen Code</button>
-      </div>`}
-      ${sync.writeError ? `<p class="warn-text">${esc(sync.writeError)}</p>` : ''}
-      ${state === 'verbunden' ? '<button class="btn ghost danger" type="button" data-go="trennen">Verbindung trennen</button>' : ''}
-    </section>
-    <section class="panel form">
-      <div class="panel-head">${icon('user')}<h2>Dein Konto</h2></div>
-      <p>Angemeldet als <strong>${esc(auth.user?.email ?? '')}</strong></p>
-      <div class="row gap wrap">
-        <button class="btn" id="logout" type="button">Abmelden</button>
-        <button class="btn ghost" id="pw-reset" type="button">Passwort ändern</button>
-      </div>
-      <button class="btn ghost danger" id="delete-account" type="button">${icon('trash')}Konto löschen</button>
-      <small class="muted">Löscht dein Konto, deine geheimen Daten, Bewertungen und geteilten Ideen endgültig. Gemeinsame Dates bleiben für die andere Person erhalten.</small>`;
-  }
   // Eingebautes Konto vorhanden, aber Verbindung gerade weg: Status statt Technik-Felder zeigen
   if (SUPABASE.url && auth.cfg) {
     return `
@@ -985,7 +955,7 @@ function sharingHTML() {
     <div class="field"><label class="label" for="sb-key">Publishable / anon key</label><input class="input" id="sb-key" placeholder="eyJ… oder sb_publishable_…" value="${esc(cfg?.key ?? '')}" autocomplete="off"></div>
     <div class="field"><label class="label" for="sb-code">Einladungscode (nur wenn die andere Person schon verbunden ist)</label><input class="input" id="sb-code" placeholder="leer lassen beim ersten Einrichten" value="${esc(cfg?.code ?? '')}" autocomplete="off"></div>
     <button class="btn primary" id="sb-connect" type="button">${icon('users')}Verbinden</button>
-    <p class="muted small">Die Einrichtung steht Schritt für Schritt in der Anleitung im Projekt (README).</p>`;
+`;
 }
 
 function bindSharing() {
@@ -1053,37 +1023,6 @@ function bindSharing() {
     }
     saveConfig({ url, key, code: code || null, coupleId: null });
     await withBusy(e.currentTarget, () => startAccount({ url, key, code: code || null, coupleId: null }));
-  });
-}
-
-function googleSettingsHTML() {
-  if (store.inArtifact()) {
-    return '<p>In der Claude-Version könnt ihr Dates über „Zu Google Kalender“ oder die .ics-Datei eintragen. Termine auslesen geht in der Webseiten-Version.</p>';
-  }
-  const id = S().settings.googleClientId ?? '';
-  return `
-    <p>Dates landen direkt in deinem Google Kalender, und die App zeigt, wann ihr schon etwas vorhabt. Die andere Person sieht von deinen Terminen nur „belegt“, keine Titel.</p>
-    <div class="field">
-      <label class="label" for="g-client">OAuth-Client-ID</label>
-      <input class="input" id="g-client" data-set="googleClientId" placeholder="…apps.googleusercontent.com" value="${esc(id)}" autocomplete="off">
-      <small class="muted">Einmalig für euch beide. Wie du sie bekommst, steht in der Anleitung (README).</small>
-    </div>
-    ${id ? (gcal.isConnected()
-      ? `<div class="row gap wrap"><span class="tag ok">${icon('check')}Verbunden</span><button class="btn" id="g-sync" type="button">Termine laden</button><button class="btn ghost" id="g-off" type="button">Trennen</button></div>`
-      : `<button class="btn primary" id="g-connect" type="button">${icon('calendar')}Mit Google verbinden</button>`) : ''}
-    <p class="muted small">Ohne Einrichtung funktioniert immer: beim Date auf „Zu Google Kalender“ tippen.</p>`;
-}
-
-function bindGoogleSettings() {
-  $('#g-connect')?.addEventListener('click', (e) => withBusy(e.currentTarget, connectGcal));
-  $('#g-sync')?.addEventListener('click', (e) => withBusy(e.currentTarget, syncGcal));
-  $('#g-off')?.addEventListener('click', () => {
-    gcal.disconnect();
-    L().gcal = { events: [], fetchedAt: 0 };
-    store.saveLocal();
-    const role = myRole();
-    if (role) store.update((s) => (s.busy = s.busy.filter((b) => b.id !== role)));
-    render();
   });
 }
 
@@ -1378,7 +1317,7 @@ function renderPlaces(head) {
     ${head}
     <button type="button" class="ctx-strip" id="pl-loc" aria-expanded="${!!d.locOpen}">
       <span class="ctx-main">${icon('pin')}<span>${esc(center?.name ?? 'Standort wählen')} · ${km} km</span></span>
-      <span class="ctx-filter">${icon('sliders')}</span>
+      <span class="ctx-filter">${icon(d.locOpen ? 'chevup' : 'chevdown')}</span>
     </button>
     <section class="panel form" id="pl-loc-panel" ${d.locOpen ? '' : 'hidden'}>
       <div class="field"><span class="label">Standort</span>${locField('pl-city', center ? { name: center.name, sub: center.gps ? 'Aktueller Standort' : S().settings.geo?.sub ?? '' } : null)}</div>
@@ -1425,7 +1364,7 @@ function renderPlaces(head) {
 
     ${d.showMap && list.length && !d.filterOpen ? '<div class="plan-map pl-map" id="pl-mapbox"></div>' : ''}
     <section class="stack" id="results">
-      ${d.loading ? '<div class="loading"><span class="spinner"></span>Suche Orte …</div>'
+      ${d.loading ? skeletons(4, 'row')
         : d.error ? `<div class="empty"><p>${esc(d.error)}</p></div>`
           : !center ? '<div class="empty"><p>Wähle oben euren Standort, dann zeigt Datewell Orte in der Nähe.</p></div>'
             : d.results ? (list.length ? `<div class="idea-rows">${list.map(placeRow).join('')}</div>` : `<div class="empty"><p>${d.openNow ? 'Gerade hat nichts davon geöffnet.' : 'Nichts gefunden.'} Vergrößere den Umkreis oder ändere die Filter.</p></div>`)
@@ -1470,6 +1409,7 @@ function renderPlaces(head) {
   $('#pl-loc').addEventListener('click', () => {
     d.locOpen = !d.locOpen;
     $('#pl-loc-panel').hidden = !d.locOpen;
+    $('#pl-loc .ctx-filter').innerHTML = icon(d.locOpen ? 'chevup' : 'chevdown');
   });
   bindLocField('pl-city', (g) => {
     setHome(g);
@@ -1691,7 +1631,7 @@ function renderSearch(head) {
     ${center && !store.inArtifact() ? `
     <section class="stack">
       <h2 class="section-title">Dates in eurer Nähe</h2>
-      ${d.searchLoading && !d.search ? '<div class="loading"><span class="spinner"></span>Stelle Dates zusammen …</div>'
+      ${d.searchLoading && !d.search ? skeletons(3, 'row')
         : gens.length ? gens.map(feedCard).join('') : '<p class="muted">Im Umkreis nichts Passendes gefunden. Vergrößert den Umkreis unter „Für euch → Filter“.</p>'}
     </section>` : ''}
     ${evMatch.length ? `<section class="stack"><h2 class="section-title">Veranstaltungen</h2>${evMatch.map(feedCard).join('')}</section>` : ''}
@@ -1769,7 +1709,7 @@ RENDER.ort = (id) => {
     </header>
 
     <section class="panel rating-box">
-      ${g?.rating ? `<div class="g-rating"><strong>${String(g.rating).replace('.', ',')}</strong>${stars(g.rating)}<span class="muted small">${g.count} Google-Bewertungen${g.price ? ` · ${g.price}` : ''}</span></div>` : `<p class="muted small">${googleKey() ? 'Keine Google-Bewertung gefunden.' : 'Bewertungen und Fotos von Google siehst du direkt bei Google Maps.'}</p>`}
+      ${g?.rating ? `<div class="g-rating"><strong>${String(g.rating).replace('.', ',')}</strong>${stars(g.rating)}<span class="muted small">${g.count} Bewertungen${g.price ? ` · ${g.price}` : ''}</span><span class="g-attrib">Google Maps</span></div>` : `<p class="muted small">${googleKey() ? 'Keine Google-Bewertung gefunden.' : 'Bewertungen und Fotos von Google siehst du direkt bei Google Maps.'}</p>`}
       <a class="link" href="${esc(g?.mapsUri || mapLink(p))}" target="_blank" rel="noopener">Google-Bewertungen ansehen${icon('external')}</a>
     </section>
 
@@ -1897,7 +1837,7 @@ function renderCommunity(head) {
       ${myCommunityHTML()}
       <div class="cat-scroll">${moodChips('mood', d.mood)}</div>
       ${chips('csort', [['beste', 'Beste'], ['nah', 'In der Nähe'], ['neu', 'Neu']], d.sort, 'seg')}
-      ${d.cLoading ? '<div class="loading"><span class="spinner"></span>Lade Ideen …</div>'
+      ${d.cLoading ? skeletons(2, 'card')
         : d.cError ? `<div class="empty"><p>${esc(d.cError)}</p></div>`
           : list.length ? `<div class="places">${list.map(card).join('')}</div>`
             : '<div class="empty"><p>Noch keine geteilten Ideen. Teilt euer nächstes Date über „Mit der Community teilen“ – ihr seid die Ersten!</p></div>'}`}`;
@@ -2156,7 +2096,7 @@ RENDER.moderation = () => {
   }
   const label = (v) => REPORT_REASONS.find(([k]) => k === v)?.[1] ?? v ?? '–';
   root.innerHTML = `
-    ${topbar({ title: 'Moderation', sub: 'Gemeldete Inhalte und Einsprüche. Bitte zeitnah entscheiden (Ziel: innerhalb von 24 Stunden).', back: ['mehr', '', 'Einstellungen'] })}
+    ${topbar({ title: 'Moderation', sub: 'Gemeldete Inhalte und Einsprüche. Bitte zeitnah entscheiden (Ziel: innerhalb von 24 Stunden).', back: ['start', '', 'Start'] })}
     ${!community.api ? '<p class="muted">Nur mit Konto verfügbar.</p>'
       : m.loading ? '<div class="loading"><span class="spinner"></span>Lade Meldungen …</div>'
         : m.error ? `<p class="warn-text">${esc(m.error)}</p>`
@@ -2906,7 +2846,7 @@ async function loadEvents() {
   try {
     const from = isoDate(today());
     const to = isoDate(addDays(today(), 14));
-    const evs = await fetchEvents({ key: S().settings.ticketmasterKey, center, radiusKm: Math.max(feedFilter.radiusKm || 15, 10), from, to });
+    const evs = await fetchEvents({ center, radiusKm: Math.max(feedFilter.radiusKm || 15, 10), from, to });
     d.events = evs.map((ev) => ({ ...ideaFromEvent(ev), eventWhenText: eventWhen(ev) }));
     d.events.forEach((i) => tempIdeas.set(i.id, i));
   } catch (e) {
@@ -2936,7 +2876,7 @@ function renderForYou(head) {
   kickArea();
   if (!d.feed && !d.feedLoading) loadFeed();
   if (center && !d.gen && !d.genLoading && !store.inArtifact() && feedFilter.radiusKm !== 0) loadGenerated();
-  if (center && S().settings.ticketmasterKey && !d.events && !d.eventsLoading && !store.inArtifact()) loadEvents();
+  if (center && eventsAvailable() && !d.events && !d.eventsLoading && !store.inArtifact()) loadEvents();
   // Persönliche Empfehlungen erst, wenn ihr schon Dates bewertet habt
   const rated = S().dates.some((x) => Object.values(x.ratings ?? {}).some((v) => v > 0));
   const recos = rated ? recommend(S().dates.map(fullPlanOrMeta), 3) : [];
@@ -2989,7 +2929,7 @@ function renderForYou(head) {
     <section class="stack">
       ${secHead(`${whenLabel(feedDate(), f.daytime)}${isXmasSeason(feedDate()) ? ' · Adventszeit' : ''}`, heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
       ${heroes.length && myRole() ? `<button type="button" class="match-inline" id="start-match"${lockAttr()} data-pair-lock-text="Beim Date-Match wischt ihr beide und seht, worauf ihr gemeinsam Lust habt.">${icon('heart')}<span><strong>Date-Match</strong> · Gemeinsam wischen – findet heraus, worauf ihr beide Lust habt</span>${icon('right')}</button>` : ''}
-      ${allBusy && !heroes.length ? '<div class="loading"><span class="spinner"></span>Suche Dates für euch …</div>'
+      ${allBusy && !heroes.length ? `<div class="hero-row">${skeletons(2, 'hero')}</div>`
         : heroes.length ? `<div class="hero-row">${heroes.map(heroCard).join('')}</div>${genBusy ? '<p class="muted small"><span class="spinner tiny"></span> Stelle zusätzlich Dates aus euren Orten zusammen …</p>' : ''}`
           : '<p class="muted">Gerade passt nichts – lockert die Filter oben.</p>'}
       ${d.genError ? `<p class="muted small">Die Kartendaten sind gerade nicht erreichbar. <button type="button" class="linkish small" id="gen-retry">Nochmal versuchen</button></p>` : ''}
@@ -3864,7 +3804,7 @@ function bindOnboarding() {
     if (session.obForce) {
       session.obForce = null;
       toast('Gespeichert');
-      return go('mehr', null, { replace: true });
+      return go('mehr', session.obReturn ?? null, { replace: true });
     }
     if (s === 'done') return finish();
     setObStep(s);
@@ -3878,7 +3818,7 @@ function bindOnboarding() {
   $$('[data-ob-skip]', form).forEach((b) => b.addEventListener('click', next));
   $('[data-ob-cancel]', form)?.addEventListener('click', () => {
     session.obForce = null;
-    go('mehr', null, { replace: true });
+    go('mehr', session.obReturn ?? null, { replace: true });
   });
   $('[data-ob-back]', form)?.addEventListener('click', () => {
     if (SUBSTEP[step]) return goStep(SUBSTEP[step]);
@@ -4098,7 +4038,7 @@ RENDER.einladen = () => {
   const p = partnerName();
   if (partnerJoined()) return go('mehr', null, { replace: true });
   root.innerHTML = `
-    ${topbar({ title: inv ? `${esc(inv.partner_name || p || 'Dein Lieblingsmensch')} einladen` : 'Lieblingsmensch einladen', back: ['mehr', '', 'Einstellungen'] })}
+    ${topbar({ title: inv ? `${esc(inv.partner_name || p || 'Dein Lieblingsmensch')} einladen` : 'Lieblingsmensch einladen', back: ['mehr', 'du', 'Zurück'] })}
     <section class="panel form">
       <div class="field"><label class="label" for="iv-name">Wie heißt dein Lieblingsmensch?</label>
         <input class="input" id="iv-name" maxlength="30" value="${esc(inv?.partner_name ?? p)}" placeholder="z. B. Maxi" autocapitalize="words"></div>
@@ -4145,7 +4085,7 @@ RENDER.einladen = () => {
 
 RENDER.code = () => {
   root.innerHTML = `
-    ${topbar({ title: 'Ich habe einen Code', back: ['mehr', '', 'Einstellungen'] })}
+    ${topbar({ title: 'Ich habe einen Code', back: ['mehr', 'du', 'Zurück'] })}
     <form class="panel form" id="cd-form" novalidate>
       <div class="field"><label class="label" for="cd-code">Gib den Code ein, den du bekommen hast</label>
         <input class="input code-input" id="cd-code" value="DW-" autocapitalize="characters" spellcheck="false" maxlength="12"></div>
@@ -4186,7 +4126,7 @@ RENDER.trennen = () => {
   const p = partnerName() || 'deinem Partner';
   if (!partnerJoined()) return go('mehr', null, { replace: true });
   root.innerHTML = `
-    ${topbar({ title: 'Verbindung trennen', back: ['mehr', '', 'Einstellungen'] })}
+    ${topbar({ title: 'Verbindung trennen', back: ['mehr', 'du', 'Zurück'] })}
     <section class="panel form">
       <p>Wenn du die Verbindung mit ${esc(p)} trennst, könnt ihr nicht mehr gemeinsam planen. Das passiert mit euren Daten:</p>
       <ul class="trenn-list">
@@ -4509,10 +4449,9 @@ RENDER.start = () => {
     <section class="rhythm ${r.due ? 'due' : ''}">
       <div class="row between"><span class="kicker">${MONTHS[today().getMonth()]} · ${r.thisMonth}/${r.goal} Dates</span>${r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth >= r.goal ? '<span class="tag ok">Ziel erreicht</span>' : ''}</div>
       <span class="progress"><span style="width:${pct}%"></span></span>
-      ${pairLocked() ? `<p class="rhythm-msg">${r.due ? 'Zeit für ein Date!' : 'Plant euer nächstes Date.'}</p>
-      <div class="row gap rhythm-actions"><button type="button" class="btn primary sm" data-go-neu>${icon('sparkle')}Planen</button></div>` : `
+      ${pairLocked() ? `<p class="rhythm-msg">${r.due ? 'Zeit für ein Date!' : 'Plant euer nächstes Date.'}</p>` : `
       <p class="rhythm-msg">${turnMine ? (r.due ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `Als Nächstes planst du – überrasch ${esc(nameOf(partner))}!`) : `${esc(nameOf(np))} ist dran${r.due ? ' – lass dich überraschen.' : '.'}`}</p>
-      <div class="row gap rhythm-actions">${turnMine ? `<button type="button" class="btn primary sm" data-go-neu>${icon('sparkle')}Planen</button>` : ''}<button type="button" class="linkish small" id="swap-turn">${icon('repeat')}Tauschen</button></div>`}
+      <div class="row gap rhythm-actions"><button type="button" class="linkish small" id="swap-turn">${icon('repeat')}Tauschen</button></div>`}
     </section>` : ''}
 
     ${S().polls.some((x) => x.kind === 'swipe' && x.status === 'open') ? '' : `
@@ -6370,7 +6309,7 @@ RENDER.kosten = (param) => {
         <strong class="big-num">${euro(total)}</strong>
         <span class="muted small">für Dates ausgegeben</span>
       </div>
-      <div class="split-bars">
+      <div class="split-bars" ${pairLocked() ? 'hidden' : ''}>
         ${['a', 'b'].map((r) => `<div class="split-row"><span>${r === role ? 'Du' : esc(nameOf(r))}</span><span class="bar"><span style="width:${total ? Math.round((paid(r) / total) * 100) : 0}%"></span></span><strong>${euro(paid(r))}</strong></div>`).join('')}
       </div>
       ${secretMonth ? `<p class="muted small">${icon('lock')} Davon ${euro(secretMonth)} geheim – ${esc(nameOf(partner))} sieht diese Ausgaben nicht.</p>` : ''}
@@ -6476,7 +6415,7 @@ function photosSectionHTML(d) {
           <span class="photo-badge">${ph.public ? 'Öffentlich' : 'Nur ihr'}</span>
           ${ph.by === myRole() || !ph.by ? `<button class="photo-del" data-del-photo="${ph.id}" aria-label="Foto löschen">${icon('x')}</button>` : ''}
         </figure>`).join('')}</div>` : '<p class="muted small">Haltet den Moment fest – die Fotos landen auch in eurem Jahresrückblick.</p>'}
-      ${shareable ? chips('phvis', [['privat', 'Nur wir zwei', 'lock'], ['public', 'Öffentlich', 'users']], uploadVisibility, 'seg') : '<p class="muted small">Fotos bleiben auf diesem Gerät. Mit Supabase seht ihr sie beide.</p>'}
+      ${shareable ? chips('phvis', [['privat', 'Nur wir zwei', 'lock'], ['public', 'Öffentlich', 'users']], uploadVisibility, 'seg') : '<p class="muted small">Fotos bleiben auf diesem Gerät. Mit Konto seht ihr sie beide.</p>'}
       <label class="btn soft" for="ph-input">${icon('camera')}Fotos hinzufügen</label>
       <input type="file" id="ph-input" accept="image/*" multiple hidden>
       ${uploadVisibility === 'public' && shareable ? '<p class="muted small">Öffentliche Fotos können andere Paare in der Community sehen.</p>' : ''}
@@ -6899,262 +6838,349 @@ RENDER.eigen = (param) => {
 
 /* ================================================================ 7. Mehr / Einstellungen */
 
-RENDER.mehr = () => {
+/* --- Einstellungen: schlichte Liste, jede Zeile öffnet eine eigene Seite ------- */
+
+const SPECIAL_LABEL = (d) => (d.kind === 'geburtstag' ? `Geburtstag ${d.who ? nameOf(d.who) : d.name}` : d.kind === 'standesamt' ? 'Hochzeitstag (Standesamt)' : d.kind === 'hochzeit' ? 'Hochzeitstag' : d.kind === 'verlobung' ? 'Tag der Verlobung' : d.kind === 'hochzeit-geplant' ? 'Eure Hochzeit' : d.name || 'Besonderer Tag');
+const fmtDayShort = (iso) => (iso?.startsWith('0000') ? fmtDate(`2000${iso.slice(4)}`, { day: '2-digit', month: '2-digit' }) : fmtDate(iso, { day: '2-digit', month: '2-digit', year: 'numeric' }));
+
+function settingsSections() {
   const st = S().settings;
-  const sync = store.syncInfo();
   const role = myRole();
+  const p = partnerName();
+  const shared = store.syncInfo().backend === 'supabase';
+  const prefs = st.prefs?.[role] ?? {};
+  const days = (st.anniversary ? 1 : 0) + st.specialDays.length;
+  return [
+    ['du', 'users', partnerJoined() ? `Du & ${p || nameOf(other(role))}` : 'Du & dein Lieblingsmensch', partnerJoined() ? 'Namen, Verbindung' : coupleState() === 'offen' ? `${p || 'Einladung'} ist eingeladen` : 'Namen, Partner einladen'],
+    ['tage', 'heart', 'Besondere Tage', days ? `${days} eingetragen` : 'Jahrestag, Hochzeit, Geburtstage'],
+    ['vorlieben', 'sparkle', 'Vorlieben', prefs.moods?.length ? prefs.moods.map(moodLabel).join(', ') : 'Stimmungen, Ernährung, Budget, Zuhause'],
+    ['rhythmus', 'repeat', 'Date-Rhythmus', `${st.datesPerMonth} Dates pro Monat${st.fixed.length ? ` · ${st.fixed.length} feste Termine` : ''}`],
+    ['kalender', 'calendar', 'Kalender', feedToken() || gcal.isConnected() ? 'Verbunden' : 'Apple und Google verbinden'],
+    ['mitteilungen', 'bell', 'Mitteilungen', L().push?.on ? 'Aktiv' : 'Aus'],
+    ...(community.api ? [['community', 'users', 'Community', commPrefs().rulesAt ? `Als „${displayNameFor() ?? 'ohne Namen'}“` : 'Anzeigename, blockierte Personen']] : []),
+    ...(shared || auth.cfg ? [['konto', 'user', 'Konto', auth.user?.email ?? 'E-Mail, Passwort, Abmelden']] : [['konto', 'user', 'Gemeinsam nutzen', 'Konto verbinden']]),
+    ['daten', 'download', 'Daten & Rechtliches', 'Daten herunterladen, Impressum, Datenschutz, AGB'],
+  ];
+}
 
+RENDER.mehr = (section) => {
+  if (section && SETTINGS_PAGES[section]) return SETTINGS_PAGES[section]();
   root.innerHTML = `
-    ${topbar({ title: 'Einstellungen', sub: 'Einmal eintragen, die App erinnert euch.', back: ['start', '', 'Start'] })}
-
-    <section class="panel form">
-      <div class="panel-head">${icon('users')}<h2>Ihr zwei</h2></div>
-      <div class="row gap wrap">
-        ${(role === 'b' ? ['b', 'a'] : ['a', 'b']).map((r) => `<div class="field grow"><label class="label" for="s-name${r.toUpperCase()}">${!role ? (r === 'a' ? 'Person 1' : 'Person 2') : r === role ? 'Dein Name' : 'Name deines Schatzes'}</label><input class="input" id="s-name${r.toUpperCase()}" data-set="name${r.toUpperCase()}" value="${esc(r === 'a' ? st.nameA : st.nameB)}" placeholder="Name"></div>`).join('')}
-      </div>
-      ${store.syncInfo().backend === 'supabase' ? '' : `<div class="field">
-        <span class="label">Ich bin</span>
-        ${chips('me', [['a', esc(nameOf('a'))], ['b', esc(nameOf('b'))]], role ?? '', 'seg')}
-      </div>`}
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon(sync.mode === 'shared' ? 'users' : 'lock')}<h2>${store.syncInfo().backend === 'supabase' ? 'Partner' : 'Gemeinsam nutzen'}</h2></div>
-      ${sharingHTML()}
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon('pin')}<h2>Ort & Vorlieben</h2></div>
-      <div class="field">
-        <label class="label" for="s-city">Euer Zuhause (Ort oder Adresse)</label>
-        ${locField('s-city', st.geo ? { name: st.geo.name, sub: st.geo.sub ?? st.geo.country ?? '' } : st.city ? { name: st.city } : null)}
-        <small class="muted">Von hier aus sucht Datewell Orte und berechnet Wege. Unterwegs nutzt Datewell auf Wunsch den aktuellen Standort.</small>
-      </div>
-      <label class="switch"><input type="checkbox" id="s-vegan" data-set="vegan" ${st.vegan ? 'checked' : ''}><span><strong>Vegan bevorzugen</strong><br><small class="muted">Restaurant-Links suchen vegan, Rezepte tauschen Zutaten.</small></span></label>
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon('sparkle')}<h2>Vorlieben</h2></div>
-      <p class="muted small">${['a', 'b'].map((r) => { const p = st.prefs?.[r]; return `<strong>${esc(r === role ? 'Du' : nameOf(r))}:</strong> ${p?.moods?.length ? esc(p.moods.map(moodLabel).join(', ')) : 'noch nichts angegeben'}`; }).join('<br>')}</p>
-      <button class="btn soft" type="button" data-ob-open="vorlieben">${icon('sparkle')}Meine Vorlieben bearbeiten</button>
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon('repeat')}<h2>Date-Rhythmus</h2></div>
-      <div class="row between">
-        <span>Dates pro Monat</span>
-        <div class="stepper">
-          <button class="icon-btn" data-step="-1" type="button" aria-label="Weniger">−</button>
-          <output id="per-month">${st.datesPerMonth}</output>
-          <button class="icon-btn" data-step="1" type="button" aria-label="Mehr">+</button>
-        </div>
-      </div>
-      <div class="field">
-        <span class="label">Feste Termine</span>
-        <ul class="mini-list">
-          ${st.fixed.map((f) => `<li><span class="grow">${esc(f.title)}</span><span class="muted">${WD_SHORT[f.weekday]} · ${f.time}</span><button class="icon-btn small" data-del-fixed="${f.id}" aria-label="Entfernen">${icon('x')}</button></li>`).join('') || '<li class="muted">z. B. jeden Freitag Date-Night</li>'}
-        </ul>
-        <form id="add-fixed" class="stack-sm">
-          <input class="input" id="fx-title" name="title" placeholder="z. B. Date-Night" required>
-          <div class="row gap">
-            <select class="input" id="fx-day" name="weekday" aria-label="Wochentag">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<option value="${d}" ${d === 5 ? 'selected' : ''}>${WEEKDAYS[d]}</option>`).join('')}</select>
-            <input class="input" id="fx-time" type="time" name="time" value="19:00" aria-label="Uhrzeit">
-            <button class="btn square" aria-label="Festen Termin hinzufügen">${icon('plus')}</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon('star')}<h2>Besondere Tage</h2></div>
-      <button class="btn soft" type="button" data-ob-open="tage">${icon('heart')}Jahrestag, Hochzeit & Geburtstage bearbeiten</button>
-      <div class="field"><label class="label" for="s-anniv">Jahrestag</label><input class="input" type="date" id="s-anniv" data-set="anniversary" value="${esc(st.anniversary)}"></div>
-      <label class="switch"><input type="checkbox" id="s-val" data-set="valentine" ${st.valentine ? 'checked' : ''}><span><strong>An Valentinstag erinnern</strong></span></label>
-      <ul class="mini-list">
-        ${st.specialDays.map((d) => `<li><span class="grow">${esc(d.kind === 'geburtstag' ? `Geburtstag ${d.who ? nameOf(d.who) : d.name}` : d.kind === 'standesamt' ? 'Hochzeitstag (Standesamt)' : d.kind === 'hochzeit' ? 'Hochzeitstag' : d.kind === 'verlobung' ? 'Tag der Verlobung' : d.kind === 'hochzeit-geplant' ? 'Eure Hochzeit' : d.name)}</span><span class="muted">${fmtDate(d.date, { day: 'numeric', month: 'long' })}</span><button class="icon-btn small" data-del-special="${d.id}" aria-label="Entfernen">${icon('x')}</button></li>`).join('')}
-      </ul>
-      <form id="add-special" class="stack-sm">
-        <div class="row gap">
-          <select class="input" id="sp-kind" name="kind" aria-label="Art"><option value="geburtstag">Geburtstag</option><option value="sonstiges">Anderer Anlass</option></select>
-          <input class="input grow" id="sp-name" name="name" placeholder="Name oder Anlass" required>
-        </div>
-        <div class="row gap"><input class="input grow" id="sp-date" type="date" name="date" required aria-label="Datum"><button class="btn">Hinzufügen</button></div>
-      </form>
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon('calendar')}<h2>Google Kalender</h2></div>
-      ${googleSettingsHTML()}
-    </section>
-
-    <section class="panel form">
-      <div class="panel-head">${icon('bell')}<h2>Mitteilungen</h2></div>
-      <p>Erinnerungen am Vorabend und kurz vor dem Date, „Wie war’s?“ am Tag danach – und sofort, wenn ${esc(nameOf(other(myRole() ?? 'a')))} eine Überraschung plant, sich ein Date wünscht oder ihr ein Match habt. Überraschungen bleiben geheim.</p>
-      ${!auth.cfg ? '<p class="muted small">Mitteilungen gibt es, sobald ihr ein gemeinsames Konto nutzt.</p>'
-        : isIOS() && !isStandalone() ? `<p class="hint">${icon('share')} Auf dem iPhone funktionieren Mitteilungen nur, wenn Datewell auf dem Home-Bildschirm liegt: in Safari auf <strong>Teilen → „Zum Home-Bildschirm“</strong> tippen und Datewell von dort öffnen.</p>`
-          : L().push?.on && window.Notification?.permission === 'granted'
-            ? `<p class="small">${icon('check', 'inline')} Mitteilungen sind auf diesem Handy aktiv.</p><div class="row gap"><button class="btn sm" id="push-test">Test-Mitteilung</button><button class="btn ghost sm" id="push-off">Ausschalten</button></div>`
-            : `<button class="btn primary" id="push-on">${icon('bell')}Mitteilungen aktivieren</button>`}
-      ${auth.cfg && myRole() ? `
-      <details class="push-types"><summary>Welche Mitteilungen?</summary>
-        ${PUSH_KINDS.map(([k, l]) => `<label class="switch"><input type="checkbox" data-push-kind="${k}" ${(S().settings.pushOff?.[myRole()] ?? []).includes(k) ? '' : 'checked'}><span>${l}</span></label>`).join('')}
-        <small class="muted">Zwischen 21 und 8 Uhr kommen nur Erinnerungen an geplante Dates, alles andere am Morgen.</small>
-      </details>` : ''}
-    </section>
-    <section class="panel form">
-      <div class="panel-head">${icon('star')}<h2>Weitere Datenquellen</h2></div>
-      <p class="${serverStatus ? '' : 'muted '}small">${serverStatus ? `${icon('check', 'inline')} Datewell-Server ist eingerichtet: Orte kommen schnell über euren Supabase-Server${serverStatus.google ? ', Google-Bewertungen, Fotos und Öffnungszeiten ebenfalls – ein eigener Schlüssel unten ist nicht mehr nötig' : ''}.` : 'Tipp: Mit der Server-Funktion „places“ (Anleitung im README) laden Orte viel schneller und Google-Daten kommen sicher über euren Server.'}</p>
-      <p><strong>Veranstaltungen</strong> (Konzerte, Shows, Theater, Festivals): Mit einem kostenlosen Ticketmaster-Schlüssel zeigt Datewell Veranstaltungen in eurem Umkreis und macht daraus Date-Ideen.</p>
-      <div class="field"><label class="label" for="tm-key">Ticketmaster API Key</label><input class="input" id="tm-key" data-set="ticketmasterKey" value="${esc(S().settings.ticketmasterKey ?? '')}" placeholder="Consumer Key" autocomplete="off"><small class="muted">Kostenlos unter developer.ticketmaster.com → „Get your API Key“ (Anleitung im README).</small></div>
-      <p><strong>Google-Bewertungen & Fotos:</strong> Mit einem eigenen Google-Places-Schlüssel zeigt die App bei Orten die Google-Sterne und ein Foto. Ohne Schlüssel gibt es Bilder aus Wikimedia und einen Link zu den Google-Bewertungen.</p>
-      <div class="field"><label class="label" for="g-places">Places API Key</label><input class="input" id="g-places" data-set="googlePlacesKey" value="${esc(S().settings.googlePlacesKey ?? '')}" placeholder="AIza…" autocomplete="off"></div>
-    </section>
-
-    ${community.api ? `
-    <section class="panel form" id="community-settings">
-      <div class="panel-head">${icon('users')}<h2>Community</h2></div>
-      ${commPrefs().rulesAt ? `<p>Eure geteilten Dates erscheinen ${displayNameFor() ? `als <strong>„${esc(displayNameFor())}“</strong>` : '<strong>ohne Namen</strong>'}.</p>
-      ${chips('cm-mode', [['vorname', esc(firstName(myRole()) || 'Vorname')], ...(partnerJoined() ? [['paar', 'Paarname']] : []), ['fantasie', esc(commPrefs().alias || 'Fantasiename')]], commPrefs().mode ?? 'vorname', 'seg')}` : '<p class="muted small">Eigene Dates sind privat. Wenn ihr zum ersten Mal eines teilt, wählt ihr euren Anzeigenamen.</p>'}
-      ${pairName()?.name ? `<small class="muted">Paarname „${esc(pairName().name)}“: ${pairAgreed() ? 'beide haben zugestimmt' : pairName().consent?.[other(myRole())] === false ? `${esc(nameOf(other(myRole())))} möchte das nicht` : `wartet auf ${esc(nameOf(other(myRole())))}`}</small>
-      ${pairName().consent?.[myRole()] ? '<button class="linkish small" type="button" id="cm-revoke">Meine Zustimmung zum Paarnamen zurückziehen</button>' : ''}` : ''}
-      <div class="row between"><span>Blockierte Personen: <strong id="cm-blocked">…</strong></span><button class="btn sm ghost" type="button" id="cm-unblock" hidden>Alle wieder anzeigen</button></div>
-      <button class="btn soft" type="button" id="cm-mod" hidden>${icon('check')}Moderation öffnen</button>
-    </section>` : ''}
-
-    <section class="panel form">
-      <div class="panel-head">${icon('download')}<h2>Daten & Rechtliches</h2></div>
-      <button class="btn" id="export-me" type="button">${icon('download')}Meine Daten herunterladen</button>
-      <small class="muted">Alle Daten, die Datewell zu dir speichert, als Datei – inklusive deiner geheimen Planungen.</small>
-      ${legalLinks()}
-      <div class="row gap wrap">
-        <button class="btn" id="export" type="button">${icon('download')}Backup speichern</button>
-        <label class="btn" for="import">${icon('repeat')}Backup laden</label>
-        <input type="file" id="import" accept="application/json,.json" hidden>
-        <button class="btn ghost danger" id="reset" type="button">${icon('trash')}${store.syncInfo().mode === 'shared' ? 'Alle gemeinsamen Daten löschen' : 'Alles löschen'}</button>
-      </div>
-    </section>`;
-
-  bindChips(root, 'me', (v) => {
-    store.claimRole(v);
-    toast(`Du bist ${nameOf(v)}`);
-    render();
-  });
-  $('#push-on')?.addEventListener('click', async (e) => {
-    await withBusy(e.currentTarget, async () => {
-      try {
-        await enablePush();
-        toast('Mitteilungen sind aktiv');
-        callNotify(auth.cfg, { action: 'test' }).catch(() => {});
-      } catch (err) {
-        toast(err.message);
-      }
-    });
-    render();
-  });
-  $('#push-off')?.addEventListener('click', async (e) => {
-    await withBusy(e.currentTarget, disablePush);
-    toast('Mitteilungen ausgeschaltet');
-    render();
-  });
-  on('[data-push-kind]', 'change', (_, el) => {
-    const r = myRole();
-    store.update((st) => {
-      const off = new Set(st.settings.pushOff?.[r] ?? []);
-      if (el.checked) off.delete(el.dataset.pushKind);
-      else off.add(el.dataset.pushKind);
-      st.settings.pushOff = { ...(st.settings.pushOff ?? {}), [r]: [...off] };
-    });
-  });
-  $('#push-test')?.addEventListener('click', async (e) => {
-    await withBusy(e.currentTarget, async () => {
-      try {
-        const r = await callNotify(auth.cfg, { action: 'test' });
-        toast(r.devices ? 'Test-Mitteilung verschickt' : 'Kein Handy angemeldet – bitte neu aktivieren');
-      } catch (err) {
-        toast(err.message);
-      }
-    });
-  });
-  on('[data-set]', 'change', (_, el) => {
-    const k = el.dataset.set;
-    store.update((s) => (s.settings[k] = el.type === 'checkbox' ? el.checked : el.value.trim()));
-    toast('Gespeichert');
-    if (k === 'nameA' || k === 'nameB' || k === 'googleClientId') render();
-  });
-  const checkCity = async () => {
-    const name = $('#s-city').value.trim();
-    const info = $('#city-info');
-    if (!name) {
-      store.update((s) => Object.assign(s.settings, { city: '', geo: null }));
-      info.textContent = '';
-      return;
-    }
-    info.textContent = 'Suche …';
-    const geo = await ensureGeo(name);
-    info.textContent = geo ? `${geo.name}, ${geo.country} · Wetter automatisch` : 'Gespeichert. Das Wetter wählt ihr bei der Suche selbst.';
-  };
-  bindLocField('s-city', (g) => {
-    setHome(g);
-    toast(`Zuhause: ${g.name}`);
-  });
-  on('[data-step]', 'click', (_, el) => {
-    store.update((s) => (s.settings.datesPerMonth = Math.min(12, Math.max(1, s.settings.datesPerMonth + Number(el.dataset.step)))));
-    $('#per-month').textContent = S().settings.datesPerMonth;
-  });
-  $('#add-special').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    store.update((s) => s.settings.specialDays.push({ id: uid(), name: String(fd.get('name')).trim(), date: fd.get('date'), kind: fd.get('kind') }));
-    render();
-  });
-  on('[data-del-special]', 'click', (_, el) => {
-    store.update((s) => (s.settings.specialDays = s.settings.specialDays.filter((d) => d.id !== el.dataset.delSpecial)));
-    render();
-  });
-  $('#add-fixed').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    store.update((s) => s.settings.fixed.push({ id: uid(), title: String(fd.get('title')).trim(), weekday: Number(fd.get('weekday')), time: fd.get('time') }));
-    render();
-  });
-  on('[data-del-fixed]', 'click', (_, el) => {
-    store.update((s) => (s.settings.fixed = s.settings.fixed.filter((f) => f.id !== el.dataset.delFixed)));
-    render();
-  });
+    ${topbar({ title: 'Einstellungen', back: ['start', '', 'Start'] })}
+    <nav class="settings-list">
+      ${settingsSections().map(([k, ic, t, sub]) => `
+        <button type="button" class="settings-row" data-section="${k}">
+          <span class="settings-ico">${icon(ic)}</span>
+          <span class="grow"><strong>${esc(t)}</strong><small>${esc(sub)}</small></span>
+          ${icon('right', 'chev')}
+        </button>`).join('')}
+    </nav>
+    <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i></p>`;
   bindBack();
-  on('[data-ob-open]', 'click', (_, el) => {
-    session.obForce = el.dataset.obOpen;
-    go('start');
-  });
-  on('[data-go]', 'click', (_, el) => go(el.dataset.go));
-  bindSharing();
-  bindGoogleSettings();
-  $('#import').addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      if (!data.settings || !Array.isArray(data.dates)) throw new Error();
-      store.update((st) => {
-        st.settings = { ...st.settings, ...data.settings, members: st.settings.members };
-        for (const c of store.COLLECTIONS) if (Array.isArray(data[c])) {
-          const have = new Set(st[c].map((x) => x.id));
-          st[c] = [...st[c], ...data[c].filter((x) => x?.id && !have.has(x.id))];
+  on('[data-section]', 'click', (_, el) => go('mehr', el.dataset.section));
+};
+
+const settingsBar = (title) => topbar({ title, back: ['mehr', '', 'Einstellungen'] });
+const saved = () => toast('Gespeichert');
+
+const SETTINGS_PAGES = {
+  /* Du & Partner: Namen, einladen, Verbindung */
+  du() {
+    const st = S().settings;
+    const role = myRole();
+    const shared = store.syncInfo().backend === 'supabase';
+    root.innerHTML = `
+      ${settingsBar(partnerJoined() ? `Du & ${partnerName() || nameOf(other(role))}` : 'Du & dein Lieblingsmensch')}
+      <section class="panel form">
+        ${(role === 'b' ? ['b', 'a'] : ['a', 'b']).map((r) => `<div class="field"><label class="label" for="s-name${r.toUpperCase()}">${!role ? (r === 'a' ? 'Erste Person' : 'Zweite Person') : r === role ? 'Dein Name' : 'Name deines Lieblingsmenschen'}</label><input class="input" id="s-name${r.toUpperCase()}" data-set="name${r.toUpperCase()}" value="${esc(r === 'a' ? st.nameA : st.nameB)}" placeholder="Vorname" autocapitalize="words"></div>`).join('')}
+        ${shared ? '' : `<div class="field"><span class="label">Ich bin</span>${chips('me', [['a', esc(nameOf('a'))], ['b', esc(nameOf('b'))]], role ?? '', 'seg')}</div>`}
+      </section>
+      ${shared && auth.user ? `<section class="panel form"><div class="panel-head">${icon('rings')}<h2>Verbindung</h2></div>${partnerHTML()}</section>` : ''}`;
+    bindBack();
+    bindSettingsInputs();
+    bindChips(root, 'me', (v) => {
+      store.claimRole(v);
+      toast(`Du bist ${nameOf(v)}`);
+      render();
+    });
+    on('[data-go]', 'click', (_, el) => go(el.dataset.go));
+    $('#pt-share')?.addEventListener('click', () => shareInvite(partnerState.invite));
+    $('#pt-copy')?.addEventListener('click', () => copyCode(partnerState.invite.code));
+  },
+
+  /* Besondere Tage: Liste + „Tag hinzufügen“ als Blatt */
+  tage() {
+    const st = S().settings;
+    const rel = relationOf(st);
+    const rows = [
+      ...(st.anniversary ? [{ id: '__anniv', label: 'Jahrestag', date: st.anniversary }] : []),
+      ...st.specialDays.filter((d) => d.date).map((d) => ({ id: d.id, label: SPECIAL_LABEL(d), date: d.date })),
+    ].sort((a, b) => a.date.slice(5).localeCompare(b.date.slice(5)));
+    root.innerHTML = `
+      ${settingsBar('Besondere Tage')}
+      <section class="panel form">
+        <div class="row between"><span>Ihr seid</span><strong>${esc(REL_OPTS.find(([v]) => v === rel)?.[1] ?? 'Zusammen')}</strong></div>
+        ${rows.length ? `<ul class="day-list">${rows.map((r) => `<li><span class="grow">${esc(r.label)}</span><span class="muted">${esc(fmtDayShort(r.date))}</span><button type="button" class="icon-btn small" data-del-day="${r.id}" aria-label="${esc(r.label)} entfernen">${icon('x')}</button></li>`).join('')}</ul>` : '<p class="muted">Noch keine Tage eingetragen.</p>'}
+        <button type="button" class="btn primary" id="day-add">${icon('plus')}Tag hinzufügen</button>
+        <button type="button" class="linkish small" data-ob-open="tage">Beziehungsstatus und Jahrestag ändern</button>
+        <label class="switch"><input type="checkbox" data-set="valentine" ${st.valentine ? 'checked' : ''}><span><strong>An den Valentinstag erinnern</strong></span></label>
+      </section>`;
+    bindBack();
+    bindSettingsInputs();
+    bindObOpen('tage');
+    on('[data-del-day]', 'click', (_, el) => {
+      const id = el.dataset.delDay;
+      store.update((s) => {
+        if (id === '__anniv') s.settings.anniversary = '';
+        else s.settings.specialDays = s.settings.specialDays.filter((d) => d.id !== id);
+      });
+      render();
+    });
+    $('#day-add').addEventListener('click', () => openSheet('Tag hinzufügen', `
+      <form class="form" id="day-form" novalidate>
+        <div class="field"><span class="label">Was ist es?</span>${chips('day-kind', [['geburtstag', 'Geburtstag'], ['jahrestag', 'Jahrestag'], ['hochzeit', 'Hochzeitstag'], ['sonstiges', 'Anderes']], 'geburtstag')}</div>
+        <div class="field" id="day-who-f"><span class="label">Wessen Geburtstag?</span>${chips('day-who', [[myRole() ?? 'a', 'Meiner'], ...(myRole() && partnerJoined() ? [[other(myRole()), esc(partnerName() || 'Partner')]] : []), ['x', 'Jemand anderes']], myRole() ?? 'a')}</div>
+        <div class="field" id="day-name-f" hidden><label class="label" for="day-name">Name oder Anlass</label><input class="input" id="day-name" maxlength="40" placeholder="z. B. Mama oder Erster Kuss"></div>
+        <div class="field"><label class="label" for="day-date">Datum</label><input class="input" type="date" id="day-date" max="2100-12-31"></div>
+        <button class="btn primary big" type="submit">Speichern</button>
+      </form>`, (sh) => {
+      const f = sh.querySelector('#day-form');
+      let kind = 'geburtstag';
+      let who = myRole() ?? 'a';
+      const sync = () => {
+        sh.querySelector('#day-who-f').hidden = kind !== 'geburtstag';
+        sh.querySelector('#day-name-f').hidden = !(kind === 'sonstiges' || (kind === 'geburtstag' && who === 'x'));
+      };
+      bindChips(f, 'day-kind', (v) => { kind = v; sync(); });
+      bindChips(f, 'day-who', (v) => { who = v; sync(); });
+      enhanceDateInputs(sh);
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = sh.querySelector('#day-date').value;
+        const name = sh.querySelector('#day-name').value.trim();
+        if (!date) return toast('Bitte ein Datum wählen');
+        if (!sh.querySelector('#day-name-f').hidden && !name) return toast('Wie heißt der Anlass?');
+        store.update((s) => {
+          if (kind === 'jahrestag') s.settings.anniversary = date;
+          else if (kind === 'hochzeit') s.settings.specialDays = [...s.settings.specialDays.filter((d) => d.kind !== 'hochzeit'), { id: 'sp-hochzeit', kind: 'hochzeit', who: null, name: '', date }];
+          else if (kind === 'geburtstag' && who !== 'x') s.settings.specialDays = [...s.settings.specialDays.filter((d) => !(d.kind === 'geburtstag' && d.who === who)), { id: `sp-geburtstag-${who}`, kind: 'geburtstag', who, name: '', date }];
+          else s.settings.specialDays.push({ id: uid(), kind: kind === 'geburtstag' ? 'geburtstag' : 'sonstiges', who: null, name, date });
+        });
+        closeSheet();
+        saved();
+        render();
+      });
+    }));
+  },
+
+  /* Vorlieben: Stimmungen, Ernährung, Budget, Zuhause */
+  vorlieben() {
+    const st = S().settings;
+    const role = myRole();
+    const p = st.prefs?.[role] ?? {};
+    root.innerHTML = `
+      ${settingsBar('Vorlieben')}
+      <section class="panel form" id="pref-form">
+        <div class="field"><span class="label">Worauf hast du am meisten Lust? <small class="muted">(bis zu 4)</small></span>
+          <div class="chips" id="pf-moods">${MOODS.map(([v, l]) => `<button type="button" class="chip" data-m="${v}" aria-pressed="${(p.moods ?? []).includes(v)}">${l}</button>`).join('')}</div></div>
+        <div class="field"><span class="label">Lieber drinnen oder draußen?</span>${chips('pf-place', [['drinnen', 'Drinnen', 'home'], ['draußen', 'Draußen', 'sun'], ['egal', 'Beides']], p.place ?? 'egal', 'seg')}</div>
+        <div class="field"><span class="label">Wie isst du?</span>${chips('pf-diet', PREF_DIET, p.diet ?? (st.vegan ? 'vegan' : 'alles'), 'seg')}<small class="muted">Bei „Vegan“ suchen Restaurant-Links vegan, und Rezepte tauschen Zutaten.</small></div>
+        <div class="field">
+          <div class="label-row"><span class="label">Typisches Budget für ein Date (zu zweit)</span><output id="pf-budget-out" class="budget-out">${budgetLabel(p.budget ?? 50)}</output></div>
+          <input type="range" id="pf-budget" min="0" max="200" step="10" value="${p.budget ?? 50}" aria-label="Budget in Euro">
+          <div class="scale"><span>0 €</span><span>50</span><span>100</span><span>150</span><span>200 €+</span></div>
+        </div>
+      </section>
+      <section class="panel form">
+        <div class="field"><label class="label" for="s-city">Euer Zuhause</label>
+          ${locField('s-city', st.geo ? { name: st.geo.name, sub: st.geo.sub ?? st.geo.country ?? '' } : st.city ? { name: st.city } : null)}
+          <small class="muted">Von hier aus sucht Datewell Orte und berechnet Wege.</small></div>
+      </section>`;
+    bindBack();
+    const cur = () => ({ moods: [], place: 'egal', diet: 'alles', budget: 50, ...(S().settings.prefs?.[role] ?? {}) });
+    const savePref = (patch) => {
+      store.update((s) => {
+        s.settings.prefs = { ...(s.settings.prefs ?? {}), [role]: { ...cur(), ...patch } };
+        s.settings.vegan = Object.values(s.settings.prefs).some((x) => x?.diet === 'vegan');
+      });
+    };
+    $('#pf-moods').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-m]');
+      if (!b) return;
+      const moods = new Set(cur().moods);
+      const v = b.dataset.m;
+      if (moods.has(v)) moods.delete(v);
+      else if (moods.size < 4) moods.add(v);
+      else return toast('Du kannst bis zu 4 auswählen');
+      b.setAttribute('aria-pressed', String(moods.has(v)));
+      savePref({ moods: [...moods] });
+    });
+    bindChips(root, 'pf-place', (v) => savePref({ place: v }));
+    bindChips(root, 'pf-diet', (v) => savePref({ diet: v }));
+    $('#pf-budget').addEventListener('input', (e) => ($('#pf-budget-out').textContent = budgetLabel(Number(e.target.value))));
+    $('#pf-budget').addEventListener('change', (e) => {
+      savePref({ budget: Number(e.target.value) });
+      L().lastSearch.budget = Number(e.target.value);
+      store.saveLocal();
+    });
+    bindLocField('s-city', (g) => {
+      setHome(g);
+      toast(`Zuhause: ${g.name}`);
+    });
+  },
+
+  /* Date-Rhythmus: Dates pro Monat, feste Termine */
+  rhythmus() {
+    const st = S().settings;
+    root.innerHTML = `
+      ${settingsBar('Date-Rhythmus')}
+      <section class="panel form">
+        <div class="row between">
+          <span>Dates pro Monat</span>
+          <div class="stepper">
+            <button class="icon-btn" data-stepper="-1" type="button" aria-label="Weniger">−</button>
+            <output id="per-month">${st.datesPerMonth}</output>
+            <button class="icon-btn" data-stepper="1" type="button" aria-label="Mehr">+</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel form">
+        <div class="panel-head">${icon('calendar')}<h2>Feste Termine</h2></div>
+        ${st.fixed.length ? `<ul class="day-list">${st.fixed.map((f) => `<li><span class="grow">${esc(f.title)}</span><span class="muted">${WD_SHORT[f.weekday]} · ${f.time}</span><button class="icon-btn small" data-del-fixed="${f.id}" aria-label="Entfernen">${icon('x')}</button></li>`).join('')}</ul>` : '<p class="muted">z. B. jeden Freitag Date-Night</p>'}
+        <button type="button" class="btn" id="fx-add">${icon('plus')}Fester Termin</button>
+      </section>`;
+    bindBack();
+    on('[data-stepper]', 'click', (_, el) => {
+      store.update((s) => (s.settings.datesPerMonth = Math.min(12, Math.max(1, s.settings.datesPerMonth + Number(el.dataset.stepper)))));
+      $('#per-month').textContent = S().settings.datesPerMonth;
+    });
+    on('[data-del-fixed]', 'click', (_, el) => {
+      store.update((s) => (s.settings.fixed = s.settings.fixed.filter((f) => f.id !== el.dataset.delFixed)));
+      render();
+    });
+    $('#fx-add').addEventListener('click', () => openSheet('Fester Termin', `
+      <form class="form" id="fx-form" novalidate>
+        <div class="field"><label class="label" for="fx-title">Was?</label><input class="input" id="fx-title" maxlength="40" placeholder="z. B. Date-Night"></div>
+        <div class="row gap">
+          <div class="field grow"><label class="label" for="fx-day">Wochentag</label><select class="input" id="fx-day">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<option value="${d}" ${d === 5 ? 'selected' : ''}>${WEEKDAYS[d]}</option>`).join('')}</select></div>
+          <div class="field"><label class="label" for="fx-time">Uhrzeit</label><input class="input" id="fx-time" type="time" value="19:00"></div>
+        </div>
+        <button class="btn primary big" type="submit">Speichern</button>
+      </form>`, (sh) => {
+      sh.querySelector('#fx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = sh.querySelector('#fx-title').value.trim();
+        if (!title) return toast('Was ist es für ein Termin?');
+        store.update((s) => s.settings.fixed.push({ id: uid(), title, weekday: Number(sh.querySelector('#fx-day').value), time: sh.querySelector('#fx-time').value }));
+        closeSheet();
+        render();
+      });
+    }));
+  },
+
+  /* Kalender: ein Knopf, keine Eingabefelder */
+  kalender() {
+    const parts = [feedToken() ? 'Abo (Apple/Google)' : '', gcal.isConnected() ? 'Google Kalender' : ''].filter(Boolean);
+    root.innerHTML = `
+      ${settingsBar('Kalender')}
+      <section class="panel form">
+        <p>Eure Dates automatisch im Kalender – auf dem iPhone, Mac oder bei Google.</p>
+        ${parts.length ? `<p>${icon('check', 'inline')} Verbunden: ${esc(parts.join(' · '))}</p>` : ''}
+        <button type="button" class="btn primary big" id="cal-open">${icon('calendar')}${parts.length ? 'Verbindung ansehen' : 'Kalender verbinden'}</button>
+        ${gcal.isConnected() ? '<button type="button" class="btn ghost" id="g-off">Google Kalender trennen</button>' : ''}
+      </section>`;
+    bindBack();
+    $('#cal-open').addEventListener('click', openCalendarSheet);
+    $('#g-off')?.addEventListener('click', () => {
+      gcal.disconnect();
+      L().gcal = { events: [], fetchedAt: 0 };
+      store.saveLocal();
+      const role = myRole();
+      if (role) store.update((s) => (s.busy = s.busy.filter((b) => b.id !== role)));
+      render();
+    });
+  },
+
+  /* Mitteilungen */
+  mitteilungen() {
+    const role = myRole();
+    const joined = partnerJoined();
+    const p = partnerName() || nameOf(other(role ?? 'a'));
+    const on_ = L().push?.on && window.Notification?.permission === 'granted';
+    root.innerHTML = `
+      ${settingsBar('Mitteilungen')}
+      <section class="panel form">
+        <p>${joined
+          ? `Erinnerungen am Vorabend und kurz vor dem Date, „Wie war’s?“ am Tag danach – und sofort, wenn ${esc(p)} eine Überraschung plant, sich ein Date wünscht oder ihr ein Match habt. Überraschungen bleiben geheim.`
+          : 'Erinnerungen am Vorabend und kurz vor deinen Dates, „Wie war’s?“ am Tag danach und ein Hinweis, wenn es mal wieder Zeit für ein Date ist.'}</p>
+        ${!auth.cfg ? '<p class="muted small">Mitteilungen gibt es, sobald du ein Konto nutzt.</p>'
+          : isIOS() && !isStandalone() ? `<p class="hint">${icon('share')} Auf dem iPhone funktionieren Mitteilungen nur, wenn Datewell auf dem Home-Bildschirm liegt: in Safari auf <strong>Teilen → „Zum Home-Bildschirm“</strong> tippen und Datewell von dort öffnen.</p>`
+            : on_
+              ? `<p class="small">${icon('check', 'inline')} Mitteilungen sind auf diesem Handy aktiv.</p><div class="row gap"><button class="btn sm" id="push-test">Test-Mitteilung</button><button class="btn ghost sm" id="push-off">Ausschalten</button></div>`
+              : `<button class="btn primary" id="push-on">${icon('bell')}Mitteilungen aktivieren</button>`}
+      </section>
+      ${auth.cfg && role ? `
+      <section class="panel form">
+        <div class="panel-head">${icon('sliders')}<h2>Welche Mitteilungen?</h2></div>
+        ${PUSH_KINDS.filter(([k]) => joined || !['wishes', 'match'].includes(k)).map(([k, l]) => `<label class="switch"><input type="checkbox" data-push-kind="${k}" ${(S().settings.pushOff?.[role] ?? []).includes(k) ? '' : 'checked'}><span>${l}</span></label>`).join('')}
+        <small class="muted">Zwischen 21 und 8 Uhr kommen nur Erinnerungen an geplante Dates, alles andere am Morgen.</small>
+      </section>` : ''}`;
+    bindBack();
+    $('#push-on')?.addEventListener('click', async (e) => {
+      await withBusy(e.currentTarget, async () => {
+        try {
+          await enablePush();
+          toast('Mitteilungen sind aktiv');
+          callNotify(auth.cfg, { action: 'test' }).catch(() => {});
+        } catch (err) {
+          toast(err.message);
         }
       });
-      toast('Backup geladen');
       render();
-    } catch {
-      toast('Diese Datei ist kein Datewell-Backup');
-    }
-  });
-  $('#export-me')?.addEventListener('click', exportMyData);
-  if ($('#community-settings')) {
+    });
+    $('#push-off')?.addEventListener('click', async (e) => {
+      await withBusy(e.currentTarget, disablePush);
+      toast('Mitteilungen ausgeschaltet');
+      render();
+    });
+    $('#push-test')?.addEventListener('click', async (e) => {
+      await withBusy(e.currentTarget, async () => {
+        try {
+          const r = await callNotify(auth.cfg, { action: 'test' });
+          toast(r.devices ? 'Test-Mitteilung verschickt' : 'Kein Handy angemeldet – bitte neu aktivieren');
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+    });
+    on('[data-push-kind]', 'change', (_, el) => {
+      store.update((st) => {
+        const off = new Set(st.settings.pushOff?.[role] ?? []);
+        if (el.checked) off.delete(el.dataset.pushKind);
+        else off.add(el.dataset.pushKind);
+        st.settings.pushOff = { ...(st.settings.pushOff ?? {}), [role]: [...off] };
+      });
+      saved();
+    });
+  },
+
+  /* Community: Anzeigename, blockierte Personen */
+  community() {
+    if (!community.api) return go('mehr', null, { replace: true });
+    root.innerHTML = `
+      ${settingsBar('Community')}
+      <section class="panel form" id="community-settings">
+        ${commPrefs().rulesAt ? `<p>Eure geteilten Dates erscheinen ${displayNameFor() ? `als <strong>„${esc(displayNameFor())}“</strong>` : '<strong>ohne Namen</strong>'}.</p>
+        ${chips('cm-mode', [['vorname', esc(firstName(myRole()) || 'Vorname')], ...(partnerJoined() ? [['paar', 'Paarname']] : []), ['fantasie', esc(commPrefs().alias || 'Fantasiename')]], commPrefs().mode ?? 'vorname', 'seg')}` : '<p class="muted">Eigene Dates sind privat. Wenn ihr zum ersten Mal eines teilt, wählt ihr euren Anzeigenamen.</p>'}
+        ${pairName()?.name ? `<small class="muted">Paarname „${esc(pairName().name)}“: ${pairAgreed() ? 'beide haben zugestimmt' : pairName().consent?.[other(myRole())] === false ? `${esc(nameOf(other(myRole())))} möchte das nicht` : `wartet auf ${esc(nameOf(other(myRole())))}`}</small>
+        ${pairName().consent?.[myRole()] ? '<button class="linkish small" type="button" id="cm-revoke">Meine Zustimmung zum Paarnamen zurückziehen</button>' : ''}` : ''}
+      </section>
+      <section class="panel form">
+        <div class="row between"><span>Ausgeblendete Personen: <strong id="cm-blocked">…</strong></span><button class="btn sm ghost" type="button" id="cm-unblock" hidden>Alle wieder anzeigen</button></div>
+      </section>`;
+    bindBack();
     bindChips(root, 'cm-mode', (v) => {
-      if ((v === 'paar' && !pairName()?.name) || (v === 'fantasie' && !commPrefs().alias)) {
-        toast('Den Namen wählst du beim nächsten Teilen');
-        return;
-      }
+      if ((v === 'paar' && !pairName()?.name) || (v === 'fantasie' && !commPrefs().alias)) return toast('Den Namen wählst du beim nächsten Teilen');
       store.update((st) => {
         st.settings.community[myRole()] = { ...st.settings.community[myRole()], mode: v };
         if (v === 'paar') st.settings.communityPair.consent = { ...st.settings.communityPair.consent, [myRole()]: true };
@@ -7177,24 +7203,92 @@ RENDER.mehr = () => {
     $('#cm-unblock').addEventListener('click', async (e) => {
       await withBusy(e.currentTarget, () => community.api.unblockAll());
       discover.community = null;
-      toast('Alle Blockierungen aufgehoben');
+      toast('Alle wieder sichtbar');
       render();
     });
-    community.api.isModerator().then((yes) => $('#cm-mod') && ($('#cm-mod').hidden = !yes));
-    $('#cm-mod').addEventListener('click', () => go('moderation'));
-  }
-  bindLegalLinks();
-  $('#export').addEventListener('click', () => {
-    const { secrets, ...shared } = S();
-    saveFile(`datewell-backup-${isoDate(today())}.json`, JSON.stringify(shared, null, 2), 'application/json');
-  });
-  armed($('#reset'), () => {
-    store.reset();
-    toast('Alles gelöscht');
-    render(true);
-  }, store.syncInfo().mode === 'shared' ? 'Nochmal tippen: alles für euch beide löschen' : 'Nochmal tippen: wirklich alles löschen');
-  root.insertAdjacentHTML('beforeend', '<p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i></p>');
+  },
+
+  /* Konto: E-Mail, Passwort, Abmelden, Konto löschen */
+  konto() {
+    const sync = store.syncInfo();
+    root.innerHTML = `
+      ${settingsBar(sync.backend === 'supabase' || auth.cfg ? 'Konto' : 'Gemeinsam nutzen')}
+      <section class="panel form">
+        ${sync.backend === 'supabase' && auth.user ? `
+        <div class="row between"><span class="muted">E-Mail</span><strong>${esc(auth.user.email ?? '')}</strong></div>
+        <button class="btn" id="pw-reset" type="button">Passwort ändern</button>
+        <button class="btn" id="logout" type="button">Abmelden</button>
+      </section>
+      <section class="panel form">
+        <button class="btn ghost danger" id="delete-account" type="button">${icon('trash')}Konto löschen</button>
+        <small class="muted">${partnerJoined() ? 'Trennt zuerst die Verbindung und löscht dann dein Konto und alle deine Daten endgültig. ' : 'Löscht dein Konto und alle deine Daten endgültig. '}Das lässt sich nicht rückgängig machen.</small>` : sharingHTML()}
+      </section>`;
+    bindBack();
+    bindSharing();
+  },
+
+  /* Daten & Rechtliches */
+  daten() {
+    const local = store.syncInfo().mode !== 'shared';
+    root.innerHTML = `
+      ${settingsBar('Daten & Rechtliches')}
+      <section class="panel form">
+        <button class="btn" id="export-me" type="button">${icon('download')}Meine Daten herunterladen</button>
+        <small class="muted">Alle Daten, die Datewell zu dir speichert, als Datei – auch deine geheimen Planungen.</small>
+      </section>
+      <section class="panel form">${legalLinks()}</section>
+      ${local ? `<section class="panel form"><button class="btn ghost danger" id="reset" type="button">${icon('trash')}Alles auf diesem Gerät löschen</button></section>` : ''}`;
+    bindBack();
+    bindLegalLinks();
+    $('#export-me').addEventListener('click', exportMyData);
+    const r = $('#reset');
+    if (r) armed(r, () => {
+      store.reset();
+      toast('Alles gelöscht');
+      render(true);
+    }, 'Nochmal tippen: wirklich alles löschen');
+  },
 };
+
+/** Namen und Schalter speichern sofort. */
+function bindSettingsInputs() {
+  on('[data-set]', 'change', (_, el) => {
+    const k = el.dataset.set;
+    store.update((s) => (s.settings[k] = el.type === 'checkbox' ? el.checked : el.value.trim()));
+    saved();
+  });
+}
+function bindObOpen(back) {
+  on('[data-ob-open]', 'click', (_, el) => {
+    session.obForce = el.dataset.obOpen;
+    session.obReturn = back;
+    go('start');
+  });
+}
+
+/** Verbindung zum Partner (Teil von „Du & …“). */
+function partnerHTML() {
+  const state = coupleState();
+  const inv = partnerState.invite;
+  const p = partnerName();
+  const since = S().settings.connectedSince;
+  if (state === 'verbunden') {
+    return `
+      <p>Verbunden mit <strong>${esc(p || nameOf(other(myRole())))}</strong>${since ? ` seit ${esc(fmtDate(since, { day: 'numeric', month: 'long', year: 'numeric' }))}` : ''}.</p>
+      <button class="btn ghost danger" type="button" data-go="trennen">Verbindung trennen</button>`;
+  }
+  if (state === 'offen') {
+    return `
+      <p><strong>${esc(inv.partner_name || p || 'Dein Lieblingsmensch')}</strong> ist eingeladen, aber noch nicht dabei.</p>
+      <p class="muted small">Code <strong>${esc(inv.code)}</strong> · gültig bis ${esc(fmtExpiry(inv.expires_at))}</p>
+      <button class="btn primary" type="button" id="pt-share">${icon('share')}Erneut teilen</button>
+      <div class="row gap wrap"><button class="btn" type="button" id="pt-copy">Code kopieren</button><button class="btn ghost" type="button" data-go="einladen">Name ändern oder zurückziehen</button></div>`;
+  }
+  return `
+    <p>Zu zweit plant ihr abwechselnd, wischt beim Date-Match und überrascht euch.</p>
+    <button class="btn primary" type="button" data-go="einladen">${icon('heart')}Partner einladen</button>
+    <button class="btn" type="button" data-go="code">Ich habe einen Code</button>`;
+}
 
 /* ================================================================ Start */
 

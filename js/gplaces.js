@@ -2,7 +2,7 @@
 // Ohne Schlüssel zeigt die App Bilder aus Wikimedia und verlinkt die Google-Bewertungen.
 
 const CACHE_KEY = 'date-ideen.gplaces.v1';
-const TTL = 7 * 24 * 3600 * 1000;
+const TTL = 24 * 3600 * 1000; // Google-Inhalte höchstens einen Tag zwischenspeichern
 
 function readCache() {
   try {

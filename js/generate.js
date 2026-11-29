@@ -58,6 +58,16 @@ export function shortLabel(p, daytime = 'abend') {
   return SHORT[p?.category] ?? categoryById(p?.category)?.label ?? name;
 }
 
+// Ein Ort allein: „Abend im Theaterstadl“ statt nur „Vorstellung“
+const SOLO = { theatre: 'Theaterabend', cinema: 'Kinoabend', livemusic: 'Konzertabend', spa: 'Wellness-Tag', museum: 'Museumsbesuch', escape: 'Escape Room', bowling: 'Bowling-Abend', icerink: 'Eislaufen', xmas: 'Weihnachtsmarkt', wine: 'Weinabend', cocktail: 'Cocktailabend', restaurant: 'Abendessen' };
+const IM = /^(theater|stadttheater|volkstheater|theaterstadl|stadl|kino|kabarett|varieté|variete|lustspielhaus|schauspielhaus|kulturzentrum|jazzclub|club|keller)/i;
+export function soloTitle(main) {
+  const name = String(main.name ?? '').trim();
+  const evening = ['theatre', 'cinema', 'livemusic'].includes(main.category);
+  if (evening && IM.test(name) && name.length <= 28) return `Abend im ${name}`;
+  return SOLO[main.category] ?? MAIN_LABEL[main.category] ?? name;
+}
+
 const month = (iso) => Number(iso.slice(5, 7));
 const isSummer = (iso) => month(iso) >= 6 && month(iso) <= 8;
 const isWinter = (iso) => month(iso) === 12 || month(iso) <= 2;
@@ -129,7 +139,7 @@ export function buildGeneratedIdea(main, follow, pairing, { start, date }) {
   const second = before ? main : follow;
   return {
     id: `gen-${main.id}${follow ? `-${follow.id}` : ''}`,
-    title: follow ? `${shortLabel(first, dt)} & ${shortLabel(second, dt)}` : withFood ? 'Weinabend' : MAIN_LABEL[main.category] ?? main.name,
+    title: follow ? `${shortLabel(first, dt)} & ${shortLabel(second, dt)}` : withFood ? 'Weinabend' : soloTitle(main),
     subtitle: follow ? `${first.name} · ${second.name}` : main.name,
     emoji: cat.emoji,
     teaser: withFood ? 'Wein und kleine Gerichte an einem Ort – ganz entspannt.'
