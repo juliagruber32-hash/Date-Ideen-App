@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v74';
+const APP_VERSION = 'v75';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1184,8 +1184,11 @@ function hydrateMedia() {
     const p = gJobs.get(el.dataset.grating);
     el.removeAttribute('data-grating');
     if (!p) return;
-    googleDetails({ ...p, id: p.id ?? `${p.name}@${p.lat}` }, key).then((g) => {
-      if (g?.rating) el.innerHTML = `${icon('star')} Google ${String(g.rating).replace('.', ',')} <span class="muted">(${g.count.toLocaleString('de-DE')})</span>`;
+    const gid = p.id ?? `${p.name}@${p.lat}`;
+    googleDetails({ ...p, id: gid }, key).then((g) => {
+      // Merken, damit die Bewertung beim nächsten Neuzeichnen sofort dasteht (kein Flackern)
+      gRatings.set(gid, g?.rating ? g : null);
+      if (g?.rating) el.innerHTML = gRatingHTML(g);
     }).catch(() => {});
   });
 }
@@ -1196,7 +1199,14 @@ function ideaThumb(i, cls) {
   return thumb(img, i.emoji ?? '💡', cls, ideaJobFor(i), i);
 }
 
-const gRating = (p) => (googleKey() && p?.lat != null ? `<span class="g-rating" data-grating="${gJob(p)}"></span>` : '');
+const gRatings = new Map(); // schon geladene Google-Bewertungen (null = keine vorhanden)
+const gRatingHTML = (g) => `${icon('star')} Google ${String(g.rating).replace('.', ',')} <span class="muted">(${g.count.toLocaleString('de-DE')})</span>`;
+const gRating = (p) => {
+  if (!googleKey() || p?.lat == null) return '';
+  const gid = p.id ?? `${p.name}@${p.lat}`;
+  if (gRatings.has(gid)) return gRatings.get(gid) ? `<span class="g-rating">${gRatingHTML(gRatings.get(gid))}</span>` : '';
+  return `<span class="g-rating" data-grating="${gJob(p)}"></span>`;
+};
 
 // Farbstimmung für Karten ohne Foto – passend zur Art des Dates
 const TONES = { romantisch: 'rose', kultur: 'ink', aktiv: 'olive', abenteuerlich: 'olive', kulinarisch: 'clay', gemütlich: 'sand', entspannt: 'sage', lustig: 'plum', kreativ: 'plum' };
