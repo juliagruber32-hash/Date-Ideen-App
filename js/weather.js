@@ -57,8 +57,9 @@ export async function geocodeList(q, near = null) {
     const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.split(',')[0])}&count=8&language=de&format=json`);
     if (!res.ok) return;
     for (const g of (await res.json()).results ?? []) {
-      if (!['DE', 'AT', 'CH', 'IT', 'NL', 'FR'].includes(g.country_code)) continue;
-      out.push({ kind: 'ort', name: g.name, sub: [g.admin3 && g.admin3 !== g.name ? g.admin3 : '', g.admin2, g.admin1, g.country_code !== 'DE' ? g.country : ''].filter((x) => x && !/^Regierungsbezirk/.test(x)).slice(0, 2).join(', '), lat: g.latitude, lon: g.longitude, pop: g.population ?? 0 });
+      // Weltweit: in Deutschland Landkreis und Bundesland, sonst Region und Land
+      const region = [g.admin3 && g.admin3 !== g.name ? g.admin3 : '', g.admin2, g.admin1].filter((x) => x && x !== g.name && !/^Regierungsbezirk/.test(x));
+      out.push({ kind: 'ort', name: g.name, sub: [...region.slice(0, g.country_code === 'DE' ? 2 : 1), g.country_code !== 'DE' ? g.country : ''].filter(Boolean).join(', '), lat: g.latitude, lon: g.longitude, pop: g.population ?? 0 });
     }
   })());
   tasks.push((async () => {
@@ -67,12 +68,11 @@ export async function geocodeList(q, near = null) {
     if (!res.ok) return;
     for (const f of (await res.json()).features ?? []) {
       const p = f.properties ?? {};
-      if (!['DE', 'AT', 'CH'].includes(p.countrycode)) continue;
       const street = [p.street, p.housenumber].filter(Boolean).join(' ');
       const town = p.city || p.town || p.village || p.district || '';
       const isAddr = !!p.street || p.osm_key === 'building' || p.type === 'house';
       if (!isAddr && !looksLikeAddress) continue;
-      out.push({ kind: 'adresse', name: street || p.name || town, sub: [p.postcode, town, p.county ?? p.state].filter(Boolean).join(' '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], town });
+      out.push({ kind: 'adresse', name: street || p.name || town, sub: [[p.postcode, town].filter(Boolean).join(' '), p.countrycode !== 'DE' ? p.country : p.county ?? p.state].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], town });
     }
   })());
   await Promise.allSettled(tasks);

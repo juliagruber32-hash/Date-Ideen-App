@@ -126,57 +126,32 @@ export async function placesServer(body) {
   if (!proxy) throw new Error('Kein Server');
   return proxy(body);
 }
-async function viaProxy(body) {
+// Länger als 12 s wartet das Handy nicht auf den Server – dann sucht es selbst (der Server kann weiterarbeiten)
+const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('Zeitüberschreitung')), ms))]);
+async function viaProxy(body, ms = 12000) {
   if (!proxy || proxyOk === false) throw new Error('Kein Server');
   try {
-    const r = await proxy(body);
+    const r = await withTimeout(proxy(body), ms);
     proxyOk = true;
     return r;
   } catch (e) {
-    if (proxyOk !== true) proxyOk = false; // z. B. Funktion noch nicht eingerichtet
+    if (proxyOk !== true && e.message !== 'Zeitüberschreitung') proxyOk = false; // z. B. Funktion noch nicht eingerichtet
     throw e;
   }
 }
 
 let overpassDownUntil = 0; // nach einem Ausfall für ein paar Minuten direkt die Ausweich-Suche nehmen
-let health = null;
-let healthAt = 0;
-let healthOk = false;
-
-/** Test, ob ein Overpass-Server antwortet (max. 15 s – manche Server brauchen länger), sonst die Ausweich-Suche. */
-function overpassHealthy() {
-  if (health && Date.now() - healthAt < (healthOk ? 5 : 1) * 60 * 1000) return health;
-  healthAt = Date.now();
-  health = Promise.any(OVERPASS.map(async (url) => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    try {
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent('[out:json][timeout:5];node(1);out ids;'), signal: ctrl.signal });
-      if (!res.ok) throw new Error(String(res.status));
-      return url;
-    } finally {
-      clearTimeout(timer);
-    }
-  })).then((url) => {
-    // Den Server, der zuerst antwortet, zuerst fragen
-    OVERPASS.sort((a, b) => (b === url) - (a === url));
-    healthOk = true;
-    return true;
-  }, () => (healthOk = false));
-  return health;
-}
-
 async function overpass(query, prio = 0) {
   if (placesProxyActive()) {
     try {
-      const r = await viaProxy({ action: 'overpass', query });
+      const r = await viaProxy({ action: 'overpass', query }, 15000);
       // Leere Antwort vom Server ist verdächtig (Ausfall oder alter Zwischenspeicher) – dann selbst nachsehen
       if (r?.elements?.length) return r;
     } catch {
       /* Server nicht erreichbar – selbst suchen */
     }
   }
-  if (Date.now() < overpassDownUntil || !(await overpassHealthy())) throw new Error('Ortssuche gerade nicht erreichbar.');
+  if (Date.now() < overpassDownUntil) throw new Error('Ortssuche gerade nicht erreichbar.');
   return new Promise((resolve, reject) => {
     waiting.push({ query, prio, resolve, reject });
     waiting.sort((x, y) => y.prio - x.prio);
@@ -189,7 +164,7 @@ function pump() {
     active++;
     overpassNow(job.query)
       .then(job.resolve, (e) => {
-        overpassDownUntil = Date.now() + 5 * 60 * 1000;
+        overpassDownUntil = Date.now() + 2 * 60 * 1000;
         job.reject(e);
       })
       .finally(() => {
@@ -200,37 +175,31 @@ function pump() {
 }
 
 async function overpassNow(query) {
-  let last = 'Ortssuche gerade nicht erreichbar.';
-  for (let round = 0; round < 2; round++) {
-    let busy = false;
-    for (const url of OVERPASS) {
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), url === OVERPASS[0] ? 45000 : 30000);
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: 'data=' + encodeURIComponent(query),
-          signal: ctrl.signal,
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.remark && /timed out|runtime error|rate|memory|error/i.test(json.remark) && !json.elements?.length) continue;
-          return json;
-        }
-        if (res.status === 429 || res.status === 504) {
-          busy = true;
-          last = 'Zu viele Anfragen – bitte kurz warten.';
-        }
-      } catch {
-        /* nächsten Server versuchen */
-      }
-    }
-    if (!busy) break; // nur bei „zu viele Anfragen“ ein zweites Mal versuchen
-    await new Promise((r) => setTimeout(r, 2500));
+  const ctrls = OVERPASS.map(() => new AbortController());
+  const timer = setTimeout(() => ctrls.forEach((c) => c.abort()), 25000);
+  let busy = false;
+  try {
+    return await Promise.any(OVERPASS.map(async (url, k) => {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query),
+        signal: ctrls[k].signal,
+      });
+      if (res.status === 429 || res.status === 504) busy = true;
+      if (!res.ok) throw new Error(String(res.status));
+      const json = await res.json();
+      if (json.remark && /timed out|runtime error|rate|memory|error/i.test(json.remark) && !json.elements?.length) throw new Error('remark');
+      // Schnellster Server zuerst – die anderen abbrechen
+      OVERPASS.sort((x, y) => (y === url) - (x === url));
+      ctrls.forEach((c, j) => j !== k && c.abort());
+      return json;
+    }));
+  } catch {
+    throw new Error(busy ? 'Zu viele Anfragen – bitte kurz warten.' : 'Ortssuche gerade nicht erreichbar.');
+  } finally {
+    clearTimeout(timer);
   }
-  throw new Error(last);
 }
 
 export const CUISINES = [
@@ -278,18 +247,19 @@ export function radiusLadder(radius) {
 // Antwortet der Overpass-Kartendienst nicht, sucht Datewell über Nominatim (ebenfalls OpenStreetMap).
 // Nominatim erlaubt höchstens eine Anfrage pro Sekunde – deshalb nacheinander mit Pause.
 const NOMI = {
-  museum: ['[museum]'], gallery: ['Galerie'], cinema: ['[cinema]'], theatre: ['[theatre]'], restaurant: ['[restaurant]'],
-  cafe: ['[cafe]', 'Café'], bar: ['[bar]', '[pub]'], cooking: ['Kochschule', 'Kochkurs'], blacklight: ['3D Minigolf', 'Schwarzlicht', 'Indoor Minigolf'],
-  dance: ['Tanzschule', 'Salsa'], planetarium: ['Planetarium', 'Sternwarte'], massage: ['[massage]', 'Massage'], brewery: ['Brauerei', 'Brauhaus'],
-  castle: ['Schloss', 'Burg'], market: ['Wochenmarkt', 'Markthalle'], karting: ['Kartbahn', 'Go-Kart'], billiards: ['Billard'],
-  highropes: ['Kletterwald', 'Hochseilgarten'], casino: ['Spielbank', 'Casino'],
-  rooftop: ['Rooftop', 'Dachterrasse', 'Skybar'], livemusic: ['Jazz', 'Live Music', 'Musikclub', 'Blues'], botanic: ['Botanischer Garten', 'Palmengarten'],
-  burger: ['Burger'], tapas: ['Tapas'], cocktail: ['Cocktailbar', 'Cocktail'], finedining: ['Gourmet Restaurant'], brunch: ['Brunch'],
-  dessert: ['Patisserie', '[pastry]'], supermarket: ['[supermarket]'], lake: ['Badesee', 'Badestelle'], pottery: ['Töpferei', 'Keramik'], icecream: ['[ice cream]'], wine: ['Weinbar'], bowling: ['Bowling'],
-  escape: ['Escape Room'], climbing: ['Boulderhalle', 'Kletterhalle'], minigolf: ['[miniature golf]'], zoo: ['[zoo]', 'Wildpark'],
-  park: ['[park]'], viewpoint: ['[viewpoint]'], spa: ['Therme', '[sauna]'], icerink: ['[ice rink]', 'Eishalle', 'Eisstadion'],
-  xmas: ['Christkindlmarkt', 'Weihnachtsmarkt'], beergarden: ['[biergarten]'], boat: ['Bootsverleih'],
-  bookshop: ['Buchhandlung', '[bookshop]'], karaoke: ['Karaoke'], arcade: ['Lasertag'], chocolate: ['Chocolaterie'], openair: ['Open-Air-Kino'],
+  // Eckige Klammern: Nominatim-Kategorien (weltweit gültig). Sonst Namenssuche – Deutsch zuerst, Englisch als zweites (für das Ausland)
+  museum: ['[museum]'], gallery: ['Galerie', 'Gallery'], cinema: ['[cinema]'], theatre: ['[theatre]'], restaurant: ['[restaurant]'],
+  cafe: ['[cafe]', 'Café'], bar: ['[bar]', '[pub]'], cooking: ['Kochschule', 'Cooking school', 'Kochkurs'], blacklight: ['Schwarzlicht', 'Blacklight', '3D Minigolf', 'Indoor Minigolf'],
+  dance: ['Tanzschule', 'Dance school', 'Salsa'], planetarium: ['Planetarium', 'Sternwarte', 'Observatory'], massage: ['[massage]', 'Massage'], brewery: ['Brauerei', 'Brewery', 'Brauhaus'],
+  castle: ['Schloss', 'Castle', 'Burg', 'Palace'], market: ['Wochenmarkt', 'Market hall', 'Markthalle'], karting: ['Kartbahn', 'Karting', 'Go-Kart'], billiards: ['Billard', 'Billiards', 'Pool hall'],
+  highropes: ['Kletterwald', 'Ropes course', 'Hochseilgarten'], casino: ['Spielbank', 'Casino'],
+  rooftop: ['Rooftop', 'Dachterrasse', 'Skybar'], livemusic: ['Jazz', 'Live Music', 'Musikclub', 'Blues'], botanic: ['Botanischer Garten', 'Botanical garden', 'Palmengarten'],
+  burger: ['Burger'], tapas: ['Tapas'], cocktail: ['Cocktailbar', 'Cocktail'], finedining: ['Gourmet Restaurant', 'Fine dining'], brunch: ['Brunch'],
+  dessert: ['[pastry]', 'Patisserie'], supermarket: ['[supermarket]'], lake: ['Badesee', 'Lake', 'Badestelle'], pottery: ['Töpferei', 'Pottery', 'Keramik'], icecream: ['[ice cream]'], wine: ['Weinbar', 'Wine bar'], bowling: ['Bowling'],
+  escape: ['Escape Room'], climbing: ['Boulderhalle', 'Bouldering', 'Kletterhalle', 'Climbing gym'], minigolf: ['[miniature golf]'], zoo: ['[zoo]', 'Wildpark'],
+  park: ['[park]'], viewpoint: ['[viewpoint]'], spa: ['Therme', 'Spa', '[sauna]'], icerink: ['[ice rink]', 'Eishalle', 'Eisstadion'],
+  xmas: ['Weihnachtsmarkt', 'Christmas market', 'Christkindlmarkt'], beergarden: ['[biergarten]'], boat: ['Bootsverleih', 'Boat rental'],
+  bookshop: ['[bookshop]', 'Buchhandlung'], karaoke: ['Karaoke'], arcade: ['Lasertag', 'Laser tag', 'Arcade'], chocolate: ['Chocolaterie', 'Chocolatier'], openair: ['Open-Air-Kino', 'Open-air cinema'],
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const nomiWaiting = [];
@@ -391,9 +361,12 @@ async function nominatimCategory(catId, center, radius, prio = 0, wideOnly = fal
   return res;
 }
 
-async function nominatimGroups(catIds, center, radius, prio = 0, fast = false) {
+async function nominatimGroups(catIds, center, radius, prio = 0, fast = false, onPartial = null) {
   const groups = {};
-  await Promise.all(catIds.map(async (id) => (groups[id] = await nominatimCategory(id, center, radius, prio, false, fast))));
+  await Promise.all(catIds.map(async (id) => {
+    groups[id] = await nominatimCategory(id, center, radius, prio, false, fast);
+    if (groups[id].length) onPartial?.({ ...groups });
+  }));
   // Nur wenn keine einzige Anfrage durchging, gilt die Suche als fehlgeschlagen (sonst: wirklich nichts in der Nähe)
   Object.defineProperty(groups, 'failed', { value: catIds.every((id) => groups[id].failed) });
   await addWikidataImages(Object.values(groups).flat());
@@ -672,15 +645,18 @@ function matchesFilter(tags, filter) {
 }
 
 /** Mehrere Kategorien in einer Abfrage. Gibt Orte gruppiert nach Kategorie zurück. */
-export async function searchMixed(catIds, center, radius, prio = 0, { fast = false } = {}) {
+export async function searchMixed(catIds, center, radius, prio = 0, { fast = false, onPartial = null } = {}) {
   const key = `mix|${catIds.join(',')}|${center.lat.toFixed(3)}|${center.lon.toFixed(3)}|${radius}`;
   if (memo.has(key)) return memo.get(key);
   const count = (g) => Object.values(g).reduce((a, x) => a + x.length, 0);
   const viaOverpass = overpassGroups(catIds, center, radius, prio);
   let groups;
-  if (prio >= 2) {
-    // Geöffneter Plan: beide Dienste gleichzeitig fragen, das erste brauchbare Ergebnis zählt
-    const viaNomi = nominatimGroups(catIds, center, radius, prio);
+  if (prio >= 1) {
+    // Liste oder geöffneter Plan: beide Dienste gleichzeitig fragen, das erste brauchbare Ergebnis zählt
+    // Zwischenstände der Ausweich-Suche zeigen, solange der Kartendienst noch nichts geliefert hat
+    let overpassDone = false;
+    const viaNomi = nominatimGroups(catIds, center, radius, prio, prio === 1, (g) => !overpassDone && onPartial?.(g));
+    viaOverpass.then((g) => (overpassDone = count(g) > 0), () => {});
     groups = await Promise.any([viaOverpass.then((g) => (count(g) ? g : Promise.reject(new Error('leer')))), viaNomi.then((g) => (count(g) ? g : Promise.reject(new Error('leer'))))])
       .catch(() => viaNomi);
   } else {

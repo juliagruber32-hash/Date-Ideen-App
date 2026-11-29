@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v71';
+const APP_VERSION = 'v72';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1321,7 +1321,7 @@ function renderPlaces(head) {
   const km = Math.round(d.radius / 1000);
   const count = d.sel.size + d.cuis.size + (d.openNow ? 1 : 0);
   const now = new Date();
-  let list = d.results ?? [];
+  let list = (d.loading ? d.partial : null) ?? d.results ?? [];
   if (d.openNow) list = list.filter((p) => isOpenAt(p.hours, now) === true);
   const label = (id) => AREA_LABELS[id] ?? categoryById(id)?.label ?? id;
   const cuisLabel = (id) => CUISINES.find((c) => c.id === id)?.label ?? id;
@@ -1377,9 +1377,10 @@ function renderPlaces(head) {
       </div>
     </section>` : ''}
 
-    ${d.showMap && list.length && !d.filterOpen ? '<div class="plan-map pl-map" id="pl-mapbox"></div>' : ''}
+    ${d.showMap && center && !d.filterOpen ? '<div class="plan-map pl-map" id="pl-mapbox"></div>' : ''}
     <section class="stack" id="results">
-      ${d.loading ? skeletons(4, 'row')
+      ${d.loading && list.length ? `<div class="idea-rows">${list.map(placeRow).join('')}</div><p class="muted small center"><span class="spinner tiny"></span> Weitere Orte werden gesucht …</p>`
+        : d.loading ? skeletons(4, 'row')
         : d.error ? `<div class="empty"><p>${esc(d.error)}</p></div>`
           : !center ? '<div class="empty"><p>Wähle oben euren Standort, dann zeigt Datewell Orte in der Nähe.</p></div>'
             : d.results ? (list.length ? `<div class="idea-rows">${list.map(placeRow).join('')}</div>` : `<div class="empty"><p>${d.openNow ? 'Gerade hat nichts davon geöffnet.' : 'Nichts gefunden.'} Vergrößere den Umkreis oder ändere die Filter.</p></div>`)
@@ -1392,12 +1393,24 @@ function renderPlaces(head) {
     if (!c) return;
     d.loading = true;
     d.error = null;
+    d.partial = null;
     render();
     try {
       const ids = d.sel.size ? [...d.sel] : PLACE_DEFAULT.filter((id) => tiles.some((t) => t.id === id));
       const byCuisine = d.sel.has('restaurant') && d.cuis.size;
       const plain = byCuisine ? ids.filter((x) => x !== 'restaurant') : ids;
-      const groups = plain.length ? await searchMixed(plain, c, d.radius, 1) : {};
+      // Erste Treffer sofort zeigen, die Liste füllt sich dann weiter
+      let shownAt = 0;
+      const partial = (g) => {
+        if (!d.loading || byCuisine || Date.now() - shownAt < 500) return;
+        shownAt = Date.now();
+        const seen = new Set();
+        d.partial = plain.flatMap((id) => g[id] ?? []).filter((p) => !seen.has(p.id) && seen.add(p.id)).sort((x, y) => x.km - y.km);
+        d.partial.forEach((p) => placeIndex.set(p.id, p));
+        if (current.name === 'entdecken' && !isTyping()) render();
+      };
+      const groups = plain.length ? await searchMixed(plain, c, d.radius, 1, { onPartial: partial }) : {};
+      d.partial = null;
       let all = plain.flatMap((id) => groups[id] ?? []);
       if (byCuisine) {
         // Restaurants der Umgebung nach Küche filtern – zusätzlich gezielt suchen (falls der Kartendienst antwortet)
@@ -1514,7 +1527,7 @@ function renderPlaces(head) {
   });
   on('[data-open-place]', 'click', (_, el) => (session.ortBack = null, go('ort', el.dataset.openPlace)));
   on('[data-open-place]', 'keydown', (e, el) => e.key === 'Enter' && (session.ortBack = null, go('ort', el.dataset.openPlace)));
-  if (d.showMap && list.length && !d.filterOpen) drawPlacesMap(list, center);
+  if (d.showMap && center && !d.filterOpen) drawPlacesMap(list, center);
   if (center && !d.results && !d.loading && !d.error) load();
 }
 
@@ -1561,7 +1574,7 @@ function drawPlacesMap(list, center) {
       }));
       pts.push([p.lat, p.lon]);
     });
-    if (pts.length === 1) placesMap.setView(pts[0], 14);
+    if (pts.length === 1) placesMap.setView(pts[0], 12);
     else placesMap.fitBounds(pts, { padding: [24, 24], maxZoom: 15 });
   }).catch(() => el.remove());
 }
@@ -5045,7 +5058,7 @@ async function withBusy(btn, fn) {
 /* --- Standort genau wählen: Vorschlagsliste mit Landkreis bzw. Adresse ------- */
 
 /** Eingabefeld mit Vorschlägen. Nach der Auswahl steht darunter, welcher Ort genau gilt. */
-function locField(id, geo, placeholder = 'Ort oder Adresse, z. B. Wartenberg') {
+function locField(id, geo, placeholder = 'Ort oder Adresse') {
   return `
     <div class="loc-field">
       <div class="row gap"><div class="input-ico grow">${icon('pin')}<input class="input" id="${id}" value="${esc(geo?.name ?? '')}" placeholder="${esc(placeholder)}" autocomplete="off"></div>

@@ -92,31 +92,30 @@ async function signedIn(req) {
 
 /* ------------------------------------------------------------ OpenStreetMap */
 
+// Alle Server gleichzeitig fragen; die erste brauchbare Antwort zählt (höchstens 25 s)
 async function overpass(query) {
-  let last = 'Kartendienst nicht erreichbar';
-  for (const url of OVERPASS) {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 40000);
+  const ctrls = OVERPASS.map(() => new AbortController());
+  const timer = setTimeout(() => ctrls.forEach((c) => c.abort()), 25000);
+  try {
+    return await Promise.any(OVERPASS.map(async (url, k) => {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Datewell/1.0 (Date-Ideen-App)' },
         body: 'data=' + encodeURIComponent(query),
-        signal: ctrl.signal,
+        signal: ctrls[k].signal,
       });
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = await res.json();
-        // Fehlermeldungen von Overpass kommen oft mit Status 200 – dann den nächsten Server fragen
-        if (data.remark && /timed out|runtime error|rate|memory|error/i.test(data.remark) && !data.elements?.length) continue;
-        return data;
-      }
-      last = `Kartendienst antwortet mit ${res.status}`;
-    } catch {
-      /* nächsten Server versuchen */
-    }
+      if (!res.ok) throw new Error(`Kartendienst antwortet mit ${res.status}`);
+      const data = await res.json();
+      // Fehlermeldungen von Overpass kommen oft mit Status 200
+      if (data.remark && /timed out|runtime error|rate|memory|error/i.test(data.remark) && !data.elements?.length) throw new Error('Kartendienst überlastet');
+      ctrls.forEach((c, j) => j !== k && c.abort());
+      return data;
+    }));
+  } catch {
+    throw new Error('Kartendienst nicht erreichbar');
+  } finally {
+    clearTimeout(timer);
   }
-  throw new Error(last);
 }
 
 let nominatimNext = 0;
