@@ -90,7 +90,35 @@ function tasteScore(idea, profile) {
 
 /** Empfehlungen, die euch nach euren Bewertungen gefallen könnten – mit Begründung. */
 // Draußen-Ideen, die auch bei Kälte schön sind (dann mit „Warm anziehen“)
-const COLD_OK = new Set(['nachtspaziergang', 'weihnachtsmarkt', 'weihnachtsmarkt-hopping', 'eisstock', 'nachtwaechter', 'sternegucken', 'eislaufen-fondue', 'eislaufen']);
+const COLD_OK = new Set(['nachtspaziergang', 'nachtwaechter', 'sternegucken']);
+/**
+ * Draußen-Ideen in drei Gruppen (Feld „outdoor“ in ideas.json):
+ * 'hell' – nur bei Tageslicht und mildem Wetter (Picknick, Dachterrasse)
+ * 'dunkel' – auch im Dunkeln schön (Nachtspaziergang, Sterne schauen)
+ * 'kalt' – gerade bei Kälte schön (Weihnachtsmarkt, Eisstockschießen)
+ */
+export const outdoorKind = (idea) => (idea.place === 'draußen' ? idea.outdoor ?? 'hell' : null);
+
+/**
+ * Passt die Idee heute Abend? Draußen nur, wenn es zur Gruppe passt:
+ * hell → beginnt vor Sonnenuntergang, trocken, mindestens 12 °C;
+ * dunkel → trocken, mindestens 8 °C (bzw. klar, wenn nötig);
+ * kalt → kein Regen (Schnee ist okay).
+ * Ohne Vorhersage bleiben nur Winter-Ideen in ihrer Saison.
+ */
+export function eveningFit(idea, { date, weather, sunset = null } = {}) {
+  const iso = date ?? isoDate(today());
+  if (!inSeason(idea, iso)) return false;
+  const kind = outdoorKind(idea);
+  if (!kind) return true;
+  const known = weather?.known;
+  const rain = known && (weather.rain ?? weather.wet);
+  if (kind === 'kalt') return !rain;
+  if (!known || weather.wet) return false;
+  if (kind === 'dunkel') return (weather.temp ?? 0) >= 8 && (!idea.needsClear || weather.clear);
+  const [h, m] = (idea.start?.abend ?? '18:30').split(':').map(Number);
+  return sunset != null && h * 60 + m < sunset && (weather.temp ?? 0) >= 12 && (!idea.needsClear || weather.clear);
+}
 
 /**
  * Passt eine Idee zu Jahreszeit und Wetter? Gibt false (raus), true oder 'warm' (passt, aber warm anziehen) zurück.
@@ -101,10 +129,10 @@ export function weatherFit(idea, { date, weather } = {}) {
   if (!inSeason(idea, iso)) return false;
   if (idea.place !== 'draußen') return true;
   const m = Number(iso.slice(5, 7));
-  const wet = weather?.known && weather.wet;
+  const wet = weather?.known && weather.wet && !(idea.outdoor === 'kalt' && weather.snow);
   const cold = weather?.known ? weather.cold || (weather.temp != null && weather.temp < 8) : m >= 11 || m <= 3;
   if (wet) return false;
-  if (cold) return COLD_OK.has(idea.id) || (idea.season && inSeason(idea, iso)) ? 'warm' : false;
+  if (cold) return COLD_OK.has(idea.id) || ['kalt', 'dunkel'].includes(idea.outdoor) || (idea.season && inSeason(idea, iso)) ? 'warm' : false;
   return true;
 }
 
@@ -148,7 +176,7 @@ function fits(idea, ctx, weather, useMood = true) {
   if (idea.reach > ctx.reach) return false;
   if (!idea.times.includes(ctx.daytime)) return false;
   if (weather?.known) {
-    if (weather.wet && idea.place === 'draußen') return false; // bei Regen nur drinnen
+    if (weather.wet && idea.place === 'draußen' && !(idea.outdoor === 'kalt' && weather.snow)) return false; // bei Regen nur drinnen
     if (idea.needsClear && !weather.clear) return false;
   }
   return true;
@@ -189,7 +217,7 @@ function score(idea, ctx, weather, recent, profile) {
   else if (idea.special) s -= 0.6; // Besonderes für besondere Tage aufheben
   if (idea.reach === ctx.reach) s += 0.4; // gewählte Entfernung bevorzugen
   if (weather?.known && idea.place === 'draußen') {
-    if (weather.cold) s -= 0.7;
+    if (weather.cold) s += idea.outdoor === 'kalt' ? 0.8 : -0.7;
     else if (weather.clear && weather.temp >= 15) s += 0.6;
   }
   if (ctx.budget > 0) s += 0.3 * (idea.cost / ctx.budget); // Budget sinnvoll nutzen

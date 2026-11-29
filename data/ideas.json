@@ -44,7 +44,8 @@
     "moods": [
       "romantisch",
       "entspannt"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "sonnenuntergang",
@@ -76,7 +77,8 @@
     "moods": [
       "romantisch",
       "entspannt"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "schwarzlicht-minigolf",
@@ -138,7 +140,8 @@
     ],
     "moods": [
       "lustig"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "pasta-abend",
@@ -414,7 +417,8 @@
       "abenteuerlich",
       "lustig",
       "aktiv"
-    ]
+    ],
+    "booking": true
   },
   {
     "id": "bowling",
@@ -512,7 +516,8 @@
     "moods": [
       "aktiv",
       "abenteuerlich"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "radtour-see",
@@ -561,7 +566,8 @@
     "moods": [
       "aktiv",
       "entspannt"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "sternegucken",
@@ -594,7 +600,8 @@
     "moods": [
       "romantisch",
       "abenteuerlich"
-    ]
+    ],
+    "outdoor": "dunkel"
   },
   {
     "id": "heimkino",
@@ -847,7 +854,8 @@
     "moods": [
       "kulinarisch",
       "aktiv"
-    ]
+    ],
+    "booking": true
   },
   {
     "id": "restaurant-hopping",
@@ -918,7 +926,8 @@
     "moods": [
       "lustig",
       "entspannt"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "brunch",
@@ -977,7 +986,8 @@
     "moods": [
       "kreativ",
       "entspannt"
-    ]
+    ],
+    "booking": true
   },
   {
     "id": "paint-sip",
@@ -1136,7 +1146,8 @@
     "moods": [
       "kultur",
       "abenteuerlich"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "foto-challenge",
@@ -1163,7 +1174,8 @@
     "moods": [
       "kreativ",
       "lustig"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "tropenhaus",
@@ -1252,7 +1264,8 @@
     "moods": [
       "kultur",
       "lustig"
-    ]
+    ],
+    "booking": true
   },
   {
     "id": "karaoke",
@@ -1308,7 +1321,8 @@
     "moods": [
       "romantisch",
       "aktiv"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "rooftop",
@@ -1335,7 +1349,8 @@
     "moods": [
       "romantisch",
       "entspannt"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "eislaufen",
@@ -1396,7 +1411,8 @@
     "moods": [
       "entspannt",
       "lustig"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "fotoalbum",
@@ -1844,7 +1860,8 @@
     "moods": [
       "romantisch",
       "entspannt"
-    ]
+    ],
+    "outdoor": "dunkel"
   },
   {
     "id": "candle-light",
@@ -1919,7 +1936,9 @@
     "moods": [
       "abenteuerlich",
       "romantisch"
-    ]
+    ],
+    "outdoor": "hell",
+    "booking": true
   },
   {
     "id": "wellness-tag",
@@ -1954,7 +1973,8 @@
     "moods": [
       "entspannt",
       "romantisch"
-    ]
+    ],
+    "booking": true
   },
   {
     "id": "erstes-date",
@@ -2026,7 +2046,8 @@
         "t": "Gebrannte Mandeln für den Heimweg",
         "min": 15
       }
-    ]
+    ],
+    "outdoor": "kalt"
   },
   {
     "id": "salsa",
@@ -2060,7 +2081,8 @@
     ],
     "start": {
       "abend": "19:00"
-    }
+    },
+    "booking": true
   },
   {
     "id": "planetarium",
@@ -2096,7 +2118,8 @@
     "start": {
       "abend": "18:00",
       "tag": "15:00"
-    }
+    },
+    "booking": true
   },
   {
     "id": "paarmassage",
@@ -2127,7 +2150,8 @@
     "moods": [
       "entspannt",
       "romantisch"
-    ]
+    ],
+    "booking": true
   },
   {
     "id": "brauerei",
@@ -2188,7 +2212,8 @@
     ],
     "start": {
       "tag": "13:30"
-    }
+    },
+    "outdoor": "hell"
   },
   {
     "id": "wochenmarkt",
@@ -2220,7 +2245,8 @@
     ],
     "start": {
       "tag": "09:30"
-    }
+    },
+    "outdoor": "hell"
   },
   {
     "id": "gokart",
@@ -2315,7 +2341,8 @@
     "season": [
       "04-15",
       "10-15"
-    ]
+    ],
+    "outdoor": "hell"
   },
   {
     "id": "weinprobe",
@@ -2347,7 +2374,8 @@
     ],
     "start": {
       "abend": "18:00"
-    }
+    },
+    "booking": true
   },
   {
     "id": "cocktailabend",
@@ -2405,7 +2433,8 @@
     ],
     "start": {
       "abend": "18:30"
-    }
+    },
+    "booking": true
   },
   {
     "id": "kabarett",
@@ -2438,7 +2467,8 @@
     ],
     "start": {
       "abend": "19:30"
-    }
+    },
+    "booking": true
   },
   {
     "id": "casino",
@@ -2657,7 +2687,9 @@
     ],
     "start": {
       "abend": "19:30"
-    }
+    },
+    "outdoor": "dunkel",
+    "booking": true
   },
   {
     "id": "sonnenaufgang",
@@ -2690,7 +2722,8 @@
     "start": {
       "tag": "06:45"
     },
-    "needsClear": true
+    "needsClear": true,
+    "outdoor": "hell"
   },
   {
     "id": "galerie-hopping",
@@ -2755,7 +2788,8 @@
     ],
     "start": {
       "abend": "18:00"
-    }
+    },
+    "booking": true
   },
   {
     "id": "eisstock",
@@ -2790,7 +2824,8 @@
     "season": [
       "11-15",
       "02-28"
-    ]
+    ],
+    "outdoor": "kalt"
   },
   {
     "id": "raclette",
@@ -3029,7 +3064,8 @@
     "season": [
       "11-20",
       "12-23"
-    ]
+    ],
+    "outdoor": "kalt"
   },
   {
     "id": "kochschule-dinner",
@@ -3058,7 +3094,8 @@
     ],
     "start": {
       "abend": "18:00"
-    }
+    },
+    "booking": true
   },
   {
     "id": "picknick-see",
@@ -3092,6 +3129,51 @@
       "06-01",
       "09-10"
     ],
-    "needsClear": true
+    "needsClear": true,
+    "outdoor": "hell"
+  },
+  {
+    "id": "winterspaziergang",
+    "title": "Winterspaziergang mit Glühwein",
+    "emoji": "🧣",
+    "teaser": "Glühwein oder Punsch in die Thermoskanne, Mütze auf und eine Runde durch die Lichter.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "cost": 8,
+    "reach": 1,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "season": [
+      "11-01",
+      "02-28"
+    ],
+    "start": {
+      "abend": "18:00",
+      "tag": "15:00"
+    },
+    "steps": [
+      {
+        "t": "Glühwein oder Punsch kochen",
+        "min": 20,
+        "note": "Heiß in die Thermoskanne füllen"
+      },
+      {
+        "t": "Winterspaziergang",
+        "min": 75,
+        "q": "Park",
+        "note": "Schal und Handschuhe nicht vergessen"
+      },
+      {
+        "t": "Aufwärmen zuhause",
+        "min": 45,
+        "note": "Decke, Kerzen, der Rest vom Punsch"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ]
   }
 ]

@@ -92,3 +92,23 @@ export function download(filename, content, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Sonnenuntergang am Ort (NOAA-Näherung, auf wenige Minuten genau).
+ * Gibt die Uhrzeit als Minuten seit Mitternacht in der Zeitzone des Geräts zurück, oder null (Polartag/-nacht).
+ */
+export function sunsetMinutes(lat, lon, day = today()) {
+  const rad = Math.PI / 180;
+  const y = day.getFullYear();
+  const utcMid = Date.UTC(y, day.getMonth(), day.getDate());
+  const n = Math.round((utcMid - Date.UTC(y, 0, 0)) / 86400000);
+  const g = ((2 * Math.PI) / 365) * (n - 1 + 0.25); // Nachmittag
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const cosHa = Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl);
+  if (cosHa < -1 || cosHa > 1) return null;
+  const ha = Math.acos(cosHa) / rad;
+  const utcMin = 720 - 4 * (lon - ha) - eq;
+  const local = new Date(utcMid + utcMin * 60000);
+  return local.getHours() * 60 + local.getMinutes();
+}

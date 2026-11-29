@@ -137,6 +137,10 @@ export async function getWeather(geo, iso, daytime) {
   const shown = worst >= 51 && prob >= 40 ? worst : typical;
 
   const wet = (worst >= 51 && prob >= 40) || prob >= 60;
+  // Schnee (71–77, 85/86) ohne Regen: Winter-Dates draußen gehen trotzdem
+  const isSnow = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  const isRain = (c) => c >= 51 && !isSnow(c);
+  const rain = wet && (codes.some(isRain) || !codes.some(isSnow));
   const [icon, label] = wmo(shown);
   return {
     known: true,
@@ -145,6 +149,8 @@ export async function getWeather(geo, iso, daytime) {
     temp,
     prob,
     wet,
+    rain,
+    snow: wet && !rain,
     cold: temp < 6,
     clear: !wet && Math.max(...codes) <= 2,
   };
@@ -160,6 +166,6 @@ function mode(arr) {
 export function manualWeather(kind) {
   if (kind === 'sun') return { known: true, manual: true, icon: '☀️', label: 'Schönes Wetter', temp: null, prob: 0, wet: false, cold: false, clear: true };
   if (kind === 'cold') return { known: true, manual: true, icon: '🌥️', label: 'Kalt, aber trocken', temp: null, prob: 0, wet: false, cold: true, clear: false };
-  if (kind === 'rain') return { known: true, manual: true, icon: '🌧️', label: 'Regen', temp: null, prob: 100, wet: true, cold: false, clear: false };
+  if (kind === 'rain') return { known: true, manual: true, icon: '🌧️', label: 'Regen', temp: null, prob: 100, wet: true, rain: true, cold: false, clear: false };
   return { known: false, manual: true, reason: 'Wetter offen' };
 }

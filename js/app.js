@@ -3,7 +3,7 @@ import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
-import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit } from './engine.js';
+import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleDetails, googleSearch, googleViaServer, setGoogleProxy } from './gplaces.js';
@@ -21,7 +21,7 @@ import { callNotify, callPlaces, connectSupabase, currentSession, logClientError
 import { nearSpecial, specialsOn, upcomingSpecials } from './special.js';
 import { glyph, icon } from './icons.js';
 import {
-  $, $$, addDays, addMinutes, daysBetween, esc, fmtDate, fmtDuration, fmtEuro, fmtShort, isoDate, MONTHS, nextOccurrence,
+  $, $$, addDays, addMinutes, daysBetween, esc, fmtDate, fmtDuration, fmtEuro, fmtShort, isoDate, MONTHS, nextOccurrence, sunsetMinutes,
   parseISO, relDay, toast, today, uid, WD_SHORT, WEEKDAYS,
 } from './util.js';
 
@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v67';
+const APP_VERSION = 'v68';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3366,38 +3366,50 @@ async function playIntro(chat, done) {
   const add = (html) => {
     chat.insertAdjacentHTML('beforeend', html);
     const el = chat.lastElementChild;
-    requestAnimationFrame(() => el.classList.add('in'));
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
     return el;
   };
-  await wait(500);
+  // Tipp-Blase durch die fertige Nachricht ersetzen – sanft eingeblendet
+  const swap = (html) => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    const el = tpl.content.firstElementChild;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    return el;
+  };
+  await wait(700);
   for (const [side, text] of COUPLE_LINES) {
     if (!alive()) return;
     const t = add(typing(side));
-    await wait(650);
+    await wait(1000);
     if (!alive()) return;
-    t.outerHTML = bubble(side, text, 'couple in');
-    await wait(800);
+    t.replaceWith(swap(bubble(side, text, 'couple')));
+    await wait(1200);
   }
   await wait(600);
   if (!alive()) return;
   let t = add(typing('dw'));
-  await wait(900);
+  await wait(1300);
   if (!alive()) return;
-  t.outerHTML = dwBubble(esc(DW_LINE_1), 'serif in', true);
-  await wait(1100);
+  t.replaceWith(swap(dwBubble(esc(DW_LINE_1), 'serif', true)));
+  await wait(1600);
   if (!alive()) return;
-  // Paar-Blasen gleiten nach oben weg, oben erscheint das Logo
-  chat.querySelectorAll('.couple').forEach((b) => b.classList.add('gone'));
+  // Paar-Blasen gleiten nach oben weg (und machen Platz), oben erscheint das Logo
+  chat.querySelectorAll('.couple').forEach((b) => {
+    b.style.height = `${b.offsetHeight}px`;
+    void b.offsetHeight;
+    b.classList.add('gone');
+  });
   $('.intro')?.classList.add('show-brand');
-  await wait(550);
+  await wait(900);
   if (!alive()) return;
   chat.querySelectorAll('.couple').forEach((b) => b.remove());
-  await wait(350);
-  t = add(typing('dw').replace('<span class="dw-name">Datewell</span>', ''));
-  await wait(900);
-  if (!alive()) return;
-  t.outerHTML = dwBubble(esc(DW_LINE_2), 'in');
   await wait(400);
+  t = add(typing('dw').replace('<span class="dw-name">Datewell</span>', ''));
+  await wait(1300);
+  if (!alive()) return;
+  t.replaceWith(swap(dwBubble(esc(DW_LINE_2), '')));
+  await wait(700);
   if (!alive()) return;
   done();
 }
@@ -3964,38 +3976,44 @@ function joinConflicts(ji) {
 
 /* --- Abschluss des Onboardings: drei Ideen für heute Abend -------------------- */
 
-/** Draußen nur, wenn es abends noch hell, trocken und mild ist (Mai bis August, ab 12 °C). */
-function tonightOutdoorOk(weather, iso) {
-  const m = Number(iso.slice(5, 7));
-  if (m < 5 || m > 8) return false; // abends dunkel
-  if (!weather?.known) return false;
-  return !weather.wet && !weather.cold && (weather.temp ?? 0) >= 12;
-}
-
+/** Drei Ideen für heute Abend: spontan machbar, passend zu Wetter, Sonnenuntergang, Budget und Vorlieben. */
 async function loadTonight() {
   const t = session.tonight;
   const center = discoverCenter();
   const day = isoDate(today());
   const weather = center && !store.inArtifact() ? await getWeather(center, day, 'abend').catch(() => ({ known: false })) : { known: false };
+  const sunset = center ? sunsetMinutes(center.lat, center.lon, today()) : null;
   const p = S().settings.prefs?.[myRole()] ?? {};
-  const outdoor = tonightOutdoorOk(weather, day);
-  const ctx = {
-    date: day,
-    daytime: 'abend',
-    budget: p.budget ?? 50,
-    reach: 1,
-    moods: p.moods ?? [],
-    placePref: !outdoor ? 'drinnen' : p.place && p.place !== 'egal' ? p.place : null,
-  };
-  let { ideas } = await suggest(ctx, weather, { count: 12 });
-  ideas = ideas.filter((i) => (outdoor || i.place !== 'draußen') && weatherFit(i, { date: day, weather }) === true);
+  const ctx = { date: day, daytime: 'abend', budget: p.budget ?? 50, reach: 1, moods: p.moods ?? [], placePref: p.place && p.place !== 'egal' ? p.place : null };
+  // Nur, was heute ohne Vorplanung geht (keine Kurse, Führungen, Tickets)
+  const ok = (i) => !i.booking && eveningFit(i, { date: day, weather, sunset });
+  let ideas = (await suggest(ctx, weather, { count: 40 })).ideas.filter(ok);
   if (ideas.length < 3) {
     // Vorlieben lockern, Wetter-Regeln bleiben
-    const more = (await suggest({ ...ctx, moods: [], budget: Math.max(ctx.budget, 60) }, weather, { count: 20 })).ideas
-      .filter((i) => (outdoor || i.place !== 'draußen') && weatherFit(i, { date: day, weather }) === true && !ideas.some((x) => x.id === i.id));
-    ideas = [...ideas, ...more];
+    const more = (await suggest({ ...ctx, moods: [], placePref: null, budget: Math.max(ctx.budget, 60) }, weather, { count: 60 })).ideas;
+    ideas = [...ideas, ...more.filter((i) => ok(i) && !ideas.some((x) => x.id === i.id))];
   }
-  t.ideas = ideas.slice(0, 3);
+  // Abwechslung: höchstens zwei Ideen draußen bzw. zwei drinnen, wenn es Alternativen gibt
+  const pick = [];
+  for (const i of ideas) if (pick.length < 3 && pick.filter((x) => x.place === i.place).length < 2) pick.push(i);
+  for (const i of ideas) if (pick.length < 3 && !pick.includes(i)) pick.push(i);
+  ideas = pick;
+  // Echte Veranstaltung heute Abend (mit Uhrzeit, bezahlbar) bekommt einen Platz
+  if (center && eventsAvailable() && !store.inArtifact()) {
+    try {
+      const now = new Date();
+      const later = (ev) => ev.time && Number(ev.time.slice(0, 2)) * 60 + Number(ev.time.slice(3, 5)) >= now.getHours() * 60 + now.getMinutes() + 60;
+      const evs = (await fetchEvents({ center, radiusKm: 20, from: day, to: day })).filter((ev) => ev.date === day && later(ev));
+      const ev = evs.map((e) => ({ ...ideaFromEvent(e), eventWhenText: `Heute ${e.time} Uhr` })).find((i) => i.cost <= ctx.budget * 1.15);
+      if (ev) {
+        tempIdeas.set(ev.id, ev);
+        ideas.splice(1, ideas.length >= 3 ? 1 : 0, ev);
+      }
+    } catch {
+      /* ohne Veranstaltungen */
+    }
+  }
+  t.ideas = ideas;
   t.weather = weather;
   t.place = center?.name ?? '';
   t.loading = false;
@@ -4007,6 +4025,7 @@ function tonightCard(i, k) {
     <article class="tn-card" data-k="${k}" style="--k:${k}">
       ${ideaThumb(i, 'tn-img')}
       <div class="tn-body">
+        ${i.eventWhenText ? `<span class="tn-when">${esc(i.eventWhenText)}</span>` : ''}
         <h3>${esc(i.title)}</h3>
         <p>${esc(i.teaser)}</p>
         <p class="tn-facts">${fmtEuro(i.cost ?? 0)} · ${fmtDuration(ideaDuration(i))} · ${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}</p>

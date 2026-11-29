@@ -171,6 +171,30 @@ await test('Empfehlungen passen zu Jahreszeit und Wetter', async () => {
   assert.equal(eng.weatherFit(byId('picknick-park'), { date: '2026-07-10', weather: { known: true, temp: 25, wet: false } }), true);
 });
 
+await test('Heute Abend: Sonnenuntergang, Draußen-Gruppen, spontan machbar', async () => {
+  const eng = await import(pathToFileURL(join(root, 'js/engine.js')).href);
+  const util = await import(pathToFileURL(join(root, 'js/util.js')).href);
+  const ideas = JSON.parse(readFileSync(join(root, 'data/ideas.json'), 'utf8'));
+  const byId = (id) => ideas.find((i) => i.id === id);
+  // Sonnenuntergang Erding (in UTC-Minuten umgerechnet, unabhängig von der Zeitzone des Rechners)
+  const utc = (iso) => { const m = util.sunsetMinutes(48.3, 11.9, new Date(`${iso}T12:00:00`)); return (m + new Date(`${iso}T12:00:00`).getTimezoneOffset() + 1440) % 1440; };
+  assert.ok(Math.abs(utc('2026-11-29') - (15 * 60 + 22)) < 8, 'Ende November gegen 16:22 Uhr MEZ');
+  assert.ok(Math.abs(utc('2026-06-21') - (19 * 60 + 18)) < 8, 'Mittsommer gegen 21:18 Uhr MESZ');
+  const ev = (id, date, weather, sunset) => eng.eveningFit(byId(id), { date, weather, sunset });
+  const frost = { known: true, temp: -2, cold: true, wet: false, clear: true };
+  assert.equal(ev('weihnachtsmarkt', '2026-11-29', frost, 16 * 60 + 22), true, 'Weihnachtsmarkt bei Frost');
+  assert.equal(ev('winterspaziergang', '2026-11-29', frost, 16 * 60 + 22), true, 'Winterspaziergang bei Frost');
+  assert.equal(ev('weihnachtsmarkt', '2026-11-29', { known: true, temp: -1, wet: true, snow: true, rain: false }, 980), true, 'Schnee ist okay');
+  assert.equal(ev('weihnachtsmarkt', '2026-11-29', { known: true, temp: 4, wet: true, rain: true }, 980), false, 'Regen nicht');
+  assert.equal(ev('rooftop', '2026-09-20', { known: true, temp: 18, wet: false, clear: true }, 19 * 60 + 16), true, 'September: vor Sonnenuntergang');
+  assert.equal(ev('rooftop', '2026-10-15', { known: true, temp: 14, wet: false, clear: true }, 18 * 60 + 24), false, 'Oktober: schon dunkel');
+  assert.equal(ev('rooftop', '2026-07-10', { known: true, temp: 10, wet: false, clear: true }, 21 * 60), false, 'zu kalt');
+  assert.equal(ev('nachtspaziergang', '2026-11-29', frost, 980), false, 'Nachtspaziergang nicht bei Frost');
+  assert.equal(ev('nachtspaziergang', '2026-09-20', { known: true, temp: 14, wet: false }, 1156), true, 'Nachtspaziergang im Dunkeln');
+  for (const id of ['salsa', 'kochkurs', 'nachtwaechter', 'escape-room', 'konzertabend']) assert.equal(byId(id).booking, true, `${id} braucht Vorplanung`);
+  for (const i of ideas.filter((x) => x.place === 'draußen')) assert.ok(['hell', 'dunkel', 'kalt'].includes(i.outdoor), `${i.id} hat eine Draußen-Gruppe`);
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);
