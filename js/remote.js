@@ -611,6 +611,13 @@ function communityApi(client, uid) {
   };
 }
 
+/** Feedback und Bewertung an uns (Tabelle app_feedback, nur Einfügen erlaubt). */
+export async function sendFeedback(cfg, { stars, text, version }) {
+  const c = await getClient(cfg);
+  const { error } = await c.from('app_feedback').insert({ stars, text: text || null, version: version ?? null });
+  if (error) throw new Error(error.message);
+}
+
 /** Server-Funktion „places“ aufrufen (Orte & Google-Daten über Supabase). */
 export async function callPlaces(cfg, body) {
   const c = await getClient(cfg);

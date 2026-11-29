@@ -2,7 +2,7 @@ import * as store from './store.js';
 import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
-import { agbHTML, datenschutzHTML, impressumHTML, legalComplete } from './legal.js';
+import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
 import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
@@ -17,11 +17,11 @@ import * as photos from './photos.js';
 import * as CONFIG from './config.js';
 const SUPABASE = CONFIG.SUPABASE;
 import * as gcal from './gcal.js';
-import { callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, getRemember, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
+import { callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, getRemember, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, sendFeedback, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
 import { nearSpecial, specialsOn, upcomingSpecials } from './special.js';
 import { glyph, icon } from './icons.js';
 import {
-  $, $$, addDays, addMinutes, daysBetween, esc, fmtDate, fmtDuration, fmtEuro, fmtShort, isoDate, MONTHS,
+  $, $$, addDays, addMinutes, daysBetween, esc, fmtDate, fmtDuration, fmtEuro, fmtShort, isoDate, MONTHS, nextOccurrence,
   parseISO, relDay, toast, today, uid, WD_SHORT, WEEKDAYS,
 } from './util.js';
 
@@ -878,7 +878,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v58';
+const APP_VERSION = 'v59';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6838,66 +6838,194 @@ RENDER.eigen = (param) => {
 
 /* ================================================================ 7. Mehr / Einstellungen */
 
-/* --- Einstellungen: schlichte Liste, jede Zeile öffnet eine eigene Seite ------- */
+/* --- Einstellungen: Gruppen mit Werten rechts, persönliche Kopfzeile --------------- */
 
+const APP_RELEASE = '1.0';
 const SPECIAL_LABEL = (d) => (d.kind === 'geburtstag' ? `Geburtstag ${d.who ? nameOf(d.who) : d.name}` : d.kind === 'standesamt' ? 'Hochzeitstag (Standesamt)' : d.kind === 'hochzeit' ? 'Hochzeitstag' : d.kind === 'verlobung' ? 'Tag der Verlobung' : d.kind === 'hochzeit-geplant' ? 'Eure Hochzeit' : d.name || 'Besonderer Tag');
-const fmtDayShort = (iso) => (iso?.startsWith('0000') ? fmtDate(`2000${iso.slice(4)}`, { day: '2-digit', month: '2-digit' }) : fmtDate(iso, { day: '2-digit', month: '2-digit', year: 'numeric' }));
+const ddmm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+const fmtDayShort = (iso) => (iso?.startsWith('0000') ? ddmm(iso) : `${ddmm(iso)}${iso.slice(0, 4)}`);
+/** Tage bis zum nächsten Jahrestag dieses Datums. */
+function daysUntil(iso) {
+  const n = daysBetween(today(), nextOccurrence(iso.slice(5), today()));
+  return n === 0 ? 'heute' : n === 1 ? 'morgen' : `noch ${n} Tage`;
+}
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-function settingsSections() {
+/** Eine einzeilige Zeile: Symbol · Bezeichnung · Wert rechts · Pfeil. */
+const srow = (attrs, ic, label, value = '', { chevron = true, cls = '' } = {}) => `
+  <button type="button" class="srow ${cls}" ${attrs}>
+    ${ic ? `<span class="srow-ico">${icon(ic)}</span>` : ''}
+    <span class="srow-label">${esc(label)}</span>
+    ${value ? `<span class="srow-value">${esc(value)}</span>` : '<span class="srow-value"></span>'}
+    ${chevron ? icon('right', 'chev') : ''}
+  </button>`;
+const sgroup = (title, rows) => `<section class="sgroup">${title ? `<h2 class="sgroup-title">${esc(title)}</h2>` : ''}<div class="sgroup-card">${rows.join('')}</div></section>`;
+/** iOS-Schalter: Text links, Schalter rechts. */
+const toggle = (attrs, label, checked, { sub = '', disabled = false } = {}) => `
+  <label class="toggle-row ${disabled ? 'disabled' : ''}">
+    <span class="grow"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</span>
+    <input type="checkbox" role="switch" class="ios-switch" ${attrs} ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
+  </label>`;
+
+function settingsHeader() {
   const st = S().settings;
   const role = myRole();
+  const me = myName() || nameOf(role);
   const p = partnerName();
-  const shared = store.syncInfo().backend === 'supabase';
+  const init = (n) => esc((n || '?').trim().charAt(0).toUpperCase());
+  let line = '';
+  if (partnerJoined() && st.anniversary) {
+    const since = parseISO(st.anniversary);
+    const months = (today().getFullYear() - since.getFullYear()) * 12 + today().getMonth() - since.getMonth() - (today().getDate() < since.getDate() ? 1 : 0);
+    const dur = months >= 12 ? plural(Math.floor(months / 12), 'Jahr', 'Jahre') : months > 0 ? plural(months, 'Monat', 'Monate') : 'frisch verliebt';
+    line = `Seit dem ${fmtDayShort(st.anniversary)} zusammen · ${dur}`;
+  } else if (partnerJoined()) {
+    line = '<button type="button" class="linkish" data-section="tage">Jahrestag eintragen ›</button>';
+  } else if (canInvite()) {
+    line = `<button type="button" class="linkish" data-go="einladen">${coupleState() === 'offen' ? `${esc(p || 'Einladung')} erinnern` : `${esc(p || 'Lieblingsmenschen')} einladen`} ›</button>`;
+  }
+  return `
+    <section class="me-card">
+      <span class="avatars"><span class="av">${init(me)}</span>${partnerJoined() || p ? `<span class="av two ${partnerJoined() ? '' : 'ghost'}">${init(p)}</span>` : ''}</span>
+      <span class="grow"><strong>${esc(partnerJoined() ? `${me} & ${p || nameOf(other(role))}` : me)}</strong><small>${line}</small></span>
+    </section>`;
+}
+
+function settingsValues() {
+  const st = S().settings;
+  const role = myRole();
   const prefs = st.prefs?.[role] ?? {};
-  const days = (st.anniversary ? 1 : 0) + st.specialDays.length;
-  return [
-    ['du', 'users', partnerJoined() ? `Du & ${p || nameOf(other(role))}` : 'Du & dein Lieblingsmensch', partnerJoined() ? 'Namen, Verbindung' : coupleState() === 'offen' ? `${p || 'Einladung'} ist eingeladen` : 'Namen, Partner einladen'],
-    ['tage', 'heart', 'Besondere Tage', days ? `${days} eingetragen` : 'Jahrestag, Hochzeit, Geburtstage'],
-    ['vorlieben', 'sparkle', 'Vorlieben', prefs.moods?.length ? prefs.moods.map(moodLabel).join(', ') : 'Stimmungen, Ernährung, Budget, Zuhause'],
-    ['rhythmus', 'repeat', 'Date-Rhythmus', `${st.datesPerMonth} Dates pro Monat${st.fixed.length ? ` · ${st.fixed.length} feste Termine` : ''}`],
-    ['kalender', 'calendar', 'Kalender', feedToken() || gcal.isConnected() ? 'Verbunden' : 'Apple und Google verbinden'],
-    ['mitteilungen', 'bell', 'Mitteilungen', L().push?.on ? 'Aktiv' : 'Aus'],
-    ...(community.api ? [['community', 'users', 'Community', commPrefs().rulesAt ? `Als „${displayNameFor() ?? 'ohne Namen'}“` : 'Anzeigename, blockierte Personen']] : []),
-    ...(shared || auth.cfg ? [['konto', 'user', 'Konto', auth.user?.email ?? 'E-Mail, Passwort, Abmelden']] : [['konto', 'user', 'Gemeinsam nutzen', 'Konto verbinden']]),
-    ['daten', 'download', 'Daten & Rechtliches', 'Daten herunterladen, Impressum, Datenschutz, AGB'],
-  ];
+  const st8 = coupleState();
+  // Nächster besonderer Tag
+  const next = [
+    ...(st.anniversary ? [{ label: 'Jahrestag', date: st.anniversary }] : []),
+    ...st.specialDays.filter((d) => d.date).map((d) => ({ label: SPECIAL_LABEL(d).replace(/^Geburtstag .*/, 'Geburtstag'), date: d.date })),
+  ].sort((a, b) => daysBetween(today(), nextOccurrence(a.date.slice(5))) - daysBetween(today(), nextOccurrence(b.date.slice(5))))[0];
+  return {
+    du: st8 === 'verbunden' ? 'Verbunden' : st8 === 'offen' ? 'Eingeladen' : 'Nicht verbunden',
+    tage: next ? `${next.label} ${ddmm(next.date)}` : 'Noch keine',
+    vorlieben: [prefs.moods?.length ? plural(prefs.moods.length, 'Stimmung', 'Stimmungen') : '', prefs.budget != null ? budgetLabel(prefs.budget) : ''].filter(Boolean).join(' · ') || 'Noch offen',
+    rhythmus: `${plural(st.datesPerMonth, 'Date', 'Dates')} pro Monat`,
+    kalender: feedToken() || gcal.isConnected() ? 'Verbunden' : 'Nicht verbunden',
+    mitteilungen: L().push?.on && window.Notification?.permission === 'granted' ? 'An' : 'Aus',
+    community: commPrefs().rulesAt ? displayNameFor() ?? 'Ohne Namen' : 'Privat',
+    konto: auth.user?.email ? auth.user.email.replace(/^(.{5}).*(@.*)$/, '$1…$2') : '',
+  };
 }
 
 RENDER.mehr = (section) => {
   if (section && SETTINGS_PAGES[section]) return SETTINGS_PAGES[section]();
+  const v = settingsValues();
+  const p = partnerName();
+  const shared = store.syncInfo().backend === 'supabase' || !!auth.cfg;
   root.innerHTML = `
     ${topbar({ title: 'Einstellungen', back: ['start', '', 'Start'] })}
-    <nav class="settings-list">
-      ${settingsSections().map(([k, ic, t, sub]) => `
-        <button type="button" class="settings-row" data-section="${k}">
-          <span class="settings-ico">${icon(ic)}</span>
-          <span class="grow"><strong>${esc(t)}</strong><small>${esc(sub)}</small></span>
-          ${icon('right', 'chev')}
-        </button>`).join('')}
-    </nav>
-    <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i></p>`;
+    ${settingsHeader()}
+    ${sgroup('Ihr zwei', [
+      srow('data-section="du"', 'users', `Du & ${p || 'dein Lieblingsmensch'}`, v.du),
+      srow('data-section="tage"', 'heart', 'Besondere Tage', v.tage),
+      srow('data-section="vorlieben"', 'sparkle', 'Vorlieben', v.vorlieben),
+      srow('data-section="rhythmus"', 'repeat', 'Date-Rhythmus', v.rhythmus),
+    ])}
+    ${sgroup('App', [
+      srow('data-section="kalender"', 'calendar', 'Kalender', v.kalender),
+      srow('data-section="mitteilungen"', 'bell', 'Mitteilungen', v.mitteilungen),
+      ...(community.api ? [srow('data-section="community"', 'globe', 'Community', v.community)] : []),
+    ])}
+    ${sgroup('Datewell', [
+      srow('data-feedback="text"', 'chat', 'Feedback geben'),
+      srow('data-recommend', 'share', 'Datewell weiterempfehlen'),
+      srow('data-feedback="stars"', 'star', 'Datewell bewerten'),
+    ])}
+    ${sgroup('Konto', [
+      srow('data-section="konto"', 'user', shared ? 'Konto' : 'Gemeinsam nutzen', v.konto),
+      srow('data-section="daten"', 'doc', 'Daten & Rechtliches'),
+    ])}
+    <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i><br><small>Version ${APP_RELEASE}</small></p>`;
   bindBack();
   on('[data-section]', 'click', (_, el) => go('mehr', el.dataset.section));
+  on('[data-go]', 'click', (_, el) => go(el.dataset.go));
+  on('[data-feedback]', 'click', (_, el) => openFeedback(el.dataset.feedback));
+  on('[data-recommend]', 'click', async () => {
+    const text = 'Ich plane meine Dates mit Datewell – Ideen passend zu Wetter und Budget, gemeinsam geplant. Schau mal:';
+    const url = location.origin + location.pathname;
+    if (navigator.share) {
+      try {
+        return await navigator.share({ title: 'Datewell', text, url });
+      } catch (e) {
+        if (e?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      toast('Link kopiert');
+    } catch {
+      prompt('Datewell', url);
+    }
+  });
 };
 
+/** Feedback geben bzw. Datewell bewerten – landet bei uns, nicht öffentlich. */
+function openFeedback(kind) {
+  let stars = 0;
+  openSheet(kind === 'stars' ? 'Datewell bewerten' : 'Feedback geben', `
+    <form class="form" id="fb-form" novalidate>
+      ${kind === 'stars' ? `<div class="fb-stars" role="radiogroup" aria-label="Bewertung">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="fb-star" data-star="${n}" aria-label="${n} von 5">${icon('heart')}</button>`).join('')}</div>` : ''}
+      <div class="field"><label class="label" for="fb-text">${kind === 'stars' ? 'Magst du uns noch etwas sagen? <small class="muted">(freiwillig)</small>' : 'Was können wir besser machen?'}</label>
+        <textarea class="input" id="fb-text" rows="4" maxlength="1500" placeholder="${kind === 'stars' ? 'Was gefällt dir, was fehlt?' : 'Idee, Wunsch oder Fehler – alles hilft.'}"></textarea></div>
+      <button class="btn primary big" type="submit">Senden</button>
+      <small class="muted">Wir lesen alles. Deine Nachricht wird mit deinem Konto verknüpft, damit wir antworten können.</small>
+    </form>`, (sh) => {
+    sh.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => {
+      stars = Number(b.dataset.star);
+      sh.querySelectorAll('[data-star]').forEach((x) => x.classList.toggle('on', Number(x.dataset.star) <= stars));
+    }));
+    sh.querySelector('#fb-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = sh.querySelector('#fb-text').value.trim();
+      if (kind === 'stars' ? !stars : !text) return toast(kind === 'stars' ? 'Tippe auf die Herzen' : 'Schreib uns kurz etwas');
+      withBusy(e.submitter, async () => {
+        try {
+          if (!auth.cfg) throw new Error('offline');
+          await sendFeedback(auth.cfg, { stars: stars || null, text, version: APP_VERSION });
+          closeSheet();
+          toast('Danke! 💛');
+        } catch {
+          // Ersatzweg: E-Mail
+          location.href = `mailto:${LEGAL.email}?subject=${encodeURIComponent('Feedback zu Datewell')}&body=${encodeURIComponent(`${stars ? `${stars}/5 ❤ ` : ''}${text}`)}`;
+        }
+      });
+    });
+  });
+}
+
 const settingsBar = (title) => topbar({ title, back: ['mehr', '', 'Einstellungen'] });
-const saved = () => toast('Gespeichert');
+const saved = () => toast('Gespeichert ✓');
 
 const SETTINGS_PAGES = {
-  /* Du & Partner: Namen, einladen, Verbindung */
+  /* Du & Partner: Namen (automatisch gespeichert), einladen, Verbindung */
   du() {
     const st = S().settings;
     const role = myRole();
     const shared = store.syncInfo().backend === 'supabase';
+    const joined = partnerJoined();
+    const nameField = (r) => {
+      const mine = r === role;
+      const locked = shared && joined && !mine;
+      const val = r === 'a' ? st.nameA : st.nameB;
+      return `<div class="field"><label class="label" for="s-name${r.toUpperCase()}">${!role ? (r === 'a' ? 'Erste Person' : 'Zweite Person') : mine ? 'Dein Name' : 'Name deines Lieblingsmenschen'}</label>
+        <div class="saved-wrap"><input class="input" id="s-name${r.toUpperCase()}" data-autosave="name${r.toUpperCase()}" value="${esc(val)}" placeholder="Vorname" autocapitalize="words" ${locked ? 'readonly aria-readonly="true"' : ''}><span class="saved-tick" aria-live="polite"></span></div>
+        ${locked ? `<small class="muted">Nur ${esc(val || 'dein Partner')} kann diesen Namen ändern.</small>` : ''}</div>`;
+    };
     root.innerHTML = `
-      ${settingsBar(partnerJoined() ? `Du & ${partnerName() || nameOf(other(role))}` : 'Du & dein Lieblingsmensch')}
+      ${settingsBar(joined ? `Du & ${partnerName() || nameOf(other(role))}` : 'Du & dein Lieblingsmensch')}
       <section class="panel form">
-        ${(role === 'b' ? ['b', 'a'] : ['a', 'b']).map((r) => `<div class="field"><label class="label" for="s-name${r.toUpperCase()}">${!role ? (r === 'a' ? 'Erste Person' : 'Zweite Person') : r === role ? 'Dein Name' : 'Name deines Lieblingsmenschen'}</label><input class="input" id="s-name${r.toUpperCase()}" data-set="name${r.toUpperCase()}" value="${esc(r === 'a' ? st.nameA : st.nameB)}" placeholder="Vorname" autocapitalize="words"></div>`).join('')}
+        ${(role === 'b' ? ['b', 'a'] : ['a', 'b']).map(nameField).join('')}
         ${shared ? '' : `<div class="field"><span class="label">Ich bin</span>${chips('me', [['a', esc(nameOf('a'))], ['b', esc(nameOf('b'))]], role ?? '', 'seg')}</div>`}
       </section>
       ${shared && auth.user ? `<section class="panel form"><div class="panel-head">${icon('rings')}<h2>Verbindung</h2></div>${partnerHTML()}</section>` : ''}`;
     bindBack();
-    bindSettingsInputs();
+    bindAutosave();
     bindChips(root, 'me', (v) => {
       store.claimRole(v);
       toast(`Du bist ${nameOf(v)}`);
@@ -6908,69 +7036,67 @@ const SETTINGS_PAGES = {
     $('#pt-copy')?.addEventListener('click', () => copyCode(partnerState.invite.code));
   },
 
-  /* Besondere Tage: Liste + „Tag hinzufügen“ als Blatt */
+  /* Besondere Tage: alles direkt antippbar, mit Countdown */
   tage() {
     const st = S().settings;
     const rel = relationOf(st);
     const rows = [
       ...(st.anniversary ? [{ id: '__anniv', label: 'Jahrestag', date: st.anniversary }] : []),
       ...st.specialDays.filter((d) => d.date).map((d) => ({ id: d.id, label: SPECIAL_LABEL(d), date: d.date })),
-    ].sort((a, b) => a.date.slice(5).localeCompare(b.date.slice(5)));
+    ].sort((a, b) => daysBetween(today(), nextOccurrence(a.date.slice(5))) - daysBetween(today(), nextOccurrence(b.date.slice(5))));
     root.innerHTML = `
       ${settingsBar('Besondere Tage')}
-      <section class="panel form">
-        <div class="row between"><span>Ihr seid</span><strong>${esc(REL_OPTS.find(([v]) => v === rel)?.[1] ?? 'Zusammen')}</strong></div>
-        ${rows.length ? `<ul class="day-list">${rows.map((r) => `<li><span class="grow">${esc(r.label)}</span><span class="muted">${esc(fmtDayShort(r.date))}</span><button type="button" class="icon-btn small" data-del-day="${r.id}" aria-label="${esc(r.label)} entfernen">${icon('x')}</button></li>`).join('')}</ul>` : '<p class="muted">Noch keine Tage eingetragen.</p>'}
-        <button type="button" class="btn primary" id="day-add">${icon('plus')}Tag hinzufügen</button>
-        <button type="button" class="linkish small" data-ob-open="tage">Beziehungsstatus und Jahrestag ändern</button>
-        <label class="switch"><input type="checkbox" data-set="valentine" ${st.valentine ? 'checked' : ''}><span><strong>An den Valentinstag erinnern</strong></span></label>
-      </section>`;
+      ${sgroup('', [
+        srow('data-edit-rel', 'rings', 'Ihr seid', REL_OPTS.find(([v]) => v === rel)?.[1] ?? 'Zusammen'),
+        ...(st.anniversary ? [] : [srow('data-edit-day="__anniv"', 'heart', 'Jahrestag', 'Eintragen')]),
+      ])}
+      ${sgroup('Eure Tage', [
+        ...rows.map((r) => `
+          <button type="button" class="srow" data-edit-day="${r.id}">
+            <span class="srow-label">${esc(r.label)}<small>${esc(fmtDayShort(r.date))} · ${esc(daysUntil(r.date))}</small></span>
+            ${icon('right', 'chev')}
+          </button>`),
+        `<button type="button" class="srow srow-add" id="day-add">${icon('plus')}<span class="srow-label">Tag hinzufügen</span></button>`,
+      ])}
+      ${sgroup('', [toggle('data-toggle="valentine"', 'An den Valentinstag erinnern', !!st.valentine)])}`;
     bindBack();
-    bindSettingsInputs();
-    bindObOpen('tage');
-    on('[data-del-day]', 'click', (_, el) => {
-      const id = el.dataset.delDay;
-      store.update((s) => {
-        if (id === '__anniv') s.settings.anniversary = '';
-        else s.settings.specialDays = s.settings.specialDays.filter((d) => d.id !== id);
-      });
-      render();
-    });
-    $('#day-add').addEventListener('click', () => openSheet('Tag hinzufügen', `
-      <form class="form" id="day-form" novalidate>
-        <div class="field"><span class="label">Was ist es?</span>${chips('day-kind', [['geburtstag', 'Geburtstag'], ['jahrestag', 'Jahrestag'], ['hochzeit', 'Hochzeitstag'], ['sonstiges', 'Anderes']], 'geburtstag')}</div>
-        <div class="field" id="day-who-f"><span class="label">Wessen Geburtstag?</span>${chips('day-who', [[myRole() ?? 'a', 'Meiner'], ...(myRole() && partnerJoined() ? [[other(myRole()), esc(partnerName() || 'Partner')]] : []), ['x', 'Jemand anderes']], myRole() ?? 'a')}</div>
-        <div class="field" id="day-name-f" hidden><label class="label" for="day-name">Name oder Anlass</label><input class="input" id="day-name" maxlength="40" placeholder="z. B. Mama oder Erster Kuss"></div>
-        <div class="field"><label class="label" for="day-date">Datum</label><input class="input" type="date" id="day-date" max="2100-12-31"></div>
-        <button class="btn primary big" type="submit">Speichern</button>
-      </form>`, (sh) => {
-      const f = sh.querySelector('#day-form');
-      let kind = 'geburtstag';
-      let who = myRole() ?? 'a';
-      const sync = () => {
-        sh.querySelector('#day-who-f').hidden = kind !== 'geburtstag';
-        sh.querySelector('#day-name-f').hidden = !(kind === 'sonstiges' || (kind === 'geburtstag' && who === 'x'));
-      };
-      bindChips(f, 'day-kind', (v) => { kind = v; sync(); });
-      bindChips(f, 'day-who', (v) => { who = v; sync(); });
-      enhanceDateInputs(sh);
-      f.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const date = sh.querySelector('#day-date').value;
-        const name = sh.querySelector('#day-name').value.trim();
-        if (!date) return toast('Bitte ein Datum wählen');
-        if (!sh.querySelector('#day-name-f').hidden && !name) return toast('Wie heißt der Anlass?');
-        store.update((s) => {
-          if (kind === 'jahrestag') s.settings.anniversary = date;
-          else if (kind === 'hochzeit') s.settings.specialDays = [...s.settings.specialDays.filter((d) => d.kind !== 'hochzeit'), { id: 'sp-hochzeit', kind: 'hochzeit', who: null, name: '', date }];
-          else if (kind === 'geburtstag' && who !== 'x') s.settings.specialDays = [...s.settings.specialDays.filter((d) => !(d.kind === 'geburtstag' && d.who === who)), { id: `sp-geburtstag-${who}`, kind: 'geburtstag', who, name: '', date }];
-          else s.settings.specialDays.push({ id: uid(), kind: kind === 'geburtstag' ? 'geburtstag' : 'sonstiges', who: null, name, date });
+    bindToggles();
+    $('[data-edit-rel]').addEventListener('click', () => {
+      let r = relationOf(S().settings);
+      const wed = specialOf('hochzeit')?.date ?? specialOf('standesamt')?.date ?? '';
+      const planned = specialOf('hochzeit-geplant')?.date ?? '';
+      openSheet('Ihr seid', `
+        <form class="form" id="rel-form">
+          ${chips('rel', REL_OPTS, r, 'seg')}
+          <div class="field" data-rel="verlobt" ${r === 'verlobt' ? '' : 'hidden'}><label class="label" for="rel-plan">Wann heiratet ihr? <small class="muted">(freiwillig)</small></label><input class="input" type="date" id="rel-plan" min="${isoDate(today())}" value="${esc(planned)}"></div>
+          <div class="field" data-rel="verheiratet" ${r === 'verheiratet' ? '' : 'hidden'}><label class="label" for="rel-wed">Euer Hochzeitstag</label><input class="input" type="date" id="rel-wed" max="${isoDate(today())}" value="${esc(wed)}"></div>
+          <button class="btn primary big" type="submit">Speichern</button>
+        </form>`, (sh) => {
+        enhanceDateInputs(sh);
+        bindChips(sh, 'rel', (v) => {
+          r = v;
+          sh.querySelectorAll('[data-rel]').forEach((el) => (el.hidden = el.dataset.rel !== v));
         });
-        closeSheet();
-        saved();
-        render();
+        sh.querySelector('#rel-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          store.update((s) => {
+            s.settings.relationship = r;
+            const set = (kind, date) => {
+              s.settings.specialDays = s.settings.specialDays.filter((d) => d.kind !== kind);
+              if (date) s.settings.specialDays.push({ id: `sp-${kind}`, kind, who: null, name: '', date });
+            };
+            set('hochzeit-geplant', r === 'verlobt' ? sh.querySelector('#rel-plan').value : '');
+            set('hochzeit', r === 'verheiratet' ? sh.querySelector('#rel-wed').value : '');
+            if (r !== 'verheiratet') set('standesamt', '');
+          });
+          closeSheet();
+          saved();
+          render();
+        });
       });
-    }));
+    });
+    on('[data-edit-day]', 'click', (_, el) => openDaySheet(el.dataset.editDay));
+    $('#day-add').addEventListener('click', () => openDaySheet(null));
   },
 
   /* Vorlieben: Stimmungen, Ernährung, Budget, Zuhause */
@@ -6984,7 +7110,7 @@ const SETTINGS_PAGES = {
         <div class="field"><span class="label">Worauf hast du am meisten Lust? <small class="muted">(bis zu 4)</small></span>
           <div class="chips" id="pf-moods">${MOODS.map(([v, l]) => `<button type="button" class="chip" data-m="${v}" aria-pressed="${(p.moods ?? []).includes(v)}">${l}</button>`).join('')}</div></div>
         <div class="field"><span class="label">Lieber drinnen oder draußen?</span>${chips('pf-place', [['drinnen', 'Drinnen', 'home'], ['draußen', 'Draußen', 'sun'], ['egal', 'Beides']], p.place ?? 'egal', 'seg')}</div>
-        <div class="field"><span class="label">Wie isst du?</span>${chips('pf-diet', PREF_DIET, p.diet ?? (st.vegan ? 'vegan' : 'alles'), 'seg')}<small class="muted">Bei „Vegan“ suchen Restaurant-Links vegan, und Rezepte tauschen Zutaten.</small></div>
+        <div class="field"><span class="label">Wie isst du?</span>${chips('pf-diet', PREF_DIET, p.diet ?? (st.vegan ? 'vegan' : 'alles'), 'seg')}</div>
         <div class="field">
           <div class="label-row"><span class="label">Typisches Budget für ein Date (zu zweit)</span><output id="pf-budget-out" class="budget-out">${budgetLabel(p.budget ?? 50)}</output></div>
           <input type="range" id="pf-budget" min="0" max="200" step="10" value="${p.budget ?? 50}" aria-label="Budget in Euro">
@@ -7003,6 +7129,7 @@ const SETTINGS_PAGES = {
         s.settings.prefs = { ...(s.settings.prefs ?? {}), [role]: { ...cur(), ...patch } };
         s.settings.vegan = Object.values(s.settings.prefs).some((x) => x?.diet === 'vegan');
       });
+      saved();
     };
     $('#pf-moods').addEventListener('click', (e) => {
       const b = e.target.closest('[data-m]');
@@ -7029,7 +7156,7 @@ const SETTINGS_PAGES = {
     });
   },
 
-  /* Date-Rhythmus: Dates pro Monat, feste Termine */
+  /* Date-Rhythmus */
   rhythmus() {
     const st = S().settings;
     root.innerHTML = `
@@ -7043,12 +7170,13 @@ const SETTINGS_PAGES = {
             <button class="icon-btn" data-stepper="1" type="button" aria-label="Mehr">+</button>
           </div>
         </div>
+        <small class="muted">Datewell erinnert euch, wenn im Monat noch ein Date fehlt.</small>
       </section>
-      <section class="panel form">
-        <div class="panel-head">${icon('calendar')}<h2>Feste Termine</h2></div>
-        ${st.fixed.length ? `<ul class="day-list">${st.fixed.map((f) => `<li><span class="grow">${esc(f.title)}</span><span class="muted">${WD_SHORT[f.weekday]} · ${f.time}</span><button class="icon-btn small" data-del-fixed="${f.id}" aria-label="Entfernen">${icon('x')}</button></li>`).join('')}</ul>` : '<p class="muted">z. B. jeden Freitag Date-Night</p>'}
-        <button type="button" class="btn" id="fx-add">${icon('plus')}Fester Termin</button>
-      </section>`;
+      ${sgroup('Feste Termine', [
+        ...st.fixed.map((f) => `<div class="srow static"><span class="srow-label">${esc(f.title)}<small>${WEEKDAYS[f.weekday]} · ${f.time} Uhr</small></span><button class="icon-btn small" data-del-fixed="${f.id}" aria-label="${esc(f.title)} entfernen">${icon('x')}</button></div>`),
+        `<button type="button" class="srow srow-add" id="fx-add">${icon('plus')}<span class="srow-label">Fester Termin</span></button>`,
+      ])}
+      <p class="muted small s-note">Feste Termine wie „jeden Freitag Date-Night“ erscheinen im Kalender, und Datewell plant drumherum.</p>`;
     bindBack();
     on('[data-stepper]', 'click', (_, el) => {
       store.update((s) => (s.settings.datesPerMonth = Math.min(12, Math.max(1, s.settings.datesPerMonth + Number(el.dataset.stepper)))));
@@ -7078,9 +7206,10 @@ const SETTINGS_PAGES = {
     }));
   },
 
-  /* Kalender: ein Knopf, keine Eingabefelder */
+  /* Kalender: ein Knopf, Satz zur Privatsphäre */
   kalender() {
-    const parts = [feedToken() ? 'Abo (Apple/Google)' : '', gcal.isConnected() ? 'Google Kalender' : ''].filter(Boolean);
+    const parts = [feedToken() ? 'Kalender-Abo' : '', gcal.isConnected() ? 'Google Kalender' : ''].filter(Boolean);
+    const p = partnerName() || 'Dein Partner';
     root.innerHTML = `
       ${settingsBar('Kalender')}
       <section class="panel form">
@@ -7088,6 +7217,7 @@ const SETTINGS_PAGES = {
         ${parts.length ? `<p>${icon('check', 'inline')} Verbunden: ${esc(parts.join(' · '))}</p>` : ''}
         <button type="button" class="btn primary big" id="cal-open">${icon('calendar')}${parts.length ? 'Verbindung ansehen' : 'Kalender verbinden'}</button>
         ${gcal.isConnected() ? '<button type="button" class="btn ghost" id="g-off">Google Kalender trennen</button>' : ''}
+        <small class="muted">${icon('lock', 'inline')} ${esc(p)} sieht von deinen Terminen nur „belegt“, keine Titel.</small>
       </section>`;
     bindBack();
     $('#cal-open').addEventListener('click', openCalendarSheet);
@@ -7101,30 +7231,27 @@ const SETTINGS_PAGES = {
     });
   },
 
-  /* Mitteilungen */
+  /* Mitteilungen: Schalter, ausgegraut solange aus */
   mitteilungen() {
     const role = myRole();
     const joined = partnerJoined();
     const p = partnerName() || nameOf(other(role ?? 'a'));
-    const on_ = L().push?.on && window.Notification?.permission === 'granted';
+    const active = !!(L().push?.on && window.Notification?.permission === 'granted');
     root.innerHTML = `
       ${settingsBar('Mitteilungen')}
       <section class="panel form">
         <p>${joined
           ? `Erinnerungen am Vorabend und kurz vor dem Date, „Wie war’s?“ am Tag danach – und sofort, wenn ${esc(p)} eine Überraschung plant, sich ein Date wünscht oder ihr ein Match habt. Überraschungen bleiben geheim.`
-          : 'Erinnerungen am Vorabend und kurz vor deinen Dates, „Wie war’s?“ am Tag danach und ein Hinweis, wenn es mal wieder Zeit für ein Date ist.'}</p>
+          : 'Erinnerungen am Vorabend und kurz vor euren Dates, „Wie war’s?“ am Tag danach und ein Hinweis, wenn es mal wieder Zeit für ein Date ist.'}</p>
         ${!auth.cfg ? '<p class="muted small">Mitteilungen gibt es, sobald du ein Konto nutzt.</p>'
-          : isIOS() && !isStandalone() ? `<p class="hint">${icon('share')} Auf dem iPhone funktionieren Mitteilungen nur, wenn Datewell auf dem Home-Bildschirm liegt: in Safari auf <strong>Teilen → „Zum Home-Bildschirm“</strong> tippen und Datewell von dort öffnen.</p>`
-            : on_
-              ? `<p class="small">${icon('check', 'inline')} Mitteilungen sind auf diesem Handy aktiv.</p><div class="row gap"><button class="btn sm" id="push-test">Test-Mitteilung</button><button class="btn ghost sm" id="push-off">Ausschalten</button></div>`
+          : isIOS() && !isStandalone() ? `<p class="hint">${icon('share')}<span>Auf dem iPhone funktionieren Mitteilungen nur, wenn Datewell auf dem Home-Bildschirm liegt: in Safari auf <strong>Teilen → „Zum Home-Bildschirm“</strong> tippen und Datewell von dort öffnen.</span></p>`
+            : active
+              ? `<div class="row gap"><button class="btn sm" id="push-test">Test-Mitteilung</button><button class="btn ghost sm" id="push-off">Ausschalten</button></div>`
               : `<button class="btn primary" id="push-on">${icon('bell')}Mitteilungen aktivieren</button>`}
       </section>
       ${auth.cfg && role ? `
-      <section class="panel form">
-        <div class="panel-head">${icon('sliders')}<h2>Welche Mitteilungen?</h2></div>
-        ${PUSH_KINDS.filter(([k]) => joined || !['wishes', 'match'].includes(k)).map(([k, l]) => `<label class="switch"><input type="checkbox" data-push-kind="${k}" ${(S().settings.pushOff?.[role] ?? []).includes(k) ? '' : 'checked'}><span>${l}</span></label>`).join('')}
-        <small class="muted">Zwischen 21 und 8 Uhr kommen nur Erinnerungen an geplante Dates, alles andere am Morgen.</small>
-      </section>` : ''}`;
+      ${sgroup('Welche Mitteilungen?', PUSH_KINDS.filter(([k]) => joined || !['wishes', 'match'].includes(k)).map(([k, l]) => toggle(`data-push-kind="${k}"`, l, active && !(S().settings.pushOff?.[role] ?? []).includes(k), { disabled: !active })))}
+      <p class="muted small s-note">${active ? 'Zwischen 21 und 8 Uhr kommen nur Erinnerungen an geplante Dates, alles andere am Morgen.' : 'Aktiviere zuerst die Mitteilungen, dann kannst du hier auswählen.'}</p>` : ''}`;
     bindBack();
     $('#push-on')?.addEventListener('click', async (e) => {
       await withBusy(e.currentTarget, async () => {
@@ -7164,80 +7291,122 @@ const SETTINGS_PAGES = {
     });
   },
 
-  /* Community: Anzeigename, blockierte Personen */
+  /* Community: zwei Zeilen */
   community() {
     if (!community.api) return go('mehr', null, { replace: true });
+    const named = !!commPrefs().rulesAt;
     root.innerHTML = `
       ${settingsBar('Community')}
-      <section class="panel form" id="community-settings">
-        ${commPrefs().rulesAt ? `<p>Eure geteilten Dates erscheinen ${displayNameFor() ? `als <strong>„${esc(displayNameFor())}“</strong>` : '<strong>ohne Namen</strong>'}.</p>
-        ${chips('cm-mode', [['vorname', esc(firstName(myRole()) || 'Vorname')], ...(partnerJoined() ? [['paar', 'Paarname']] : []), ['fantasie', esc(commPrefs().alias || 'Fantasiename')]], commPrefs().mode ?? 'vorname', 'seg')}` : '<p class="muted">Eigene Dates sind privat. Wenn ihr zum ersten Mal eines teilt, wählt ihr euren Anzeigenamen.</p>'}
-        ${pairName()?.name ? `<small class="muted">Paarname „${esc(pairName().name)}“: ${pairAgreed() ? 'beide haben zugestimmt' : pairName().consent?.[other(myRole())] === false ? `${esc(nameOf(other(myRole())))} möchte das nicht` : `wartet auf ${esc(nameOf(other(myRole())))}`}</small>
-        ${pairName().consent?.[myRole()] ? '<button class="linkish small" type="button" id="cm-revoke">Meine Zustimmung zum Paarnamen zurückziehen</button>' : ''}` : ''}
-      </section>
-      <section class="panel form">
-        <div class="row between"><span>Ausgeblendete Personen: <strong id="cm-blocked">…</strong></span><button class="btn sm ghost" type="button" id="cm-unblock" hidden>Alle wieder anzeigen</button></div>
-      </section>`;
+      ${sgroup('', [
+        srow('data-cm="name"', 'user', 'Anzeigename', named ? displayNameFor() ?? 'Ohne Namen' : 'Noch nicht gewählt'),
+        srow('data-cm="blocked"', 'eyeOff', 'Ausgeblendete Personen', '…'),
+      ])}
+      <p class="muted small s-note">Eigene Dates sind privat, bis ihr sie teilt. Andere sehen nur euren Anzeigenamen und die Stadt.</p>`;
     bindBack();
-    bindChips(root, 'cm-mode', (v) => {
-      if ((v === 'paar' && !pairName()?.name) || (v === 'fantasie' && !commPrefs().alias)) return toast('Den Namen wählst du beim nächsten Teilen');
-      store.update((st) => {
-        st.settings.community[myRole()] = { ...st.settings.community[myRole()], mode: v };
-        if (v === 'paar') st.settings.communityPair.consent = { ...st.settings.communityPair.consent, [myRole()]: true };
-      });
-      session.namesSynced = undefined;
-      syncCommunityNames().then(render);
-    });
-    $('#cm-revoke')?.addEventListener('click', () => {
-      store.update((st) => (st.settings.communityPair.consent = { ...st.settings.communityPair.consent, [myRole()]: false }));
-      session.namesSynced = undefined;
-      syncCommunityNames();
-      toast('Zustimmung zurückgezogen');
-      render();
-    });
+    const blockedRow = $('[data-cm="blocked"] .srow-value');
+    let blocked = 0;
     community.api.blockedCount().then((n) => {
-      if (!$('#cm-blocked')) return;
-      $('#cm-blocked').textContent = String(n);
-      $('#cm-unblock').hidden = !n;
+      blocked = n;
+      if (blockedRow?.isConnected) blockedRow.textContent = String(n);
     });
-    $('#cm-unblock').addEventListener('click', async (e) => {
-      await withBusy(e.currentTarget, () => community.api.unblockAll());
-      discover.community = null;
-      toast('Alle wieder sichtbar');
-      render();
+    $('[data-cm="blocked"]').addEventListener('click', () => openSheet('Ausgeblendete Personen', blocked
+      ? `<p>Du hast ${plural(blocked, 'Person', 'Personen')} ausgeblendet. Ihre Dates und Kommentare siehst du nicht.</p><button type="button" class="btn big" id="cm-unblock">Alle wieder anzeigen</button>`
+      : '<p class="muted">Du hast niemanden ausgeblendet. Das geht in der Community über „⋯“ auf einer Karte.</p>', (sh) => {
+      sh.querySelector('#cm-unblock')?.addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+        await community.api.unblockAll();
+        discover.community = null;
+        closeSheet();
+        toast('Alle wieder sichtbar');
+        render();
+      }));
+    }));
+    $('[data-cm="name"]').addEventListener('click', () => {
+      const pair = pairName();
+      const mode = commPrefs().mode ?? 'vorname';
+      openSheet('Anzeigename', `
+        <form class="form" id="cm-form" novalidate>
+          <div class="radio-list" role="radiogroup">
+            <label class="radio-row"><input type="radio" name="cm" value="vorname" ${mode === 'vorname' ? 'checked' : ''}><span><strong>${esc(firstName(myRole()) || 'Vorname')}</strong><br><small class="muted">Dein Vorname</small></span></label>
+            ${partnerJoined() ? `<label class="radio-row"><input type="radio" name="cm" value="paar" ${mode === 'paar' ? 'checked' : ''}><span><strong>Als Paar</strong><br><small class="muted">${pair?.name ? `„${esc(pair.name)}“ – ${pairAgreed() ? 'beide haben zugestimmt' : `wartet auf ${esc(partnerName() || 'deinen Partner')}`}` : 'erscheint erst, wenn beide zustimmen'}</small></span></label>` : ''}
+            <label class="radio-row"><input type="radio" name="cm" value="fantasie" ${mode === 'fantasie' ? 'checked' : ''}><span><strong>Fantasiename</strong><br><small class="muted">z. B. „Sonntagskinder“</small></span></label>
+          </div>
+          <div class="field" data-cmf="paar" ${mode === 'paar' ? '' : 'hidden'}><input class="input" id="cm-pair" maxlength="24" placeholder="Euer Paarname" value="${esc(pair?.name ?? '')}"></div>
+          <div class="field" data-cmf="fantasie" ${mode === 'fantasie' ? '' : 'hidden'}><input class="input" id="cm-alias" maxlength="24" placeholder="Dein Fantasiename" value="${esc(commPrefs().alias ?? '')}"></div>
+          ${commPrefs().rulesAt ? '' : '<label class="switch"><input type="checkbox" id="cm-rules"><span>Ich halte mich an die <a href="#agb" data-legal="agb">Community-Regeln</a>.</span></label>'}
+          ${pair?.consent?.[myRole()] ? '<button class="linkish small" type="button" id="cm-revoke">Meine Zustimmung zum Paarnamen zurückziehen</button>' : ''}
+          <button class="btn primary big" type="submit">Speichern</button>
+        </form>`, (sh) => {
+        bindLegalLinks();
+        sh.querySelectorAll('input[name=cm]').forEach((r) => r.addEventListener('change', () => sh.querySelectorAll('[data-cmf]').forEach((f) => (f.hidden = f.dataset.cmf !== r.value))));
+        sh.querySelector('#cm-revoke')?.addEventListener('click', () => {
+          store.update((st) => (st.settings.communityPair.consent = { ...st.settings.communityPair.consent, [myRole()]: false }));
+          session.namesSynced = undefined;
+          syncCommunityNames();
+          closeSheet();
+          toast('Zustimmung zurückgezogen');
+          render();
+        });
+        sh.querySelector('#cm-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = sh.querySelector('input[name=cm]:checked')?.value ?? 'vorname';
+          const pairText = sh.querySelector('#cm-pair')?.value.trim() ?? '';
+          const alias = sh.querySelector('#cm-alias').value.trim();
+          const bad = v === 'paar' ? nameProblem(pairText) : v === 'fantasie' ? nameProblem(alias) : '';
+          if (bad) return toast(bad);
+          if (sh.querySelector('#cm-rules') && !sh.querySelector('#cm-rules').checked) return toast('Bitte bestätige die Community-Regeln');
+          const role = myRole();
+          const partner = other(role);
+          store.update((st) => {
+            st.settings.community = { ...(st.settings.community ?? {}), [role]: { ...(st.settings.community?.[role] ?? {}), mode: v, ...(v === 'fantasie' ? { alias } : {}), rulesAt: st.settings.community?.[role]?.rulesAt ?? Date.now() } };
+            if (v === 'paar') {
+              const same = st.settings.communityPair?.name === pairText;
+              st.settings.communityPair = { name: pairText, proposedBy: same ? st.settings.communityPair.proposedBy : role, consent: { ...(same ? st.settings.communityPair.consent : {}), [role]: true, ...(same ? {} : { [partner]: null }) } };
+            }
+          });
+          session.namesSynced = undefined;
+          syncCommunityNames();
+          closeSheet();
+          saved();
+          render();
+        });
+      });
     });
   },
 
-  /* Konto: E-Mail, Passwort, Abmelden, Konto löschen */
+  /* Konto */
   konto() {
     const sync = store.syncInfo();
+    if (!(sync.backend === 'supabase' && auth.user)) {
+      root.innerHTML = `${settingsBar('Gemeinsam nutzen')}<section class="panel form">${sharingHTML()}</section>`;
+      bindBack();
+      return bindSharing();
+    }
     root.innerHTML = `
-      ${settingsBar(sync.backend === 'supabase' || auth.cfg ? 'Konto' : 'Gemeinsam nutzen')}
-      <section class="panel form">
-        ${sync.backend === 'supabase' && auth.user ? `
-        <div class="row between"><span class="muted">E-Mail</span><strong>${esc(auth.user.email ?? '')}</strong></div>
-        <button class="btn" id="pw-reset" type="button">Passwort ändern</button>
-        <button class="btn" id="logout" type="button">Abmelden</button>
-      </section>
-      <section class="panel form">
-        <button class="btn ghost danger" id="delete-account" type="button">${icon('trash')}Konto löschen</button>
-        <small class="muted">${partnerJoined() ? 'Trennt zuerst die Verbindung und löscht dann dein Konto und alle deine Daten endgültig. ' : 'Löscht dein Konto und alle deine Daten endgültig. '}Das lässt sich nicht rückgängig machen.</small>` : sharingHTML()}
-      </section>`;
+      ${settingsBar('Konto')}
+      ${sgroup('', [
+        srow('', 'mail', 'E-Mail', auth.user.email ?? '', { chevron: false, cls: 'static' }),
+        srow('id="pw-reset"', 'lock', 'Passwort ändern'),
+        srow('id="logout"', 'left', 'Abmelden', '', { chevron: false }),
+      ])}
+      ${sgroup('', [srow('id="delete-account"', 'trash', 'Konto löschen', '', { chevron: false, cls: 'danger' })])}
+      <p class="muted small s-note">${partnerJoined() ? 'Konto löschen trennt zuerst die Verbindung und löscht dann dein Konto und alle deine Daten endgültig.' : 'Konto löschen entfernt dein Konto und alle deine Daten endgültig.'} Das lässt sich nicht rückgängig machen.</p>`;
     bindBack();
     bindSharing();
   },
 
-  /* Daten & Rechtliches */
+  /* Daten & Rechtliches: normale Listenzeilen */
   daten() {
     const local = store.syncInfo().mode !== 'shared';
     root.innerHTML = `
       ${settingsBar('Daten & Rechtliches')}
-      <section class="panel form">
-        <button class="btn" id="export-me" type="button">${icon('download')}Meine Daten herunterladen</button>
-        <small class="muted">Alle Daten, die Datewell zu dir speichert, als Datei – auch deine geheimen Planungen.</small>
-      </section>
-      <section class="panel form">${legalLinks()}</section>
-      ${local ? `<section class="panel form"><button class="btn ghost danger" id="reset" type="button">${icon('trash')}Alles auf diesem Gerät löschen</button></section>` : ''}`;
+      ${sgroup('', [srow('id="export-me"', 'download', 'Meine Daten herunterladen', '', { chevron: false })])}
+      <p class="muted small s-note">Alle Daten, die Datewell zu dir speichert, als Datei – auch deine geheimen Planungen.</p>
+      ${sgroup('', [
+        srow('data-legal="impressum"', 'doc', 'Impressum'),
+        srow('data-legal="datenschutz"', 'lock', 'Datenschutzerklärung'),
+        srow('data-legal="agb"', 'doc', 'AGB'),
+      ])}
+      ${local ? sgroup('', [srow('id="reset"', 'trash', 'Alles auf diesem Gerät löschen', '', { chevron: false, cls: 'danger' })]) : ''}`;
     bindBack();
     bindLegalLinks();
     $('#export-me').addEventListener('click', exportMyData);
@@ -7250,11 +7419,83 @@ const SETTINGS_PAGES = {
   },
 };
 
-/** Namen und Schalter speichern sofort. */
-function bindSettingsInputs() {
-  on('[data-set]', 'change', (_, el) => {
-    const k = el.dataset.set;
-    store.update((s) => (s.settings[k] = el.type === 'checkbox' ? el.checked : el.value.trim()));
+/** Besonderen Tag bearbeiten oder hinzufügen (Blatt von unten). */
+function openDaySheet(id) {
+  const st = S().settings;
+  const isAnniv = id === '__anniv';
+  const day = isAnniv ? { kind: 'jahrestag', date: st.anniversary } : id ? st.specialDays.find((d) => d.id === id) : null;
+  const role = myRole();
+  let kind = day ? (day.kind === 'jahrestag' ? 'jahrestag' : ['geburtstag', 'hochzeit', 'standesamt', 'hochzeit-geplant', 'verlobung'].includes(day.kind) ? day.kind : 'sonstiges') : 'geburtstag';
+  let who = day?.kind === 'geburtstag' ? day.who ?? 'x' : role ?? 'a';
+  const lockedWho = day?.kind === 'geburtstag' && day.who && day.who !== role && partnerJoined();
+  openSheet(day ? (isAnniv ? 'Jahrestag' : SPECIAL_LABEL(day)) : 'Tag hinzufügen', `
+    <form class="form" id="day-form" novalidate>
+      ${day ? '' : `<div class="field"><span class="label">Was ist es?</span>${chips('day-kind', [['geburtstag', 'Geburtstag'], ['jahrestag', 'Jahrestag'], ['hochzeit', 'Hochzeitstag'], ['sonstiges', 'Anderes']], kind)}</div>
+      <div class="field" id="day-who-f"><span class="label">Wessen Geburtstag?</span>${chips('day-who', [[role ?? 'a', 'Meiner'], ...(role && partnerJoined() ? [[other(role), esc(partnerName() || 'Partner')]] : []), ['x', 'Jemand anderes']], who)}</div>`}
+      <div class="field" id="day-name-f" ${kind === 'sonstiges' || (kind === 'geburtstag' && who === 'x') ? '' : 'hidden'}><label class="label" for="day-name">Name oder Anlass</label><input class="input" id="day-name" maxlength="40" placeholder="z. B. Mama oder Erster Kuss" value="${esc(day?.name ?? '')}"></div>
+      <div class="field"><label class="label" for="day-date">Datum</label><input class="input" type="date" id="day-date" max="2100-12-31" value="${esc(day?.date && !day.date.startsWith('0000') ? day.date : '')}" ${lockedWho ? 'readonly' : ''}>
+        ${day?.date?.startsWith('0000') ? `<small class="muted">Bisher ohne Jahr: ${esc(ddmm(day.date))}</small>` : ''}
+        ${lockedWho ? `<small class="muted">Nur ${esc(nameOf(day.who))} kann den eigenen Geburtstag ändern.</small>` : ''}</div>
+      ${lockedWho ? '' : '<button class="btn primary big" type="submit">Speichern</button>'}
+      ${day && !lockedWho ? '<button class="btn ghost danger" type="button" id="day-del">Entfernen</button>' : ''}
+    </form>`, (sh) => {
+    const f = sh.querySelector('#day-form');
+    const sync = () => {
+      const wf = sh.querySelector('#day-who-f');
+      if (wf) wf.hidden = kind !== 'geburtstag';
+      sh.querySelector('#day-name-f').hidden = !(kind === 'sonstiges' || (kind === 'geburtstag' && who === 'x'));
+    };
+    bindChips(f, 'day-kind', (v) => { kind = v; sync(); });
+    bindChips(f, 'day-who', (v) => { who = v; sync(); });
+    enhanceDateInputs(sh);
+    sh.querySelector('#day-del')?.addEventListener('click', () => {
+      store.update((s) => {
+        if (isAnniv) s.settings.anniversary = '';
+        else s.settings.specialDays = s.settings.specialDays.filter((d) => d.id !== id);
+      });
+      closeSheet();
+      render();
+    });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = sh.querySelector('#day-date').value || (day?.date?.startsWith('0000') ? day.date : '');
+      const name = sh.querySelector('#day-name').value.trim();
+      if (!date) return toast('Bitte ein Datum wählen');
+      if (!sh.querySelector('#day-name-f').hidden && !name) return toast('Wie heißt der Anlass?');
+      store.update((s) => {
+        if (day && !isAnniv) {
+          const d = s.settings.specialDays.find((x) => x.id === id);
+          if (d) Object.assign(d, { date, ...(name ? { name } : {}) });
+        } else if (kind === 'jahrestag') s.settings.anniversary = date;
+        else if (kind === 'hochzeit') s.settings.specialDays = [...s.settings.specialDays.filter((d) => d.kind !== 'hochzeit'), { id: 'sp-hochzeit', kind: 'hochzeit', who: null, name: '', date }];
+        else if (kind === 'geburtstag' && who !== 'x') s.settings.specialDays = [...s.settings.specialDays.filter((d) => !(d.kind === 'geburtstag' && d.who === who)), { id: `sp-geburtstag-${who}`, kind: 'geburtstag', who, name: '', date }];
+        else s.settings.specialDays.push({ id: uid(), kind: kind === 'geburtstag' ? 'geburtstag' : 'sonstiges', who: null, name, date });
+      });
+      closeSheet();
+      saved();
+      render();
+    });
+  });
+}
+
+/** Namen speichern sich beim Verlassen des Feldes – mit kurzem „Gespeichert ✓“. */
+function bindAutosave() {
+  on('[data-autosave]', 'change', (_, el) => {
+    if (el.readOnly) return;
+    const k = el.dataset.autosave;
+    store.update((s) => (s.settings[k] = el.value.trim()));
+    const tick = el.parentNode.querySelector('.saved-tick');
+    if (tick) {
+      tick.textContent = 'Gespeichert ✓';
+      tick.classList.add('show');
+      setTimeout(() => tick.classList.remove('show'), 1800);
+    }
+  });
+}
+/** Schalter speichern sofort. */
+function bindToggles() {
+  on('[data-toggle]', 'change', (_, el) => {
+    store.update((s) => (s.settings[el.dataset.toggle] = el.checked));
     saved();
   });
 }

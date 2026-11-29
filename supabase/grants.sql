@@ -72,3 +72,17 @@ end $$;
 do $$ begin
   grant update (display_name, appeal, appeal_at) on public.community_ideas to authenticated;
 exception when others then null; end $$;
+
+-- Feedback und Bewertungen aus der App (Einstellungen → Datewell). Nur Einfügen, Lesen nur im Dashboard.
+create table if not exists public.app_feedback (
+  id bigint generated always as identity primary key,
+  user_id uuid default auth.uid(),
+  stars int check (stars between 1 and 5),
+  text text check (text is null or char_length(text) <= 1500),
+  version text,
+  created_at timestamptz not null default now()
+);
+alter table public.app_feedback enable row level security;
+drop policy if exists "feedback senden" on public.app_feedback;
+create policy "feedback senden" on public.app_feedback for insert to authenticated with check (user_id = auth.uid());
+grant insert on public.app_feedback to authenticated;

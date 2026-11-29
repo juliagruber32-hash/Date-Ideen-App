@@ -187,6 +187,12 @@ Hinweis zur Web-App: Universal Links, „Deferred Deep Links“ (Branch/AppsFlye
 iOS-Texte für Systemdialoge gibt es erst mit einer nativen App. In der Web-App führt der Link `…/#i/DW-XXXXXX`
 direkt zur Einladung; der Code funktioniert immer als Ersatzweg.
 
+### 9b. Feedback und Bewertungen
+
+Einstellungen → „Feedback geben“ und „Datewell bewerten“ speichern in der Tabelle `app_feedback` (anlegen: `supabase/grants.sql`
+erneut ausführen). Lesen kannst du sie in Supabase unter **Table Editor → app_feedback**. Fehlt die Tabelle, öffnet die
+App stattdessen eine E-Mail an die Adresse aus dem Impressum.
+
 ### 10. Community: Melden, Blockieren, Moderation (ca. 3 Minuten, Pflicht vor dem Start)
 
 Eigene Dates sind privat. Erst wer zum ersten Mal teilt, wählt einen Anzeigenamen (Vorname, Paarname oder ohne
