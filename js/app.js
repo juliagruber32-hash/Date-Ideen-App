@@ -477,18 +477,17 @@ function inviteCard() {
   const p = partnerName();
   if (state === 'offen') {
     return `${noteHTML}
-    <section class="panel invite-card">
-      <div class="row gap"><span class="invite-ico">${icon('clock')}</span>
-        <div class="grow"><strong>${esc(p || 'Dein Lieblingsmensch')} ist noch nicht dabei</strong><br><small class="muted">Code ${esc(partnerState.invite.code)} · gültig bis ${esc(fmtExpiry(partnerState.invite.expires_at))}</small></div></div>
-      <button type="button" class="btn primary" id="invite-remind">${icon('share')}Erinnerung schicken</button>
-      <button type="button" class="linkish small center" id="invite-revoke">Einladung zurückziehen</button>
+    <section class="invite-row">
+      <span class="invite-ico">${icon('clock')}</span>
+      <span class="grow"><strong>${esc(p || 'Dein Lieblingsmensch')} ist noch nicht dabei</strong><small>Code ${esc(partnerState.invite.code)}</small></span>
+      <button type="button" class="btn sm" id="invite-remind">Erinnern</button>
     </section>`;
   }
   return `${noteHTML}
-    <section class="panel invite-card">
-      <div class="row gap"><span class="invite-ico">${icon('heart')}</span>
-        <div class="grow"><strong>Lad deinen Lieblingsmenschen ein</strong><br><small class="muted">Zu zweit plant ihr abwechselnd, wischt beim Date-Match und überrascht euch.</small></div></div>
-      <button type="button" class="btn primary" data-go="einladen">${icon('heart')}Einladen</button>
+    <section class="invite-row">
+      <span class="invite-ico">${icon('heart')}</span>
+      <span class="grow"><strong>Partner einladen</strong><small>Zu zweit plant ihr gemeinsam.</small></span>
+      <button type="button" class="btn sm primary" data-go="einladen">Einladen</button>
     </section>`;
 }
 function bindInviteCard() {
@@ -878,7 +877,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v59';
+const APP_VERSION = 'v60';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3196,8 +3195,17 @@ function fullPlanOrMeta(d) {
   return fullPlan(d) ?? d;
 }
 
+/** Dauer kurz für kleine Karten: „2 Std.“, „halber Tag“, „ganzer Tag“. */
+const shortDur = (min) => (min >= 420 ? 'ganzer Tag' : min >= 270 ? 'halber Tag' : fmtDuration(min).replace('ca. ', ''));
+
 function recommendationsHTML() {
-  const recos = recommend(S().dates.map(fullPlanOrMeta), 3);
+  const role = myRole();
+  const budget = S().settings.prefs?.[role]?.budget ?? L().lastSearch?.budget ?? null;
+  const all = recommend(S().dates.map(fullPlanOrMeta), 8);
+  // Über dem Budget (mit 15 % Spielraum): nur, wenn sonst zu wenig passt – dann als „Etwas Besonderes“
+  const over = (i) => budget != null && budget < 200 && (i.cost ?? 0) > budget * 1.15;
+  const fit = all.filter(({ idea }) => !over(idea));
+  const recos = [...fit, ...all.filter(({ idea }) => over(idea))].slice(0, 3);
   if (!recos.length) return '';
   return `
     <section class="stack">
@@ -3206,9 +3214,9 @@ function recommendationsHTML() {
         ${recos.map(({ idea, reason }) => `
           <button class="reco" data-reco="${idea.id}">
             ${ideaThumb(idea, 'wide reco-img')}
-            <strong>${esc(idea.title)}</strong>
-            <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${fmtDuration(ideaDuration(idea))}</small>
-            ${idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
+            <strong class="reco-title">${esc(idea.title)}</strong>
+            <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaDuration(idea))}</small>
+            ${over(idea) ? `<span class="mood-tag special">${icon('sparkle')}Etwas Besonderes · über eurem Budget</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
           </button>`).join('')}
       </div>
     </section>`;
@@ -4440,26 +4448,26 @@ RENDER.start = () => {
     </section>
 
     ${whoAmICard()}
-    ${inviteCard()}
     ${dateDayCard()}
-    ${myRole() ? `<button type="button" class="oclock-cta" data-go-neu><span><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small>${icon('right')}</button>
-    <button type="button" class="linkish center own-link" data-go-own>${icon('plus')}Schon etwas vor? Eigenes Date eintragen</button>` : ''}
-
     ${role ? `
-    <section class="rhythm ${r.due ? 'due' : ''}">
-      <div class="row between"><span class="kicker">${MONTHS[today().getMonth()]} · ${r.thisMonth}/${r.goal} Dates</span>${r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth >= r.goal ? '<span class="tag ok">Ziel erreicht</span>' : ''}</div>
-      <span class="progress"><span style="width:${pct}%"></span></span>
-      ${pairLocked() ? `<p class="rhythm-msg">${r.due ? 'Zeit für ein Date!' : 'Plant euer nächstes Date.'}</p>` : `
-      <p class="rhythm-msg">${turnMine ? (r.due ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `Als Nächstes planst du – überrasch ${esc(nameOf(partner))}!`) : `${esc(nameOf(np))} ist dran${r.due ? ' – lass dich überraschen.' : '.'}`}</p>
-      <div class="row gap rhythm-actions"><button type="button" class="linkish small" id="swap-turn">${icon('repeat')}Tauschen</button></div>`}
+    <section class="main-card ${r.due ? 'due' : ''}">
+      <div class="mc-status">
+        <span class="kicker">${MONTHS[today().getMonth()]} · ${r.thisMonth} von ${r.goal} ${r.goal === 1 ? 'Date' : 'Dates'}</span>
+        ${r.goal > 1 && r.goal <= 8 ? `<span class="mc-dots" aria-hidden="true">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+        ${r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth >= r.goal ? '<span class="tag ok">Ziel erreicht</span>' : ''}
+      </div>
+      ${pairLocked() ? '' : `<p class="mc-turn">${turnMine ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `${esc(nameOf(np))} ist dran – lass dich überraschen.`} <button type="button" class="linkish small" id="swap-turn">Tauschen</button></p>`}
+      <button type="button" class="oclock-cta" data-go-neu><span><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small>${icon('right')}</button>
+      <button type="button" class="linkish own-link" data-go-own>${icon('plus')}Schon etwas vor? Eintragen</button>
     </section>` : ''}
 
-    ${S().polls.some((x) => x.kind === 'swipe' && x.status === 'open') ? '' : `
-    <button class="match-teaser" id="start-match"${lockAttr()} data-pair-lock-text="Beim Date-Match wischt ihr beide auf dem eigenen Handy und seht, worauf ihr gemeinsam Lust habt.">
+    ${inviteCard()}
+    ${role && !pairLocked() && !S().polls.some((x) => x.kind === 'swipe' && x.status === 'open') ? `
+    <button class="match-teaser" id="start-match">
       <span class="mt-ico">${icon('heart')}</span>
-      <span class="grow"><strong>Date-Match</strong><br><small>${pairLocked() ? (coupleState() === 'offen' ? `Sobald ${esc(partnerName() || 'dein Partner')} dabei ist` : 'Braucht deinen Partner') : 'Gemeinsam wischen – ihr wischt beide auf eurem eigenen Handy.'}</small></span>
+      <span class="grow"><strong>Date-Match</strong><br><small>Gemeinsam wischen – ihr wischt beide auf eurem eigenen Handy.</small></span>
       ${icon('right')}
-    </button>`}
+    </button>` : ''}
 
     ${inbox.length ? `<section class="stack"><h2 class="section-title">Für dich</h2>${inbox.join('')}</section>` : ''}
 
