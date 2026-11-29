@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v70';
+const APP_VERSION = 'v71';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3293,7 +3293,8 @@ function appBg() {
   return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f3efe8';
 }
 
-const COUPLE_LINES = [['l', 'Was machen wir heute?'], ['r', 'Keine Ahnung. Was willst du?'], ['l', 'Egal. Du?'], ['r', '…']];
+// [Seite, Text, Beginn des Tippens, Erscheinen] in Millisekunden ab Start – Tippzeit passend zur Länge
+const COUPLE_LINES = [['l', 'Was machen wir heute?', 500, 1300], ['r', 'Keine Ahnung. Was willst du?', 2000, 3000], ['l', 'Egal. Du?', 3700, 4300]];
 const DW_LINE_1 = 'Wir hätten da eine Idee.';
 const DW_LINE_2 = 'Bevor ihr wieder 40 Minuten durch Serien scrollt und dann doch Pizza bestellt.';
 
@@ -3353,56 +3354,60 @@ function renderIntro() {
 
 async function playIntro(chat, done) {
   const run = ++introRun;
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const alive = () => run === introRun && chat.isConnected;
+  const t0 = performance.now();
+  // Bis zum Zeitpunkt ms (ab Start) warten; false, wenn übersprungen oder verlassen
+  const at = async (ms) => {
+    const d = ms - (performance.now() - t0);
+    if (d > 0) await new Promise((r) => setTimeout(r, d));
+    return run === introRun && chat.isConnected;
+  };
+  const show = (el) => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   const add = (html) => {
     chat.insertAdjacentHTML('beforeend', html);
     const el = chat.lastElementChild;
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    show(el);
     return el;
   };
   // Tipp-Blase durch die fertige Nachricht ersetzen – sanft eingeblendet
-  const swap = (html) => {
+  const swap = (el, html) => {
     const tpl = document.createElement('template');
     tpl.innerHTML = html.trim();
-    const el = tpl.content.firstElementChild;
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-    return el;
+    const n = tpl.content.firstElementChild;
+    el.replaceWith(n);
+    show(n);
   };
-  await wait(700);
-  for (const [side, text] of COUPLE_LINES) {
-    if (!alive()) return;
+  for (const [side, text, typeAt, sayAt] of COUPLE_LINES) {
+    if (!(await at(typeAt))) return;
     const t = add(typing(side));
-    await wait(1000);
-    if (!alive()) return;
-    t.replaceWith(swap(bubble(side, text, 'couple')));
-    await wait(1200);
+    if (!(await at(sayAt))) return;
+    swap(t, bubble(side, text, 'couple'));
   }
-  await wait(600);
-  if (!alive()) return;
+  // Zögern: rechts wird getippt … und wieder gelöscht
+  if (!(await at(5000))) return;
+  const hesitate = add(typing('r'));
+  hesitate.classList.add('couple');
+  if (!(await at(6200))) return;
+  hesitate.classList.add('out');
+  if (!(await at(6400))) return;
+  hesitate.remove();
+  // Datewell schaltet sich ein (die Pause davor ist der Moment der Spannung)
   let t = add(typing('dw'));
-  await wait(1300);
-  if (!alive()) return;
-  t.replaceWith(swap(dwBubble(esc(DW_LINE_1), 'serif', true)));
-  await wait(1600);
-  if (!alive()) return;
-  // Paar-Blasen gleiten nach oben weg (und machen Platz), oben erscheint das Logo
+  if (!(await at(7400))) return;
+  swap(t, dwBubble(esc(DW_LINE_1), 'serif', true));
+  // Satz wirken lassen, dann gleichzeitig: Paar-Blasen gleiten weg, Logo erscheint, Datewell tippt weiter
+  if (!(await at(8600))) return;
   chat.querySelectorAll('.couple').forEach((b) => {
     b.style.height = `${b.offsetHeight}px`;
     void b.offsetHeight;
     b.classList.add('gone');
   });
   $('.intro')?.classList.add('show-brand');
-  await wait(900);
-  if (!alive()) return;
-  chat.querySelectorAll('.couple').forEach((b) => b.remove());
-  await wait(400);
   t = add(typing('dw').replace('<span class="dw-name">Datewell</span>', ''));
-  await wait(1300);
-  if (!alive()) return;
-  t.replaceWith(swap(dwBubble(esc(DW_LINE_2), '')));
-  await wait(700);
-  if (!alive()) return;
+  if (!(await at(9500))) return;
+  chat.querySelectorAll('.couple').forEach((b) => b.remove());
+  if (!(await at(9800))) return;
+  swap(t, dwBubble(esc(DW_LINE_2), ''));
+  if (!(await at(10400))) return;
   done();
 }
 
