@@ -3,7 +3,7 @@ import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
-import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS } from './engine.js';
+import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleDetails, googleSearch, googleViaServer, setGoogleProxy } from './gplaces.js';
@@ -17,7 +17,7 @@ import * as photos from './photos.js';
 import * as CONFIG from './config.js';
 const SUPABASE = CONFIG.SUPABASE;
 import * as gcal from './gcal.js';
-import { callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, getRemember, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, sendFeedback, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
+import { callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, sendFeedback, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
 import { nearSpecial, specialsOn, upcomingSpecials } from './special.js';
 import { glyph, icon } from './icons.js';
 import {
@@ -120,6 +120,8 @@ function render(scrollTop = false) {
   if (auth.needed && !OPEN_ROUTES.has(current.name)) current = { name: 'konto', param: null };
   const obStep = !auth.needed && !OPEN_ROUTES.has(current.name) ? onboardingStep() : null;
   document.body.classList.toggle('auth-screen', current.name === 'konto' || !!obStep);
+  document.body.classList.remove('intro-screen', 'to-cream');
+  setThemeColor(appBg());
   formDirty = false;
   pendingRender = false;
   setPreferences(S().settings.prefs);
@@ -891,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v66';
+const APP_VERSION = 'v67';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2538,7 +2540,7 @@ function favBtn(idea, cls = '') {
   return `<button type="button" class="fav ${on ? 'on' : ''} ${cls}" data-fav="${esc(idea.id)}" aria-pressed="${on}" aria-label="${on ? 'Aus Favoriten entfernen' : 'Als Favorit speichern'}">${icon('heart')}</button>`;
 }
 
-async function toggleFav(id) {
+async function toggleFav(id, { quiet = false } = {}) {
   if (!myRole()) return toast(noRoleMsg());
   const idea = favRegistry.get(id) ?? ideaById(id);
   if (!idea) return;
@@ -2548,7 +2550,7 @@ async function toggleFav(id) {
     if (was) s.favorites = s.favorites.filter((f) => f.ideaId !== id);
     else s.favorites.push({ id: `fav-${id}`.slice(0, 180), ideaId: id, idea: builtin ? null : { ...idea, custom: true }, by: myRole(), at: Date.now() });
   });
-  toast(was ? 'Aus Favoriten entfernt' : 'Als Favorit gespeichert');
+  if (!quiet) toast(was ? 'Aus Favoriten entfernt' : 'Als Favorit gespeichert');
   $$(`[data-fav="${CSS.escape(id)}"]`).forEach((b) => {
     b.classList.toggle('on', !was);
     b.setAttribute('aria-pressed', String(!was));
@@ -3274,33 +3276,176 @@ const invitePending = () => {
   return !!(pendingInvite()?.code || (c?.code && !c?.coupleId));
 };
 
+/* ================================================================ Intro: „Was machen wir heute?“ */
+
+const INTRO_KEY = 'datewell.intro.v1';
+const introSeen = () => {
+  try {
+    return !!localStorage.getItem(INTRO_KEY);
+  } catch {
+    return true;
+  }
+};
+const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Farbe der Statusleiste (Safari, Android): auf Bordeaux hell, auf Creme dunkel. */
+function setThemeColor(color) {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+}
+const INTRO_BG = '#3A1C23';
+/** Hintergrund des hellen App-Looks (im Dunkelmodus dunkel). */
+function appBg() {
+  return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f3efe8';
+}
+
+const COUPLE_LINES = [['l', 'Was machen wir heute?'], ['r', 'Keine Ahnung. Was willst du?'], ['l', 'Egal. Du?'], ['r', '…']];
+const DW_LINE_1 = 'Wir hätten da eine Idee.';
+const DW_LINE_2 = 'Ideen für euch zwei, passend zu Wetter und Budget. Sollen wir?';
+
+const bubble = (side, text, cls = '') => `<div class="ib ib-${side} ${cls}">${esc(text)}</div>`;
+const dwBubble = (text, cls = '', withHead = false) => `
+  <div class="ib-dw ${cls}">
+    ${withHead ? `<span class="dw-name">Datewell</span>` : ''}
+    <div class="dw-row"><span class="dw-avatar" aria-hidden="true">${icon('rings')}</span><div class="ib ib-dwb">${text}</div></div>
+  </div>`;
+const typing = (side) => (side === 'dw'
+  ? dwBubble('<span class="dots"><i></i><i></i><i></i></span>', 'is-typing', true)
+  : `<div class="ib ib-${side} is-typing"><span class="dots"><i></i><i></i><i></i></span></div>`);
+
+let introRun = 0; // erhöht sich bei Überspringen/Verlassen – laufende Abläufe brechen dann ab
+
+function renderIntro() {
+  document.body.classList.add('intro-screen');
+  document.body.classList.remove('auth-screen');
+  setThemeColor(INTRO_BG);
+  const animate = !introSeen() && !reducedMotion();
+  root.innerHTML = `
+    <section class="intro ${animate ? 'playing' : 'final'}" aria-label="Willkommen bei Datewell">
+      <button type="button" class="intro-skip" ${animate ? '' : 'hidden'}>Überspringen</button>
+      <header class="intro-brand">
+        ${icon('rings', 'intro-rings')}
+        <h1 class="intro-logo">Date<i>well</i></h1>
+        <p class="intro-tagline">For the moments that matter.</p>
+      </header>
+      <div class="intro-chat" aria-live="polite"></div>
+      <div class="intro-chips" ${animate ? 'hidden' : ''}>
+        <button type="button" class="ichip solid" data-intro="registrieren">Ja, zeig her!</button>
+        <button type="button" class="ichip ghost" data-intro="anmelden">Ich hab schon ein Konto</button>
+      </div>
+      <nav class="intro-legal"><a href="#impressum" data-legal="impressum">Impressum</a> · <a href="#datenschutz" data-legal="datenschutz">Datenschutz</a> · <a href="#agb" data-legal="agb">AGB</a></nav>
+    </section>`;
+  const chat = $('.intro-chat');
+  const finalState = () => {
+    introRun++;
+    const intro = $('.intro');
+    if (!intro) return;
+    intro.classList.remove('playing');
+    intro.classList.add('final');
+    chat.innerHTML = dwBubble(esc(DW_LINE_1), 'serif', true) + dwBubble(esc(DW_LINE_2));
+    $('.intro-chips').hidden = false;
+    $('.intro-skip').hidden = true;
+  };
+  if (animate) {
+    try {
+      localStorage.setItem(INTRO_KEY, String(Date.now()));
+    } catch {
+      /* egal */
+    }
+    playIntro(chat, finalState);
+  } else {
+    finalState();
+  }
+  $('.intro-skip').addEventListener('click', finalState);
+  bindLegalLinks();
+  on('[data-intro]', 'click', (_, el) => leaveIntro(el.dataset.intro, el.textContent));
+}
+
+async function playIntro(chat, done) {
+  const run = ++introRun;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const alive = () => run === introRun && chat.isConnected;
+  const add = (html) => {
+    chat.insertAdjacentHTML('beforeend', html);
+    const el = chat.lastElementChild;
+    requestAnimationFrame(() => el.classList.add('in'));
+    return el;
+  };
+  await wait(500);
+  for (const [side, text] of COUPLE_LINES) {
+    if (!alive()) return;
+    const t = add(typing(side));
+    await wait(650);
+    if (!alive()) return;
+    t.outerHTML = bubble(side, text, 'couple in');
+    await wait(800);
+  }
+  await wait(600);
+  if (!alive()) return;
+  let t = add(typing('dw'));
+  await wait(900);
+  if (!alive()) return;
+  t.outerHTML = dwBubble(esc(DW_LINE_1), 'serif in', true);
+  await wait(1100);
+  if (!alive()) return;
+  // Paar-Blasen gleiten nach oben weg, oben erscheint das Logo
+  chat.querySelectorAll('.couple').forEach((b) => b.classList.add('gone'));
+  $('.intro')?.classList.add('show-brand');
+  await wait(550);
+  if (!alive()) return;
+  chat.querySelectorAll('.couple').forEach((b) => b.remove());
+  await wait(350);
+  t = add(typing('dw').replace('<span class="dw-name">Datewell</span>', ''));
+  await wait(900);
+  if (!alive()) return;
+  t.outerHTML = dwBubble(esc(DW_LINE_2), 'in');
+  await wait(400);
+  if (!alive()) return;
+  done();
+}
+
+/** Antwort-Chip: kurz als gesendete Blase zeigen, dann sanft zu Creme überblenden. */
+async function leaveIntro(mode, text) {
+  introRun++;
+  const intro = $('.intro');
+  if (!intro || intro.classList.contains('leaving')) return;
+  const quick = reducedMotion();
+  $('.intro-chips').hidden = true;
+  $('.intro-chat').insertAdjacentHTML('beforeend', bubble('r', text, 'sent in'));
+  if (!quick) await new Promise((r) => setTimeout(r, 550));
+  intro.classList.add('leaving');
+  document.body.classList.add('to-cream');
+  setThemeColor(appBg());
+  if (!quick) await new Promise((r) => setTimeout(r, 420));
+  document.body.classList.remove('intro-screen', 'to-cream');
+  auth.mode = mode;
+  auth.error = '';
+  auth.info = '';
+  render(true);
+}
+
 RENDER.konto = () => {
   const pend = pendingInvite();
-  const mode = auth.mode ?? (pend?.code ? 'einladung' : getConfig()?.code && !getConfig()?.coupleId ? 'registrieren' : lastEmail() ? 'anmelden' : 'willkommen');
-  const tabs = `
-    <nav class="seg-tabs" role="tablist">
-      <button role="tab" data-amode="anmelden" aria-selected="${mode === 'anmelden'}">Anmelden</button>
-      <button role="tab" data-amode="registrieren" aria-selected="${mode === 'registrieren'}">Konto erstellen</button>
-    </nav>`;
+  const mode = auth.mode ?? (pend?.code ? 'einladung' : getConfig()?.code && !getConfig()?.coupleId ? 'registrieren' : 'willkommen');
+  if (mode === 'willkommen') return renderIntro();
   const pw = (id, label, auto) => `
     <div class="field"><label class="label" for="${id}">${label}</label>
       <div class="pw-row"><input class="input" id="${id}" type="password" autocomplete="${auto}" minlength="8" required>
       <button type="button" class="pw-toggle" data-show="${id}" aria-pressed="false" aria-label="Passwort anzeigen">${icon('eye')}</button></div></div>`;
-  const appleBtn = SUPABASE.apple ? `<div class="or-line"><span>oder</span></div><button type="button" class="btn big apple-btn" id="apple-login"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>Mit Apple anmelden</button>` : '';
+  const appleBtn = SUPABASE.apple ? `<button type="button" class="btn big apple-btn" id="apple-login"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>Mit Apple anmelden</button><div class="or-line"><span>oder</span></div>` : '';
+  const mail = (value = '') => `<div class="field"><label class="label" for="a-email">E-Mail-Adresse</label><input class="input" id="a-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${esc(value)}"></div>`;
   const forms = {
     anmelden: `
-      <form class="panel form" id="auth-form" novalidate>
-        <div class="field"><label class="label" for="a-email">E-Mail-Adresse</label><input class="input" id="a-email" type="email" autocomplete="email" inputmode="email" required value="${esc(lastEmail())}"></div>
+      <form class="form auth-form" id="auth-form" novalidate>
+        ${appleBtn}
+        ${mail(lastEmail())}
         ${pw('a-pw', 'Passwort', 'current-password')}
-        <label class="switch"><input type="checkbox" id="a-remember" ${getRemember() ? 'checked' : ''}><span>Angemeldet bleiben</span></label>
         <button class="btn primary big" type="submit">Anmelden</button>
         <button class="linkish small center" type="button" data-amode="vergessen">Passwort vergessen?</button>
-        ${appleBtn}
+        <button class="linkish small center" type="button" data-amode="registrieren">Neu hier? Konto erstellen</button>
       </form>`,
     registrieren: `
-      <form class="panel form" id="auth-form" novalidate>
-        ${SUPABASE.apple ? appleBtn.replace('<div class="or-line"><span>oder</span></div>', '') + '<div class="or-line"><span>oder</span></div>' : ''}
-        <div class="field"><label class="label" for="a-email">E-Mail-Adresse</label><input class="input" id="a-email" type="email" autocomplete="email" inputmode="email" required></div>
+      <form class="form auth-form" id="auth-form" novalidate>
+        ${appleBtn}
+        ${mail()}
         ${pw('a-pw', 'Passwort', 'new-password')}
         <small class="muted pw-hint" id="pw-hint">Mindestens 8 Zeichen</small>
         <label class="switch"><input type="checkbox" id="a-age"><span>Ich bin mindestens 16 Jahre alt.</span></label>
@@ -3308,16 +3453,6 @@ RENDER.konto = () => {
         <p class="muted small center consent">Mit der Registrierung akzeptierst du die <a href="#agb" data-legal="agb">AGB</a> und die <a href="#datenschutz" data-legal="datenschutz">Datenschutzerklärung</a>.</p>
         <button class="linkish small center" type="button" data-amode="anmelden">Ich habe schon ein Konto</button>
       </form>`,
-    willkommen: `
-      <section class="welcome">
-        <ul class="welcome-points">
-          <li>${icon('sun')}<span>Ideen nach Wetter und Budget</span></li>
-          <li>${icon('users')}<span>Gemeinsam planen</span></li>
-          <li>${icon('album')}<span>Eure Momente sammeln</span></li>
-        </ul>
-        <button class="btn primary big" type="button" data-amode="registrieren">Loslegen</button>
-        <button class="linkish center" type="button" data-amode="anmelden">Ich habe schon ein Konto</button>
-      </section>`,
     einladung: pend?.status && pend.status !== 'ok' ? `
       <section class="panel stack center">
         <h2>Diese Einladung ist nicht mehr gültig.</h2>
@@ -3331,14 +3466,14 @@ RENDER.konto = () => {
         <button class="linkish center" type="button" data-amode="anmelden">Ich habe schon ein Konto</button>
       </section>`,
     vergessen: `
-      <form class="panel form" id="auth-form" novalidate>
+      <form class="form auth-form" id="auth-form" novalidate>
         <p>Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.</p>
-        <div class="field"><label class="label" for="a-email">E-Mail-Adresse</label><input class="input" id="a-email" type="email" autocomplete="email" inputmode="email" required></div>
+        ${mail(lastEmail())}
         <button class="btn primary big" type="submit">Link senden</button>
         <button class="linkish small center" type="button" data-amode="anmelden">Zurück zur Anmeldung</button>
       </form>`,
     'neues-passwort': `
-      <form class="panel form" id="auth-form" novalidate>
+      <form class="form auth-form" id="auth-form" novalidate>
         <p>Lege dein neues Passwort fest.</p>
         ${pw('a-pw', 'Neues Passwort (mindestens 8 Zeichen)', 'new-password')}
         <button class="btn primary big" type="submit">Passwort speichern</button>
@@ -3353,19 +3488,21 @@ RENDER.konto = () => {
       </section>`,
   };
 
+  const backTo = { anmelden: pend?.code ? 'einladung' : 'willkommen', registrieren: pend?.code ? 'einladung' : 'willkommen', vergessen: 'anmelden', bestaetigen: 'anmelden' }[mode];
+  const titles = { anmelden: 'Willkommen zurück', registrieren: 'Konto erstellen', vergessen: 'Passwort vergessen', 'neues-passwort': 'Neues Passwort' };
   root.innerHTML = `
     <section class="auth">
-      <div class="auth-brand">
-        ${icon('rings', 'brand-mark big')}
-        <h1 class="wordmark logo">Date<i>well</i></h1>
-        <p class="tagline">For the moments that matter.</p>
-      </div>
+      <header class="auth-top">
+        ${backTo ? `<button type="button" class="auth-back" data-amode="${backTo}" aria-label="Zurück">${icon('left')}</button>` : '<span></span>'}
+        <span class="auth-mini">${icon('rings', 'brand-mark')}<span class="logo">Date<i>well</i></span></span>
+        <span></span>
+      </header>
+      ${titles[mode] ? `<h1 class="auth-title">${titles[mode]}</h1>` : ''}
       ${invitePending() && ['anmelden', 'registrieren'].includes(mode) ? `<div class="banner neutral-row">${icon('users')}<span>${pend?.inviter ? `Einladung von ${esc(pend.inviter)}: ` : ''}Erstelle ein Konto oder melde dich an – dann seid ihr verbunden.</span></div>` : ''}
-      ${mode === 'anmelden' ? `<button type="button" class="linkish small" data-amode="${pend?.code ? 'einladung' : 'willkommen'}">${icon('left')}Zurück</button>` : mode === 'registrieren' ? `<button type="button" class="linkish small" data-amode="${pend?.code ? 'einladung' : 'willkommen'}">${icon('left')}Zurück</button>` : ''}
       ${auth.error ? `<p class="warn-text" role="alert">${esc(auth.error)}</p>` : ''}
       ${auth.info && mode !== 'bestaetigen' ? `<p class="hint" role="status">${esc(auth.info)}</p>` : ''}
       ${forms[mode] ?? forms.anmelden}
-      <p class="muted small center">Datewell speichert eure gemeinsamen Dates, Listen und Fotos sicher – privat für euch zwei.</p>
+      ${mode === 'registrieren' ? '<p class="muted small center">Datewell speichert eure gemeinsamen Dates, Listen und Fotos sicher – privat für euch zwei.</p>' : ''}
       ${legalLinks()}
     </section>`;
 
@@ -3417,7 +3554,7 @@ RENDER.konto = () => {
       try {
         if (mode === 'anmelden') {
           if (!email || !password) throw new Error('Bitte E-Mail und Passwort eingeben.');
-          setRemember($('#a-remember').checked);
+          setRemember(true);
           await signIn(auth.cfg, { email, password });
           auth.mode = null;
           await connectRemote(auth.cfg, true);
@@ -3792,11 +3929,7 @@ function onboardingScreen(step) {
       </article>
       <div class="ob-actions"><button class="btn primary big" type="submit">Fertig</button><button class="linkish center" type="button" data-ob-skip>Später</button></div>`;
   } else if (step === 'fertig') {
-    body = `
-      <div class="ob-moment" data-ob-next>
-        ${icon('rings', 'brand-mark big')}
-        <h1 class="ob-title">Willkommen bei Datewell, ${esc(myName())}.</h1>
-      </div>`;
+    body = tonightHTML();
   } else if (step === 'verbunden') {
     body = `
       <div class="ob-moment">
@@ -3829,6 +3962,174 @@ function joinConflicts(ji) {
   return out;
 }
 
+/* --- Abschluss des Onboardings: drei Ideen für heute Abend -------------------- */
+
+/** Draußen nur, wenn es abends noch hell, trocken und mild ist (Mai bis August, ab 12 °C). */
+function tonightOutdoorOk(weather, iso) {
+  const m = Number(iso.slice(5, 7));
+  if (m < 5 || m > 8) return false; // abends dunkel
+  if (!weather?.known) return false;
+  return !weather.wet && !weather.cold && (weather.temp ?? 0) >= 12;
+}
+
+async function loadTonight() {
+  const t = session.tonight;
+  const center = discoverCenter();
+  const day = isoDate(today());
+  const weather = center && !store.inArtifact() ? await getWeather(center, day, 'abend').catch(() => ({ known: false })) : { known: false };
+  const p = S().settings.prefs?.[myRole()] ?? {};
+  const outdoor = tonightOutdoorOk(weather, day);
+  const ctx = {
+    date: day,
+    daytime: 'abend',
+    budget: p.budget ?? 50,
+    reach: 1,
+    moods: p.moods ?? [],
+    placePref: !outdoor ? 'drinnen' : p.place && p.place !== 'egal' ? p.place : null,
+  };
+  let { ideas } = await suggest(ctx, weather, { count: 12 });
+  ideas = ideas.filter((i) => (outdoor || i.place !== 'draußen') && weatherFit(i, { date: day, weather }) === true);
+  if (ideas.length < 3) {
+    // Vorlieben lockern, Wetter-Regeln bleiben
+    const more = (await suggest({ ...ctx, moods: [], budget: Math.max(ctx.budget, 60) }, weather, { count: 20 })).ideas
+      .filter((i) => (outdoor || i.place !== 'draußen') && weatherFit(i, { date: day, weather }) === true && !ideas.some((x) => x.id === i.id));
+    ideas = [...ideas, ...more];
+  }
+  t.ideas = ideas.slice(0, 3);
+  t.weather = weather;
+  t.place = center?.name ?? '';
+  t.loading = false;
+}
+
+function tonightCard(i, k) {
+  favRegistry.set(i.id, i);
+  return `
+    <article class="tn-card" data-k="${k}" style="--k:${k}">
+      ${ideaThumb(i, 'tn-img')}
+      <div class="tn-body">
+        <h3>${esc(i.title)}</h3>
+        <p>${esc(i.teaser)}</p>
+        <p class="tn-facts">${fmtEuro(i.cost ?? 0)} · ${fmtDuration(ideaDuration(i))} · ${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}</p>
+      </div>
+      <span class="tn-stamp yes" aria-hidden="true">Gemerkt</span>
+      <span class="tn-stamp no" aria-hidden="true">Nächste</span>
+    </article>`;
+}
+
+function tonightHTML() {
+  const t = (session.tonight ??= { idx: 0, saved: 0, loading: true, asked: false });
+  if (!discoverCenter() && !t.asked) {
+    return `
+      <div class="tonight">
+        <h1 class="ob-title">Wo seid ihr heute Abend?</h1>
+        <p class="ob-sub">Dann suchen wir Ideen, die zum Wetter bei euch passen.</p>
+        ${locField('tn-loc', null)}
+        <div class="ob-actions"><button class="btn primary big" type="button" id="tn-loc-go" disabled>Weiter</button><button class="linkish center" type="button" id="tn-loc-skip">Ohne Ort weiter</button></div>
+      </div>`;
+  }
+  const w = t.weather;
+  const wx = [t.place, w?.known ? `${String(w.temp).replace('-', '−')} °C, ${w.label.toLowerCase()}` : ''].filter(Boolean).join(' · ');
+  const left = (t.ideas ?? []).slice(t.idx);
+  return `
+    <div class="tonight">
+      <h1 class="ob-title tn-title">Hier sind drei für heute Abend.</h1>
+      <p class="tn-wx" ${t.loading || !wx ? 'hidden' : ''}>☾ ${esc(wx)}</p>
+      <div class="tn-stack" id="tn-stack" aria-live="polite">
+        ${t.loading ? '<div class="tn-card skel-card"><span class="skel-img"></span><span class="skel-lines"><i></i><i></i></span></div>'
+          : left.length ? left.slice(0, 3).map((i, k) => tonightCard(i, k)).reverse().join('')
+          : `<div class="tn-done"><p class="ob-title small">${t.saved ? 'Gut gewählt.' : 'Alles angeschaut.'}</p><p class="muted small">${t.saved ? 'Eure Ideen liegen in Entdecken → Gemerkt.' : 'In Entdecken warten noch viele mehr.'}</p></div>`}
+      </div>
+      ${!t.loading && left.length ? `<div class="tn-buttons">
+        <button type="button" class="tn-btn no" data-tn="no" aria-label="Nächste Idee">${icon('x')}</button>
+        <button type="button" class="tn-btn yes" data-tn="yes" aria-label="Idee merken">${icon('heart')}</button>
+      </div>
+      <p class="muted small center tn-help">Wischt nach rechts, was euch gefällt.</p>` : ''}
+      <p class="tn-hint" ${t.hint ? '' : 'hidden'}>${icon('users')}<span>Sobald ${esc(partnerName() || 'dein Lieblingsmensch')} dabei ist, wischt ihr gemeinsam, und bei einem Match plant ihr euren Abend.</span></p>
+      <div class="ob-actions"><button class="${left.length ? 'linkish center' : 'btn primary big'}" type="button" id="tn-home">Zur Startseite</button></div>
+    </div>`;
+}
+
+function bindTonight(form, finish) {
+  const t = session.tonight;
+  $('#tn-home', form)?.addEventListener('click', finish);
+  // Ort fehlt: erst fragen
+  if ($('#tn-loc')) {
+    let picked = null;
+    bindLocField('tn-loc', (g) => {
+      picked = g;
+      $('#tn-loc-go').disabled = false;
+    });
+    $('#tn-loc-go').addEventListener('click', () => {
+      if (picked) setHome(picked);
+      t.asked = true;
+      render();
+    });
+    $('#tn-loc-skip').addEventListener('click', () => {
+      t.asked = true;
+      render();
+    });
+    return;
+  }
+  if (t.loading) {
+    if (!t.started) {
+      t.started = true;
+      loadTonight().catch(() => {
+        t.ideas = [];
+        t.loading = false;
+      }).then(() => {
+        if (session.tonight === t && onboardingStep() === 'fertig') render();
+      });
+    }
+    return;
+  }
+  const decide = (yes) => {
+    const card = $('.tn-card[data-k="0"]');
+    if (!card || card.classList.contains('out')) return;
+    const idea = t.ideas[t.idx];
+    card.classList.add('out', yes ? 'right' : 'left');
+    card.style.transform = '';
+    if (yes) {
+      t.saved++;
+      if (!isFav(idea.id)) toggleFav(idea.id, { quiet: true });
+      if (t.saved === 1 && partnerState.invite && !partnerJoined()) t.hint = true;
+    }
+    setTimeout(() => {
+      t.idx++;
+      if (t.idx >= t.ideas.length && !t.hint) return finish();
+      render();
+    }, reducedMotion() ? 0 : 260);
+  };
+  on('[data-tn]', 'click', (_, el) => decide(el.dataset.tn === 'yes'));
+  const card = $('.tn-card[data-k="0"]');
+  if (!card) return;
+  let x0 = null;
+  let dx = 0;
+  card.addEventListener('pointerdown', (e) => {
+    x0 = e.clientX;
+    dx = 0;
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('drag');
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (x0 == null) return;
+    dx = e.clientX - x0;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    card.style.setProperty('--yes', String(Math.max(0, Math.min(1, dx / 90))));
+    card.style.setProperty('--no', String(Math.max(0, Math.min(1, -dx / 90))));
+  });
+  const end = () => {
+    if (x0 == null) return;
+    x0 = null;
+    card.classList.remove('drag');
+    if (Math.abs(dx) > 90) return decide(dx > 0);
+    card.style.transform = '';
+    card.style.setProperty('--yes', '0');
+    card.style.setProperty('--no', '0');
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
 RENDER.onboarding = () => {
   const step = onboardingStep();
   root.innerHTML = onboardingScreen(step);
@@ -3848,6 +4149,7 @@ function bindOnboarding() {
       if (st.settings.obStep) delete st.settings.obStep[role];
     });
     setJoinInfo(null);
+    session.tonight = null;
     session.obRel = null;
     session.obEditPair = false;
     go('start', null, { replace: true });
@@ -3988,14 +4290,8 @@ function bindOnboarding() {
       render();
     }));
   }
-  // Abschluss-Moment: nach 1,5 Sekunden oder per Tippen weiter
-  if (step === 'fertig') {
-    const t = setTimeout(finish, 1600);
-    $('[data-ob-next]', form).addEventListener('click', () => {
-      clearTimeout(t);
-      finish();
-    });
-  }
+  // Abschluss: drei Ideen für heute Abend
+  if (step === 'fertig') bindTonight(form, finish);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
