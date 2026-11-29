@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v72';
+const APP_VERSION = 'v73';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1309,7 +1309,9 @@ const PLACE_DEFAULT = ['restaurant', 'cafe', 'bar', 'wine', 'museum', 'cinema', 
 
 function renderPlaces(head) {
   const d = discover;
-  const center = discoverCenter();
+  const home = discoverCenter();
+  // „In diesem Bereich suchen“: Kartenausschnitt statt Zuhause
+  const center = d.areaCenter ?? home;
   const area = currentArea();
   const m = today().getMonth() + 1;
   const seasonOk = (c) => !c.seasonal || (c.seasonal === 'summer' ? m >= 5 && m <= 9 : isXmasSeason(isoDate(today())));
@@ -1318,7 +1320,7 @@ function renderPlaces(head) {
   d.sel ??= new Set();
   d.cuis ??= new Set();
   for (const id of [...d.sel]) if (!tiles.some((c) => c.id === id)) d.sel.delete(id);
-  const km = Math.round(d.radius / 1000);
+  const km = Math.round((d.areaCenter ? d.areaRadius : d.radius) / 1000);
   const count = d.sel.size + d.cuis.size + (d.openNow ? 1 : 0);
   const now = new Date();
   let list = (d.loading ? d.partial : null) ?? d.results ?? [];
@@ -1331,11 +1333,11 @@ function renderPlaces(head) {
   root.innerHTML = `
     ${head}
     <button type="button" class="ctx-strip" id="pl-loc" aria-expanded="${!!d.locOpen}">
-      <span class="ctx-main">${icon('pin')}<span>${esc(center?.name ?? 'Standort wählen')} · ${km} km</span></span>
+      <span class="ctx-main">${icon('pin')}<span>${d.areaCenter ? 'Kartenausschnitt' : esc(center?.name ?? 'Standort wählen')} · ${km} km</span></span>
       <span class="ctx-filter">${icon(d.locOpen ? 'chevup' : 'chevdown')}</span>
     </button>
     <section class="panel form" id="pl-loc-panel" ${d.locOpen ? '' : 'hidden'}>
-      <div class="field"><span class="label">Standort</span>${locField('pl-city', center ? { name: center.name, sub: center.gps ? 'Aktueller Standort' : S().settings.geo?.sub ?? '' } : null)}</div>
+      <div class="field"><span class="label">Standort</span>${locField('pl-city', home ? { name: home.name, sub: home.gps ? 'Aktueller Standort' : S().settings.geo?.sub ?? '' } : null)}</div>
       <div class="field"><span class="label">Umkreis</span>${radiusChips('radius', km)}</div>
     </section>
 
@@ -1344,6 +1346,7 @@ function renderPlaces(head) {
         ${icon('sliders')}<span>Filter</span>${count ? `<b>${count}</b>` : ''}${icon(d.filterOpen ? 'chevup' : 'chevdown')}
       </button>
       <button type="button" class="chip ${d.showMap ? 'on' : ''}" id="pl-map" aria-pressed="${!!d.showMap}">${icon('pin')}<span>Karte</span></button>
+      ${d.areaCenter && home ? `<button type="button" class="chip" id="pl-area-reset">${icon('x')}<span>Zurück zu ${esc(home.name)}</span></button>` : ''}
       ${d.results ? `<span class="muted small pl-count">${list.length} ${list.length === 1 ? 'Ort' : 'Orte'}</span>` : ''}
     </div>
 
@@ -1377,7 +1380,7 @@ function renderPlaces(head) {
       </div>
     </section>` : ''}
 
-    ${d.showMap && center && !d.filterOpen ? '<div class="plan-map pl-map" id="pl-mapbox"></div>' : ''}
+    ${d.showMap && center && !d.filterOpen ? '<div class="plan-map pl-map" id="pl-mapbox"><button type="button" class="map-here" id="pl-here" hidden>' + icon('search') + 'In diesem Bereich suchen</button></div>' : ''}
     <section class="stack" id="results">
       ${d.loading && list.length ? `<div class="idea-rows">${list.map(placeRow).join('')}</div><p class="muted small center"><span class="spinner tiny"></span> Weitere Orte werden gesucht …</p>`
         : d.loading ? skeletons(4, 'row')
@@ -1389,7 +1392,8 @@ function renderPlaces(head) {
     </section>`;
 
   const load = async () => {
-    const c = discoverCenter();
+    const c = d.areaCenter ?? discoverCenter();
+    const radius = d.areaCenter ? d.areaRadius : d.radius;
     if (!c) return;
     d.loading = true;
     d.error = null;
@@ -1409,17 +1413,17 @@ function renderPlaces(head) {
         d.partial.forEach((p) => placeIndex.set(p.id, p));
         if (current.name === 'entdecken' && !isTyping()) render();
       };
-      const groups = plain.length ? await searchMixed(plain, c, d.radius, 1, { onPartial: partial }) : {};
+      const groups = plain.length ? await searchMixed(plain, c, radius, 1, { onPartial: partial }) : {};
       d.partial = null;
       let all = plain.flatMap((id) => groups[id] ?? []);
       if (byCuisine) {
         // Restaurants der Umgebung nach Küche filtern – zusätzlich gezielt suchen (falls der Kartendienst antwortet)
-        const rest = (await searchMixed(['restaurant'], c, d.radius, 1).catch(() => ({}))).restaurant ?? [];
+        const rest = (await searchMixed(['restaurant'], c, radius, 1).catch(() => ({}))).restaurant ?? [];
         for (const cu of d.cuis) {
           const def = CUISINES.find((x) => x.id === cu);
           const words = [def?.label, ...(def?.tags ?? [])].filter(Boolean).map((w) => w.toLowerCase());
           all = all.concat(rest.filter((p) => words.some((w) => `${p.cuisine ?? ''} ${p.name}`.toLowerCase().includes(w))));
-          all = all.concat(await searchNearby('restaurant', c, d.radius, cu).catch(() => []));
+          all = all.concat(await searchNearby('restaurant', c, radius, cu).catch(() => []));
         }
       }
       const seen = new Set();
@@ -1439,13 +1443,24 @@ function renderPlaces(head) {
     $('#pl-loc-panel').hidden = !d.locOpen;
     $('#pl-loc .ctx-filter').innerHTML = icon(d.locOpen ? 'chevup' : 'chevdown');
   });
+  const leaveArea = () => {
+    d.areaCenter = null;
+    d.mapView = null;
+  };
+  $('#pl-area-reset')?.addEventListener('click', () => {
+    leaveArea();
+    d.results = null;
+    load();
+  });
   bindLocField('pl-city', (g) => {
+    leaveArea();
     setHome(g);
     d.locOpen = false;
     d.results = null;
     load();
   });
   bindRadius(root, 'radius', (k) => {
+    leaveArea();
     d.radius = k * 1000;
     load();
   });
@@ -1527,7 +1542,28 @@ function renderPlaces(head) {
   });
   on('[data-open-place]', 'click', (_, el) => (session.ortBack = null, go('ort', el.dataset.openPlace)));
   on('[data-open-place]', 'keydown', (e, el) => e.key === 'Enter' && (session.ortBack = null, go('ort', el.dataset.openPlace)));
-  if (d.showMap && center && !d.filterOpen) drawPlacesMap(list, center);
+  if (d.showMap && center && !d.filterOpen) {
+    drawPlacesMap(list, center, {
+      view: d.mapView,
+      // Karte verschoben oder gezoomt: „In diesem Bereich suchen“ anbieten
+      onMove: (map) => {
+        const btn = $('#pl-here');
+        if (!btn) return;
+        btn.hidden = false;
+        btn.onclick = () => {
+          const c = map.getCenter();
+          const b = map.getBounds();
+          // Umkreis: halbe kürzere Seite des Ausschnitts (1–50 km)
+          const half = Math.min(c.distanceTo([b.getNorth(), c.lng]), c.distanceTo([c.lat, b.getEast()]));
+          d.areaCenter = { lat: c.lat, lon: c.lng, name: 'Kartenausschnitt' };
+          d.areaRadius = Math.round(Math.max(1000, Math.min(50000, half)) / 500) * 500;
+          d.mapView = { lat: c.lat, lon: c.lng, zoom: map.getZoom() };
+          d.results = null;
+          load();
+        };
+      },
+    });
+  }
   if (center && !d.results && !d.loading && !d.error) load();
 }
 
@@ -1551,13 +1587,15 @@ function placeRow(p) {
 
 let placesMap = null;
 /** Aufklappbare Karte mit allen gefundenen Orten. */
-function drawPlacesMap(list, center) {
+function drawPlacesMap(list, center, { view = null, onMove = null } = {}) {
   const el = document.getElementById('pl-mapbox');
   if (!el) return;
   loadLeaflet().then((Lf) => {
     if (!document.body.contains(el)) return;
     placesMap?.remove();
     placesMap = Lf.map(el, { zoomControl: true, scrollWheelZoom: false, tap: false });
+    const here = el.querySelector('.map-here');
+    if (here) Lf.DomEvent.disableClickPropagation(here);
     Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(placesMap);
     const pts = [];
     if (center) {
@@ -1574,8 +1612,17 @@ function drawPlacesMap(list, center) {
       }));
       pts.push([p.lat, p.lon]);
     });
-    if (pts.length === 1) placesMap.setView(pts[0], 12);
-    else placesMap.fitBounds(pts, { padding: [24, 24], maxZoom: 15 });
+    if (view) placesMap.setView([view.lat, view.lon], view.zoom, { animate: false });
+    else if (pts.length === 1) placesMap.setView(pts[0], 12, { animate: false });
+    else placesMap.fitBounds(pts, { padding: [24, 24], maxZoom: 15, animate: false });
+    // Erst nach dem Einpassen auf Bewegungen der Person achten
+    const map = placesMap;
+    // Größe nach dem Einblenden neu messen (sonst bleibt rechts ein grauer Rand)
+    setTimeout(() => {
+      if (!document.body.contains(el)) return;
+      map.invalidateSize({ pan: false });
+      map.on('dragend zoomend', () => onMove?.(map));
+    }, 450);
   }).catch(() => el.remove());
 }
 
