@@ -893,7 +893,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v73';
+const APP_VERSION = 'v74';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1551,6 +1551,7 @@ function renderPlaces(head) {
         if (!btn) return;
         btn.hidden = false;
         btn.onclick = () => {
+          btn.hidden = true;
           const c = map.getCenter();
           const b = map.getBounds();
           // Umkreis: halbe kürzere Seite des Ausschnitts (1–50 km)
@@ -1586,24 +1587,58 @@ function placeRow(p) {
 }
 
 let placesMap = null;
-/** Aufklappbare Karte mit allen gefundenen Orten. */
+let placesMapEl = null; // Container der Karte – bleibt über Neuzeichnen hinweg bestehen
+let placesLayer = null;
+let placesMapKey = '';
+let placesMapMoved = false; // von der Person verschoben/gezoomt → nicht mehr automatisch einpassen
+let placesMapQuiet = false; // gerade verschiebt die App selbst
+let placesMapOnMove = null;
+
+/**
+ * Aufklappbare Karte mit allen gefundenen Orten.
+ * Die Karte wird nur einmal gebaut und danach wiederverwendet – sonst würde jedes Neuzeichnen
+ * (z. B. während die Liste nachlädt) ein laufendes Verschieben abbrechen.
+ */
 function drawPlacesMap(list, center, { view = null, onMove = null } = {}) {
-  const el = document.getElementById('pl-mapbox');
-  if (!el) return;
+  const slot = document.getElementById('pl-mapbox');
+  if (!slot) return;
+  placesMapOnMove = onMove;
   loadLeaflet().then((Lf) => {
-    if (!document.body.contains(el)) return;
-    placesMap?.remove();
-    placesMap = Lf.map(el, { zoomControl: true, scrollWheelZoom: false, tap: false });
-    const here = el.querySelector('.map-here');
-    if (here) Lf.DomEvent.disableClickPropagation(here);
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(placesMap);
+    if (!document.body.contains(slot) && !document.body.contains(placesMapEl)) return;
+    const quiet = (fn) => {
+      placesMapQuiet = true;
+      try {
+        fn();
+      } finally {
+        placesMapQuiet = false;
+      }
+    };
+    if (placesMap && placesMapEl) {
+      if (placesMapEl !== slot && document.body.contains(slot)) slot.replaceWith(placesMapEl);
+      quiet(() => placesMap.invalidateSize({ pan: false }));
+    } else {
+      placesMapEl = slot;
+      placesMap = Lf.map(slot, { zoomControl: true, scrollWheelZoom: false });
+      Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(placesMap);
+      placesLayer = Lf.layerGroup().addTo(placesMap);
+      const here = slot.querySelector('.map-here');
+      if (here) Lf.DomEvent.disableClickPropagation(here);
+      const map = placesMap;
+      map.on('dragstart', () => (placesMapMoved = true));
+      map.on('zoomstart', () => !placesMapQuiet && (placesMapMoved = true));
+      map.on('dragend zoomend', () => !placesMapQuiet && placesMapOnMove?.(map));
+      // Größe nach dem Einblenden neu messen (sonst bleibt rechts ein grauer Rand)
+      setTimeout(() => quiet(() => map.invalidateSize({ pan: false })), 450);
+    }
+    // Pins aktualisieren
+    placesLayer.clearLayers();
     const pts = [];
     if (center) {
-      Lf.circleMarker([center.lat, center.lon], { radius: 7, color: '#F3EFE8', weight: 3, fillColor: '#302B29', fillOpacity: 1 }).addTo(placesMap).bindTooltip('Ihr');
+      Lf.circleMarker([center.lat, center.lon], { radius: 7, color: '#F3EFE8', weight: 3, fillColor: '#302B29', fillOpacity: 1 }).addTo(placesLayer).bindTooltip('Ihr');
       pts.push([center.lat, center.lon]);
     }
     list.slice(0, 60).forEach((p, i) => {
-      const mk = Lf.marker([p.lat, p.lon], { icon: Lf.divIcon({ className: 'map-pin', html: `<span>${i + 1}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }), title: p.name }).addTo(placesMap);
+      const mk = Lf.marker([p.lat, p.lon], { icon: Lf.divIcon({ className: 'map-pin', html: `<span>${i + 1}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }), title: p.name }).addTo(placesLayer);
       mk.bindPopup(`<strong>${esc(p.name)}</strong><br>${esc(fmtKm(p.km))}<br><a href="#" data-map-open="${esc(p.id)}">Details</a>`);
       mk.on('popupopen', (e) => e.popup.getElement()?.querySelector('[data-map-open]')?.addEventListener('click', (ev) => {
         ev.preventDefault();
@@ -1612,18 +1647,23 @@ function drawPlacesMap(list, center, { view = null, onMove = null } = {}) {
       }));
       pts.push([p.lat, p.lon]);
     });
-    if (view) placesMap.setView([view.lat, view.lon], view.zoom, { animate: false });
-    else if (pts.length === 1) placesMap.setView(pts[0], 12, { animate: false });
-    else placesMap.fitBounds(pts, { padding: [24, 24], maxZoom: 15, animate: false });
-    // Erst nach dem Einpassen auf Bewegungen der Person achten
-    const map = placesMap;
-    // Größe nach dem Einblenden neu messen (sonst bleibt rechts ein grauer Rand)
-    setTimeout(() => {
-      if (!document.body.contains(el)) return;
-      map.invalidateSize({ pan: false });
-      map.on('dragend zoomend', () => onMove?.(map));
-    }, 450);
-  }).catch(() => el.remove());
+    // Neue Suche (anderer Mittelpunkt): wieder automatisch einpassen
+    const key = `${center?.lat?.toFixed(4)},${center?.lon?.toFixed(4)}`;
+    if (key !== placesMapKey) {
+      placesMapKey = key;
+      placesMapMoved = false;
+      if (view) {
+        placesMapMoved = true; // „In diesem Bereich suchen“: Ausschnitt halten
+        quiet(() => placesMap.setView([view.lat, view.lon], view.zoom, { animate: false }));
+      }
+    }
+    if (!placesMapMoved) {
+      quiet(() => {
+        if (pts.length === 1) placesMap.setView(pts[0], 12, { animate: false });
+        else placesMap.fitBounds(pts, { padding: [24, 24], maxZoom: 15, animate: false });
+      });
+    }
+  }).catch(() => slot.remove());
 }
 
 function bindSearchBar() {
