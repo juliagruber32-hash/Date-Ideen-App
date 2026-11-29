@@ -307,15 +307,21 @@ export function toICS(plan) {
 }
 
 /** Ist ein Date „fällig“? (Rhythmus-Erinnerung) */
-export function rhythmStatus(dates, perMonth) {
-  const now = today();
+/**
+ * Stand des Monats. „Date fällig“ erst in der letzten Woche des Monats,
+ * wenn noch Dates fehlen und keines mehr geplant ist – vorher nur dezent „Noch offen“.
+ */
+export function rhythmStatus(dates, perMonth, now = today()) {
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const thisMonth = dates.filter((d) => d.date.startsWith(ym)).length;
-  const hasUpcoming = dates.some((d) => parseISO(d.date) >= now);
+  const inMonth = dates.filter((d) => d.date.startsWith(ym));
+  const thisMonth = inMonth.length;
+  const goal = Math.max(1, perMonth);
+  const todayIso = `${ym}-${String(now.getDate()).padStart(2, '0')}`;
+  const plannedLater = inMonth.some((d) => d.date >= todayIso);
+  const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+  const done = thisMonth >= goal;
+  const due = !done && !plannedLater && daysLeft < 7;
   const past = dates.filter((d) => parseISO(d.date) < now).map((d) => parseISO(d.date));
   const last = past.length ? new Date(Math.max(...past)) : null;
-  const interval = Math.floor(30 / Math.max(1, perMonth));
-  const sinceLast = last ? daysBetween(last, now) : null;
-  const due = thisMonth < perMonth && !hasUpcoming && (sinceLast === null || sinceLast >= interval);
-  return { thisMonth, goal: perMonth, due, sinceLast };
+  return { thisMonth, goal, due, done, open: !done && !due, daysLeft, sinceLast: last ? daysBetween(last, now) : null };
 }

@@ -142,6 +142,19 @@ await test('Theaterkarte und Dauer schön formuliert', async () => {
   assert.equal(gen.soloTitle({ category: 'theatre', name: 'Residenztheater am Max-Joseph-Platz' }), 'Theaterabend');
 });
 
+await test('Monatsstand: „Date fällig“ erst in der letzten Woche', async () => {
+  const eng = await import(pathToFileURL(join(root, 'js/engine.js')).href);
+  const mid = new Date('2026-12-10T12:00:00');
+  const late = new Date('2026-12-27T12:00:00');
+  assert.deepEqual([eng.rhythmStatus([], 1, mid).due, eng.rhythmStatus([], 1, mid).open], [false, true], 'Mitte des Monats: noch offen');
+  assert.equal(eng.rhythmStatus([], 1, new Date('2026-12-01T09:00:00')).due, false, 'am 1. nicht sofort fällig');
+  assert.equal(eng.rhythmStatus([], 1, late).due, true, 'letzte Woche, nichts geplant: fällig');
+  assert.equal(eng.rhythmStatus([{ date: '2026-12-30' }], 2, late).due, false, 'Date geplant: nicht fällig');
+  const done = eng.rhythmStatus([{ date: '2026-12-03' }, { date: '2026-12-08' }], 2, mid);
+  assert.equal(done.done, true);
+  assert.equal(done.due, false);
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);

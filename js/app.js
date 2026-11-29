@@ -877,7 +877,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v60';
+const APP_VERSION = 'v61';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3212,11 +3212,11 @@ function recommendationsHTML() {
       <h2 class="section-title">Für euch empfohlen</h2>
       <div class="reco-row">
         ${recos.map(({ idea, reason }) => `
-          <button class="reco" data-reco="${idea.id}">
-            ${ideaThumb(idea, 'wide reco-img')}
+          <button class="reco ${over(idea) ? 'is-special' : ''}" data-reco="${idea.id}">
+            <span class="reco-media">${ideaThumb(idea, 'wide reco-img')}${over(idea) ? '<span class="reco-badge">Etwas Besonderes</span>' : ''}</span>
             <strong class="reco-title">${esc(idea.title)}</strong>
             <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaDuration(idea))}</small>
-            ${over(idea) ? `<span class="mood-tag special">${icon('sparkle')}Etwas Besonderes · über eurem Budget</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
+            ${over(idea) ? `<span class="mood-tag special">über eurem Budget</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
           </button>`).join('')}
       </div>
     </section>`;
@@ -4450,14 +4450,16 @@ RENDER.start = () => {
     ${whoAmICard()}
     ${dateDayCard()}
     ${role ? `
-    <section class="main-card ${r.due ? 'due' : ''}">
+    <section class="main-card ${r.due ? 'due' : ''} ${r.done ? 'done' : ''}">
       <div class="mc-status">
-        <span class="kicker">${MONTHS[today().getMonth()]} · ${r.thisMonth} von ${r.goal} ${r.goal === 1 ? 'Date' : 'Dates'}</span>
-        ${r.goal > 1 && r.goal <= 8 ? `<span class="mc-dots" aria-hidden="true">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-        ${r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth >= r.goal ? '<span class="tag ok">Ziel erreicht</span>' : ''}
+        <span class="kicker">${MONTHS[today().getMonth()]}${r.done && r.goal <= 4 ? '' : ` · ${Math.min(r.thisMonth, r.goal)} von ${r.goal} ${r.goal === 1 ? 'Date' : 'Dates'}`}</span>
+        ${r.goal <= 4 && r.done ? `<span class="mc-dots" role="img" aria-label="${Math.min(r.thisMonth, r.goal)} von ${r.goal} Dates">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+        ${r.done ? `<span class="tag ok">${icon('heart')}Geschafft</span>` : r.due ? '<span class="tag warn">Date fällig</span>' : '<span class="mc-open">Noch offen</span>'}
       </div>
-      ${pairLocked() ? '' : `<p class="mc-turn">${turnMine ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `${esc(nameOf(np))} ist dran – lass dich überraschen.`} <button type="button" class="linkish small" id="swap-turn">Tauschen</button></p>`}
-      <button type="button" class="oclock-cta" data-go-neu><span><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small>${icon('right')}</button>
+      ${r.done ? `<p class="mc-done">${partnerJoined() || store.syncInfo().backend !== 'supabase' ? 'Ein schöner Monat für euch zwei.' : 'Ein schöner Monat voller Dates.'}</p>` : pairLocked() ? '' : `<p class="mc-turn">${turnMine ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `${esc(nameOf(np))} ist dran – lass dich überraschen.`} <button type="button" class="linkish small" id="swap-turn">Tauschen</button></p>`}
+      ${r.done
+        ? `<button type="button" class="oclock-cta soft" data-go-neu><span><small class="pre">Lust auf mehr?</small> <b>It’s date</b> <i>o’clock</i></span>${icon('right')}</button>`
+        : `<button type="button" class="oclock-cta" data-go-neu><span><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small>${icon('right')}</button>`}
       <button type="button" class="linkish own-link" data-go-own>${icon('plus')}Schon etwas vor? Eintragen</button>
     </section>` : ''}
 

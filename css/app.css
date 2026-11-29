@@ -1412,3 +1412,33 @@ details[open] > summary::after { transform: rotate(90deg); }
 .reco .mood-tag.special { color: var(--gold, #8a6a3a); white-space: normal; line-height: 1.25; }
 .main-card .oclock-cta small { white-space: nowrap; }
 .invite-row strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-status { flex-wrap: nowrap; }
+.mc-status .kicker { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mc-status .tag, .mc-open { margin-left: auto; flex: none; white-space: nowrap; }
+.mc-open { font-size: .78rem; color: var(--muted); }
+.mc-status .tag.ok { display: inline-flex; align-items: center; gap: 5px; }
+.mc-status .tag.ok .ico { width: 13px; height: 13px; fill: currentColor; }
+.mc-done { margin: -2px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.35rem; color: var(--ink); }
+.oclock-cta.soft { background: var(--surface); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); box-shadow: none; padding: 14px 18px; }
+.oclock-cta.soft span { font-size: 1.3rem; }
+.oclock-cta.soft .pre { font-family: 'DM Sans', system-ui, sans-serif; font-size: .82rem; color: var(--muted); margin-right: 6px; }
+.reco .mood-tag.special { white-space: nowrap; font-size: .72rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.reco-media { position: relative; display: block; width: 100%; }
+.reco-badge { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 99px; background: rgb(251 249 245 / 94%); color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.reco .mood-tag.special { padding: 3px 9px; font-size: .7rem; }
+.reco-badge { font-size: .62rem; padding: 3px 7px; max-width: calc(100% - 16px); }
+.main-card > * { min-width: 0; }
+.main-card .oclock-cta { min-width: 0; }
+.main-card .oclock-cta small { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) {
+  .main-card { padding: 14px; }
+  .main-card .oclock-cta { padding: 16px; gap: 8px; }
+  .main-card .oclock-cta span { font-size: 1.35rem; }
+  .main-card .oclock-cta small { font-size: .78rem; }
+  .mc-status { gap: 6px; }
+  .mc-status .kicker { letter-spacing: .1em; font-size: .7rem; }
+  .mc-status .tag { font-size: .72rem; padding: 3px 8px; }
+}
+@media (max-width: 380px) {
+  .main-card .oclock-cta small { white-space: normal; overflow: visible; text-overflow: clip; text-align: right; max-width: 6.5em; line-height: 1.25; }
+}
