@@ -32,6 +32,7 @@ const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
 ];
 
 /* ------------------------------------------------------------ Hilfen */
@@ -101,7 +102,8 @@ async function overpass(query) {
       clearTimeout(timer);
       if (res.ok) {
         const data = await res.json();
-        if (data.remark && /timed out|runtime error/i.test(data.remark) && !data.elements?.length) continue;
+        // Fehlermeldungen von Overpass kommen oft mit Status 200 – dann den nächsten Server fragen
+        if (data.remark && /timed out|runtime error|rate|memory|error/i.test(data.remark) && !data.elements?.length) continue;
         return data;
       }
       last = `Kartendienst antwortet mit ${res.status}`;
@@ -237,9 +239,9 @@ export async function handle(req) {
         if (typeof body.query !== 'string' || body.query.length > 20000) return json({ error: 'Ungültige Abfrage' }, 400);
         const key = `op|${await sha(body.query)}`;
         const hit = await cacheGet(key);
-        if (hit !== undefined) return json(hit);
+        if (hit !== undefined && hit?.elements?.length) return json(hit); // leere alte Einträge ignorieren
         const data = await overpass(body.query);
-        await cachePut(key, data);
+        if (data?.elements?.length) await cachePut(key, data); // leere Antworten nie merken (oft nur ein Ausfall)
         return json(data);
       }
       case 'nominatim': {
@@ -263,6 +265,8 @@ export async function handle(req) {
         if (typeof body.key !== 'string' || body.key.length > 60 || !body.data?.cats) return json({ error: 'Ungültig' }, 400);
         const text = JSON.stringify(body.data);
         if (text.length > 900000) return json({ error: 'Zu groß' }, 413);
+        const total = Object.values(body.data.cats).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0);
+        if (total < 3) return json({ ok: false, skipped: 'leer' }); // leere Umgebung nicht für alle speichern
         await cachePut(`area|${body.key}`, body.data);
         return json({ ok: true });
       }

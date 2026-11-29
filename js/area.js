@@ -3,7 +3,7 @@
 
 import { CATEGORIES, isXmasSeason, placesServer, searchMixed } from './places.js';
 
-const STORE = 'dately.area.v1';
+const STORE = 'datewell.area.v2'; // v2: alte, womöglich leer gespeicherte Umgebungen verwerfen
 const TTL = 7 * 24 * 3600 * 1000;
 let area = null; // { key, at, radiusKm, center, cats: { id: [orte] }, done: bool }
 let scanning = null;
@@ -11,6 +11,10 @@ let fetching = null; // gerade laufende Abfrage der gemeinsamen Umgebung
 const listeners = new Set();
 
 const keyOf = (center, radiusKm) => `${center.lat.toFixed(2)}|${center.lon.toFixed(2)}|${radiusKm}`;
+const serverKey = (key) => `v2|${key}`;
+// Eine Umgebung ohne (fast) einen einzigen Ort ist fast immer ein Ausfall des Kartendienstes, keine echte Leere
+const placeCount = (a) => Object.values(a?.cats ?? {}).reduce((n, l) => n + (l?.length ?? 0), 0);
+const plausible = (a) => placeCount(a) >= 3;
 
 function load() {
   try {
@@ -50,6 +54,7 @@ export function getArea(center, radiusKm) {
   if (!center || !radiusKm) return null;
   area ??= load();
   if (!area || area.key !== keyOf(center, radiusKm) || Date.now() - area.at > TTL) return null;
+  if (area.done && !plausible(area)) return null; // leer gespeichert → neu erkunden
   return area;
 }
 
@@ -73,8 +78,8 @@ export async function ensureArea(center, radiusKm, iso) {
     if (fetching === key) return null;
     fetching = key;
     try {
-      const shared = await placesServer({ action: 'area_get', key });
-      if (shared?.cats && Date.now() - (shared.at ?? 0) < TTL && order.every((id) => id in shared.cats)) {
+      const shared = await placesServer({ action: 'area_get', key: serverKey(key) });
+      if (shared?.cats && plausible(shared) && Date.now() - (shared.at ?? 0) < TTL && order.every((id) => id in shared.cats)) {
         area = { ...shared, key, done: true };
         save();
         listeners.forEach((fn) => fn(area, true));
@@ -105,10 +110,12 @@ export async function ensureArea(center, radiusKm, iso) {
       save();
       listeners.forEach((fn) => fn(area, false));
     }
-    area.done = order.every((id) => id in area.cats);
+    // Nichts gefunden? Dann war vermutlich der Kartendienst gestört: nicht als „fertig“ merken, später erneut versuchen
+    area.done = order.every((id) => id in area.cats) && plausible(area);
+    if (!plausible(area)) area.cats = {};
     area.at = Date.now();
     save();
-    if (area.done) placesServer({ action: 'area_put', key, data: area }).catch(() => {});
+    if (area.done) placesServer({ action: 'area_put', key: serverKey(key), data: area }).catch(() => {});
     const result = area;
     scanning = null;
     listeners.forEach((fn) => fn(result, true));

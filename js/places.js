@@ -105,6 +105,7 @@ let OVERPASS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
 ];
 
 // Höchstens zwei Anfragen gleichzeitig (mehr lassen die Server pro Gerät nicht zu).
@@ -166,7 +167,9 @@ function overpassHealthy() {
 async function overpass(query, prio = 0) {
   if (placesProxyActive()) {
     try {
-      return await viaProxy({ action: 'overpass', query });
+      const r = await viaProxy({ action: 'overpass', query });
+      // Leere Antwort vom Server ist verdächtig (Ausfall oder alter Zwischenspeicher) – dann selbst nachsehen
+      if (r?.elements?.length) return r;
     } catch {
       /* Server nicht erreichbar – selbst suchen */
     }
@@ -211,7 +214,7 @@ async function overpassNow(query) {
         clearTimeout(timer);
         if (res.ok) {
           const json = await res.json();
-          if (json.remark && /timed out|runtime error/i.test(json.remark) && !json.elements?.length) continue;
+          if (json.remark && /timed out|runtime error|rate|memory|error/i.test(json.remark) && !json.elements?.length) continue;
           return json;
         }
         if (res.status === 429 || res.status === 504) {
@@ -672,7 +675,7 @@ export async function searchMixed(catIds, center, radius, prio = 0, { fast = fal
     if (!groups || !count(groups)) groups = await nominatimGroups(catIds, center, radius, prio, fast);
   }
   if (!groups || groups.failed) throw new Error('Ortssuche gerade nicht erreichbar.');
-  memo.set(key, groups);
+  if (count(groups)) memo.set(key, groups); // leere Ergebnisse nicht merken – beim nächsten Mal erneut versuchen
   return groups;
 }
 
