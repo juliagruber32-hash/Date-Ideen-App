@@ -78,6 +78,11 @@ async function googleTake() {
 }
 
 /** Ist die Anfrage von einem angemeldeten Datewell-Konto? */
+// Test-Zugang für automatische Prüfungen: nur Ortssuche, keine Nutzerdaten. Aus, solange PLACES_TEST_KEY fehlt.
+const TEST_KEY = env('PLACES_TEST_KEY');
+const TEST_ACTIONS = new Set(['status', 'overpass', 'nominatim', 'events', 'google_details', 'google_search']);
+const isTestCall = (req) => TEST_KEY.length >= 24 && req.headers.get('x-test-key') === TEST_KEY;
+
 async function signedIn(req) {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!token || !SUPABASE_URL) return false;
@@ -208,7 +213,8 @@ export async function handle(req) {
   const self = `${SUPABASE_URL || url.origin}/functions/v1/places`;
   if (req.method === 'GET' && url.searchParams.get('photo')) return new Response('Nicht verfügbar', { status: 404, headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Nur POST' }, 405);
-  if (!(await signedIn(req))) return json({ error: 'Bitte in Datewell anmelden' }, 401);
+  const testCall = isTestCall(req);
+  if (!testCall && !(await signedIn(req))) return json({ error: 'Bitte in Datewell anmelden' }, 401);
 
   let body;
   try {
@@ -216,6 +222,7 @@ export async function handle(req) {
   } catch {
     return json({ error: 'Ungültige Anfrage' }, 400);
   }
+  if (testCall && !TEST_ACTIONS.has(body.action)) return json({ error: 'Im Testzugang nicht erlaubt' }, 403);
   try {
     switch (body.action) {
       case 'status':
