@@ -131,6 +131,10 @@ await test('Mitteilungen rund um Einladung, Ruhezeit und Abschalten', async () =
   assert.match(dueNotifications({ docs: { 'shared/settings': solo }, now: day, invites: [inv(4, 26)] })[0].title, /Maxi ist noch nicht dabei/);
   assert.match(dueNotifications({ docs: { 'shared/settings': solo }, now: day, invites: [inv(29, 1)] })[0].title, /läuft bald ab/);
   assert.equal(dueNotifications({ docs: { 'shared/settings': solo }, now: day, invites: [inv(1, 29)] }).length, 0);
+  // Abends um 22 Uhr eingetragen → nachts Ruhe, morgens um 8:30 kommt die Mitteilung noch
+  const lateDate = { 'shared/settings': settings, 'dates/n1': { id: 'n1', date: '2026-11-28', start: '19:00', plannedBy: 'a', title: 'Kino', createdAt: Date.now() - 10.5 * 3600e3 } };
+  assert.equal(dueNotifications({ docs: lateDate, now: { date: '2026-11-25', time: '23:00' } }).filter((n) => n.key.startsWith('new')).length, 0, 'nachts still');
+  assert.equal(dueNotifications({ docs: lateDate, now: { date: '2026-11-26', time: '08:30' } }).filter((n) => n.key.startsWith('new') && n.role === 'b').length, 1, 'morgens zugestellt');
 });
 
 await test('Theaterkarte und Dauer schön formuliert', async () => {

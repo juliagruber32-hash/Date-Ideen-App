@@ -115,7 +115,8 @@ function dueRaw({ docs, now, secrets = {}, wx = {}, invites = [] }) {
   const nowMin = minutes(now.time);
   const tomorrow = addDaysIso(now.date, 1);
   const yesterday = addDaysIso(now.date, -1);
-  const recent = (ms) => typeof ms === 'number' && Date.now() - ms < 6 * 3600 * 1000;
+  // 12 Stunden: Was nach 21 Uhr passiert, wird wegen der Ruhezeit erst am Morgen zugestellt
+  const recent = (ms) => typeof ms === 'number' && Date.now() - ms < 12 * 3600 * 1000;
 
   for (const d of list('dates/')) {
     if (!d.id || !d.date) continue;

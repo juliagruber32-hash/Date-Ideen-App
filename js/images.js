@@ -41,7 +41,7 @@ export const TOPIC = {
   'flohmarkt-fruehstueck': 'Flohmarkt', brunch: 'Brunch', toepferkurs: 'Töpferei', 'paint-sip': 'Acrylmalerei', therme: 'Therme Erding',
   'touri-tag': 'Marienplatz', 'foto-challenge': 'Fotografie', tropenhaus: 'Botanischer Garten München-Nymphenburg', 'live-musik': 'Livemusik',
   'theater-comedy': 'Theater', tretboot: 'Tretboot', rooftop: 'Dachterrasse', eislaufen: 'Eislaufen', fotoalbum: 'Fotoalbum',
-  'fruehstueck-bett': 'Croissant', fondue: 'Fondue', 'spa-zuhause': 'Massage', buchhandlung: 'Buchhandlung', arcade: 'Lasertag',
+  'fruehstueck-bett': 'Croissant', fondue: 'Fondue', 'spa-zuhause': 'Massage', buchhandlung: 'Buchhandlung',
   'sushi-rollen': 'Sushi', nachtspaziergang: 'Nachtfotografie', 'candle-light': 'Candle-Light-Dinner', 'ueberraschungs-ausflug': 'Altstadt',
   'wellness-tag': 'Day Spa', 'erstes-date': 'Liebesbrief', weihnachtsmarkt: 'Christkindlmarkt (München)',
 };

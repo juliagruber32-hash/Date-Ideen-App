@@ -76,7 +76,8 @@ export function buildProfile({ dates = [], favorites = [], learn = {}, ideaById 
 export const getProfile = () => profile;
 
 /** Zusatzpunkte für eine Idee + kurze Begründung. */
-export function learnScore(idea, { date = new Date().toISOString().slice(0, 10), weather = null } = {}) {
+const localIso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function learnScore(idea, { date = localIso(), weather = null } = {}) {
   if (!profile) return { score: 0, reason: '' };
   const now = Date.now();
   const c = mainCat(idea);

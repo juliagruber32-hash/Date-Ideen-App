@@ -276,7 +276,7 @@ const NOMI = {
   dessert: ['Patisserie', '[pastry]'], supermarket: ['[supermarket]'], lake: ['Badesee', 'Badestelle'], pottery: ['Töpferei', 'Keramik'], icecream: ['[ice cream]'], wine: ['Weinbar'], bowling: ['Bowling'],
   escape: ['Escape Room'], climbing: ['Boulderhalle', 'Kletterhalle'], minigolf: ['[miniature golf]'], zoo: ['[zoo]', 'Wildpark'],
   park: ['[park]'], viewpoint: ['[viewpoint]'], spa: ['Therme', '[sauna]'], icerink: ['[ice rink]', 'Eishalle', 'Eisstadion'],
-  xmas: ['Christkindlmarkt', 'Weihnachtsmarkt'], beergarden: ['[biergarten]'], lake: ['Badesee'], boat: ['Bootsverleih'],
+  xmas: ['Christkindlmarkt', 'Weihnachtsmarkt'], beergarden: ['[biergarten]'], boat: ['Bootsverleih'],
   bookshop: ['Buchhandlung', '[bookshop]'], karaoke: ['Karaoke'], arcade: ['Lasertag'], chocolate: ['Chocolaterie'], openair: ['Open-Air-Kino'],
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
