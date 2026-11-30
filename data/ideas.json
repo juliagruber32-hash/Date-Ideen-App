@@ -15,14 +15,14 @@
         "t": "Picknick-Einkauf",
         "min": 30,
         "q": "Supermarkt",
-        "note": "Alles von der Einkaufsliste besorgen",
+        "note": "Jeder kauft drei Dinge für den anderen – ohne Absprache: etwas Süßes, etwas Herzhaftes, eine Überraschung.",
         "near": 4
       },
       {
         "t": "Picknick im Park",
         "min": 120,
         "q": "Park",
-        "note": "Decke nicht vergessen"
+        "note": "Schattigen Platz suchen, Decke ausbreiten, alles auspacken. Frage zum Picknick: Was würdest du tun, wenn du einen ganzen Tag frei hättest?"
       }
     ],
     "recipe": {
@@ -45,7 +45,15 @@
       "romantisch",
       "entspannt"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Picknickdecke, Korb oder Rucksack",
+      "Messer, Brettchen, Servietten",
+      "Müllbeutel"
+    ],
+    "twist": "„Picknick-Bingo“: Wer zuerst einen Hund, einen Drachen und ein knutschendes Paar sieht, gewinnt.",
+    "tip": "Nehmt eine Frisbee oder ein Kartenspiel mit – das Picknick wird zum ganzen Nachmittag.",
+    "noalc": "Holunderschorle oder Eistee statt Wein."
   },
   {
     "id": "sonnenuntergang",
@@ -62,23 +70,32 @@
       {
         "t": "Tee oder Kakao kochen",
         "min": 15,
-        "note": "In die Thermoskanne damit"
+        "note": "Tee oder Kakao kochen und in die Thermoskanne füllen."
       },
       {
         "t": "Spaziergang zum Aussichtspunkt",
         "min": 45,
-        "q": "Aussichtspunkt"
+        "q": "Aussichtspunkt",
+        "note": "Rechtzeitig losgehen – eine halbe Stunde vor Sonnenuntergang da sein."
       },
       {
         "t": "Sonnenuntergang anschauen",
-        "min": 45
+        "min": 45,
+        "note": "Still schauen. Danach: Was war dein schönster Sonnenuntergang?"
       }
     ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Thermoskanne",
+      "Decke",
+      "Datewell zeigt die Uhrzeit des Sonnenuntergangs"
+    ],
+    "twist": "Jeder tippt die Minute, in der die Sonne ganz verschwindet – wer näher dran ist, darf sich etwas wünschen.",
+    "tip": "Kommt zu einer anderen Jahreszeit zurück – die Sonne geht woanders unter."
   },
   {
     "id": "schwarzlicht-minigolf",
@@ -98,7 +115,8 @@
         "min": 75,
         "q": "Schwarzlicht Minigolf",
         "book": true,
-        "todo": "Minigolf-Bahn reservieren"
+        "todo": "Minigolf-Bahn reservieren",
+        "note": "18 Bahnen, Punkte zählen. Pro Bahn darf einer eine Sonderregel ansagen (nur mit links, Augen zu beim Putten)."
       },
       {
         "t": "Abendessen",
@@ -106,19 +124,25 @@
         "q": "Restaurant",
         "food": true,
         "book": true,
-        "todo": "Tisch reservieren"
+        "todo": "Tisch reservieren",
+        "note": "Nachbesprechung: Welche Bahn war die gemeinste?"
       }
     ],
     "moods": [
       "lustig",
       "aktiv"
-    ]
+    ],
+    "ready": [
+      "Helle oder weiße Kleidung leuchtet im Schwarzlicht"
+    ],
+    "twist": "Wer ein Hole-in-One schafft, darf das Dessert für beide auswählen.",
+    "tip": "Fotos im Schwarzlicht sehen fantastisch aus – Blitz aus!"
   },
   {
     "id": "minigolf-eis",
     "title": "Minigolf & Eis",
     "emoji": "🍦",
-    "teaser": "Klassiker unter freiem Himmel – wer verliert, zahlt das Eis.",
+    "teaser": "Ein Klassiker unter freiem Himmel – wer verliert, zahlt das Eis.",
     "place": "draußen",
     "cost": 25,
     "reach": 1,
@@ -129,19 +153,26 @@
       {
         "t": "Minigolf",
         "min": 75,
-        "q": "Minigolf"
+        "q": "Minigolf",
+        "note": "18 Bahnen. Punkte notieren, Siegerpose bei jedem Treffer."
       },
       {
         "t": "Eisdiele",
         "min": 30,
         "q": "Eisdiele",
-        "food": true
+        "food": true,
+        "note": "Der Verlierer zahlt. Jeder bestellt für den anderen eine Kugel."
       }
     ],
     "moods": [
       "lustig"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Kleingeld für Schläger und Eis"
+    ],
+    "twist": "Auf einer Bahn spielt ihr gemeinsam mit einem Schläger – einer zielt, einer schlägt.",
+    "tip": "Die Minigolf-Scorekarte kommt ins Fotobuch."
   },
   {
     "id": "pasta-abend",
@@ -158,16 +189,18 @@
       {
         "t": "Nudelteig zubereiten",
         "min": 45,
-        "recipe": true
+        "recipe": true,
+        "note": "Mehl auf die Arbeitsfläche, Eier in die Mitte, mit der Gabel verrühren, 10 Minuten kneten, 30 Minuten ruhen lassen. Dünn ausrollen, in Streifen schneiden."
       },
       {
         "t": "Sauce kochen & Tisch decken",
-        "min": 30
+        "min": 30,
+        "note": "Einer kocht die Sauce, der andere deckt den Tisch mit Kerzen."
       },
       {
         "t": "Candle-Light-Dinner zuhause",
         "min": 75,
-        "note": "Playlist an, Handys weg"
+        "note": "Nudeln 2–3 Minuten kochen, in der Sauce schwenken. Frage: Wohin in Italien würdest du mit mir reisen?"
       }
     ],
     "recipe": {
@@ -243,7 +276,15 @@
         "step": "Candle-Light-Dinner zuhause",
         "url": "https://www.chefkoch.de/rs/s0/gnocchi%20salbeibutter/Rezepte.html"
       }
-    ]
+    ],
+    "shop": [
+      "400 g Mehl (Tipo 00 oder Hartweizengrieß)",
+      "4 Eier",
+      "Zutaten für die Sauce (z. B. Tomaten, Knoblauch, Basilikum oder Butter, Salbei, Parmesan)"
+    ],
+    "twist": "Ein paar Nudeln werden zu Buchstaben geschnitten – jeder versteckt eine Botschaft auf dem Teller des anderen.",
+    "tip": "Übrige Nudeln auf einem Tuch trocknen – hält eine Woche.",
+    "noalc": "Traubensaft oder alkoholfreier Rotwein zur Pasta."
   },
   {
     "id": "spieleabend",
@@ -260,12 +301,13 @@
     "steps": [
       {
         "t": "Snacks vorbereiten",
-        "min": 20
+        "min": 20,
+        "note": "Chips, Nüsse, Gemüsesticks mit Dip – alles in Reichweite."
       },
       {
         "t": "Spielerunde",
         "min": 120,
-        "note": "Wer verliert, macht das Frühstück"
+        "note": "Drei Spiele, drei Runden. Wer zwei gewinnt, hat gewonnen."
       }
     ],
     "recipe": {
@@ -322,7 +364,13 @@
         "step": "Spielerunde",
         "url": ""
       }
-    ]
+    ],
+    "ready": [
+      "Zwei, drei Spiele",
+      "Snacks in Schälchen"
+    ],
+    "twist": "Der Verlierer jeder Runde muss beim nächsten Spiel mit einer Handicap-Regel spielen, die der Sieger bestimmt.",
+    "tip": "Führt eine Jahresstatistik – am Silvesterabend wird der Champion gekürt."
   },
   {
     "id": "kino-drink",
@@ -344,19 +392,26 @@
         "min": 135,
         "q": "Kino",
         "book": true,
-        "todo": "Kinotickets kaufen"
+        "todo": "Kinotickets kaufen",
+        "note": "Jeder darf einen Film vorschlagen, der andere wählt aus. Popcorn: süß-salzig gemischt."
       },
       {
         "t": "Drink in einer Bar",
         "min": 60,
         "q": "Bar",
-        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
+        "note": "Filmkritik: Jeder vergibt 1–5 Sterne und sagt seinen Lieblingsmoment."
       }
     ],
     "moods": [
       "gemütlich",
       "kultur"
-    ]
+    ],
+    "ready": [
+      "Tickets vorher reservieren"
+    ],
+    "twist": "Vor dem Film tippt jeder, wie der Film ausgeht – wer näher dran ist, zahlt nicht.",
+    "tip": "Führt eine Liste eurer Kinofilme – mit Sternen.",
+    "noalc": "In der Bar gibt es immer Mocktails oder Schorle."
   },
   {
     "id": "museum-cafe",
@@ -373,19 +428,26 @@
       {
         "t": "Museum",
         "min": 120,
-        "q": "Museum"
+        "q": "Museum",
+        "note": "Getrennt eine Runde drehen, jeder sucht sein Lieblingsstück. Dann zeigt jeder dem anderen seins."
       },
       {
         "t": "Kaffee & Kuchen",
         "min": 60,
         "q": "Café",
-        "food": true
+        "food": true,
+        "note": "Bei Kaffee und Kuchen: Welches Stück würdest du klauen?"
       }
     ],
     "moods": [
       "kultur",
       "entspannt"
-    ]
+    ],
+    "ready": [
+      "Öffnungszeiten und Eintritt prüfen (oft am ersten Sonntag im Monat günstiger)"
+    ],
+    "twist": "Jeder kauft im Museumsshop eine Postkarte für den anderen und schreibt sie im Café.",
+    "tip": "Viele Museen haben Abendöffnungen – ein schönes Date nach der Arbeit."
   },
   {
     "id": "escape-room",
@@ -405,13 +467,15 @@
         "min": 75,
         "q": "Escape Room",
         "book": true,
-        "todo": "Escape Room buchen"
+        "todo": "Escape Room buchen",
+        "note": "Rollen verteilen: einer sucht, einer kombiniert. Tipps nur, wenn beide zustimmen."
       },
       {
         "t": "Burger & Auswertung",
         "min": 75,
         "q": "Burger Restaurant",
-        "food": true
+        "food": true,
+        "note": "Beim Burger: Welches Rätsel war das beste? Wer war der Held?"
       }
     ],
     "moods": [
@@ -419,7 +483,12 @@
       "lustig",
       "aktiv"
     ],
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Raum vorher buchen"
+    ],
+    "twist": "Jeder schreibt vor dem Start auf, wie viele Minuten ihr brauchen werdet – wer näher dran ist, bekommt die Pommes.",
+    "tip": "Viele Anbieter haben mehrere Räume – nächstes Mal ein anderes Genre."
   },
   {
     "id": "bowling",
@@ -439,23 +508,32 @@
         "min": 90,
         "q": "Bowling",
         "book": true,
-        "todo": "Bowlingbahn reservieren"
+        "todo": "Bowlingbahn reservieren",
+        "note": "Drei Spiele. Siegerpose nach jedem Strike ist Pflicht."
       },
       {
         "t": "Snack an der Bar",
-        "min": 30
+        "min": 30,
+        "note": "Pommes und Getränk an der Bar – Revanche-Termin ausmachen."
       }
     ],
     "moods": [
       "lustig",
       "aktiv"
-    ]
+    ],
+    "ready": [
+      "Bahn vorher reservieren (besonders am Wochenende)",
+      "Socken!"
+    ],
+    "twist": "Im dritten Spiel wird mit der „falschen“ Hand gespielt.",
+    "tip": "Schreibt den Highscore auf – nächstes Mal wird er geknackt.",
+    "noalc": "Limonade oder alkoholfreies Bier an der Bar."
   },
   {
     "id": "bouldern",
     "title": "Bouldern zu zweit",
     "emoji": "🧗",
-    "teaser": "Gemeinsam Routen knacken – mit Anfängerkurs für Neulinge.",
+    "teaser": "Gemeinsam Routen knacken – mit Einführung für Neulinge.",
     "place": "drinnen",
     "cost": 40,
     "reach": 1,
@@ -468,19 +546,26 @@
         "t": "Boulderhalle",
         "min": 120,
         "q": "Boulderhalle",
-        "note": "Schuhe können geliehen werden"
+        "note": "Mit einer Einführung starten. Dann leichte Routen, gegenseitig Tipps geben, Erfolge feiern."
       },
       {
         "t": "Smoothie oder Bowl",
         "min": 40,
         "q": "Café",
-        "food": true
+        "food": true,
+        "note": "Im Café: Welche Route war eure?"
       }
     ],
     "moods": [
       "aktiv",
       "abenteuerlich"
-    ]
+    ],
+    "ready": [
+      "Bequeme Sportkleidung",
+      "Schuhe und Kreide leiht die Halle"
+    ],
+    "twist": "Jeder sucht eine Route für den anderen aus – und feuert ihn bis oben an.",
+    "tip": "Viele Hallen haben Paar- oder Feierabendtarife."
   },
   {
     "id": "wanderung-einkehr",
@@ -500,26 +585,36 @@
       {
         "t": "Anfahrt zum Startpunkt",
         "min": 45,
-        "q": "Wanderparkplatz"
+        "q": "Wanderparkplatz",
+        "note": "Früh los – dann ist der Parkplatz leer."
       },
       {
         "t": "Wanderung",
         "min": 150,
-        "url": "https://www.komoot.com/de-de/discover"
+        "url": "https://www.komoot.com/de-de/discover",
+        "note": "Gemeinsames Tempo, der Langsamere bestimmt. Oben: Gipfelfoto."
       },
       {
         "t": "Einkehr in Hütte oder Biergarten",
         "min": 75,
         "q": "Biergarten",
         "food": true,
-        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
+        "note": "Hütte oder Biergarten – die beste Brotzeit ist die nach der Wanderung."
       }
     ],
     "moods": [
       "aktiv",
       "abenteuerlich"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Wanderschuhe, Regenjacke",
+      "Wasser, Snacks",
+      "Route vorher prüfen (Länge, Höhenmeter)"
+    ],
+    "twist": "Jeder trägt eine Überraschung für die Gipfelrast im Rucksack.",
+    "tip": "Sammelt eure Wanderungen auf einer Karte.",
+    "noalc": "Radler alkoholfrei, Apfelschorle oder Buttermilch in der Hütte."
   },
   {
     "id": "radtour-see",
@@ -539,16 +634,19 @@
       {
         "t": "Radtour",
         "min": 75,
-        "url": "https://www.komoot.com/de-de/discover"
+        "url": "https://www.komoot.com/de-de/discover",
+        "note": "Gemütliche Route, Pausen erlaubt."
       },
       {
         "t": "Pause am See",
         "min": 120,
-        "q": "See Badestelle"
+        "q": "See Badestelle",
+        "note": "Füße ins Wasser oder schwimmen (an offiziellen Badestellen), Brotzeit am Ufer."
       },
       {
         "t": "Rückfahrt",
-        "min": 75
+        "min": 75,
+        "note": "Langsam zurück, Sonne im Rücken."
       }
     ],
     "recipe": {
@@ -569,7 +667,14 @@
       "aktiv",
       "entspannt"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Fahrräder, Luft in den Reifen",
+      "Badesachen, Handtuch",
+      "Brotzeit, Wasser"
+    ],
+    "twist": "Wer zuerst ins Wasser springt, bestimmt die Rückfahrt-Playlist.",
+    "tip": "Notiert den schönsten See – im Herbst wiederkommen."
   },
   {
     "id": "sternegucken",
@@ -590,26 +695,34 @@
       {
         "t": "Fahrt zu einem dunklen Ort",
         "min": 30,
-        "url": "https://www.lightpollutionmap.info"
+        "url": "https://www.lightpollutionmap.info",
+        "note": "Ein dunkler Ort außerhalb der Stadt – Parkplatz am Waldrand, Feldweg."
       },
       {
         "t": "Sterne beobachten",
         "min": 90,
         "url": "https://stellarium-web.org",
-        "note": "Warme Decke & Tee mitnehmen"
+        "note": "Augen 15 Minuten gewöhnen lassen, dann Sternbilder suchen."
       }
     ],
     "moods": [
       "romantisch",
       "abenteuerlich"
     ],
-    "outdoor": "dunkel"
+    "outdoor": "dunkel",
+    "ready": [
+      "Decke, Isomatte",
+      "Thermoskanne Tee",
+      "Sternen-App"
+    ],
+    "twist": "Ihr erfindet ein eigenes Sternbild mit Namen und Sage.",
+    "tip": "Am schönsten um Neumond."
   },
   {
     "id": "heimkino",
     "title": "Heimkino mit Deckenburg",
     "emoji": "🍿",
-    "teaser": "Deckenburg bauen, Lieblingsfilm, selbstgemachtes Popcorn.",
+    "teaser": "Deckenburg bauen, Lieblingsfilm, selbst gemachtes Popcorn.",
     "place": "drinnen",
     "cost": 8,
     "reach": 0,
@@ -619,13 +732,14 @@
     "steps": [
       {
         "t": "Deckenburg bauen & Popcorn machen",
-        "min": 30
+        "min": 30,
+        "note": "Deckenburg vor dem Fernseher bauen, Lichterkette rein. Popcorn im Topf machen."
       },
       {
         "t": "Film-Abend",
         "min": 130,
         "url": "https://www.werstreamt.es",
-        "note": "Ihr dürft beide ein Veto einlegen"
+        "note": "Film in der Burg. Handys bleiben draußen."
       }
     ],
     "recipe": {
@@ -681,7 +795,14 @@
         "step": "Film-Abend",
         "url": "https://www.chefkoch.de/rs/s0/filmabend%20snacks/Rezepte.html"
       }
-    ]
+    ],
+    "ready": [
+      "Decken, Kissen, Stühle",
+      "Popcornmais",
+      "Ein Film"
+    ],
+    "twist": "Eintrittskarten basteln – mit Sitzplatz und Uhrzeit.",
+    "tip": "Die Burg bis zum nächsten Abend stehen lassen."
   },
   {
     "id": "pizza-backen",
@@ -699,16 +820,17 @@
         "t": "Teig ansetzen",
         "min": 20,
         "recipe": true,
-        "note": "Mindestens 1 Stunde gehen lassen"
+        "note": "500 g Mehl, 1 Päckchen Trockenhefe, 325 ml warmes Wasser, Salz, Öl – kneten."
       },
       {
         "t": "Gehzeit: Musik & Aperitif",
         "min": 60,
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Während der Teig geht: Musik, ein Aperitif, Spiele."
       },
       {
         "t": "Belegen, backen, bewerten",
-        "min": 60
+        "min": 60,
+        "note": "Jeder belegt seine Pizza mit den geheimen Zutaten. Bewertung: Geschmack, Optik, Mut."
       }
     ],
     "recipe": {
@@ -765,7 +887,16 @@
         "step": "Belegen, backen, bewerten",
         "url": "https://www.chefkoch.de/rs/s0/pizza%20belag%20ideen/Rezepte.html"
       }
-    ]
+    ],
+    "shop": [
+      "500 g Mehl, Hefe, Olivenöl",
+      "Passierte Tomaten",
+      "Mozzarella",
+      "Belag nach Wahl (jeder kauft heimlich zwei Zutaten)"
+    ],
+    "twist": "Eine Zutat muss von der Pizza des anderen „geklaut“ werden – mit Begründung.",
+    "tip": "Teig lässt sich auch einfrieren.",
+    "noalc": "Als Aperitif: Bitter Lemon mit Orange oder alkoholfreier Aperitivo."
   },
   {
     "id": "schoko-tasting",
@@ -783,7 +914,7 @@
       {
         "t": "Blind-Verkostung",
         "min": 60,
-        "note": "Augen verbinden, Punkte vergeben",
+        "note": "Ein Stück pro Sorte, Augen zu. Schmelzen lassen, nicht kauen. Raten: Kakaoanteil, Herkunft, Lieblingssorte.",
         "todo": "Vorher 5 verschiedene Schokoladen besorgen (Supermarkt in der Nähe genügt)"
       }
     ],
@@ -831,7 +962,12 @@
         "step": "Blind-Verkostung",
         "url": "https://www.google.com/search?q=Schokoladen+Tasting+zuhause+Anleitung"
       }
-    ]
+    ],
+    "shop": [
+      "Fünf Tafeln Schokolade (verschiedene Kakaoanteile, eine Sorte mit Überraschung)"
+    ],
+    "twist": "Eine Sorte ist zweimal dabei – wer erkennt das Duplikat?",
+    "tip": "Die Lieblingssorte kommt in die Vorratsschublade."
   },
   {
     "id": "kochkurs",
@@ -851,14 +987,20 @@
         "q": "Kochkurs",
         "food": true,
         "book": true,
-        "todo": "Kochkurs buchen"
+        "todo": "Kochkurs buchen",
+        "note": "Arbeitsteilung wie im Restaurant: einer schnippelt, einer würzt. Am Ende zusammen essen."
       }
     ],
     "moods": [
       "kulinarisch",
       "aktiv"
     ],
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Kurs vorher buchen"
+    ],
+    "twist": "Jeder schreibt sich einen Trick vom Koch auf – und überrascht den anderen damit zuhause.",
+    "tip": "Kocht ein Gericht aus dem Kurs nach – das nächste Date."
   },
   {
     "id": "restaurant-hopping",
@@ -876,7 +1018,8 @@
         "t": "Vorspeise",
         "min": 45,
         "q": "Tapas Bar",
-        "food": true
+        "food": true,
+        "note": "Ein paar Tapas oder eine kleine Vorspeise – nur eine Runde."
       },
       {
         "t": "Hauptgang",
@@ -884,19 +1027,27 @@
         "q": "Restaurant",
         "food": true,
         "book": true,
-        "todo": "Tisch für den Hauptgang reservieren"
+        "todo": "Tisch für den Hauptgang reservieren",
+        "note": "Hauptgang im zweiten Lokal – am besten fußläufig."
       },
       {
         "t": "Dessert",
         "min": 40,
         "q": "Dessert Café",
-        "food": true
+        "food": true,
+        "note": "Dessert im dritten. Welches Lokal war das schönste?"
       }
     ],
     "moods": [
       "kulinarisch",
       "abenteuerlich"
-    ]
+    ],
+    "ready": [
+      "Für den Hauptgang einen Tisch reservieren"
+    ],
+    "twist": "Bei jedem Gang bestellt einer für den anderen – ohne zu fragen.",
+    "tip": "Nächstes Mal ein anderes Viertel.",
+    "noalc": "In jedem Lokal gibt es Schorlen oder alkoholfreie Alternativen."
   },
   {
     "id": "flohmarkt-fruehstueck",
@@ -917,20 +1068,27 @@
         "t": "Frühstück",
         "min": 60,
         "q": "Frühstück Café",
-        "food": true
+        "food": true,
+        "note": "Erst stärken – großes Frühstück."
       },
       {
         "t": "Flohmarkt-Challenge",
         "min": 90,
         "url": "https://www.flohmarkt.de",
-        "note": "Höchstens 10 € pro Person"
+        "note": "Trennen, jeder hat 10 € und 30 Minuten. Treffpunkt am Ausgang – Bescherung."
       }
     ],
     "moods": [
       "lustig",
       "entspannt"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Bargeld (10 € pro Person)",
+      "Stoffbeutel"
+    ],
+    "twist": "Das Geschenk muss eine Geschichte haben – der Schenkende erfindet sie.",
+    "tip": "Flohmärkte haben meist feste Termine – im Kalender notieren."
   },
   {
     "id": "brunch",
@@ -953,17 +1111,25 @@
         "q": "Brunch",
         "food": true,
         "book": true,
-        "todo": "Brunch-Tisch reservieren"
+        "todo": "Brunch-Tisch reservieren",
+        "note": "Langsam essen, zweite Runde, Zeitung oder Gespräch."
       },
       {
         "t": "Verdauungsspaziergang",
-        "min": 45
+        "min": 45,
+        "note": "Ein Verdauungsspaziergang durchs Viertel."
       }
     ],
     "moods": [
       "kulinarisch",
       "entspannt"
-    ]
+    ],
+    "ready": [
+      "Tisch reservieren (am Wochenende wichtig)"
+    ],
+    "twist": "Jeder stellt dem anderen einen „Teller des Tages“ zusammen.",
+    "tip": "Ein Brunch-Café pro Monat ausprobieren.",
+    "noalc": "Mimosa ohne Sekt: Orangensaft mit Sprudel."
   },
   {
     "id": "toepferkurs",
@@ -983,20 +1149,27 @@
         "min": 150,
         "q": "Töpferkurs",
         "book": true,
-        "todo": "Töpferkurs buchen"
+        "todo": "Töpferkurs buchen",
+        "note": "Jeder töpfert eine Tasse für den anderen. Die Stücke werden gebrannt und später abgeholt."
       }
     ],
     "moods": [
       "kreativ",
       "entspannt"
     ],
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Kurs vorher buchen",
+      "Kleidung, die schmutzig werden darf"
+    ],
+    "twist": "In den Boden der Tasse ritzt jeder heimlich eine Botschaft.",
+    "tip": "Die Abholung ist gleich das nächste Date."
   },
   {
     "id": "paint-sip",
     "title": "Paint & Sip zuhause",
     "emoji": "🎨",
-    "teaser": "Zwei Leinwände, ein Glas Wein, gegenseitig porträtieren.",
+    "teaser": "Zwei Leinwände, ein Glas, gegenseitig porträtieren.",
     "place": "drinnen",
     "cost": 25,
     "reach": 0,
@@ -1009,7 +1182,7 @@
         "t": "Malen & anstoßen",
         "min": 120,
         "todo": "Vorher das Mal-Material besorgen (siehe Liste – Drogerie oder Bastelladen in der Nähe)",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Gegenübersitzen, gegenseitig malen. Nach 30 Minuten tauschen und am Bild des anderen weitermalen."
       }
     ],
     "recipe": {
@@ -1089,7 +1262,17 @@
         "step": "Malen & anstoßen",
         "url": "https://www.youtube.com/results?search_query=abstrakte+Acrylmalerei+Anf%C3%A4nger"
       }
-    ]
+    ],
+    "shop": [
+      "Zwei Leinwände",
+      "Acrylfarben, Pinsel"
+    ],
+    "ready": [
+      "Etwas zu trinken: Wein oder Schorle"
+    ],
+    "twist": "Am Ende signiert jeder das Bild des anderen mit einem Künstlernamen.",
+    "tip": "Die Bilder kommen nebeneinander an die Wand.",
+    "noalc": "Schorle oder alkoholfreier Wein zum Malen."
   },
   {
     "id": "therme",
@@ -1107,20 +1290,27 @@
       {
         "t": "Anfahrt",
         "min": 45,
-        "q": "Therme"
+        "q": "Therme",
+        "note": "Anfahrt – unterwegs eine ruhige Playlist."
       },
       {
         "t": "Therme & Sauna",
         "min": 240,
         "q": "Therme",
         "book": true,
-        "todo": "Thermen-Tickets online kaufen"
+        "todo": "Thermen-Tickets online kaufen",
+        "note": "Erst warm, dann Sauna, dann Ruhe. Ein Aufguss zusammen."
       }
     ],
     "moods": [
       "entspannt",
       "romantisch"
-    ]
+    ],
+    "ready": [
+      "Badesachen, Bademantel, Handtücher, Flip-Flops"
+    ],
+    "twist": "Jeder darf eine Stunde lang bestimmen, was ihr macht – ohne Widerspruch.",
+    "tip": "Unter der Woche ist es leerer und oft günstiger."
   },
   {
     "id": "touri-tag",
@@ -1138,13 +1328,14 @@
         "t": "Free Walking Tour",
         "min": 120,
         "url": "https://www.guruwalk.com/de",
-        "note": "Trinkgeld am Ende"
+        "note": "Tour mitlaufen, Fragen stellen, Touristen-Selfies an jeder Station."
       },
       {
         "t": "Postkarte an euch selbst schreiben",
         "min": 30,
         "q": "Café",
-        "food": true
+        "food": true,
+        "note": "Postkarte an euch selbst schreiben und einwerfen."
       }
     ],
     "moods": [
@@ -1152,13 +1343,18 @@
       "abenteuerlich"
     ],
     "outdoor": "hell",
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Free Walking Tour vorher finden (Trinkgeld einplanen)"
+    ],
+    "twist": "Jeder kauft das kitschigste Souvenir für den anderen – maximal 5 €.",
+    "tip": "Die Postkarte kommt ins Fotobuch."
   },
   {
     "id": "foto-challenge",
     "title": "Foto-Challenge",
     "emoji": "📷",
-    "teaser": "Zehn Begriffe, eine Stunde, wer fängt die besten Motive?",
+    "teaser": "Zehn Begriffe, eine Stunde – wer fängt die besten Motive?",
     "place": "draußen",
     "cost": 0,
     "reach": 1,
@@ -1169,18 +1365,24 @@
       {
         "t": "Foto-Spaziergang",
         "min": 90,
-        "note": "Begriffe: rot, Spiegelung, Liebe, alt, Tier, Kreis …"
+        "note": "Gemeinsam losgehen, jeder fotografiert für sich."
       },
       {
         "t": "Fotos vergleichen & küren",
-        "min": 30
+        "min": 30,
+        "note": "Im Café vergleichen, pro Begriff das Siegerfoto wählen."
       }
     ],
     "moods": [
       "kreativ",
       "lustig"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Liste mit zehn Begriffen (z. B. „Liebe“, „Rot“, „Zeit“, „Ruhe“)"
+    ],
+    "twist": "Ein Begriff ist „Du“ – jeder muss den anderen fotografieren, ohne dass er es merkt.",
+    "tip": "Die Siegerfotos als kleine Ausstellung zuhause."
   },
   {
     "id": "tropenhaus",
@@ -1197,19 +1399,27 @@
       {
         "t": "Botanischer Garten & Gewächshäuser",
         "min": 120,
-        "q": "Botanischer Garten"
+        "q": "Botanischer Garten",
+        "note": "Langsam durch die Gewächshäuser, jeder sucht seine Lieblingspflanze."
       },
       {
         "t": "Heiße Schokolade",
         "min": 40,
         "q": "Café",
-        "food": true
+        "food": true,
+        "note": "Heiße Schokolade danach."
       }
     ],
     "moods": [
       "entspannt",
       "kultur"
-    ]
+    ],
+    "ready": [
+      "Öffnungszeiten prüfen",
+      "Jacke zum Ausziehen"
+    ],
+    "twist": "Jeder erfindet zu einer seltsamen Pflanze eine Legende.",
+    "tip": "Im Winter besonders schön – Wärme tanken."
   },
   {
     "id": "live-musik",
@@ -1230,13 +1440,20 @@
         "t": "Konzert oder Open Stage",
         "min": 150,
         "q": "Live Musik Bar",
-        "url": "https://www.eventim.de"
+        "url": "https://www.eventim.de",
+        "note": "Platz nah an der Bühne. Zwischen den Songs: Welches Lied war deins?"
       }
     ],
     "moods": [
       "kultur",
       "romantisch"
-    ]
+    ],
+    "ready": [
+      "Programm vorher prüfen"
+    ],
+    "twist": "Bei einer Open Stage: Wer traut sich, sich für das nächste Mal einzutragen?",
+    "tip": "Folgt der Band – nächstes Konzert im Kalender.",
+    "noalc": "Mocktails oder Schorle an der Bar."
   },
   {
     "id": "theater-comedy",
@@ -1258,26 +1475,33 @@
         "min": 120,
         "q": "Comedy Theater",
         "book": true,
-        "todo": "Tickets besorgen"
+        "todo": "Tickets besorgen",
+        "note": "Nicht ganz vorne sitzen, wenn ihr nicht mitspielen wollt."
       },
       {
         "t": "Drink danach",
         "min": 45,
         "q": "Bar",
-        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
+        "note": "Beim Drink: Welche Pointe war die beste?"
       }
     ],
     "moods": [
       "kultur",
       "lustig"
     ],
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Karten vorher reservieren"
+    ],
+    "twist": "Jeder erzählt danach den Witz des Abends nach – wer ihn besser erzählt, gewinnt.",
+    "tip": "Impro-Theater ist jedes Mal anders – gerne wiederholen.",
+    "noalc": "Mocktail oder Schorle in der Bar."
   },
   {
     "id": "karaoke",
     "title": "Karaoke-Abend",
     "emoji": "🎤",
-    "teaser": "Privatkabine, Duette, peinlich ist erlaubt.",
+    "teaser": "Privatkabine, Duette – peinlich ist erlaubt.",
     "place": "drinnen",
     "cost": 45,
     "reach": 1,
@@ -1293,12 +1517,19 @@
         "min": 120,
         "q": "Karaoke",
         "book": true,
-        "todo": "Karaoke-Kabine reservieren"
+        "todo": "Karaoke-Kabine reservieren",
+        "note": "Jeder wählt abwechselnd. Pflicht: ein Duett, ein Lied aus der Kindheit, ein Lied, das man nicht kann."
       }
     ],
     "moods": [
       "lustig"
-    ]
+    ],
+    "ready": [
+      "Kabine vorher reservieren"
+    ],
+    "twist": "Jeder wählt ein Lied für den anderen – ohne Vetorecht.",
+    "tip": "Aufnehmen und zum Jahrestag anhören.",
+    "noalc": "Mocktails – Singen geht auch ohne."
   },
   {
     "id": "tretboot",
@@ -1315,20 +1546,27 @@
       {
         "t": "Bootsverleih",
         "min": 60,
-        "q": "Bootsverleih"
+        "q": "Bootsverleih",
+        "note": "Eine Stunde Boot. In der Mitte des Sees anhalten, kurz still sein."
       },
       {
         "t": "Eis oder Getränk am Ufer",
         "min": 30,
         "q": "Eisdiele",
-        "food": true
+        "food": true,
+        "note": "Eis oder Getränk am Ufer."
       }
     ],
     "moods": [
       "romantisch",
       "aktiv"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Sonnencreme, Wasser"
+    ],
+    "twist": "In der Mitte des Sees erzählt jeder ein Geheimnis – das auf dem See bleibt.",
+    "tip": "Bei Sonnenuntergang besonders schön."
   },
   {
     "id": "rooftop",
@@ -1345,12 +1583,13 @@
       {
         "t": "Rooftop-Bar",
         "min": 90,
-        "q": "Rooftop Bar"
+        "q": "Rooftop Bar",
+        "note": "Zum Sonnenuntergang da sein. Jeder zeigt dem anderen einen Ort in der Stadt, der ihm etwas bedeutet."
       },
       {
         "t": "Kleiner Abendspaziergang",
         "min": 30,
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Danach ein kleiner Spaziergang durch die Lichter."
       }
     ],
     "moods": [
@@ -1358,7 +1597,13 @@
       "entspannt"
     ],
     "outdoor": "hell",
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Am Wochenende reservieren"
+    ],
+    "twist": "Ihr sucht vom Dach aus ein Ziel für das nächste Date.",
+    "tip": "Sonnenuntergangszeit in Datewell prüfen.",
+    "noalc": "Mocktails oder alkoholfreier Spritz."
   },
   {
     "id": "eislaufen",
@@ -1376,19 +1621,27 @@
       {
         "t": "Eisstadion",
         "min": 90,
-        "q": "Eislaufen"
+        "q": "Eislaufen",
+        "note": "Erst langsam, dann Hand in Hand. Wer hinfällt, wird aufgehoben."
       },
       {
         "t": "Heißer Punsch",
         "min": 30,
-        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
+        "note": "Punsch an der Bande."
       }
     ],
     "moods": [
       "aktiv",
       "lustig",
       "romantisch"
-    ]
+    ],
+    "ready": [
+      "Handschuhe, warme Socken",
+      "Schlittschuhe leiht man vor Ort"
+    ],
+    "twist": "Eine Pirouette-Challenge – Video zum Beweis.",
+    "tip": "Abendöffnungen mit Musik sind am schönsten.",
+    "noalc": "Kinderpunsch statt Glühwein."
   },
   {
     "id": "zoo",
@@ -1408,21 +1661,28 @@
       {
         "t": "Zoo / Tierpark",
         "min": 180,
-        "q": "Zoo Tierpark"
+        "q": "Zoo Tierpark",
+        "note": "Jeder darf ein Lieblingstier bestimmen – dort wird länger geblieben. Fütterung mitnehmen."
       },
       {
         "t": "Snack im Biergarten",
         "min": 45,
         "q": "Biergarten",
         "food": true,
-        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
+        "note": "Brotzeit im Biergarten."
       }
     ],
     "moods": [
       "entspannt",
       "lustig"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Fütterungszeiten vorher nachsehen"
+    ],
+    "twist": "Jeder findet das Tier, das dem anderen am ähnlichsten ist – mit Begründung.",
+    "tip": "Jahreskarten lohnen sich ab dem dritten Besuch.",
+    "noalc": "Apfelschorle oder Limonade."
   },
   {
     "id": "fotoalbum",
@@ -1439,12 +1699,13 @@
     "steps": [
       {
         "t": "Lieblingsfotos raussuchen",
-        "min": 45
+        "min": 45,
+        "note": "Jeder sucht seine 20 Lieblingsfotos von euch."
       },
       {
         "t": "Album gestalten & erzählen",
         "min": 90,
-        "note": "Fragen: Was war unser lustigster Moment?"
+        "note": "Zusammen einkleben, zu jedem Foto eine Zeile schreiben."
       }
     ],
     "moods": [
@@ -1478,7 +1739,13 @@
         "step": "Album gestalten & erzählen",
         "url": "https://www.google.com/search?q=Erinnerungsglas+basteln"
       }
-    ]
+    ],
+    "ready": [
+      "Fotos (gedruckt oder zum Drucken)",
+      "Album oder Heft, Kleber, Stifte"
+    ],
+    "twist": "Eine Seite bleibt leer – für ein Foto, das ihr beim nächsten Date macht.",
+    "tip": "Ein Album pro Jahr."
   },
   {
     "id": "fruehstueck-bett",
@@ -1499,11 +1766,13 @@
         "t": "Bäcker",
         "min": 15,
         "q": "Bäckerei",
-        "near": 3
+        "near": 3,
+        "note": "Einer holt Croissants, der andere bleibt liegen."
       },
       {
         "t": "Frühstück im Bett",
-        "min": 90
+        "min": 90,
+        "note": "Tablett aufs Bett, Krümel sind erlaubt."
       }
     ],
     "recipe": {
@@ -1553,13 +1822,18 @@
         "step": "Frühstück im Bett",
         "url": "https://www.chefkoch.de/rs/s0/pancakes/Rezepte.html"
       }
-    ]
+    ],
+    "ready": [
+      "Tablett"
+    ],
+    "twist": "Unter dem Teller liegt ein kleiner Zettel mit einem Plan für den Tag.",
+    "tip": "Wechselt euch ab, wer holen geht."
   },
   {
     "id": "fondue",
     "title": "Fondue-Abend",
     "emoji": "🫕",
-    "teaser": "Brot eintunken, wer was verliert, schuldet einen Kuss.",
+    "teaser": "Brot eintunken – wer etwas verliert, schuldet einen Kuss.",
     "place": "drinnen",
     "cost": 25,
     "reach": 0,
@@ -1570,11 +1844,13 @@
       {
         "t": "Vorbereiten",
         "min": 40,
-        "recipe": true
+        "recipe": true,
+        "note": "Brot würfeln, Kartoffeln kochen, Käse reiben, Topf mit Knoblauch ausreiben."
       },
       {
         "t": "Fondue genießen",
-        "min": 100
+        "min": 100,
+        "note": "Käse langsam schmelzen, ständig rühren. Wer etwas verliert, schuldet einen Kuss."
       }
     ],
     "recipe": {
@@ -1628,7 +1904,15 @@
         "step": "Fondue genießen",
         "url": "https://www.chefkoch.de/rs/s0/schokofondue/Rezepte.html"
       }
-    ]
+    ],
+    "shop": [
+      "Fonduekäse (Fertigmischung oder Gruyère und Vacherin)",
+      "Baguette, Kartoffeln, Gemüse",
+      "Weißwein oder Apfelsaft für den Käse"
+    ],
+    "twist": "Wer ein Stück verliert, muss zusätzlich eine Frage ehrlich beantworten.",
+    "tip": "Die Kruste am Boden ist das Beste – teilen!",
+    "noalc": "Käse mit Apfelsaft statt Wein schmelzen, dazu Tee."
   },
   {
     "id": "spa-zuhause",
@@ -1644,15 +1928,18 @@
     "steps": [
       {
         "t": "Masken & Tee",
-        "min": 45
+        "min": 45,
+        "note": "Masken auftragen, Tee trinken, Gurkenscheiben auf die Augen."
       },
       {
         "t": "Gegenseitige Massage",
-        "min": 45
+        "min": 45,
+        "note": "Erst einer, dann der andere – 20 Minuten pro Person."
       },
       {
         "t": "Bad bei Kerzenschein",
-        "min": 45
+        "min": 45,
+        "note": "Badewanne mit Kerzen."
       }
     ],
     "recipe": {
@@ -1701,7 +1988,14 @@
         "step": "Gegenseitige Massage",
         "url": "https://www.google.com/search?q=Fu%C3%9Fbad+selber+machen"
       }
-    ]
+    ],
+    "ready": [
+      "Gesichtsmasken (oder Quark mit Honig)",
+      "Massageöl",
+      "Kerzen, Handtücher"
+    ],
+    "twist": "Jeder macht dem anderen einen Spa-Gutschein für eine weitere Behandlung.",
+    "tip": "Einmal im Monat – ein Wellness-Abend."
   },
   {
     "id": "buchhandlung",
@@ -1718,19 +2012,26 @@
       {
         "t": "Buchhandlung",
         "min": 45,
-        "q": "Buchhandlung"
+        "q": "Buchhandlung",
+        "note": "Getrennt suchen. Kriterium: ein Buch, das der andere nie selbst kaufen würde, aber lieben wird."
       },
       {
         "t": "Café & erste Seiten lesen",
         "min": 60,
         "q": "Café",
-        "food": true
+        "food": true,
+        "note": "Im Café übergeben und je die erste Seite vorlesen."
       }
     ],
     "moods": [
       "gemütlich",
       "kultur"
-    ]
+    ],
+    "ready": [
+      "Budget: ca. 20 € pro Buch"
+    ],
+    "twist": "In das Buch schreibt jeder eine Widmung auf die erste Seite.",
+    "tip": "Besprecht die Bücher, wenn ihr sie durch habt – ein eigener Buchclub."
   },
   {
     "id": "arcade",
@@ -1750,18 +2051,25 @@
         "min": 45,
         "q": "Lasertag",
         "book": true,
-        "todo": "Lasertag-Runde buchen"
+        "todo": "Lasertag-Runde buchen",
+        "note": "Erst gegeneinander, dann als Team gegen andere."
       },
       {
         "t": "Arcade-Automaten",
         "min": 60,
-        "q": "Arcade Spielhalle"
+        "q": "Arcade Spielhalle",
+        "note": "Air Hockey Best of Five, dann Highscore-Jagd."
       }
     ],
     "moods": [
       "lustig",
       "aktiv"
-    ]
+    ],
+    "ready": [
+      "Lasertag vorher buchen"
+    ],
+    "twist": "Wer beim Lasertag öfter getroffen wird, bezahlt die Automaten.",
+    "tip": "Euer Highscore-Kürzel auf dem Automaten verewigen."
   },
   {
     "id": "sushi-rollen",
@@ -1778,11 +2086,13 @@
       {
         "t": "Reis kochen & Zutaten schneiden",
         "min": 45,
-        "recipe": true
+        "recipe": true,
+        "note": "Reis waschen, kochen, mit Reisessig würzen. Füllungen in Streifen schneiden."
       },
       {
         "t": "Rollen & essen",
-        "min": 75
+        "min": 75,
+        "note": "Reis dünn aufs Nori, Füllung drauf, mit der Matte rollen. Jeder macht eine Rolle für den anderen."
       }
     ],
     "recipe": {
@@ -1843,7 +2153,19 @@
         "step": "Rollen & essen",
         "url": "https://www.chefkoch.de/rs/s0/vegetarisches%20sushi/Rezepte.html"
       }
-    ]
+    ],
+    "shop": [
+      "Sushi-Reis, Reisessig",
+      "Noriblätter",
+      "Füllungen: Lachs (Sushi-Qualität), Gurke, Avocado, Surimi",
+      "Sojasauce, Wasabi, Ingwer"
+    ],
+    "ready": [
+      "Bambusmatte (oder Frischhaltefolie und Handtuch)"
+    ],
+    "twist": "Eine Rolle enthält eine geheime Zutat (Mango, Frischkäse, Chili) – wer findet sie?",
+    "tip": "Reis-Rest wird morgen zur Bowl.",
+    "noalc": "Grüner Tee passt perfekt."
   },
   {
     "id": "nachtspaziergang",
@@ -1864,20 +2186,26 @@
         "t": "Spaziergang durch die Altstadt",
         "min": 90,
         "q": "Altstadt",
-        "note": "Was hat dich diese Woche glücklich gemacht? Welchen Traum hast du noch nie laut ausgesprochen? Was magst du an uns am meisten?"
+        "note": "Durch die Altstadt. An jedem Platz eine Frage: Wovor hattest du als Kind Angst? Welchen Satz hat dir jemand gesagt, den du nie vergisst? Was willst du mit 80 erzählen können?"
       }
     ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
-    "outdoor": "dunkel"
+    "outdoor": "dunkel",
+    "ready": [
+      "Warme Jacke",
+      "Fragen im Kopf"
+    ],
+    "twist": "Ein Satz pro Person, der heute Nacht zum ersten Mal laut ausgesprochen wird.",
+    "tip": "Ein warmes Getränk unterwegs macht es gemütlicher."
   },
   {
     "id": "candle-light",
     "title": "Candle-Light-Dinner im Lieblingsrestaurant",
     "emoji": "🕯️",
-    "teaser": "Mehrgangmenü, schöne Kleidung, kleine Überraschung zum Dessert.",
+    "teaser": "Mehrgangmenü, schöne Kleidung, eine kleine Überraschung zum Dessert.",
     "place": "drinnen",
     "cost": 140,
     "reach": 1,
@@ -1893,7 +2221,7 @@
         "t": "Aperitif",
         "min": 30,
         "q": "Cocktailbar",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Ein Aperitif zum Ankommen."
       },
       {
         "t": "Mehrgangmenü",
@@ -1901,13 +2229,21 @@
         "q": "Fine Dining Restaurant",
         "food": true,
         "book": true,
-        "todo": "Tisch im Restaurant reservieren"
+        "todo": "Tisch im Restaurant reservieren",
+        "note": "Gang für Gang. Zum Dessert die Überraschung."
       }
     ],
     "moods": [
       "romantisch",
       "kulinarisch"
-    ]
+    ],
+    "ready": [
+      "Tisch reservieren",
+      "Eine kleine Überraschung fürs Dessert"
+    ],
+    "twist": "Bittet den Kellner heimlich, das Dessert mit einer Botschaft zu servieren.",
+    "tip": "Für Jahrestage aufheben.",
+    "noalc": "Alkoholfreier Aperitif und Weinbegleitung ohne Alkohol – viele Restaurants bieten das an."
   },
   {
     "id": "ueberraschungs-ausflug",
@@ -1930,18 +2266,21 @@
         "min": 75,
         "url": "https://www.bahn.de",
         "book": true,
-        "todo": "Zugtickets kaufen"
+        "todo": "Zugtickets kaufen",
+        "note": "Ziel bleibt geheim bis zur Ankunft."
       },
       {
         "t": "Altstadt erkunden",
         "min": 120,
-        "q": "Altstadt Sehenswürdigkeiten"
+        "q": "Altstadt Sehenswürdigkeiten",
+        "note": "Altstadt, Aussicht, kleine Läden."
       },
       {
         "t": "Mittagessen",
         "min": 75,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein Mittagessen in einem Lokal, das ihr beide nicht kennt."
       }
     ],
     "moods": [
@@ -1949,7 +2288,13 @@
       "romantisch"
     ],
     "outdoor": "hell",
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Zugtickets vorher buchen",
+      "Hinweis für den anderen: Schuhe, Jacke, Uhrzeit"
+    ],
+    "twist": "Unterwegs bekommt der Ahnungslose drei Umschläge mit Hinweisen – erst beim letzten wird das Ziel klar.",
+    "tip": "Nächstes Mal plant der andere."
   },
   {
     "id": "wellness-tag",
@@ -1972,20 +2317,27 @@
         "min": 180,
         "q": "Day Spa",
         "book": true,
-        "todo": "Paarmassage buchen"
+        "todo": "Paarmassage buchen",
+        "note": "Massage, Sauna, Ruheraum – Handys bleiben im Spind."
       },
       {
         "t": "Leichtes Abendessen",
         "min": 75,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein leichtes Abendessen."
       }
     ],
     "moods": [
       "entspannt",
       "romantisch"
     ],
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Paarmassage vorher buchen"
+    ],
+    "twist": "Jeder schreibt im Ruheraum drei Dinge auf, die er am anderen schätzt – überreicht beim Essen.",
+    "tip": "Gutscheine dafür sind ein schönes Geschenk."
   },
   {
     "id": "erstes-date",
@@ -2004,17 +2356,23 @@
       {
         "t": "Ort des ersten Dates",
         "min": 90,
-        "note": "Gleiche Bestellung wie damals?"
+        "note": "Gleiche Bestellung wie damals – wer erinnert sich?"
       },
       {
         "t": "Briefe aneinander vorlesen",
         "min": 30,
-        "note": "Vorher kurz aufschreiben: Was ich an dir liebe"
+        "note": "Jeder liest einen Brief vor: Was hast du damals über mich gedacht?"
       }
     ],
     "moods": [
       "romantisch"
-    ]
+    ],
+    "ready": [
+      "Den Ort des ersten Dates (falls es ihn noch gibt)",
+      "Ein Brief an den anderen"
+    ],
+    "twist": "Ihr stellt ein Foto vom ersten Date nach.",
+    "tip": "Jedes Jahr am Jahrestag."
   },
   {
     "id": "weihnachtsmarkt",
@@ -2044,11 +2402,18 @@
       {
         "t": "Weihnachtsmarkt",
         "min": 120,
-        "q": "Weihnachtsmarkt"
+        "q": "Weihnachtsmarkt",
+        "note": "Erst eine Runde ohne Kaufen, dann Punsch, dann die besten Stände. Gebrannte Mandeln für den Heimweg."
       }
     ],
     "outdoor": "kalt",
-    "tip": "Glühwein oder Kinderpunsch an einem der Stände – und gebrannte Mandeln für den Heimweg, falls noch ein Stand offen hat."
+    "tip": "Den Tassenpfand behalten – Sammeltassen für zuhause.",
+    "ready": [
+      "Warme Kleidung",
+      "Bargeld"
+    ],
+    "twist": "Jeder kauft dem anderen eine Kleinigkeit unter 5 €, die nach Weihnachten aussieht.",
+    "noalc": "Kinderpunsch oder heißer Apfelsaft."
   },
   {
     "id": "salsa",
@@ -2067,13 +2432,14 @@
         "min": 90,
         "q": "Tanzschule",
         "book": true,
-        "todo": "Schnupperstunde für zwei anmelden"
+        "todo": "Schnupperstunde für zwei anmelden",
+        "note": "Grundschritt, Drehung, Lachen. Partnerwechsel gehört dazu."
       },
       {
         "t": "Drink danach",
         "min": 60,
         "q": "Bar",
-        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
+        "note": "Beim Drink die Drehung noch einmal üben."
       }
     ],
     "moods": [
@@ -2084,7 +2450,14 @@
     "start": {
       "abend": "19:00"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Schnupperstunde vorher buchen",
+      "Schuhe mit glatter Sohle"
+    ],
+    "twist": "Ihr lernt zuhause eine Extra-Figur aus einem Video – und überrascht damit beim nächsten Mal.",
+    "tip": "Viele Tanzschulen bieten Salsa-Partys an.",
+    "noalc": "Mocktails oder Limonade in der Bar."
   },
   {
     "id": "planetarium",
@@ -2103,14 +2476,16 @@
         "t": "Essen vorher",
         "min": 75,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein Restaurant in der Nähe des Planetariums – Datewell sucht es dort."
       },
       {
         "t": "Planetarium",
         "min": 75,
         "q": "Planetarium",
         "book": true,
-        "todo": "Vorstellung buchen"
+        "todo": "Vorstellung buchen",
+        "note": "Zurücklehnen, Sterne über euch."
       }
     ],
     "moods": [
@@ -2121,7 +2496,12 @@
       "abend": "18:00",
       "tag": "15:00"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Vorstellung vorher buchen"
+    ],
+    "twist": "Jeder merkt sich ein Sternbild aus der Vorstellung – und sucht es beim Heimweg am echten Himmel.",
+    "tip": "In einer klaren Nacht draußen weitergucken."
   },
   {
     "id": "paarmassage",
@@ -2141,19 +2521,26 @@
         "min": 60,
         "q": "Massage",
         "book": true,
-        "todo": "Paarmassage reservieren"
+        "todo": "Paarmassage reservieren",
+        "note": "Nebeneinander, Augen zu."
       },
       {
         "t": "Tee & Kuchen",
         "min": 45,
-        "q": "Café"
+        "q": "Café",
+        "note": "Tee und Kuchen – noch ein bisschen schweigen."
       }
     ],
     "moods": [
       "entspannt",
       "romantisch"
     ],
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Termin vorher buchen"
+    ],
+    "twist": "Jeder merkt sich einen Griff und probiert ihn später zuhause am anderen aus.",
+    "tip": "Ein schönes Geschenk zum Jahrestag."
   },
   {
     "id": "brauerei",
@@ -2172,19 +2559,26 @@
         "t": "Brauerei",
         "min": 90,
         "q": "Brauerei Brauhaus",
-        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
+        "note": "Führung oder Blick in den Sudkeller. Was ist eigentlich der Unterschied zwischen Hell und Dunkel?"
       },
       {
         "t": "Brotzeit im Bräustüberl",
         "min": 75,
         "q": "Brauhaus",
-        "food": true
+        "food": true,
+        "note": "Brotzeitbrett teilen."
       }
     ],
     "moods": [
       "kulinarisch",
       "lustig"
-    ]
+    ],
+    "ready": [
+      "Führung vorher buchen (falls angeboten)"
+    ],
+    "twist": "Blind-Verkostung von drei Sorten – wer erkennt mehr?",
+    "tip": "Brauerei-Feste sind ein schönes nächstes Date.",
+    "noalc": "Viele Brauereien haben alkoholfreies Bier, Radler oder eigene Limonade."
   },
   {
     "id": "schloss",
@@ -2201,12 +2595,14 @@
       {
         "t": "Schloss besichtigen",
         "min": 105,
-        "q": "Schloss"
+        "q": "Schloss",
+        "note": "Jeder sucht sich ein Zimmer aus, in dem er gewohnt hätte."
       },
       {
         "t": "Kaffee & Kuchen",
         "min": 60,
-        "q": "Café"
+        "q": "Café",
+        "note": "Torte im Schlosscafé."
       }
     ],
     "moods": [
@@ -2216,7 +2612,12 @@
     "start": {
       "tag": "13:30"
     },
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Öffnungszeiten prüfen"
+    ],
+    "twist": "Ihr spielt eine Szene als Graf und Gräfin nach – mit Foto.",
+    "tip": "Im Frühling blühen die Schlossgärten am schönsten."
   },
   {
     "id": "wochenmarkt",
@@ -2233,13 +2634,15 @@
       {
         "t": "Wochenmarkt bummeln",
         "min": 60,
-        "q": "Wochenmarkt"
+        "q": "Wochenmarkt",
+        "note": "Jeder darf einmal probieren, einmal kaufen."
       },
       {
         "t": "Frühstück",
         "min": 75,
         "q": "Café",
-        "food": true
+        "food": true,
+        "note": "Frühstück mit den Marktsachen oder im Café."
       }
     ],
     "moods": [
@@ -2249,7 +2652,13 @@
     "start": {
       "tag": "09:30"
     },
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Stoffbeutel",
+      "Bargeld"
+    ],
+    "twist": "Jeder kauft eine Zutat, die der andere nicht kennt – daraus wird das Abendessen.",
+    "tip": "Markttag im Kalender notieren."
   },
   {
     "id": "gokart",
@@ -2269,20 +2678,27 @@
         "min": 60,
         "q": "Kartbahn",
         "book": true,
-        "todo": "Rennen reservieren"
+        "todo": "Rennen reservieren",
+        "note": "Zwei Läufe, schnellste Runde zählt."
       },
       {
         "t": "Burger danach",
         "min": 75,
         "q": "Burger Restaurant",
-        "food": true
+        "food": true,
+        "note": "Der Verlierer zahlt. Rundenzeiten vergleichen."
       }
     ],
     "moods": [
       "aktiv",
       "lustig",
       "abenteuerlich"
-    ]
+    ],
+    "ready": [
+      "Bahn vorher buchen"
+    ],
+    "twist": "Im zweiten Lauf startet der Sieger des ersten von hinten.",
+    "tip": "Revanche in einem Monat."
   },
   {
     "id": "billard",
@@ -2299,19 +2715,26 @@
       {
         "t": "Billard",
         "min": 90,
-        "q": "Billard"
+        "q": "Billard",
+        "note": "Best of Five. Wer nicht weiß wie: erklären lassen gehört dazu."
       },
       {
         "t": "Cocktail",
         "min": 60,
         "q": "Cocktailbar",
-        "note": "Ohne Alkohol: Jede Bar mixt auch Mocktails."
+        "note": "Cocktail zum Ausklang."
       }
     ],
     "moods": [
       "lustig",
       "gemütlich"
-    ]
+    ],
+    "ready": [
+      "Tisch vorher reservieren"
+    ],
+    "twist": "Jede versenkte Kugel darf der Schütze mit einer Frage an den anderen „bezahlen“.",
+    "tip": "Ein Abend pro Monat – irgendwann seid ihr gut.",
+    "noalc": "Mocktails – jede Bar kann sie mixen."
   },
   {
     "id": "kletterwald",
@@ -2329,14 +2752,15 @@
         "t": "Kletterwald",
         "min": 150,
         "q": "Kletterwald",
-        "book": true
+        "book": true,
+        "note": "Einweisung, dann Parcours nach Schwierigkeit. Einer geht vor, einer sichert mit Zurufen."
       },
       {
         "t": "Biergarten",
         "min": 60,
         "q": "Biergarten",
         "food": true,
-        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
+        "note": "Brotzeit im Biergarten."
       }
     ],
     "moods": [
@@ -2347,7 +2771,14 @@
       "04-15",
       "10-15"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Online buchen",
+      "Sportkleidung, feste Schuhe"
+    ],
+    "twist": "Auf der schwierigsten Plattform ein Selfie – Beweis!",
+    "tip": "Nächstes Mal ein schwierigerer Parcours.",
+    "noalc": "Radler alkoholfrei oder Schorle."
   },
   {
     "id": "weinprobe",
@@ -2365,13 +2796,14 @@
         "t": "Weinprobe",
         "min": 60,
         "q": "Weinbar",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Drei bis fünf Weine, Notizen machen. Welcher passt zu wem?"
       },
       {
         "t": "Abendessen",
         "min": 105,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Abendessen mit dem Lieblingswein."
       }
     ],
     "moods": [
@@ -2381,7 +2813,13 @@
     "start": {
       "abend": "18:00"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Probe vorher buchen"
+    ],
+    "twist": "Jeder beschreibt einen Wein so, als wäre er ein Mensch – der andere rät, welcher.",
+    "tip": "Eine Flasche für den Jahrestag kaufen.",
+    "noalc": "Viele Weinbars bieten Traubensaft-Verkostungen oder alkoholfreie Weine an."
   },
   {
     "id": "cocktailabend",
@@ -2399,7 +2837,7 @@
         "t": "Cocktailbar",
         "min": 120,
         "q": "Cocktailbar",
-        "note": "Ohne Alkohol: Jede Bar mixt auch Mocktails."
+        "note": "Jeder bestellt für den anderen nach dessen Stimmung. Zweite Runde: Barkeeper überraschen lassen."
       }
     ],
     "moods": [
@@ -2408,7 +2846,13 @@
     ],
     "start": {
       "abend": "20:00"
-    }
+    },
+    "ready": [
+      "Bar mit Karte vorher aussuchen"
+    ],
+    "twist": "Bestellt einen Drink, den es nicht auf der Karte gibt – beschreibt nur den Geschmack.",
+    "tip": "Den Lieblingsdrink zuhause nachmixen.",
+    "noalc": "Jede Bar mixt auch Mocktails."
   },
   {
     "id": "jazzabend",
@@ -2426,13 +2870,14 @@
         "t": "Essen vorher",
         "min": 75,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein Restaurant in der Nähe des Clubs."
       },
       {
         "t": "Live-Jazz",
         "min": 120,
         "q": "Jazz Live Musik",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Nah an der Bühne sitzen, Augen zu bei den Soli."
       }
     ],
     "moods": [
@@ -2442,7 +2887,13 @@
     "start": {
       "abend": "18:30"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Karten oder Tisch vorher reservieren"
+    ],
+    "twist": "Jeder wählt ein Instrument, dem er den ganzen Abend besonders zuhört – danach berichten.",
+    "tip": "Viele Clubs haben Jam Sessions unter der Woche.",
+    "noalc": "Schorle oder alkoholfreier Wein."
   },
   {
     "id": "kabarett",
@@ -2461,13 +2912,14 @@
         "min": 120,
         "q": "Kabarett Theater",
         "book": true,
-        "todo": "Karten besorgen"
+        "todo": "Karten besorgen",
+        "note": "Gute Plätze, nicht zu weit hinten."
       },
       {
         "t": "Ein Glas Wein danach",
         "min": 60,
         "q": "Weinbar",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Welche Nummer war die beste?"
       }
     ],
     "moods": [
@@ -2477,7 +2929,13 @@
     "start": {
       "abend": "19:30"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Karten vorher reservieren"
+    ],
+    "twist": "Jeder erzählt den besten Witz nach – wer ihn besser erzählt, gewinnt.",
+    "tip": "Kleinkunstbühnen haben oft günstige Karten.",
+    "noalc": "Traubensaft oder Schorle statt Wein."
   },
   {
     "id": "casino",
@@ -2495,12 +2953,14 @@
         "t": "Dinner",
         "min": 90,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Schick essen gehen."
       },
       {
         "t": "Spielbank",
         "min": 120,
-        "q": "Spielbank Casino"
+        "q": "Spielbank Casino",
+        "note": "Mit kleinem, festem Einsatz spielen – wenn es weg ist, ist es weg."
       }
     ],
     "moods": [
@@ -2510,7 +2970,14 @@
     "start": {
       "abend": "18:30"
     },
-    "special": true
+    "special": true,
+    "ready": [
+      "Ausweis mitnehmen",
+      "Dresscode prüfen",
+      "Feste Grenze: z. B. 20 € pro Person"
+    ],
+    "twist": "Wer am Ende mehr Chips hat, wählt das nächste Date.",
+    "tip": "Das Budget vorher festlegen und dabei bleiben."
   },
   {
     "id": "saunaabend",
@@ -2528,18 +2995,25 @@
       {
         "t": "Sauna & Therme",
         "min": 180,
-        "q": "Therme Sauna"
+        "q": "Therme Sauna",
+        "note": "Drei Saunagänge mit Pausen. Ein Aufguss zusammen."
       },
       {
         "t": "Leichtes Abendessen",
         "min": 60,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein leichtes Abendessen."
       }
     ],
     "moods": [
       "entspannt"
-    ]
+    ],
+    "ready": [
+      "Bademantel, Handtücher, Flip-Flops"
+    ],
+    "twist": "Im Ruheraum schreibt jeder dem anderen eine Nachricht ins Handy – gelesen wird erst draußen.",
+    "tip": "Abends ist es oft ruhiger."
   },
   {
     "id": "dinner-kino",
@@ -2557,13 +3031,15 @@
         "t": "Abendessen",
         "min": 75,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein Restaurant in Kinonähe – Datewell sucht es."
       },
       {
         "t": "Kino",
         "min": 135,
         "q": "Kino",
-        "todo": "Kinotickets reservieren"
+        "todo": "Kinotickets reservieren",
+        "note": "Popcorn klein, Gespräch danach groß."
       }
     ],
     "moods": [
@@ -2572,7 +3048,12 @@
     ],
     "start": {
       "abend": "18:00"
-    }
+    },
+    "ready": [
+      "Kinotickets vorher reservieren"
+    ],
+    "twist": "Jeder bestellt im Restaurant für den anderen.",
+    "tip": "Nach dem Film noch ein Spaziergang."
   },
   {
     "id": "sushi-abend",
@@ -2590,13 +3071,14 @@
         "t": "Sushi essen",
         "min": 90,
         "q": "Sushi Restaurant",
-        "food": true
+        "food": true,
+        "note": "Jeder bestellt eine Rolle, die er noch nie probiert hat."
       },
       {
         "t": "Drink danach",
         "min": 60,
         "q": "Bar",
-        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
+        "note": "Drink danach in der Nähe."
       }
     ],
     "moods": [
@@ -2605,7 +3087,13 @@
     ],
     "start": {
       "abend": "19:00"
-    }
+    },
+    "ready": [
+      "Tisch reservieren"
+    ],
+    "twist": "Mit Stäbchen füttern – wer zuerst etwas fallen lässt, zahlt den Drink.",
+    "tip": "Sushi selbst rollen ist ein schönes Zuhause-Date.",
+    "noalc": "Grüner Tee oder ein Mocktail."
   },
   {
     "id": "italienisch",
@@ -2623,13 +3111,14 @@
         "t": "Aperitivo",
         "min": 45,
         "q": "Weinbar",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Ein Aperitivo mit Kleinigkeiten zum Knabbern."
       },
       {
         "t": "Pasta & Wein",
         "min": 105,
         "q": "Italienisches Restaurant",
-        "food": true
+        "food": true,
+        "note": "Pasta, langsam essen, zum Schluss ein Espresso."
       }
     ],
     "moods": [
@@ -2638,7 +3127,13 @@
     ],
     "start": {
       "abend": "18:00"
-    }
+    },
+    "ready": [
+      "Tisch reservieren"
+    ],
+    "twist": "Ihr sprecht beim Bestellen nur Italienisch – so gut es geht.",
+    "tip": "Nächstes Mal Pasta selbst machen.",
+    "noalc": "Alkoholfreier Aperitivo (z. B. Bitter-Soda) und Traubensaft zur Pasta."
   },
   {
     "id": "tapas-wein",
@@ -2657,7 +3152,7 @@
         "min": 120,
         "q": "Tapas Bar",
         "food": true,
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Runde für Runde bestellen, nicht alles auf einmal. Jeder wählt abwechselnd einen Teller."
       }
     ],
     "moods": [
@@ -2667,7 +3162,13 @@
     ],
     "start": {
       "abend": "19:00"
-    }
+    },
+    "ready": [
+      "Tisch reservieren"
+    ],
+    "twist": "Jeder bestellt einen Teller, den der andere sicher nicht mag – und probiert trotzdem.",
+    "tip": "Lieblings-Tapas zuhause nachkochen.",
+    "noalc": "Traubensaft oder alkoholfreier Wein."
   },
   {
     "id": "nachtwaechter",
@@ -2685,13 +3186,14 @@
         "t": "Nachtwächter-Führung",
         "min": 75,
         "url": "https://www.google.com/search?q=Nachtw%C3%A4chterf%C3%BChrung",
-        "todo": "Führung buchen"
+        "todo": "Führung buchen",
+        "note": "Mitgehen, Fragen stellen."
       },
       {
         "t": "Drink zum Aufwärmen",
         "min": 45,
         "q": "Bar",
-        "note": "Ohne Alkohol: heiße Schokolade, Tee oder Kinderpunsch."
+        "note": "Ein warmes Getränk zum Aufwärmen."
       }
     ],
     "moods": [
@@ -2703,7 +3205,14 @@
     },
     "outdoor": "dunkel",
     "booking": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Führung vorher buchen",
+      "Warme Kleidung"
+    ],
+    "twist": "Jeder merkt sich die schaurigste Geschichte und erzählt sie zuhause im Dunkeln nach.",
+    "tip": "Viele Städte haben auch Kostüm- oder Krimiführungen.",
+    "noalc": "Kinderpunsch oder Tee."
   },
   {
     "id": "sonnenaufgang",
@@ -2720,13 +3229,15 @@
       {
         "t": "Sonnenaufgang am Aussichtspunkt",
         "min": 60,
-        "q": "Aussichtspunkt"
+        "q": "Aussichtspunkt",
+        "note": "20 Minuten vorher da sein – das Licht davor ist das schönste."
       },
       {
         "t": "Frühstück",
         "min": 75,
         "q": "Frühstück Café",
-        "food": true
+        "food": true,
+        "note": "Großes Frühstück."
       }
     ],
     "moods": [
@@ -2737,7 +3248,14 @@
       "tag": "06:45"
     },
     "needsClear": true,
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Thermoskanne Kaffee",
+      "Warme Jacke",
+      "Datewell zeigt die Uhrzeit des Sonnenaufgangs"
+    ],
+    "twist": "Jeder bringt ein Lied mit, das genau zum ersten Sonnenstrahl laufen soll.",
+    "tip": "Im Sommer früh, im Winter bequem – Sonnenaufgang um 8 Uhr."
   },
   {
     "id": "galerie-hopping",
@@ -2754,13 +3272,14 @@
       {
         "t": "Galerie",
         "min": 60,
-        "q": "Galerie"
+        "q": "Galerie",
+        "note": "Zwei, drei Galerien nah beieinander. Jeder sucht ein Werk, das er kaufen würde."
       },
       {
         "t": "Ein Glas Wein",
         "min": 60,
         "q": "Weinbar",
-        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
+        "note": "Bei Wein: Was hat dich berührt?"
       }
     ],
     "moods": [
@@ -2770,7 +3289,13 @@
     "start": {
       "tag": "15:00"
     },
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Öffnungszeiten prüfen (oft Di–Sa)"
+    ],
+    "twist": "Jeder gibt einem Werk einen eigenen Titel – der Galerist darf raten.",
+    "tip": "Vernissagen sind kostenlos – oft mit Getränk.",
+    "noalc": "Schorle oder alkoholfreier Wein."
   },
   {
     "id": "konzertabend",
@@ -2788,14 +3313,16 @@
         "t": "Essen vorher",
         "min": 75,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Ein Restaurant in Konzertnähe."
       },
       {
         "t": "Konzert",
         "min": 150,
         "q": "Konzert Live Musik",
         "book": true,
-        "todo": "Tickets kaufen"
+        "todo": "Tickets kaufen",
+        "note": "Nah ran oder gut sitzen – Hauptsache zusammen."
       }
     ],
     "moods": [
@@ -2805,7 +3332,12 @@
     "start": {
       "abend": "18:00"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Tickets vorher kaufen"
+    ],
+    "twist": "Jeder tippt die Zugabe – wer richtig liegt, darf das nächste Konzert aussuchen.",
+    "tip": "Die Setlist fotografieren."
   },
   {
     "id": "eisstock",
@@ -2825,13 +3357,14 @@
         "min": 90,
         "q": "Eisstockbahn",
         "book": true,
-        "todo": "Bahn reservieren"
+        "todo": "Bahn reservieren",
+        "note": "Ein paar Proberunden, dann Turnier."
       },
       {
         "t": "Heißer Punsch",
         "min": 30,
         "q": "Weihnachtsmarkt",
-        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
+        "note": "Punsch an der Bahn oder auf dem nächsten Markt."
       }
     ],
     "moods": [
@@ -2842,7 +3375,14 @@
       "11-15",
       "02-28"
     ],
-    "outdoor": "kalt"
+    "outdoor": "kalt",
+    "ready": [
+      "Bahn vorher reservieren",
+      "Warme Kleidung"
+    ],
+    "twist": "Der Verlierer jeder Runde muss beim nächsten Schuss eine Drehung vor dem Wurf machen.",
+    "tip": "Mit Freunden als Doppel-Date noch lustiger.",
+    "noalc": "Kinderpunsch statt Glühwein."
   },
   {
     "id": "raclette",
@@ -2920,13 +3460,14 @@
     "steps": [
       {
         "t": "Bar aufbauen",
-        "min": 20
+        "min": 20,
+        "note": "Bar aufbauen, Barkarte schreiben."
       },
       {
         "t": "Mixen & probieren",
         "min": 120,
         "recipe": true,
-        "note": "Ohne Alkohol: Jedes Rezept geht auch als Mocktail – Sirup und Soda statt Rum."
+        "note": "Jeder mixt zwei Drinks für den anderen – mit Namen und Geschichte."
       }
     ],
     "moods": [
@@ -2947,7 +3488,16 @@
         "Cocktail-Shaker oder Schraubglas",
         "Alkoholfreie Variante: Ginger Beer & Säfte"
       ]
-    }
+    },
+    "shop": [
+      "Limetten, Minze, Zucker",
+      "Säfte, Sirup, Soda",
+      "Eiswürfel",
+      "Optional: eine Spirituose"
+    ],
+    "twist": "Ein Drink wird „blind“ bestellt: nur eine Erinnerung als Bestellung („der Abend am See“).",
+    "tip": "Euer Signature-Drink für Gäste.",
+    "noalc": "Alle Drinks gehen auch als Mocktail."
   },
   {
     "id": "arcade-pizza",
@@ -2965,18 +3515,25 @@
       {
         "t": "Arcade",
         "min": 90,
-        "q": "Arcade Spielhalle"
+        "q": "Arcade Spielhalle",
+        "note": "Jeder wählt drei Automaten. Highscore-Jagd."
       },
       {
         "t": "Pizza",
         "min": 75,
         "q": "Pizzeria",
-        "food": true
+        "food": true,
+        "note": "Pizza – geteilt, versteht sich."
       }
     ],
     "moods": [
       "lustig"
-    ]
+    ],
+    "ready": [
+      "Kleingeld oder Spielkarte"
+    ],
+    "twist": "Wer verliert, muss eine Pizza für den anderen zusammenstellen.",
+    "tip": "Euer Kürzel auf der Highscore-Liste lassen."
   },
   {
     "id": "therme-dinner",
@@ -2993,13 +3550,15 @@
       {
         "t": "Therme",
         "min": 210,
-        "q": "Therme"
+        "q": "Therme",
+        "note": "Wasser, Sauna, Ruhe – ohne Uhr."
       },
       {
         "t": "Abendessen",
         "min": 105,
         "q": "Restaurant",
-        "food": true
+        "food": true,
+        "note": "Schick machen nach der Therme."
       }
     ],
     "moods": [
@@ -3009,7 +3568,13 @@
     "start": {
       "tag": "14:00"
     },
-    "special": true
+    "special": true,
+    "ready": [
+      "Badesachen",
+      "Tisch fürs Abendessen reservieren"
+    ],
+    "twist": "Im Ruheraum plant jeder heimlich eine kleine Überraschung fürs Dinner.",
+    "tip": "Für besondere Anlässe aufheben."
   },
   {
     "id": "pubquiz",
@@ -3026,7 +3591,8 @@
       {
         "t": "Pub-Quiz",
         "min": 150,
-        "q": "Pub Quiz"
+        "q": "Pub Quiz",
+        "note": "Teamname ausdenken. Aufgaben verteilen: wer kann was?"
       }
     ],
     "moods": [
@@ -3034,7 +3600,13 @@
     ],
     "start": {
       "abend": "19:30"
-    }
+    },
+    "ready": [
+      "Termin prüfen, oft rechtzeitig anmelden"
+    ],
+    "twist": "Ihr wettet vorher auf euren Platz – wer näher dran ist, bekommt die letzten Pommes.",
+    "tip": "Jede Woche wiederkommen – irgendwann gewinnt ihr.",
+    "noalc": "Limonade oder alkoholfreies Bier."
   },
   {
     "id": "eislaufen-fondue",
@@ -3052,13 +3624,15 @@
       {
         "t": "Eislaufen",
         "min": 90,
-        "q": "Eislaufen"
+        "q": "Eislaufen",
+        "note": "Hand in Hand, ein paar Runden."
       },
       {
         "t": "Fondue essen",
         "min": 90,
         "q": "Fondue Restaurant",
-        "food": true
+        "food": true,
+        "note": "Käsefondue – wer etwas verliert, schuldet eine Antwort."
       }
     ],
     "moods": [
@@ -3068,7 +3642,14 @@
     "season": [
       "11-01",
       "03-15"
-    ]
+    ],
+    "ready": [
+      "Handschuhe",
+      "Tisch im Fondue-Restaurant reservieren"
+    ],
+    "twist": "Eine gemeinsame Pirouette – Video ist Pflicht.",
+    "tip": "Fondue gibt es meist nur im Winter.",
+    "noalc": "Tee oder Apfelschorle zum Fondue."
   },
   {
     "id": "weihnachtsmarkt-hopping",
@@ -3086,13 +3667,14 @@
       {
         "t": "Erster Weihnachtsmarkt",
         "min": 75,
-        "q": "Weihnachtsmarkt"
+        "q": "Weihnachtsmarkt",
+        "note": "Erster Markt: Punsch probieren, Stände bewerten."
       },
       {
         "t": "Zweiter Weihnachtsmarkt",
         "min": 75,
         "q": "Christkindlmarkt",
-        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
+        "note": "Zweiter Markt: Punsch probieren – welcher ist besser?"
       }
     ],
     "moods": [
@@ -3103,7 +3685,14 @@
       "11-20",
       "12-23"
     ],
-    "outdoor": "kalt"
+    "outdoor": "kalt",
+    "ready": [
+      "Warme Kleidung",
+      "Bargeld"
+    ],
+    "twist": "Ihr vergebt Sterne für Punsch, Stimmung und gebrannte Mandeln – der Gewinnermarkt wird eure Tradition.",
+    "tip": "Jedes Jahr einen neuen Markt testen.",
+    "noalc": "Kinderpunsch an jedem Stand."
   },
   {
     "id": "kochschule-dinner",
@@ -3122,7 +3711,8 @@
         "min": 210,
         "q": "Kochkurs",
         "book": true,
-        "todo": "Kurs für zwei buchen"
+        "todo": "Kurs für zwei buchen",
+        "note": "Gemeinsam kochen, Tricks merken, zusammen essen."
       }
     ],
     "moods": [
@@ -3133,7 +3723,12 @@
     "start": {
       "abend": "18:00"
     },
-    "booking": true
+    "booking": true,
+    "ready": [
+      "Kurs vorher buchen"
+    ],
+    "twist": "Jeder darf dem Koch eine Frage stellen, die er schon immer wissen wollte.",
+    "tip": "Ein Rezept aus dem Kurs zuhause nachkochen."
   },
   {
     "id": "picknick-see",
@@ -3151,12 +3746,14 @@
         "t": "Picknick-Einkauf",
         "min": 30,
         "q": "Supermarkt",
-        "near": 4
+        "near": 4,
+        "note": "Jeder kauft drei Dinge für den anderen."
       },
       {
         "t": "Am See",
         "min": 180,
-        "q": "Badesee"
+        "q": "Badesee",
+        "note": "Schwimmen (nur an Badestellen), lesen, dösen."
       }
     ],
     "moods": [
@@ -3168,13 +3765,20 @@
       "09-10"
     ],
     "needsClear": true,
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "ready": [
+      "Decke, Badesachen",
+      "Kühltasche"
+    ],
+    "twist": "Jeder bringt ein Buch mit und liest dem anderen eine Seite vor.",
+    "tip": "Früh da sein – an heißen Tagen ist es voll.",
+    "noalc": "Eistee oder Schorle in der Kühltasche."
   },
   {
     "id": "winterspaziergang",
     "title": "Winterspaziergang mit Glühwein",
     "emoji": "🧣",
-    "teaser": "Glühwein oder Punsch in die Thermoskanne, Mütze auf und eine Runde durch die Lichter.",
+    "teaser": "Glühwein oder Punsch in die Thermoskanne, Mütze auf und los.",
     "place": "draußen",
     "outdoor": "kalt",
     "cost": 8,
@@ -3195,24 +3799,31 @@
       {
         "t": "Glühwein oder Punsch kochen",
         "min": 20,
-        "note": "Heiß in die Thermoskanne füllen · Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
+        "note": "Glühwein oder Kinderpunsch kochen und in die Thermoskanne."
       },
       {
         "t": "Winterspaziergang",
         "min": 75,
         "q": "Park",
-        "note": "Schal und Handschuhe nicht vergessen"
+        "note": "Durch den Park oder die Lichter."
       },
       {
         "t": "Aufwärmen zuhause",
         "min": 45,
-        "note": "Decke, Kerzen, der Rest vom Punsch"
+        "note": "Decke, Füße hoch."
       }
     ],
     "moods": [
       "romantisch",
       "entspannt"
-    ]
+    ],
+    "ready": [
+      "Thermoskanne",
+      "Mütze, Schal"
+    ],
+    "twist": "Wer zuerst kalte Hände hat, darf sie in die Jackentasche des anderen stecken.",
+    "tip": "Bei Schnee doppelt schön.",
+    "noalc": "Kinderpunsch oder heißer Apfelsaft."
   },
   {
     "id": "kochduell",
