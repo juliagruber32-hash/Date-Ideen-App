@@ -175,7 +175,9 @@ function render(scrollTop = false) {
     /* Lernprofil ist optional */
   }
   setExtraIdeas([...S().ideas, ...S().favorites.filter((f) => f.idea).map((f) => ({ ...f.idea, id: f.ideaId }))]);
-  $$('.tabbar button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.tab === TAB_OF[current.name]));
+  // Planer: der Reiter, von dem aus geplant wird (z. B. Entdecken), bleibt markiert
+  const tabNow = current.name === 'plan' && session.backTo?.[0] ? TAB_OF[session.backTo[0]] ?? 'start' : TAB_OF[current.name];
+  $$('.tabbar button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.tab === tabNow));
   if (!scrollTop) {
     root.classList.remove('enter');
     clearTimeout(enterTimer);
@@ -413,7 +415,14 @@ function fullPlan(d) {
   const secret = S().secrets[d.id];
   return secret ? { ...secret, ...pickMeta(d) } : null;
 }
-const pickMeta = (d) => ({ id: d.id, date: d.date, start: d.start, end: d.end, plannedBy: d.plannedBy, surprise: d.surprise, hint: d.hint, ratings: d.ratings ?? {}, createdAt: d.createdAt });
+const pickMeta = (d) => ({ id: d.id, date: d.date, start: d.start, end: d.end, plannedBy: d.plannedBy, surprise: d.surprise, hint: d.hint, wear: d.wear ?? '', ratings: d.ratings ?? {}, createdAt: d.createdAt });
+/** Was anziehen / mitnehmen? Aus dem Wetter – darf auch bei Überraschungen jeder sehen. */
+function wearHint(w, place = '') {
+  const out = [];
+  if (w?.temp != null && w.temp <= 5) out.push(`Warm anziehen – ${w.temp} °C`);
+  if (w?.label && /regen|schauer|gewitter/i.test(w.label) && place !== 'drinnen') out.push('Regenschirm einpacken');
+  return out.join(' · ');
+}
 
 function dateTitle(d) {
   if (isHiddenFromMe(d)) return `Überraschung von ${nameOf(d.plannedBy)}`;
@@ -637,10 +646,12 @@ function calendarEvent(plan) {
 }
 
 function calendarButtons() {
+  const apple = isIOS() || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPhone, iPad
+  const g = `<button class="btn${apple ? '' : ' primary'}" id="cal-google">${icon('calendar')}${gcal.isConnected() ? 'In Google Kalender eintragen' : 'Zu Google Kalender'}</button>`;
+  const a = `<button class="btn${apple ? ' primary' : ''}" id="cal-ics">${icon('calendar')}${apple ? 'In Apple Kalender eintragen' : 'Apple Kalender'}</button>`;
   return `
     <div class="cal-actions">
-      <button class="btn primary" id="cal-google">${icon('calendar')}${gcal.isConnected() ? 'In Google Kalender eintragen' : 'Zu Google Kalender'}</button>
-      <button class="btn" id="cal-ics">${icon('calendar')}Apple Kalender</button>
+      ${apple ? a + g : g + a}
     </div>`;
 }
 
@@ -936,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v88';
+const APP_VERSION = 'v89';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1099,16 +1110,23 @@ function currentArea() {
 }
 
 /** Gibt es für die Hauptstation dieser Idee einen Ort im Umkreis? (null = noch unbekannt) */
-function ideaAvailable(idea) {
+function ideaAvailable(idea, ctx = null) {
   if (idea.reach === 0 || idea.custom || idea.generated || idea.event) return true;
   const a = currentArea();
   if (!a) return null;
-  const main = idea.steps.map((s) => catForStep(s, isoDate(today()))).find(Boolean);
+  const date = ctx?.date ?? feedDate();
+  const main = idea.steps.map((s) => catForStep(s, date)).find(Boolean);
   if (!main || !(main in a.cats)) return null;
-  if (a.cats[main].length) return true;
   const fb = categoryById(main)?.fallback;
-  if (fb && a.cats[fb]?.length) return true;
-  return googleKey() && GOOGLE_FINDABLE.has(main) ? null : false;
+  const list = a.cats[main].length ? a.cats[main] : fb ? a.cats[fb] ?? [] : [];
+  if (!list.length) return googleKey() && GOOGLE_FINDABLE.has(main) ? null : false;
+  // Haben alle nahen Orte zur geplanten Zeit sicher zu (z. B. Planetarium abends)? Dann nicht vorschlagen.
+  const dt = ctx?.daytime ?? feedFilter.daytime;
+  const k = idea.steps.findIndex((s) => catForStep(s, date));
+  const at = addMinutes(idea.start?.[dt] ?? defaultStart(idea, dt), idea.steps.slice(0, k).reduce((x, s) => x + s.min, 0) + 15);
+  const near = [...list].sort((x, y) => x.km - y.km).slice(0, 8);
+  if (near.every((p) => stationOpen(p, date, at, idea.steps[k].min) === false)) return false;
+  return true;
 }
 
 /** Umgebung im Hintergrund erkunden, sobald Ort und Umkreis bekannt sind. */
@@ -4759,7 +4777,7 @@ function greeting() {
 /* --- Rundum-Service: Vorbereitung und Begleiter am Date-Tag ---------------- */
 
 /** Was vor dem Date zu tun ist – automatisch aus dem Plan abgeleitet. */
-function prepTasks(plan) {
+function prepTasks(plan, { secret = false } = {}) {
   const out = [];
   const add = (text, href = '', label = '') => out.some((x) => x.text === text) || out.push({ text, href, label });
   const firstTravel = plan.steps.find((x) => /^anfahrt/i.test(x.title ?? ''));
@@ -4778,20 +4796,19 @@ function prepTasks(plan) {
     }
   }
   for (const t of plan.todos ?? []) add(t);
-  const w = plan.weather;
-  if (w?.temp != null && w.temp <= 5) add(`Warm anziehen – um die ${w.temp} °`);
-  if (w?.label && /regen|schauer|gewitter/i.test(w.label)) add('Regenschirm einpacken');
+  // Kleidung & Wetter gehören bei Überraschungen in den Hinweis für beide, nicht in die geheime Vorbereitung
+  if (!secret) for (const x of wearHint(plan.weather).split(' · ').filter(Boolean)) add(x);
   for (const x of plan.recipe?.ingredients ?? []) add(`Besorgen: ${x}`);
   return out;
 }
 
 function prepPanel(plan, checks, attr, title) {
-  const tasks = prepTasks(plan);
+  const tasks = prepTasks(plan, { secret: attr === 'data-check' });
   if (!tasks.length) return '';
   const done = tasks.filter((t) => checks?.[t.text]).length;
   return `
     <section class="panel prep">
-      <div class="panel-head">${icon('check')}<h2>${title}</h2><span class="prep-count">${done}/${tasks.length}</span></div>
+      <div class="panel-head">${icon('check')}<h2>${title}</h2><span class="prep-count">${done} / ${tasks.length}</span></div>
       <ul class="items">
         ${tasks.map((t) => `
           <li class="item ${checks?.[t.text] ? 'done' : ''}">
@@ -4815,6 +4832,7 @@ function dateDayCard() {
         <p class="eyebrow">${when}, ${esc(d.start)} Uhr</p>
         <h2>Überraschung von ${esc(nameOf(d.plannedBy))}</h2>
         ${d.hint ? `<p class="muted">Hinweis: „${esc(d.hint)}“</p>` : '<p class="muted">Lass dich überraschen.</p>'}
+        ${d.wear ? `<p class="muted">${icon('snow')}${esc(d.wear)}</p>` : ''}
       </article>`;
   }
   const plan = fullPlan(d);
@@ -4822,15 +4840,17 @@ function dateDayCard() {
   const now = new Date();
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const next = d.date === t ? plan.steps.find((x, i) => (plan.steps[i + 1]?.time ?? plan.end) > hhmm && !/^(weg|anfahrt)/i.test(x.title)) : null;
-  const tasks = prepTasks(plan);
+  const tasks = prepTasks(plan, { secret: !!d.surprise });
   const checks = d.surprise ? S().secrets[d.id]?.checks : d.checks;
+  // Nur eine Station: „Als Nächstes“ würde die Überschrift doppeln
+  const stations = plan.steps.filter((x) => !/^(weg|anfahrt|heimweg|rückfahrt)/i.test(x.title ?? ''));
   const open = tasks.filter((x) => !checks?.[x.text]).length;
   const target = (next ?? plan.steps.find((x) => x.place))?.place;
   return `
     <article class="dateday">
       <p class="eyebrow">${when}, ${esc(plan.start)}–${esc(plan.end)} Uhr</p>
       <h2>${esc(plan.title)}</h2>
-      ${next ? `<p class="dd-next">${icon('clock')}<span>Als Nächstes · <strong>${esc(next.time)}</strong> ${esc(next.title)}</span></p>` : ''}
+      ${next && stations.length > 1 && next.title !== plan.title ? `<p class="dd-next">${icon('clock')}<span>Als Nächstes · <strong>${esc(next.time)}</strong> ${esc(next.title)}</span></p>` : ''}
       ${open ? `<p class="muted small">${open} ${open === 1 ? 'Sache' : 'Sachen'} noch vorzubereiten</p>` : tasks.length ? `<p class="muted small">${icon('check', 'inline')} Alles vorbereitet</p>` : ''}
       <div class="row gap">
         <button class="btn primary sm" data-open-date="${d.id}">${d.date === t ? 'Zum Date' : 'Vorbereiten'}</button>
@@ -4930,7 +4950,7 @@ function inboxItems() {
         <div class="inbox-ico">${icon('gift')}</div>
         <div class="grow">
           <strong>Überraschung von ${esc(nameOf(d.plannedBy))}</strong>
-          <p>${n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `In ${n} Tagen`}, ${d.start} Uhr${d.hint ? ` · Hinweis: ${esc(d.hint)}` : ''}</p>
+          <p>${n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `In ${n} Tagen`}, ${d.start} Uhr${d.hint ? ` · Hinweis: ${esc(d.hint)}` : ''}${d.wear ? ` · ${esc(d.wear)}` : ''}</p>
         </div>
         <button class="btn sm" data-open-date="${d.id}">Ansehen</button>
       </article>`);
@@ -5836,23 +5856,41 @@ RENDER.plan = (ideaId) => {
   // Nächste passende Zeit: an diesem Tag zur Öffnung, sonst am nächsten Tag mit Öffnungszeiten
   const shiftFor = (m) => {
     if (!m.closed) return null;
+    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    const fmt = (x) => `${String(Math.floor((((x % 1440) + 1440) % 1440) / 60)).padStart(2, '0')}:${String(((x % 60) + 60) % 60).padStart(2, '0')}`;
     // Zeit bis zu dieser Station plus Weg dorthin (der Ort fehlt im Ablauf ja noch)
     const from = timed.steps.slice(0, m.k).reverse().find((x) => x.place?.lat != null)?.place ?? (ctx.reach !== 0 ? center : null);
     const km = from ? distanceKm(from, m.closed) : 0;
     const way = km > 0.3 ? round5((travelEstimates(km).find((o) => o.mode === (km < 1.5 ? 'walking' : 'driving')) ?? travelEstimates(km)[0]).min) : 0;
-    const offset = (Number(plan.steps[m.k].time.slice(0, 2)) * 60 + Number(plan.steps[m.k].time.slice(3, 5))) - (Number(plan.start.slice(0, 2)) * 60 + Number(plan.start.slice(3, 5))) + way;
-    for (let d = 0; d < 7; d++) {
+    const offset = toMin(plan.steps[m.k].time) - toMin(plan.start) + way;
+    const len = plan.steps[m.k].min;
+    // Nur Zeiten, die zum Format passen: abends Beginn 17–21 Uhr, tagsüber 9:30–16 Uhr
+    const [lo, hi] = ctx.daytime === 'abend' ? [17 * 60, 21 * 60] : [9 * 60 + 30, 16 * 60];
+    const others = plan.steps.map((x, k) => ({ x, k })).filter(({ x, k }) => k !== m.k && x.place && !timed.steps[k]?.travel);
+    for (let d = 0; d < 14; d++) {
       const day = addDays(parseISO(plan.date), d);
-      const txt = hoursOn(m.closed.hours, day);
-      const first = txt && txt.match(/(\d{2}):(\d{2})/);
-      if (!first) continue;
-      const startMin = Number(first[1]) * 60 + Number(first[2]) - offset;
-      const st = `${String(Math.floor(((startMin % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((startMin % 60) + 60) % 60).padStart(2, '0')}`;
       const iso = isoDate(day);
+      const txt = hoursOn(m.closed.hours, day);
+      if (!txt || txt === 'geschlossen') continue;
+      const ranges = txt === 'rund um die Uhr' ? [[0, 1440]] : [...txt.matchAll(/(\d{2}):(\d{2})–(\d{2}):(\d{2})/g)].map((r) => {
+        const a = Number(r[1]) * 60 + Number(r[2]);
+        let b = Number(r[3]) * 60 + Number(r[4]);
+        if (b <= a) b += 1440;
+        return [a, b];
+      });
       const minOk = earliestStart(iso);
-      if (minOk && st < minOk) continue;
-      if (stationOpen(m.closed, iso, `${first[1]}:${first[2]}`, plan.steps[m.k].min) === false) continue;
-      return { iso, start: st, hours: txt, day };
+      for (const [a, b] of ranges) {
+        for (let v = a; v + len <= b; v += 15) {
+          const start = v - offset;
+          if (start < lo || start > hi) continue; // passt nicht zur Tageszeit
+          if (minOk && fmt(start) < minOk) continue;
+          if (stationOpen(m.closed, iso, fmt(v), len) === false) continue;
+          // Die anderen Stationen müssen zur neuen Zeit auch offen haben
+          const delta = start - toMin(plan.start);
+          if (others.some(({ x }) => stationOpen(placeIndex.get(x.place.id) ?? x.place, iso, fmt(toMin(x.time) + delta), x.min) === false)) continue;
+          return { iso, start: fmt(start), hours: txt, day };
+        }
+      }
     }
     return null;
   };
@@ -5874,6 +5912,7 @@ RENDER.plan = (ideaId) => {
     if (miss?.closed) {
       const sh = shiftFor(miss);
       return `<p class="warn-text small">${icon('alert')}${esc(miss.closed.name)}: ${esc(fmtDate(plan.date, { weekday: 'long' }))} ${hoursOn(miss.closed.hours, parseISO(plan.date)) === 'geschlossen' || !hoursOn(miss.closed.hours, parseISO(plan.date)) ? 'geschlossen' : `nur ${esc(hoursOn(miss.closed.hours, parseISO(plan.date)))}`}.</p>
+        ${!sh ? `<p class="muted small">${ctx.daytime === 'abend' ? 'Abends' : 'Tagsüber'} hat ${esc(miss.closed.name)} in den nächsten zwei Wochen nicht geöffnet – plant es lieber ${ctx.daytime === 'abend' ? 'tagsüber' : 'abends'} oder tauscht den Ort.</p>` : ''}
         ${sh ? `<button type="button" class="btn sm soft" data-shift="${sh.iso}|${sh.start}">${icon('clock')}${sh.iso === plan.date ? `Lieber um ${sh.start} Uhr?` : `Lieber ${esc(relDay(sh.iso) || fmtDate(sh.iso, { weekday: 'long' }))} um ${sh.start} Uhr?`}</button>` : ''}`;
     }
     return flag + stepExtraInner(k);
@@ -5976,7 +6015,7 @@ RENDER.plan = (ideaId) => {
       </div>
     </section>`}
 
-    <div class="sticky-actions">
+    <div class="sticky-actions${blockers.length ? ' static' : ''}">
       ${blockers.length ? `<p class="plan-block small">${icon('alert')}${esc(blockers[0])}</p>` : ''}
       <button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${icon('calendar')}Date eintragen</button>
     </div>`;
@@ -6051,7 +6090,7 @@ RENDER.plan = (ideaId) => {
     const meta = { id, date: plan.date, start: plan.start, end: plan.end, daytime: plan.daytime, plannedBy: fromPoll ? 'both' : role, createdAt: Date.now(), ratings: {} };
     store.update((s) => {
       if (surprise) {
-        s.dates.push({ ...meta, surprise: true, hint: draft.hint.trim() });
+        s.dates.push({ ...meta, surprise: true, hint: draft.hint.trim(), wear: wearHint(plan.weather, plan.place) });
         s.secrets[id] = { ...plan, checks: {} };
       } else {
         s.dates.push({ ...plan, ...meta, surprise: false });
@@ -6249,6 +6288,7 @@ RENDER.date = (id) => {
         <h1>${n <= 0 ? 'Heute ist es so weit' : n === 1 ? 'Morgen' : `Noch ${n} Tage`}</h1>
         <p class="sub">${fmtDate(d.date)} · ${d.start}–${d.end} Uhr</p>
         ${d.hint ? `<div class="hint-box"><span class="kicker">Hinweis</span><p>${esc(d.hint)}</p></div>` : ''}
+        ${d.wear ? `<div class="hint-box"><span class="kicker">Zum Anziehen</span><p>${esc(d.wear)}</p></div>` : ''}
         <p class="muted small">Was ihr macht, erfährst du ${past ? 'gleich' : 'nach dem Date'}.</p>
       </section>
       <div class="actions">${calendarButtons()}</div>`;
@@ -6272,7 +6312,7 @@ RENDER.date = (id) => {
     ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
     ${planHead(plan, esc(plannerLabel(d)))}
     ${mySurprise ? `
-      <div class="banner secret">${icon('lock')}<span><strong>Geheim.</strong> ${esc(nameOf(other(role)))} sieht nur ${fmtShort(d.date)}, ${d.start} Uhr${d.hint ? ` und „${esc(d.hint)}“` : ''}.</span></div>` : ''}
+      <div class="banner secret">${icon('lock')}<span><strong>Geheim.</strong> ${esc(nameOf(other(role)))} sieht nur ${fmtShort(d.date)}, ${d.start} Uhr${d.hint ? `, „${esc(d.hint)}“` : ''}${d.wear ? ` und „${esc(d.wear)}“` : ''}.</span></div>` : ''}
     ${past ? `
       <section class="panel rate">
         <span class="label">Wie war’s?</span>
@@ -6285,11 +6325,12 @@ RENDER.date = (id) => {
           </div>`).join('')}
       </section>
       ${plan.communityId && community.api ? communityRateHTML(plan.communityId) : ''}` : ''}
-    ${costSummaryHTML(d)}
-    ${past || d.date === isoDate(today()) || Object.keys(d.photos ?? {}).length ? photosSectionHTML(d) : ''}
+    ${!past ? timeline(plan) : ''}
     ${!past && mySurprise ? prepPanel(plan, secret?.checks, 'data-check', 'Deine geheime Vorbereitung') : ''}
     ${!past && !d.surprise ? prepPanel(plan, d.checks, 'data-dcheck', 'Vorbereitung') : ''}
-    ${timeline(plan)}
+    ${costSummaryHTML(d)}
+    ${past || new Date() >= new Date(`${d.date}T${d.start || '00:00'}:00`) || Object.keys(d.photos ?? {}).length ? photosSectionHTML(d) : ''}
+    ${past ? timeline(plan) : ''}
     <div class="actions">
       ${calendarButtons()}
       <button class="btn" data-go-cost="${d.id}">${icon('wallet')}Ausgabe eintragen</button>
@@ -7627,7 +7668,7 @@ RENDER.eigen = (param) => {
     const meta = { id, date: plan.date, start: plan.start, end: plan.end, daytime: plan.daytime, plannedBy: role ?? 'both', createdAt: Date.now(), ratings: {} };
     store.update((s) => {
       if (surprise) {
-        s.dates.push({ ...meta, surprise: true, hint: d.hint.trim() });
+        s.dates.push({ ...meta, surprise: true, hint: d.hint.trim(), wear: wearHint(plan.weather, plan.place) });
         s.secrets[id] = { ...plan, checks: {} };
       } else {
         s.dates.push({ ...plan, ...meta, surprise: false });

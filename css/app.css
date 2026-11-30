@@ -1620,3 +1620,9 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 .more-links[open] > summary::after { content: ' ▴'; }
 .more-links > .links { margin-top: 4px; }
 .link.inline { display: inline-flex; }
+
+/* Speichern-Leiste: deckend, mit sanftem Übergang; blockiert = nicht schwebend */
+.sticky-actions { padding-top: 14px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); margin-top: 8px; }
+.sticky-actions.static { position: static; background: none; padding-top: 0; }
+.sticky-actions .btn:disabled { opacity: 1; background: var(--line); color: var(--muted); border-color: var(--line); box-shadow: none; }
+.prep-count, .status, .budget-out { font-family: var(--font-body); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }

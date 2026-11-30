@@ -221,7 +221,7 @@ function fits(idea, ctx, weather, useMood = true) {
   // Braucht Einkauf: heute nur, solange die Läden offen haben
   if (idea.shop && ctx.date === isoDate(today()) && !shopsOpenNow()) return false;
   if (!needsOk(idea, ctx, weather)) return false;
-  if (availability && availability(idea) === false) return false;
+  if (availability && availability(idea, ctx) === false) return false;
   if (useMood && ctx.mood && !(idea.moods ?? []).includes(ctx.mood)) return false;
   if (useMood && ctx.moods?.length && !(idea.moods ?? []).some((m) => ctx.moods.includes(m))) return false;
   if (ctx.placePref && idea.place !== ctx.placePref) return false;
