@@ -66,12 +66,15 @@ let region = null; // Bundesland – für Feiertage (Läden zu)
 export const setRegion = (state) => (region = state || null);
 
 /**
- * Kann man heute noch einkaufen? Nicht sonntags, nicht an Feiertagen, nicht nach 19:30 Uhr
+ * Kann man heute noch einkaufen? Nicht sonntags, nicht an Feiertagen, nicht nach 19:30 Uhr (24./31.12. bis mittags)
  * (die meisten Läden schließen um 20 Uhr). Für spontane Ideen mit Einkauf.
  */
 export function shopsOpenNow(now = new Date()) {
   if (now.getDay() === 0 || holidayOn(now, region)) return false;
-  return now.getHours() * 60 + now.getMinutes() <= 19 * 60 + 30;
+  const min = now.getHours() * 60 + now.getMinutes();
+  // Heiligabend und Silvester: Läden nur bis mittags
+  if (now.getMonth() === 11 && [24, 31].includes(now.getDate())) return min <= 12 * 60;
+  return min <= 19 * 60 + 30;
 }
 
 /** Vollmond (± 1,5 Tage) – für Ideen, die nur bei Vollmond Sinn ergeben. */

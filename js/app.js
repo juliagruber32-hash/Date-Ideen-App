@@ -947,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v89';
+const APP_VERSION = 'v90';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5844,7 +5844,7 @@ RENDER.plan = (ideaId) => {
   const cinePlace = cineK >= 0 ? placeIndex.get(timed.steps[cineK].place?.id) ?? timed.steps[cineK].place : null;
   const programUrl = cinePlace ? cinePlace.website || `https://www.google.com/search?q=${encodeURIComponent(`Kinoprogramm ${cinePlace.name} ${cinePlace.city ?? ''}`.trim())}` : null;
   // Station ohne geöffneten Ort (z. B. Eisstadion montags nur nachmittags, kein Weihnachtsmarkt bekannt)
-  const firstCatIdx = stepCats.findIndex(Boolean);
+  const firstCatIdx = stepCats.indexOf(mainCatOf(stepCats));
   const missing = draft.near && !draft.nearLoading ? timed.steps.map((x, k) => {
     const i = timed.map[k];
     if (x.travel || i < 0 || !stepCats[i] || x.place) return null;
@@ -6118,6 +6118,10 @@ RENDER.plan = (ideaId) => {
 
 /** Für jede Station Orte in der Nähe suchen und automatisch den besten wählen:
  *  zur geplanten Zeit geöffnet, möglichst nah – ab der zweiten Station nah an der vorherigen. */
+// Essen & Trinken sind Nebenstationen: sie richten sich nach dem eigentlichen Erlebnis (Planetarium, Theater …)
+const SIDE_CATS = new Set(['restaurant', 'finedining', 'cafe', 'bar', 'wine', 'cocktail', 'icecream', 'burger', 'tapas', 'brunch', 'dessert', 'beergarden', 'brewery', 'asiatisch', 'italienisch', 'indisch', 'vegan', 'vegetarisch', 'griechisch', 'tuerkisch', 'orientalisch', 'mexikanisch', 'spanisch', 'franzoesisch', 'deutsch', 'steak', 'fisch']);
+const mainCatOf = (cats) => cats.find((c) => c && !SIDE_CATS.has(c)) ?? cats.find(Boolean);
+
 async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
   draft.nearLoading = true;
   // Spätestens nach 45 s aufhören zu suchen (kein Dauer-Ladekreisel)
@@ -6137,7 +6141,7 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
     const groups = { ...Object.fromEntries(known.map((id) => [id, area.cats[id]])), ...(unknown.length ? await searchMixed(unknown, center, radius, 2) : {}) };
     // Hauptorte, die im Umkreis fehlen (z. B. Lasertag, Kochkurs), etwas weiter weg suchen
     // Wenig Auswahl beim Hauptort (z. B. nur 2 Museen)? Zum Tauschen auch Orte etwas weiter weg anbieten
-    const firstCat = stepCats.find(Boolean);
+    const firstCat = mainCatOf(stepCats);
     if (firstCat && radius < 80000) {
       const more = { [firstCat]: await searchNotable(firstCat, center, Math.min(radius * 2, 80000)).catch(() => []) };
       const have = new Set((groups[firstCat] ?? []).map((p) => p.name));
@@ -6181,9 +6185,27 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
     const used = new Set();
     let prev = center;
     let t = draft.start;
+    // Essen VOR dem Hauptort (z. B. „Essen vorher“, dann Planetarium): erst den Hauptort wählen,
+    // dann das Restaurant in seiner Nähe suchen – statt am Wohnort und danach weit fahren
+    const anchorIdx = stepCats.findIndex((c) => c && !SIDE_CATS.has(c));
+    let lead = null;
+    let chrono = center;
+    if (anchorIdx > 0 && stepCats.slice(0, anchorIdx).some((c) => c && SIDE_CATS.has(c))) {
+      const at = addMinutes(draft.start, steps.slice(0, anchorIdx).reduce((a, x) => a + (x.min ?? 0), 0) + 20);
+      const userAnchor = draft.userPick?.[anchorIdx] ? placeIndex.get(draft.picks[anchorIdx]) : null;
+      const cands = (groups[stepCats[anchorIdx]] ?? []).filter((p) => stationOpen(p, ctx.date, at, steps[anchorIdx].min) !== false);
+      const inR = cands.filter((p) => p.km * 1000 <= radius);
+      lead = userAnchor ?? [...(inR.length ? inR : cands)].sort((a, b) => (stationOpen(b, ctx.date, at, steps[anchorIdx].min) === true) - (stationOpen(a, ctx.date, at, steps[anchorIdx].min) === true) || a.km - b.km)[0] ?? null;
+      if (lead) {
+        placeIndex.set(lead.id, { ...(placeIndex.get(lead.id) ?? {}), ...lead });
+        if (!draft.userPick?.[anchorIdx] && lead.km > 3) draft.picks[anchorIdx] = lead.id;
+        else lead = null; // Hauptort liegt ohnehin um die Ecke
+      }
+    }
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
       const cat = stepCats[i];
+      if (lead && i < anchorIdx && cat && SIDE_CATS.has(realCat[i] ?? cat)) prev = lead; // rund um den Hauptort suchen
       if (cat) {
         // Folgestation: direkt rund um den vorherigen Ort suchen (z. B. Essen in Dorfen nach dem Escape Room in Dorfen)
         if (prev !== center && !s.place?.id) {
@@ -6244,8 +6266,9 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
           draft.picks[i] ??= list[0].id;
           used.add(draft.picks[i]);
           const picked = placeIndex.get(draft.picks[i]);
-          t = addMinutes(t, wayMin(prev, picked, prev === center));
+          t = addMinutes(t, wayMin(chrono, picked, chrono === center)); // tatsächlicher Weg (z. B. von zuhause)
           prev = picked ?? prev;
+          chrono = picked ?? chrono;
         }
       }
       t = addMinutes(t, s.min);
