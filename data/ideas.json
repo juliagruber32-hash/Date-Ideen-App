@@ -2846,46 +2846,65 @@
   },
   {
     "id": "raclette",
-    "title": "Raclette-Abend zuhause",
-    "emoji": "🫕",
-    "teaser": "Pfännchen, Käse, Kerzenschein – stundenlang essen und reden.",
+    "title": "Raclette-Duell",
+    "emoji": "🧀",
+    "teaser": "Zwei Stunden kleine Pfännchen und große Gespräche.",
     "place": "drinnen",
-    "cost": 35,
     "reach": 0,
+    "cost": 30,
     "times": [
       "abend"
     ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "12-01",
+      "02-28"
+    ],
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "Raclettekäse (400 g)",
+      "Kartoffeln (1 kg)",
+      "Gewürzgurken, Silberzwiebeln",
+      "Paprika, Pilze",
+      "Schinken oder Räuchertofu",
+      "Birne, Walnüsse, Honig",
+      "Baguette",
+      "Für den Nachtisch: Banane, Schokolade, Marshmallows"
+    ],
+    "ready": [
+      "Raclettegerät – oder ohne Gerät: Kartoffeln halbieren, mit Käse belegen und bei 200 °C etwa 10 Minuten im Ofen überbacken"
+    ],
     "steps": [
       {
-        "t": "Vorbereiten & Tisch decken",
-        "min": 30
+        "t": "Vorbereiten",
+        "min": 30,
+        "note": "Kartoffeln kochen, Zutaten in Schälchen schnippeln."
       },
       {
-        "t": "Raclette genießen",
-        "min": 150,
-        "recipe": true
+        "t": "Klassik-Runde",
+        "min": 45,
+        "note": "Käse, Kartoffel, Gurke – langsam essen, viel reden."
+      },
+      {
+        "t": "Kreativ-Runde",
+        "min": 30,
+        "note": "Jeder kreiert für den anderen eine Überraschungs-Kombination (z. B. Birne + Walnuss + Honig). Der andere probiert mit geschlossenen Augen und vergibt 1–5 Sterne."
+      },
+      {
+        "t": "Nachtisch",
+        "min": 15,
+        "note": "Schoko-Pfännchen: Banane, Schokolade, Marshmallow."
       }
     ],
-    "moods": [
-      "gemütlich",
-      "kulinarisch",
-      "romantisch"
-    ],
-    "recipe": {
-      "name": "Raclette für zwei",
-      "url": "https://www.chefkoch.de/rs/s0/raclette/Rezepte.html",
-      "ingredients": [
-        "400 g Raclettekäse",
-        "Kleine Kartoffeln",
-        "Champignons",
-        "Paprika",
-        "Zwiebeln",
-        "Essiggurken",
-        "Schinken oder Tofu",
-        "Baguette",
-        "Weißwein oder Traubensaft"
-      ]
-    }
+    "twist": "Unter jedes Pfännchen kommt ein gefalteter Zettel mit einer Frage („Was war dein peinlichstes Date vor mir?“). Wer sein Pfännchen leer isst, muss sie beantworten.",
+    "tip": "Reste werden morgen zum Kartoffel-Käse-Omelett.",
+    "noalc": "Schwarztee (in der Schweiz klassisch zum Raclette) oder Apfelschorle statt Weißwein."
   },
   {
     "id": "cocktails-zuhause",
@@ -3462,66 +3481,107 @@
     "id": "kindheitsfilm",
     "title": "Kindheits-Filmabend",
     "emoji": "📼",
-    "teaser": "Jeder zeigt seinen Lieblingsfilm von früher, dazu Süßigkeiten von damals.",
+    "teaser": "Die Filme, mit denen ihr groß geworden seid – und die Snacks von damals.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Film eins",
-        "min": 75
-      },
-      {
-        "t": "Pause mit Süßigkeiten von früher",
-        "min": 15
-      },
-      {
-        "t": "Film zwei (oder morgen)",
-        "min": 90
-      }
-    ],
     "moods": [
-      "gemütlich",
+      "entspannt",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "start": {
+      "abend": "19:00"
+    },
+    "shop": [
+      "Snacks aus eurer Kindheit: Brausepulver, Salzstangen, Gummischlangen …"
+    ],
+    "ready": [
+      "Decken und Kissen",
+      "Die zwei Filme (Streaming oder DVD)"
+    ],
+    "steps": [
+      {
+        "t": "Die Auswahl",
+        "min": 15,
+        "note": "Jeder wählt seinen Lieblingsfilm von früher und erzählt, wann und mit wem er ihn das erste Mal gesehen hat. Eine Münze entscheidet die Reihenfolge."
+      },
+      {
+        "t": "Film 1",
+        "min": 90,
+        "note": "Mitsprechen ausdrücklich erlaubt."
+      },
+      {
+        "t": "Pausen-Quiz",
+        "min": 15,
+        "note": "Drei Fragen zum Film des anderen. Wer falsch liegt, holt Snacks."
+      },
+      {
+        "t": "Film 2",
+        "min": 60,
+        "note": "Oder nur die besten Szenen – je nachdem, wie müde ihr seid."
+      }
+    ],
+    "twist": "Die Kissenburg ist Pflicht – gebaut wird, bevor der erste Film startet.",
+    "tip": "Legt eine Liste „Filme aus unserer Kindheit“ an – sie reicht für viele Abende."
   },
   {
     "id": "ramen",
-    "title": "Ramen selbst gemacht",
+    "title": "Ramen-Abend",
     "emoji": "🍜",
-    "teaser": "Brühe, Nudeln, Ei und Toppings – ein Topf, zwei Schalen, beschlagene Fenster.",
+    "teaser": "Eine Schüssel, die nur ihr so baut – und ein Ei, das alles entscheidet.",
     "place": "drinnen",
     "reach": 0,
     "cost": 20,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Brühe ansetzen & Toppings schnippeln",
-        "min": 45
-      },
-      {
-        "t": "Ramen essen",
-        "min": 45
-      }
-    ],
     "moods": [
       "kulinarisch",
-      "gemütlich"
+      "lustig"
     ],
     "always": true,
+    "start": {
+      "abend": "18:30"
+    },
     "shop": [
       "Ramen-Nudeln",
-      "Brühe oder Miso",
-      "Eier",
-      "Frühlingszwiebeln",
-      "Pilze oder Tofu"
-    ]
+      "1 l Gemüse- oder Hühnerbrühe",
+      "Miso-Paste, Sojasauce",
+      "Ingwer, Knoblauch, Frühlingszwiebeln",
+      "2–4 Eier",
+      "Pak Choi oder Spinat, Mais",
+      "Nori, Sesam",
+      "Optional: Hähnchen oder Tofu"
+    ],
+    "steps": [
+      {
+        "t": "Die Eier",
+        "min": 15,
+        "note": "6½ Minuten kochen, in Eiswasser abschrecken, schälen und in Sojasauce und Wasser (1:1) einlegen."
+      },
+      {
+        "t": "Die Brühe",
+        "min": 30,
+        "note": "Knoblauch und Ingwer anbraten, Brühe dazu, 2 EL Miso und 2 EL Sojasauce einrühren und köcheln lassen. Nebenbei die Toppings schnippeln."
+      },
+      {
+        "t": "Die Schüssel-Challenge",
+        "min": 15,
+        "note": "Jeder baut die Schüssel für den anderen – ohne zu fragen, nur nach dem, was er über den anderen weiß."
+      },
+      {
+        "t": "Essen",
+        "min": 30,
+        "note": "Schlürfen ist ausdrücklich erlaubt."
+      }
+    ],
+    "twist": "Stäbchen-Pflicht: Wer zur Gabel greift, erzählt eine peinliche Geschichte.",
+    "tip": "Kocht die doppelte Menge Brühe und friert sie ein.",
+    "noalc": "Dazu passt Grüntee oder alkoholfreies Bier."
   },
   {
     "id": "raetselbox",
@@ -3612,29 +3672,54 @@
   {
     "id": "fruehstueck-abend",
     "title": "Frühstück am Abend",
-    "emoji": "🍳",
-    "teaser": "Pancakes, Rührei und Kakao um 20 Uhr – weil man es darf.",
+    "emoji": "🥞",
+    "teaser": "Pancakes um acht Uhr abends – weil ihr es könnt.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "abend"
     ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true,
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "200 g Mehl, 2 Eier, 300 ml Milch, Backpulver",
+      "Ahornsirup",
+      "Beeren (auch TK)",
+      "Orangen zum Pressen",
+      "Optional: Bacon oder Zutaten für Rührei"
+    ],
     "steps": [
       {
-        "t": "Pancakes & Rührei",
-        "min": 30
+        "t": "Pyjama-Pflicht",
+        "min": 15,
+        "note": "Umziehen, Morgenradio oder Kaffeehaus-Playlist, Tisch decken wie am Sonntagmorgen."
       },
       {
-        "t": "Langes Abend-Frühstück",
-        "min": 60
+        "t": "Pancake-Station",
+        "min": 30,
+        "note": "Teig anrühren. Jeder backt für den anderen Pancakes in Formen – Herz, Initialen, Tiere. Je abstrakter, desto besser."
+      },
+      {
+        "t": "Frühstück",
+        "min": 30,
+        "note": "Mit frisch gepresstem Saft. Frage zum Frühstück: „Wovon hast du zuletzt geträumt?“"
+      },
+      {
+        "t": "Rituale tauschen",
+        "min": 15,
+        "note": "Jeder beschreibt seinen perfekten Morgen. Morgen probiert ihr das Ritual des anderen aus."
       }
     ],
-    "moods": [
-      "gemütlich",
-      "lustig"
-    ],
-    "always": true
+    "twist": "In einem Pancake steckt eine Überraschung (ein Stück Schokolade oder Banane). Wer ihn erwischt, darf morgen ausschlafen.",
+    "tip": "Wiederholt es als Sonntags-Brunch – mit einem Gericht, das keiner von euch kennt.",
+    "noalc": "„Mimosa“ aus Orangensaft und Sprudel statt Sekt."
   },
   {
     "id": "kartenhaus",
@@ -3867,9 +3952,9 @@
   },
   {
     "id": "tee-zeremonie",
-    "title": "Tee-Verkostung",
-    "emoji": "🫖",
-    "teaser": "Vier Teesorten, ganz in Ruhe aufgebrüht. Welche wird euer Abendtee?",
+    "title": "Tee-Sommeliers",
+    "emoji": "🍵",
+    "teaser": "Fünf Tassen, null Ahnung – und am Ende seid ihr Experten.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
@@ -3877,17 +3962,42 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Tee aufbrühen & vergleichen",
-        "min": 60
-      }
-    ],
     "moods": [
       "entspannt",
-      "gemütlich"
+      "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "shop": [
+      "4–5 Teesorten: Schwarztee, Grüntee, Rooibos, Früchtetee, Chai",
+      "Kekse"
+    ],
+    "ready": [
+      "Kleine Tassen",
+      "Zettel und Stift"
+    ],
+    "steps": [
+      {
+        "t": "Blind-Setup",
+        "min": 15,
+        "note": "Einer brüht, der andere wartet draußen. Ziehzeiten: Grüntee 2 Min. bei 80 °C, Schwarztee 3–4 Min., Kräuter und Früchte 6–8 Min."
+      },
+      {
+        "t": "Verkostung",
+        "min": 30,
+        "note": "Farbe, Duft, Geschmack – raten, welche Sorte. Jeder schreibt eine Beschreibung wie ein Weinkenner („Noten von nassem Herbstwald und Omas Sofa“)."
+      },
+      {
+        "t": "Eure Hausmischung",
+        "min": 15,
+        "note": "Aus den Resten eure eigene Mischung kreieren und taufen."
+      }
+    ],
+    "twist": "Ein Tee ist zweimal dabei. Wer den Doppelgänger entlarvt, gewinnt.",
+    "tip": "Füllt eure Hausmischung in ein Glas mit Etikett – nächstes Mal kommt eine zweite dazu."
   },
   {
     "id": "fotos-sortieren",
@@ -4062,33 +4172,52 @@
   {
     "id": "zeitkapsel",
     "title": "Zeitkapsel",
-    "emoji": "📦",
-    "teaser": "Gegenstände, Fotos und ein Brief in eine Dose – geöffnet wird in fünf Jahren.",
+    "emoji": "⏳",
+    "teaser": "Eine Kiste für euer Zukunfts-Ich – geöffnet in fünf Jahren.",
     "place": "drinnen",
     "reach": 0,
     "cost": 5,
     "times": [
-      "abend"
-    ],
-    "steps": [
-      {
-        "t": "Dinge auswählen",
-        "min": 15
-      },
-      {
-        "t": "Briefe schreiben",
-        "min": 30
-      },
-      {
-        "t": "Verschließen & verstecken",
-        "min": 15
-      }
+      "abend",
+      "tag"
     ],
     "moods": [
       "romantisch",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "start": {
+      "abend": "19:00",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Schuhkarton oder Blechdose",
+      "Klebeband, Zettel, Stift"
+    ],
+    "steps": [
+      {
+        "t": "Sammeln",
+        "min": 20,
+        "note": "Jeder sucht drei Dinge aus der Wohnung, die „uns jetzt“ zeigen: Kinokarte, Kassenzettel vom ersten gemeinsamen Einkauf, Lieblingsrezept …"
+      },
+      {
+        "t": "Momentaufnahme",
+        "min": 20,
+        "note": "Zusammen ausfüllen: Was kostet ein Brot? Unsere Lieblingsserie? Unser Insider-Witz? Wer kocht öfter?"
+      },
+      {
+        "t": "Prophezeiungen",
+        "min": 10,
+        "note": "Drei Vorhersagen für in fünf Jahren – jeder für sich."
+      },
+      {
+        "t": "Versiegeln",
+        "min": 10,
+        "note": "Zukleben, Datum drauf, an einem sicheren Ort verstecken."
+      }
+    ],
+    "twist": "Jeder legt heimlich einen versiegelten Umschlag dazu, den nur der andere öffnen darf.",
+    "tip": "Tragt das Öffnungsdatum gleich in den Kalender ein."
   },
   {
     "id": "handmassage",
@@ -4561,35 +4690,64 @@
   },
   {
     "id": "schnee-date",
-    "title": "Schnee-Date",
-    "emoji": "☃️",
-    "teaser": "Nach frischem Schnee raus: Schneeengel, Schneeballschlacht, Schneemann.",
+    "title": "Schneespaziergang mit Thermoskanne",
+    "emoji": "❄️",
+    "teaser": "Wenn alles still und weiß ist, gehören die Straßen euch.",
     "place": "draußen",
     "outdoor": "kalt",
-    "reach": 1,
-    "cost": 0,
+    "reach": 0,
+    "cost": 3,
     "times": [
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Im Schnee toben",
-        "min": 60
-      },
-      {
-        "t": "Aufwärmen zuhause mit Kakao",
-        "min": 30
-      }
-    ],
     "moods": [
-      "lustig",
-      "romantisch"
+      "romantisch",
+      "aktiv"
+    ],
+    "always": true,
+    "season": [
+      "12-01",
+      "02-28"
     ],
     "needs": [
       "schnee"
     ],
-    "always": true
+    "out": "kurz",
+    "start": {
+      "abend": "18:00",
+      "tag": "14:00"
+    },
+    "ready": [
+      "Thermoskanne",
+      "Milch, Kakao, Zucker, Zimt",
+      "Mütze, Handschuhe, gute Schuhe",
+      "Taschenlampe"
+    ],
+    "steps": [
+      {
+        "t": "Kakao kochen",
+        "min": 15,
+        "note": "Milch, 2 EL Kakao, Zucker, eine Prise Zimt und eine Prise Salz – ab in die Thermoskanne."
+      },
+      {
+        "t": "Losgehen",
+        "min": 45,
+        "note": "Ein Weg, den ihr noch nie gegangen seid. Wer findet die erste unberührte Schneefläche?"
+      },
+      {
+        "t": "Kakaopause",
+        "min": 15,
+        "note": "Auf einer Bank: Jeder erzählt den schönsten Winter-Moment seines Lebens."
+      },
+      {
+        "t": "Schneeengel & Heimweg",
+        "min": 15,
+        "note": "Zwei Schneeengel nebeneinander, Foto von oben."
+      }
+    ],
+    "twist": "Schneeballschlacht mit einer Regel: Wer trifft, muss den anderen danach aufwärmen.",
+    "tip": "Bleibt auf geräumten Wegen – im Dunkeln ist es glatt."
   },
   {
     "id": "mondschein",
@@ -6361,25 +6519,52 @@
     "id": "rezeptbuch",
     "title": "Euer Rezeptbuch",
     "emoji": "📒",
-    "teaser": "Eure Lieblingsgerichte aufschreiben, mit Fotos und kleinen Geschichten dazu.",
+    "teaser": "Das einzige Kochbuch, das es nur einmal gibt.",
     "place": "drinnen",
     "reach": 0,
-    "cost": 5,
+    "cost": 10,
     "times": [
       "abend",
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Rezepte sammeln & aufschreiben",
-        "min": 60
-      }
     ],
     "moods": [
       "kreativ",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Schönes Notizbuch oder Rezeptbuch zum Ausfüllen (ca. 5–15 €)",
+      "Zwei gute Stifte",
+      "Evtl. Washi-Tape und ausgedruckte Fotos von gemeinsamen Essen"
+    ],
+    "steps": [
+      {
+        "t": "Die Auswahl",
+        "min": 15,
+        "note": "Jeder schreibt drei Gerichte auf einen Zettel: euer erstes gemeinsames Essen, ein Familienrezept, das Gericht, das immer gelingt. Vergleichen: Wer hat dasselbe aufgeschrieben?"
+      },
+      {
+        "t": "Die ersten Seiten",
+        "min": 30,
+        "note": "Pro Gericht eine Seite mit Zutaten, Zubereitung und einer Zeile „Warum dieses Rezept“ – die Erinnerung dazu."
+      },
+      {
+        "t": "Das Bonus-Kapitel",
+        "min": 15,
+        "note": "„Gescheitert, aber mit Liebe“: Eure legendärsten Küchenpannen bekommen eine eigene Seite."
+      },
+      {
+        "t": "Das nächste Rezept",
+        "min": 30,
+        "note": "Sucht euch eins aus, das ihr noch nie gekocht habt, schreibt die Einkaufsliste – und tragt es als nächstes Date ein."
+      }
+    ],
+    "twist": "Jeder erfindet heimlich ein Rezept für den anderen – mit Fantasienamen – und klebt es versiegelt hinten ins Buch. Geöffnet wird es beim nächsten Kochabend.",
+    "tip": "Jedes Mal, wenn ihr etwas Neues kocht, kommt eine Seite dazu. In ein paar Jahren erzählt das Buch mehr als jedes Fotoalbum."
   },
   {
     "id": "kreide",
@@ -6438,31 +6623,56 @@
   },
   {
     "id": "weihnachtskarten",
-    "title": "Karten selbst gestalten",
-    "emoji": "💌",
-    "teaser": "Stempel, Washi-Tape, Glitzer – Karten für Familie und Freunde.",
+    "title": "Weihnachtspost mit Herz",
+    "emoji": "✉️",
+    "teaser": "Post, über die sich jemand wirklich freut.",
     "place": "drinnen",
     "reach": 0,
-    "cost": 8,
+    "cost": 15,
     "times": [
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Karten basteln",
-        "min": 60
-      }
-    ],
     "moods": [
       "kreativ",
-      "gemütlich"
+      "entspannt"
     ],
+    "always": true,
     "season": [
-      "11-15",
-      "12-20"
+      "11-27",
+      "12-18"
     ],
-    "always": true
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Blanko-Klappkarten",
+      "Briefmarken (ca. 1 € pro Karte)",
+      "Adressliste",
+      "Ein goldener Stift, Sticker",
+      "Tee oder Kakao"
+    ],
+    "steps": [
+      {
+        "t": "Die Liste",
+        "min": 15,
+        "note": "Wer bekommt eine Karte? Jeder schlägt drei Menschen vor, die dieses Jahr besonders waren."
+      },
+      {
+        "t": "Gestalten",
+        "min": 45,
+        "note": "Wer besser malt, malt. Der andere schreibt Adressen und klebt Marken."
+      },
+      {
+        "t": "Die Texte",
+        "min": 60,
+        "note": "Statt „Frohe Weihnachten“: Pro Karte ein konkretes Erlebnis aus diesem Jahr erwähnen („Danke für den Abend auf eurem Balkon im Juli …“)."
+      }
+    ],
+    "twist": "Jeder schreibt dem anderen heimlich eine eigene Karte – sie kommt ein paar Tage später mit der Post.",
+    "tip": "Karten bis 18.12. einwerfen, dann kommen sie pünktlich an. Vorher fotografieren – das ist eure Weihnachts-Chronik."
   },
   {
     "id": "gemeinsam-lesen",
@@ -7578,8 +7788,62 @@
   {
     "id": "adventskalender",
     "title": "Adventskalender füreinander",
-    "emoji": "🎁",
-    "teaser": "24 kleine Dinge – Zettel, Süßes, Gutscheine. Jeder bastelt einen für den anderen.",
+    "emoji": "🗓️",
+    "teaser": "24 kleine Liebeserklärungen – eine für jeden Morgen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 50,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "11-20",
+      "12-01"
+    ],
+    "start": {
+      "abend": "18:00",
+      "tag": "14:00"
+    },
+    "shop": [
+      "24 Säckchen oder Papiertüten",
+      "Zahlen-Sticker",
+      "Klammern und Schnur",
+      "Kleinigkeiten: Lieblingssüßes, Teebeutel, Teelichter, Badekugel (ca. 20–30 € pro Person)"
+    ],
+    "ready": [
+      "Papier und Stifte für Gutscheine"
+    ],
+    "steps": [
+      {
+        "t": "Die Regeln",
+        "min": 15,
+        "note": "Budget festlegen. Die Mischung: 8 × Süßes, 8 × Gutschein, 8 × Überraschung."
+      },
+      {
+        "t": "Getrennte Werkstatt",
+        "min": 90,
+        "note": "Jeder in einem Zimmer, Tür zu, Musik an. Gutschein-Ideen: „Frühstück ans Bett“, „Du wählst den Film“, „Ein Lied, das ich nur für dich singe“, „Ich erledige eine Aufgabe deiner Wahl“."
+      },
+      {
+        "t": "Aufhängen",
+        "min": 15,
+        "note": "Kalender gegenseitig aufhängen – der andere hält dabei die Augen zu."
+      }
+    ],
+    "twist": "Ein Türchen bleibt leer. Dort hängt nur ein Zettel: „Heute bekommst du dein Geschenk persönlich.“ Was es ist, bleibt bis zu diesem Tag geheim.",
+    "tip": "Tragt die Gutscheine gleich in den Kalender ein, damit sie wirklich eingelöst werden."
+  },
+  {
+    "id": "lebkuchenhaus",
+    "title": "Euer erstes Eigenheim",
+    "emoji": "🏠",
+    "teaser": "Ein Lebkuchenhaus – essbar, garantiert schief und nur für euch zwei.",
     "place": "drinnen",
     "reach": 0,
     "cost": 20,
@@ -7587,81 +7851,112 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Kalender basteln",
-        "min": 120
-      }
-    ],
     "moods": [
       "kreativ",
       "romantisch"
     ],
-    "season": [
-      "11-10",
-      "11-30"
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:00",
+      "tag": "15:00"
+    },
+    "shop": [
+      "Lebkuchenhaus-Bausatz (oder 6 Lebkuchenplatten)",
+      "Fertiger Zuckerguss-Mix oder 250 g Puderzucker + Eiweißpulver",
+      "Gummibärchen",
+      "Schokolinsen",
+      "Mandeln",
+      "Kokosraspeln als Schnee"
     ],
-    "prep": "Kleinigkeiten vorher besorgen.",
-    "always": true
-  },
-  {
-    "id": "lebkuchenhaus",
-    "title": "Lebkuchenhaus bauen",
-    "emoji": "🏠",
-    "teaser": "Ein Haus aus Lebkuchen, Zuckerguss als Mörtel. Einsturz gehört dazu.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 15,
-    "times": [
-      "abend",
-      "tag"
+    "ready": [
+      "Ein Gefrierbeutel als Spritztüte",
+      "Ein paar Gläser zum Stützen"
     ],
     "steps": [
       {
-        "t": "Bauen & verzieren",
-        "min": 90
+        "t": "Der Bauplan",
+        "min": 15,
+        "note": "Jeder skizziert in drei Minuten sein Traumhaus – Türmchen? Pool? Garage? Dann einigt ihr euch auf einen Kompromiss."
+      },
+      {
+        "t": "Rohbau",
+        "min": 30,
+        "note": "Zuckerguss so dick wie Zahnpasta anrühren, Wände ankleben und 10 Minuten mit Gläsern stützen."
+      },
+      {
+        "t": "Richtfest",
+        "min": 15,
+        "note": "Dach drauf, trocknen lassen. In der Pause: Punsch und die Frage „Wie sähe unser echtes Traumhaus aus?“"
+      },
+      {
+        "t": "Einrichten",
+        "min": 45,
+        "note": "Jeder gestaltet eine Hausseite ganz nach Lust, den Garten macht ihr zusammen."
+      },
+      {
+        "t": "Einweihung",
+        "min": 15,
+        "note": "Das Haus bekommt einen Namen und eine Hausnummer. Foto vor dem Haus!"
       }
     ],
-    "moods": [
-      "kreativ",
-      "lustig"
-    ],
-    "season": [
-      "11-20",
-      "12-30"
-    ],
-    "prep": "Lebkuchen und Zuckerguss vorher besorgen.",
-    "always": true
+    "twist": "Jeder versteckt heimlich eine Kleinigkeit am Haus (eine Figur, ein Zettelchen). Der andere muss sie bis Weihnachten finden.",
+    "tip": "Lasst das Haus bis Silvester stehen – und reißt es dann gemeinsam ab (essend).",
+    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt."
   },
   {
     "id": "silvester-rueckblick",
-    "title": "Jahresrückblick",
-    "emoji": "🎆",
-    "teaser": "Die schönsten Momente des Jahres aufschreiben – und drei Wünsche fürs nächste.",
+    "title": "Die Datewell-Awards",
+    "emoji": "🏆",
+    "teaser": "Zwölf Monate, drei Momente – und ein Ehrenpreis für die schlechteste Idee des Jahres.",
     "place": "drinnen",
     "reach": 0,
-    "cost": 0,
+    "cost": 10,
     "times": [
       "abend"
     ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "always": true,
+    "season": [
+      "12-26",
+      "12-31"
+    ],
+    "start": {
+      "abend": "19:00"
+    },
+    "ready": [
+      "Fotos des Jahres auf dem Handy",
+      "Papier, Stifte, Snacks",
+      "Sekt oder alkoholfreier Sekt"
+    ],
     "steps": [
       {
-        "t": "Rückblick schreiben",
-        "min": 40
+        "t": "Foto-Zeitreise",
+        "min": 30,
+        "note": "Monat für Monat durch die Galerie – pro Monat kommt ein Foto in ein gemeinsames Album."
       },
       {
-        "t": "Wünsche",
-        "min": 20
+        "t": "Eure Top 3",
+        "min": 30,
+        "note": "Jeder schreibt geheim seine drei schönsten Momente auf. Aufdecken: Wie viele stimmen überein?"
+      },
+      {
+        "t": "Die Awards",
+        "min": 30,
+        "note": "Kategorien: bestes Essen, peinlichster Moment, beste spontane Idee, „Hätten wir lassen sollen“."
+      },
+      {
+        "t": "Ausblick",
+        "min": 30,
+        "note": "Drei Dinge, die ihr nächstes Jahr zum ersten Mal machen wollt – gleich als Dates eintragen."
       }
     ],
-    "moods": [
-      "romantisch"
-    ],
-    "season": [
-      "12-27",
-      "01-02"
-    ],
-    "always": true
+    "twist": "Wer die meisten Awards gewinnt, bekommt eine Papierkrone – und trägt sie bis Neujahr bei jeder Mahlzeit.",
+    "tip": "Euer Datewell-Jahresrückblick zeigt euch alle Dates des Jahres.",
+    "noalc": "Alkoholfreier Sekt oder Holunderblüten-Schorle."
   },
   {
     "id": "fasching-kostuem",
@@ -8674,32 +8969,60 @@
   },
   {
     "id": "sterne-app",
-    "title": "Sternbilder finden",
-    "emoji": "🔭",
-    "teaser": "Eine Sternen-App, ein dunkler Feldweg, warme Jacken. Wer findet den Großen Wagen zuerst?",
+    "title": "Euer eigenes Sternbild",
+    "emoji": "✨",
+    "teaser": "Ihr braucht kein Teleskop – nur eine Decke, eine App und eine klare Nacht.",
     "place": "draußen",
-    "outdoor": "dunkel",
-    "reach": 1,
+    "outdoor": "kalt",
+    "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Sterne suchen",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch",
-      "abenteuerlich"
+      "entspannt"
+    ],
+    "always": true,
+    "needs": [
+      "neumond"
     ],
     "needsClear": true,
+    "afterSunset": 60,
+    "out": "kurz",
+    "area": "land",
     "start": {
-      "abend": "21:00"
+      "abend": "20:00"
     },
-    "always": true,
-    "area": "land"
+    "ready": [
+      "Sternen-App (z. B. Stellarium, kostenlos)",
+      "Decke, Thermoskanne Tee, warme Kleidung",
+      "Handy auf Rotlicht- oder Nachtmodus"
+    ],
+    "steps": [
+      {
+        "t": "Tee kochen & Platz finden",
+        "min": 15,
+        "note": "Möglichst dunkel: Garten, Balkon oder Feldrand, weg von Laternen."
+      },
+      {
+        "t": "Augen gewöhnen",
+        "min": 15,
+        "note": "15 Minuten kein helles Display. Erzählt euch, wo ihr den schönsten Sternenhimmel eures Lebens gesehen habt."
+      },
+      {
+        "t": "Sternbild-Jagd",
+        "min": 45,
+        "note": "Vom Großen Wagen zum Polarstern, im Winter Orion mit seinem Gürtel. Jeder sucht eins ohne App, der andere prüft mit App."
+      },
+      {
+        "t": "Euer Sternbild",
+        "min": 15,
+        "note": "Erfindet aus hellen Sternen ein eigenes Sternbild – mit Namen und einer kurzen Sage."
+      }
+    ],
+    "twist": "Sternenpost: Jeder schreibt einen Wunsch auf einen Zettel und faltet ihn. Geöffnet wird er erst bei der nächsten Sternschnuppe, die ihr zusammen seht.",
+    "tip": "Um den 12. August sind die Perseiden-Sternschnuppen am stärksten – Datewell schlägt sie dann vor."
   },
   {
     "id": "wasserfall",
@@ -9268,5 +9591,807 @@
       "lustig"
     ],
     "always": true
+  },
+  {
+    "id": "plaetzchen-duell",
+    "title": "Das große Plätzchen-Duell",
+    "emoji": "🍪",
+    "teaser": "Zwei Bäcker, ein Ofen, nur einer gewinnt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:00",
+      "tag": "15:00"
+    },
+    "shop": [
+      "Mehl (300 g)",
+      "Butter (200 g)",
+      "Zucker (100 g)",
+      "1 Ei",
+      "Puderzucker",
+      "Lebensmittelfarbe",
+      "Streusel",
+      "Zwei Ausstechformen",
+      "Für den Punsch: Früchtetee, Orangensaft, Zimtstange"
+    ],
+    "steps": [
+      {
+        "t": "Der Teig",
+        "min": 20,
+        "note": "Gemeinsam einen Mürbeteig kneten: Mehl, Butter in Stückchen, Zucker und Ei rasch verkneten. Der letzte friedliche Moment des Abends."
+      },
+      {
+        "t": "Die Pause",
+        "min": 30,
+        "note": "Der Teig kühlt in Folie im Kühlschrank. Punsch kochen, Weihnachtsplaylist an – und jeder überlegt sich heimlich sein Verzierungs-Konzept."
+      },
+      {
+        "t": "Das Duell",
+        "min": 25,
+        "note": "Jeder sticht und verziert sechs Plätzchen. Hinschauen ist verboten – wer erwischt wird, gibt ein Plätzchen ab."
+      },
+      {
+        "t": "Ab in den Ofen",
+        "min": 15,
+        "note": "180 °C, etwa 10 Minuten. Zeit, die Schüsseln einzuweichen und die Siegerehrung vorzubereiten."
+      },
+      {
+        "t": "Die Siegerehrung",
+        "min": 30,
+        "note": "Blindverkostung: Bewertet werden Geschmack, Optik und „künstlerischer Mut“ (je 1–5 Punkte). Der Verlierer spült."
+      }
+    ],
+    "twist": "Jeder backt heimlich ein Joker-Plätzchen mit geheimer Zutat (eine Prise Chili, Meersalz oder Kaffee). Wer die Zutat beim anderen errät, bekommt drei Extrapunkte.",
+    "tip": "Füllt eine Dose für Nachbarn oder Großeltern – mit Etikett „Gewinner-Edition“.",
+    "noalc": "Der Punsch ist ohnehin alkoholfrei. Mit Schuss: 4 cl Rum pro Tasse."
+  },
+  {
+    "id": "geschenke-werkstatt",
+    "title": "Geschenke-Werkstatt mit Weihnachtsfilm",
+    "emoji": "🎁",
+    "teaser": "Aus der lästigen Pflicht wird der gemütlichste Abend der Woche.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "entspannt",
+      "kreativ"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:30"
+    },
+    "ready": [
+      "Geschenkpapier, Band, Klebeband, Schere, Anhänger",
+      "Alle Geschenke für Familie und Freunde",
+      "Plätzchen",
+      "Glühwein oder Kinderpunsch"
+    ],
+    "steps": [
+      {
+        "t": "Werkstatt einrichten",
+        "min": 15,
+        "note": "Tisch frei, alles in Griffweite, Film aussuchen – ein Klassiker aus eurer Kindheit oder eine Weihnachts-Romcom."
+      },
+      {
+        "t": "Verpacken & Film",
+        "min": 75,
+        "note": "Geschenke für Familie und Freunde. Geschenke füreinander sind heute tabu."
+      },
+      {
+        "t": "Die Schleifen-Challenge",
+        "min": 15,
+        "note": "Jeder verpackt heimlich einen Gegenstand aus der Wohnung (Pfanne? Ananas? Fernbedienung?) so, dass der andere nicht errät, was es ist."
+      },
+      {
+        "t": "Fertig",
+        "min": 15,
+        "note": "Stapel fotografieren, Liste abhaken: Wer fehlt noch?"
+      }
+    ],
+    "twist": "Jeder verpackt zusätzlich ein Mini-Geschenk unter 2 € für den anderen – im hässlichsten Papier, das ihr habt. Es wird an Heiligabend als Erstes ausgepackt.",
+    "tip": "Papierreste aufheben – daraus werden nächstes Jahr Adventskalender-Säckchen.",
+    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt."
+  },
+  {
+    "id": "wichtel-date",
+    "title": "Wichtel-Date",
+    "emoji": "🎀",
+    "teaser": "Ein Laden, zwanzig Minuten, zehn Euro – und ein Geschenk, das euch überrascht.",
+    "place": "drinnen",
+    "reach": 1,
+    "cost": 30,
+    "times": [
+      "tag",
+      "abend"
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "needsShops": true,
+    "start": {
+      "tag": "16:00",
+      "abend": "17:00"
+    },
+    "ready": [
+      "10 € pro Person",
+      "Ein Laden mit viel Krimskrams: Drogerie, Kaufhaus, Second-Hand-Laden oder Weihnachtsmarkt"
+    ],
+    "steps": [
+      {
+        "t": "Anpfiff",
+        "min": 10,
+        "note": "Vor dem Laden: 10 €, 20 Minuten, nicht spionieren. Jeder zieht ein Thema auf einem Zettel – „etwas Warmes“, „etwas zum Lachen“, „etwas, das an unser erstes Date erinnert“."
+      },
+      {
+        "t": "Die Jagd",
+        "min": 20,
+        "note": "Getrennt einkaufen. Wer zu spät kommt, zahlt den Punsch."
+      },
+      {
+        "t": "Bescherung",
+        "min": 30,
+        "note": "Im Café oder am Punschstand auspacken. Der Beschenkte rät das Thema, der Schenkende erklärt, warum."
+      }
+    ],
+    "twist": "Zusätzlich kauft jeder etwas für 1 €, das so schlecht wie möglich zum anderen passt.",
+    "tip": "Alle Wichtelgeschenke kommen in eine Kiste – nächsten Advent wird sie erweitert.",
+    "noalc": "Kinderpunsch statt Glühwein."
+  },
+  {
+    "id": "geschenke-glas",
+    "title": "Geschenke im Glas",
+    "emoji": "🫙",
+    "teaser": "Selbstgemacht, hübsch verpackt – und die halbe Geschenkeliste ist erledigt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 25,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "kulinarisch"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:00",
+      "tag": "15:00"
+    },
+    "shop": [
+      "6 Schraubgläser, 2 Flaschen",
+      "Mandeln (200 g)",
+      "Zucker (450 g)",
+      "Zimt, Vanillezucker",
+      "Grobes Meersalz (300 g), Natron",
+      "Lavendelöl, getrocknete Blüten",
+      "Apfelsaft (500 ml), Zimtstange",
+      "Etiketten und Band"
+    ],
+    "steps": [
+      {
+        "t": "Gebrannte Mandeln",
+        "min": 30,
+        "note": "200 g Zucker, 100 ml Wasser und 1 TL Zimt aufkochen, Mandeln dazu und rühren, bis der Zucker trocken wird und dann glänzend karamellisiert. Auf Backpapier verteilen. Vorsicht, sehr heiß!"
+      },
+      {
+        "t": "Badesalz",
+        "min": 20,
+        "note": "Meersalz, 2 EL Natron, 10 Tropfen Öl und Blüten mischen und in Gläser schichten."
+      },
+      {
+        "t": "Bratapfel-Sirup",
+        "min": 25,
+        "note": "Apfelsaft, 250 g Zucker, Zimtstange und Vanillezucker 15 Minuten köcheln lassen, heiß in saubere Flaschen füllen."
+      },
+      {
+        "t": "Etiketten",
+        "min": 15,
+        "note": "Jeder erfindet Produktnamen: „Mandeln der Versöhnung“, „Badesalz für schwere Montage“ …"
+      }
+    ],
+    "twist": "Jeder hält für ein Glas einen 30-Sekunden-Werbespot. Der andere entscheidet, ob er es „kaufen“ würde.",
+    "tip": "Haltbarkeit aufs Etikett schreiben: Sirup kühl 4 Wochen, Mandeln 2 Wochen.",
+    "noalc": "Der Sirup ist alkoholfrei. Als Likör für Erwachsene: 100 ml Rum unterrühren."
+  },
+  {
+    "id": "briefe-dezember",
+    "title": "Briefe an den nächsten Dezember",
+    "emoji": "💌",
+    "teaser": "Heute schreiben, in einem Jahr lesen – und staunen, was alles passiert ist.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "12-26",
+      "01-06"
+    ],
+    "start": {
+      "abend": "19:00",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Zwei Umschläge, Briefpapier, ein schöner Stift",
+      "Optional: Siegelwachs",
+      "Tee"
+    ],
+    "steps": [
+      {
+        "t": "Einstimmen",
+        "min": 30,
+        "note": "Jeder beantwortet für sich schriftlich: Was beschäftigt mich gerade? Worauf bin ich stolz? Was hat mich dieses Jahr an dir überrascht?"
+      },
+      {
+        "t": "Schreiben",
+        "min": 40,
+        "note": "Getrennt und in Ruhe. Inhalt: was ich mir für uns wünsche, was ich an dir bewundere, eine Vorhersage für das nächste Jahr."
+      },
+      {
+        "t": "Versiegeln",
+        "min": 20,
+        "note": "Unterschreiben, „Öffnen am 1. Dezember“ draufschreiben und gut verstecken."
+      }
+    ],
+    "twist": "Jeder versteckt eine Wette im Brief: „Ich wette, bis dahin haben wir …“ Wer gewinnt, darf sich ein Date wünschen.",
+    "tip": "Datewell erinnert euch am 1. Dezember daran, die Briefe zu öffnen."
+  },
+  {
+    "id": "drei-suppen",
+    "title": "Drei-Suppen-Abend",
+    "emoji": "🍲",
+    "teaser": "Drei Töpfe, drei Sorten, ein Sieger – und niemand friert.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "01-07",
+      "02-28"
+    ],
+    "start": {
+      "abend": "18:00"
+    },
+    "shop": [
+      "Karotten, Ingwer, Kokosmilch",
+      "Kartoffeln, Lauch, Gemüsebrühe",
+      "Passierte Tomaten, Knoblauch, Basilikum",
+      "Brot",
+      "Toppings: Croutons, Kürbiskerne, Schmand"
+    ],
+    "steps": [
+      {
+        "t": "Aufteilen",
+        "min": 10,
+        "note": "Jeder kocht eine Suppe allein, die dritte macht ihr zusammen: Karotte-Ingwer-Kokos, Kartoffel-Lauch und Tomate."
+      },
+      {
+        "t": "Kochen",
+        "min": 50,
+        "note": "Zwiebeln anschwitzen, Gemüse dazu, mit Brühe 20 Minuten köcheln, pürieren, abschmecken."
+      },
+      {
+        "t": "Tasting",
+        "min": 30,
+        "note": "Kleine Tassen, Toppings-Bar. Jede Suppe bekommt einen Namen und Punkte."
+      },
+      {
+        "t": "Die letzte Runde",
+        "min": 30,
+        "note": "Beim letzten Teller: Welches Gericht soll es bei unserer ersten großen Familienfeier geben?"
+      }
+    ],
+    "twist": "Eine Suppe enthält eine geheime Zutat (z. B. Erdnussbutter in der Karottensuppe). Wer sie errät, bestimmt das nächste Dessert.",
+    "tip": "Reste portionsweise einfrieren – euer Suppen-Vorrat für stressige Wochen."
+  },
+  {
+    "id": "anti-valentin",
+    "title": "Anti-Kitsch-Valentinstag",
+    "emoji": "💔",
+    "teaser": "Keine roten Rosen, keine Herzchen – nur ihr und sehr schlechte Poesie.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "02-10",
+      "02-14"
+    ],
+    "start": {
+      "abend": "19:00"
+    },
+    "shop": [
+      "Zutaten für euer liebstes Faulenzer-Essen (Fischstäbchen, Tiefkühlpizza, Nudeln mit Ketchup)"
+    ],
+    "ready": [
+      "Kerze, schönstes Geschirr, Stoffservietten",
+      "Papier und Stifte"
+    ],
+    "steps": [
+      {
+        "t": "Das unromantischste Dinner",
+        "min": 45,
+        "note": "Faulenzer-Essen auf dem schönsten Geschirr, mit Kerze und Stoffserviette."
+      },
+      {
+        "t": "Dichter-Duell",
+        "min": 30,
+        "note": "Fünf Minuten Zeit für das schlechteste Liebesgedicht der Welt. Pflichtreim: „Steuererklärung“. Vortragen mit voller Inbrunst."
+      },
+      {
+        "t": "Ehrliche Komplimente",
+        "min": 15,
+        "note": "Drei Dinge ganz ohne Kitsch: „Ich liebe, wie du die Spülmaschine einräumst.“"
+      }
+    ],
+    "twist": "Kitsch-Verbot mit Strafe: Wer „Schatz“ oder „Liebling“ sagt, muss für den Rest des Abends einen Herzchen-Sticker auf der Stirn tragen.",
+    "tip": "Hebt die Gedichte auf – nächstes Jahr werden sie feierlich vorgelesen.",
+    "noalc": "Alkoholfreier Sekt „auf die Liebe ohne Kitsch“."
+  },
+  {
+    "id": "baum-geschichten",
+    "title": "Baum schmücken mit Geschichten",
+    "emoji": "🎄",
+    "teaser": "Jede Kugel erzählt etwas – und euer Baum wird zur Chronik.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "12-08",
+      "12-24"
+    ],
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Weihnachtsbaum (oder große Zweige in einer Vase)",
+      "Lichterkette, Kugeln, Schmuck",
+      "Ein Lackstift (Gold oder Weiß)",
+      "Weihnachtsplaylist, Lebkuchen"
+    ],
+    "steps": [
+      {
+        "t": "Lichter zuerst",
+        "min": 15,
+        "note": "Lichterkette von innen nach außen um den Baum. Der eine reicht, der andere wickelt – dann wird getauscht."
+      },
+      {
+        "t": "Die Erinnerungskugeln",
+        "min": 30,
+        "note": "Jeder beschriftet drei Kugeln mit dem Lackstift: ein Ort, ein Datum, ein Insider aus diesem Jahr. Beim Aufhängen wird die Geschichte erzählt."
+      },
+      {
+        "t": "Der Rest",
+        "min": 30,
+        "note": "Alles andere aufhängen. Regel: Jeder darf genau eine Stelle „falsch“ schmücken, ohne dass der andere sie korrigiert."
+      },
+      {
+        "t": "Lichter aus, Baum an",
+        "min": 15,
+        "note": "Deckenlicht aus, nur der Baum leuchtet. Foto – und eine Tasse Punsch."
+      }
+    ],
+    "twist": "Ganz zum Schluss versteckt jeder eine kleine Figur oder Nuss im Baum. Wer die des anderen zuerst findet, darf an Heiligabend die erste Kerze anzünden.",
+    "tip": "Die beschrifteten Kugeln kommen jedes Jahr wieder dran – und jedes Jahr kommen drei neue dazu.",
+    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt statt Glühwein."
+  },
+  {
+    "id": "bratapfel-abend",
+    "title": "Bratapfel-Abend",
+    "emoji": "🍎",
+    "teaser": "Der ganze Raum duftet nach Zimt – und der Abend gehört euch.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "4 säuerliche Äpfel (z. B. Boskop)",
+      "Marzipan, gehackte Nüsse, Rosinen",
+      "Zimt, Butter",
+      "Vanillesoße oder Vanilleeis"
+    ],
+    "steps": [
+      {
+        "t": "Aushöhlen",
+        "min": 15,
+        "note": "Äpfel waschen, Kerngehäuse mit einem Teelöffel ausstechen, unten einen Boden lassen."
+      },
+      {
+        "t": "Die Füllungs-Bar",
+        "min": 15,
+        "note": "Jeder füllt zwei Äpfel nach eigenem Rezept: Marzipan, Nüsse, Rosinen, Zimt – ein Flöckchen Butter obendrauf."
+      },
+      {
+        "t": "Ab in den Ofen",
+        "min": 30,
+        "note": "180 °C, ca. 25–30 Minuten. In der Zwischenzeit: eine Folge eurer Lieblingsserie oder ein Kapitel aus einem Weihnachtsbuch vorlesen."
+      },
+      {
+        "t": "Verkosten",
+        "min": 30,
+        "note": "Mit Vanillesoße. Jeder probiert den Apfel des anderen und rät die Füllung."
+      }
+    ],
+    "twist": "Einer der vier Äpfel bekommt eine verrückte Füllung (Chili-Schokolade, Lebkuchen, Feigensenf). Wer ihn erwischt, darf den nächsten Film aussuchen.",
+    "tip": "Das Gewinnerrezept auf eine Karte schreiben – es gehört ins Rezeptbuch."
+  },
+  {
+    "id": "weihnachtsmenue-probe",
+    "title": "Weihnachtsmenü-Generalprobe",
+    "emoji": "🍽️",
+    "teaser": "Damit an Heiligabend nichts schiefgeht – und ihr heute schon feiert.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 30,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "12-01",
+      "12-20"
+    ],
+    "start": {
+      "abend": "18:00"
+    },
+    "shop": [
+      "Zutaten für eine kleine Vorspeise und ein Dessert, die ihr an Weihnachten machen wollt",
+      "Zutaten für eine verkleinerte Hauptspeise (halbe Menge)"
+    ],
+    "ready": [
+      "Schönes Geschirr, Kerze",
+      "Zettel für die Bewertung"
+    ],
+    "steps": [
+      {
+        "t": "Das Menü festlegen",
+        "min": 15,
+        "note": "Was soll es an Weihnachten geben? Wählt Vorspeise, Hauptgang und Dessert – heute wird eine Mini-Version davon getestet."
+      },
+      {
+        "t": "Kochen",
+        "min": 60,
+        "note": "Einer übernimmt Vorspeise und Dessert, der andere den Hauptgang. Notiert nebenbei die Zeiten – das wird euer Ablaufplan für Heiligabend."
+      },
+      {
+        "t": "Probeessen",
+        "min": 45,
+        "note": "Wie im Restaurant servieren. Jeder Gang bekommt eine Note und einen Verbesserungsvorschlag."
+      }
+    ],
+    "twist": "Ein Gang wird blind serviert – der andere muss mit geschlossenen Augen raten, was er isst.",
+    "tip": "Schreibt den Ablaufplan auf und hängt ihn an Weihnachten an den Kühlschrank.",
+    "noalc": "Traubensaft oder alkoholfreier Wein zum Menü."
+  },
+  {
+    "id": "fensterbilder",
+    "title": "Fenster voller Winter",
+    "emoji": "🖍️",
+    "teaser": "Mit Kreidemarkern wird euer Fenster zur Weihnachtsgalerie.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "shop": [
+      "Weiße Kreidemarker (abwaschbar)"
+    ],
+    "ready": [
+      "Ausgedruckte Vorlagen (Schneeflocken, Sterne, Rentiere) oder freihändig",
+      "Feuchtes Tuch zum Korrigieren",
+      "Tee oder Punsch"
+    ],
+    "steps": [
+      {
+        "t": "Das Konzept",
+        "min": 15,
+        "note": "Welches Fenster, welches Motiv? Jeder bekommt eine Hälfte."
+      },
+      {
+        "t": "Malen",
+        "min": 45,
+        "note": "Jeder malt seine Hälfte – Vorlagen von außen ans Glas halten und von innen nachzeichnen."
+      },
+      {
+        "t": "Die Verbindung",
+        "min": 15,
+        "note": "In der Mitte malt ihr gemeinsam etwas, das beide Hälften verbindet."
+      },
+      {
+        "t": "Von draußen ansehen",
+        "min": 15,
+        "note": "Kurz raus und das Fenster von der Straße aus bewundern – im Dunkeln mit Licht dahinter."
+      }
+    ],
+    "twist": "Jeder versteckt in seiner Hälfte ein winziges Symbol, das nur ihr beide versteht.",
+    "tip": "Im Januar wird aus der Weihnachtsgalerie mit ein paar Strichen eine Winterlandschaft.",
+    "noalc": "Kinderpunsch statt Glühwein."
+  },
+  {
+    "id": "wunschzettel",
+    "title": "Wunschzettel wie früher",
+    "emoji": "📜",
+    "teaser": "Mit Buntstiften, Glitzer und dem Mut, sich wirklich etwas zu wünschen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "11-27",
+      "12-15"
+    ],
+    "start": {
+      "abend": "19:00",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Papier, Buntstifte, Sticker, Glitzer",
+      "Alte Prospekte und Zeitschriften zum Ausschneiden",
+      "Kakao"
+    ],
+    "steps": [
+      {
+        "t": "Wie mit sieben",
+        "min": 30,
+        "note": "Jeder gestaltet einen Wunschzettel wie als Kind: mit Bildern, Ausgeschnittenem, Schnörkeln. Drei echte Wünsche, ein unrealistischer Riesenwunsch."
+      },
+      {
+        "t": "Vorlesen",
+        "min": 15,
+        "note": "Feierlich vortragen. Rückfragen erlaubt, Kritik verboten."
+      },
+      {
+        "t": "Die Wunsch-Wette",
+        "min": 15,
+        "note": "Jeder schreibt geheim auf, welchen Wunsch des anderen er für den wichtigsten hält. Aufdecken!"
+      }
+    ],
+    "twist": "Ein Wunsch auf jedem Zettel muss etwas sein, das kein Geld kostet – „einen Tag lang alles entscheiden“, „Pfannkuchen ans Bett“.",
+    "tip": "Hebt die Zettel auf – in ein paar Jahren sind sie unbezahlbar."
+  },
+  {
+    "id": "gutes-tun",
+    "title": "Päckchen für jemanden, den ihr nicht kennt",
+    "emoji": "📦",
+    "teaser": "Ein Abend, an dem ihr jemand anderem Weihnachten macht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 25,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "11-15",
+      "12-10"
+    ],
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "shop": [
+      "Schuhkarton und Geschenkpapier",
+      "Inhalt nach Liste der Sammelaktion (meist: Mütze, Handschuhe, Zahnbürste, Süßes, Spielzeug oder Hygieneartikel)"
+    ],
+    "ready": [
+      "Sucht vorher eine Päckchen-Aktion in eurer Nähe (z. B. bei Kirchengemeinden, Tafeln oder Hilfsorganisationen) und deren Packliste"
+    ],
+    "steps": [
+      {
+        "t": "Für wen?",
+        "min": 15,
+        "note": "Lest die Packliste zusammen und entscheidet: für ein Kind, eine Familie oder einen älteren Menschen?"
+      },
+      {
+        "t": "Packen",
+        "min": 30,
+        "note": "Alles in den Karton, schön verpacken. Was fehlt noch?"
+      },
+      {
+        "t": "Ein Gruß",
+        "min": 15,
+        "note": "Schreibt zusammen eine Karte – ohne Namen, nur mit einem guten Wunsch."
+      }
+    ],
+    "twist": "Jeder legt heimlich noch eine kleine persönliche Sache dazu (ein selbst gemaltes Bild, ein Lieblingsbuch) – und verrät dem anderen erst an Heiligabend, was es war.",
+    "tip": "Macht daraus eine Tradition: jedes Jahr ein Päckchen mehr."
+  },
+  {
+    "id": "schneekugel",
+    "title": "Schneekugel bauen",
+    "emoji": "🔮",
+    "teaser": "Eure eigene kleine Winterwelt – zum Schütteln.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "romantisch"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "shop": [
+      "2 Schraubgläser",
+      "Wasserfeste Mini-Figuren (z. B. Tannenbäumchen, Tiere)",
+      "Kunstschnee oder Glitzer",
+      "Glycerin (Apotheke oder Drogerie)",
+      "Heißkleber oder wasserfester Kleber"
+    ],
+    "steps": [
+      {
+        "t": "Die Szene",
+        "min": 15,
+        "note": "Jeder baut eine Kugel für den anderen: Welche Figuren erzählen etwas über euch?"
+      },
+      {
+        "t": "Kleben",
+        "min": 20,
+        "note": "Figuren auf die Innenseite der Deckel kleben und gut trocknen lassen."
+      },
+      {
+        "t": "Füllen",
+        "min": 10,
+        "note": "Glas mit Wasser füllen, einen Schuss Glycerin und Glitzer dazu, Deckel fest zudrehen."
+      },
+      {
+        "t": "Übergabe",
+        "min": 15,
+        "note": "Überreichen, schütteln, die Geschichte zur Szene erzählen."
+      }
+    ],
+    "twist": "In jede Kugel kommt ein winziges Detail, das an euer erstes Date erinnert.",
+    "tip": "Stellt die Kugeln jedes Jahr zum ersten Advent wieder auf."
+  },
+  {
+    "id": "weihnachtsball",
+    "title": "Wohnzimmer-Weihnachtsball",
+    "emoji": "💃",
+    "teaser": "Couch an die Wand, Lichter an – heute wird getanzt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "19:30"
+    },
+    "ready": [
+      "Platz im Wohnzimmer",
+      "Lichterkette oder Kerzen",
+      "Etwas Schönes zum Anziehen",
+      "Sekt, Kinderpunsch oder Schorle"
+    ],
+    "steps": [
+      {
+        "t": "Ballsaal einrichten",
+        "min": 15,
+        "note": "Möbel zur Seite, Lichter an, Deckenlicht aus."
+      },
+      {
+        "t": "Die Playlist",
+        "min": 15,
+        "note": "Jeder wählt fünf Lieder: zwei Weihnachtslieder, zwei zum Tanzen, eins nur für euch."
+      },
+      {
+        "t": "Tanzen",
+        "min": 45,
+        "note": "Abwechselnd führen. Bei langsamen Liedern: Jeder erzählt dem anderen eine Erinnerung an einen schönen Advent."
+      },
+      {
+        "t": "Der letzte Tanz",
+        "min": 15,
+        "note": "Das Lied, das ihr nur für euch gewählt habt – und danach Licht aus."
+      }
+    ],
+    "twist": "Bei einem Lied gilt Kostüm-Pflicht: In 2 Minuten zieht jeder an, was er im Schrank findet – Mütze, Schal, Lichterkette.",
+    "tip": "Speichert die Playlist – nächstes Jahr wird sie um fünf Lieder erweitert.",
+    "noalc": "Kinderpunsch oder Holunderblüten-Schorle statt Sekt."
   }
 ]

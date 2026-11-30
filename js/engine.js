@@ -77,7 +77,24 @@ export function shopsOpenNow(now = new Date()) {
   return min <= 19 * 60 + 30;
 }
 
+/** Haben die Läden an diesem Tag geöffnet? Heute: noch genug Zeit zum Einkaufen. */
+export function shopsOpenOn(iso) {
+  if (iso === isoDate(today())) return shopsOpenNow();
+  const d = new Date(`${iso}T12:00:00`);
+  return d.getDay() !== 0 && !holidayOn(d, region);
+}
+
 /** Vollmond (± 1,5 Tage) – für Ideen, die nur bei Vollmond Sinn ergeben. */
+/** Alter des Mondes in Tagen (0 = Neumond, ca. 14,8 = Vollmond). */
+export function moonAge(iso) {
+  const days = (new Date(`${iso}T21:00:00Z`).getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+  return ((days % 29.530588853) + 29.530588853) % 29.530588853;
+}
+/** Um Neumond herum (± 4 Tage): dunkler Himmel, gut für Sterne. */
+export const nearNewMoon = (iso) => {
+  const a = moonAge(iso);
+  return a <= 4 || a >= 25.5;
+};
 export function nearFullMoon(iso) {
   const days = (new Date(`${iso}T21:00:00Z`).getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
   const age = ((days % 29.530588853) + 29.530588853) % 29.530588853;
@@ -89,6 +106,7 @@ function needsOk(idea, ctx, weather) {
   for (const n of idea.needs ?? []) {
     if (n === 'schnee' && !(weather?.known && weather.snow)) return false;
     if (n === 'vollmond' && !nearFullMoon(ctx.date ?? isoDate(today()))) return false;
+    if (n === 'neumond' && !nearNewMoon(ctx.date ?? isoDate(today()))) return false;
     if (n === 'regen' && !(weather?.known && (weather.rain ?? weather.wet))) return false;
   }
   return true;
@@ -155,6 +173,13 @@ export function eveningFit(idea, { date, weather, sunset = null } = {}) {
   if (!areaOk(idea)) return false;
   if (idea.prep || idea.hoursUnsure || (idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.shop && iso === isoDate(today()) && !shopsOpenNow()) return false;
+  if (idea.needsShops && !shopsOpenOn(iso)) return false;
+  if (idea.needsClear && !(weather?.known && weather.clear)) return false;
+  // Sterne & Co.: frühestens eine Stunde nach Sonnenuntergang
+  if (idea.afterSunset && sunset != null) {
+    const [h, m] = (idea.start?.abend ?? '20:00').split(':').map(Number);
+    if (h * 60 + m < sunset + idea.afterSunset) return false;
+  }
   const kind = outdoorKind(idea);
   if (!kind) return true;
   if (idea.needs?.includes('regen')) return true; // Regenspaziergang: gerade bei Regen
@@ -207,8 +232,18 @@ export function recommend(dates, count = 3, opts = {}) {
 }
 
 /** Passt die Idee grundsätzlich zu den Eingaben? */
-function inSeason(idea, iso) {
-  if (!idea.season || !iso) return true;
+/** 1. Advent: der vierte Sonntag vor dem 25. Dezember. */
+export function firstAdvent(year) {
+  const xmas = new Date(year, 11, 25);
+  const d = new Date(year, 11, 25 - (xmas.getDay() || 7) - 21);
+  return `${year}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+/** Hat die Idee ein Zeitfenster (Saison)? */
+export const isSeasonal = (idea) => !!(idea.season || idea.seasonKey);
+export function inSeason(idea, iso) {
+  if (!iso) return true;
+  if (idea.seasonKey === 'advent' && !(iso >= firstAdvent(Number(iso.slice(0, 4))) && iso.slice(5) <= '12-24')) return false;
+  if (!idea.season) return true;
   const md = iso.slice(5);
   const [from, to] = idea.season;
   return from <= to ? md >= from && md <= to : md >= from || md <= to;
@@ -230,6 +265,8 @@ function fits(idea, ctx, weather, useMood = true) {
   if (ctx.placePref && idea.place !== ctx.placePref) return false;
   if (idea.cost > ctx.budget) return false;
   if (idea.reach > ctx.reach) return false;
+  if (idea.out && ctx.reach === 0 && ctx.homeOnly !== false) return false; // „kurz raus“ – nicht, wenn ihr zuhause bleiben wollt
+  if (idea.needsShops && ctx.date && !shopsOpenOn(ctx.date)) return false;
   if (!idea.times.includes(ctx.daytime)) return false;
   if (weather?.known) {
     if (weather.wet && idea.place === 'draußen' && !(idea.outdoor === 'kalt' && weather.snow) && !idea.needs?.includes('regen')) return false; // bei Regen nur drinnen
@@ -283,6 +320,26 @@ function score(idea, ctx, weather, recent, profile) {
 }
 
 /**
+ * In der Saison ist etwa jeder 3. „Immer möglich“-Vorschlag saisonal (Advent, Sommer …),
+ * solange es passende saisonale Ideen gibt. Außerhalb des Zeitfensters fallen sie ohnehin raus.
+ */
+export function seasonMix(list) {
+  const seasonal = list.filter((i) => i.always && isSeasonal(i));
+  if (!seasonal.length) return list;
+  const rest = list.filter((i) => !seasonal.includes(i));
+  const out = [];
+  let alwaysCount = 0;
+  while (rest.length || seasonal.length) {
+    const next = rest[0];
+    if (next?.always && (alwaysCount + 1) % 3 === 0 && seasonal.length) out.push(seasonal.shift());
+    else if (next) out.push(rest.shift());
+    else out.push(seasonal.shift());
+    if (out.at(-1).always) alwaysCount++;
+  }
+  return out;
+}
+
+/**
  * Bis zu `count` Vorschläge. `exclude` sind bereits gezeigte Ideen (für „Andere Ideen“).
  * Gibt { ideas, exhausted } zurück; exhausted = alle passenden schon gezeigt.
  */
@@ -301,11 +358,11 @@ export async function suggest(ctx, weather, { exclude = new Set(), recentIds = [
   let fresh = pool.filter((i) => !exclude.has(i.id));
   const exhausted = fresh.length === 0 && pool.length > 0;
   if (exhausted) fresh = pool;
-  const ideas = fresh
+  const ranked = fresh
     .map((i) => ({ i, s: score(i, ctx, weather, recent, profile) }))
     .sort((a, b) => b.s - a.s)
-    .slice(0, count)
     .map((x) => x.i);
+  const ideas = seasonMix(ranked).slice(0, count);
   return { ideas, exhausted, poolSize: pool.length, moodRelaxed };
 }
 
@@ -356,6 +413,12 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     ideaId: idea.id,
     title: idea.title,
     format: idea.format ?? '',
+    tagline: !!idea.always,
+    ...(idea.twist ? { twist: idea.twist } : {}),
+    ...(idea.tip ? { tip: idea.tip } : {}),
+    ...(idea.noalc ? { noalc: idea.noalc } : {}),
+    ...(idea.shop?.length && idea.always ? { shop: idea.shop } : {}),
+    ...(idea.ready?.length ? { ready: idea.ready } : {}),
     subtitle: idea.subtitle ?? '',
     emoji: idea.emoji,
     teaser: idea.teaser,

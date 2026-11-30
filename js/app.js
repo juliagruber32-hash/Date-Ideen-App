@@ -3,7 +3,7 @@ import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
-import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality } from './engine.js';
+import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality, inSeason as ideaInSeason, isSeasonal, shopsOpenOn } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
@@ -947,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v90';
+const APP_VERSION = 'v91';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2860,16 +2860,44 @@ function seasonalPicks(iso) {
   const m = Number(iso.slice(5, 7));
   const key = isXmasSeason(iso) ? 'advent' : m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'fruehling' : m <= 8 ? 'sommer' : 'herbst';
   const [title, re] = SEASON_WORDS[key];
-  const md = iso.slice(5);
-  const inSeason = (i) => !i.season || (i.season[0] <= i.season[1] ? md >= i.season[0] && md <= i.season[1] : md >= i.season[0] || md <= i.season[1]);
   const list = allIdeas()
-    .filter((i) => inSeason(i) && !i.generated && !i.event)
-    .map((i) => ({ i, s: (i.season ? 2 : 0) + (re.test(`${i.title} ${i.teaser ?? ''}`) ? 1 : 0) }))
+    .filter((i) => ideaInSeason(i, iso) && !i.generated && !i.event && ideaAvailable(i) !== false)
+    .map((i) => ({ i, s: (isSeasonal(i) ? 2 : 0) + (re.test(`${i.title} ${i.teaser ?? ''}`) ? 1 : 0) + Math.random() * 0.5 }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)
     .slice(0, 4)
     .map((x) => x.i);
   return { title, list };
+}
+
+/**
+ * Vorbereitung einer Idee: was besorgt (braucht Einkauf) und was hergerichtet werden muss – mit Kosten
+ * und einem Hinweis, wenn die Läden an dem Tag zu haben (Sonntag, Feiertag) oder nur bis mittags offen sind.
+ */
+function ideaPrepHTML(idea, date) {
+  const shop = idea.shop ?? [];
+  const ready = idea.ready ?? [];
+  if (!shop.length && !ready.length) return '';
+  const md = (date ?? '').slice(5);
+  const shopNote = !shop.length ? ''
+    : md === '12-24' || md === '12-31' ? `Am ${md === '12-24' ? 'Heiligabend' : 'Silvestertag'} haben die Läden nur bis mittags offen – am besten vorher besorgen.`
+      : date && !shopsOpenOn(date) ? `${date === isoDate(today()) ? 'Heute' : `Am ${fmtDate(date, { weekday: 'long' })}`} haben die Läden zu – am besten vorher besorgen.` : '';
+  const li = (x, ic) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`;
+  return `
+    <section class="panel prep-box">
+      <div class="panel-head">${icon('cart')}<h2>Vorbereitung</h2>${idea.cost ? `<span class="prep-cost">${esc(fmtEuro(idea.cost))}</span>` : ''}</div>
+      ${shop.length ? `<p class="prep-tag">Braucht Einkauf</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${shop.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
+      ${ready.length ? `${shop.length ? '<p class="label">Außerdem bereitlegen</p>' : ''}<ul class="needs">${ready.map((x) => li(x, 'check')).join('')}</ul>` : ''}
+    </section>`;
+}
+
+/** Twist, Tipp fürs nächste Mal und die alkoholfreie Alternative. */
+function ideaExtrasHTML(x) {
+  if (!x) return '';
+  return `
+    ${x.twist ? `<section class="panel idea-twist"><div class="panel-head">${icon('sparkle')}<h2>Der Twist</h2></div><p>${esc(x.twist)}</p></section>` : ''}
+    ${x.tip ? (x.twist ? `<section class="panel idea-tip"><div class="panel-head">${icon('heart')}<h2>Fürs nächste Mal</h2></div><p>${esc(x.tip)}</p></section>` : `<p class="hint">${icon('sparkle')} Tipp: ${esc(x.tip)}</p>`) : ''}
+    ${x.noalc ? `<p class="hint">${icon('cup')} Ohne Alkohol: ${esc(x.noalc)}</p>` : ''}`;
 }
 
 /** Kurze Angaben: Entfernung, Preis, Dauer, Bewertung. */
@@ -2883,6 +2911,8 @@ function ideaMeta(i) {
     i.event ? '' : fmtDuration(ideaTotalMin(i)),
     i.generated && i.hoursSure === false && !i.program ? (i.steps?.some((st) => st.cat === 'xmas') ? 'Zeitraum bitte vorher prüfen' : 'Zeiten bitte vorher prüfen') : '',
     i.program ? 'Uhrzeit nach Kinoprogramm' : '',
+    i.shop?.length && i.always ? 'braucht Einkauf' : '',
+    i.out === 'kurz' ? 'kurz raus' : '',
     r ? `★ ${r.avg}` : i.rating?.count ? `★ ${String(i.rating.avg).replace('.', ',')}` : '',
   ].filter(Boolean);
 }
@@ -4799,6 +4829,8 @@ function prepTasks(plan, { secret = false } = {}) {
   // Kleidung & Wetter gehören bei Überraschungen in den Hinweis für beide, nicht in die geheime Vorbereitung
   if (!secret) for (const x of wearHint(plan.weather).split(' · ').filter(Boolean)) add(x);
   for (const x of plan.recipe?.ingredients ?? []) add(`Besorgen: ${x}`);
+  for (const x of plan.shop ?? []) add(`Besorgen: ${x}`);
+  for (const x of plan.ready ?? []) add(`Bereitlegen: ${x}`);
   return out;
 }
 
@@ -5512,8 +5544,8 @@ function timeline(plan, extra = () => '') {
         <li>
           <time>${s.time}</time>
           <div class="tl-body">
-            <strong>${esc(s.title)}</strong>
-            ${s.note ? `<p class="note-text">${esc(s.note)}</p>` : ''}
+            ${s.note && !s.place && s.note.length > 50 ? `<details class="tl-more"><summary><strong>${esc(s.title)}</strong></summary><p class="note-text">${esc(s.note)}</p></details>`
+              : `<strong>${esc(s.title)}</strong>${s.note ? `<p class="note-text">${esc(s.note)}</p>` : ''}`}
             ${s.place ? placeLine(s.place, plan.date, s.time) : ''}
             ${stepLinksHTML(s)}
             ${extra(i)}
@@ -5536,7 +5568,7 @@ function planHead(plan, eyebrow = '') {
       ${img || job ? thumb(img, plan.emoji, 'hero', job, null) : `<span class="plan-emoji" aria-hidden="true">${glyph(plan.emoji)}</span>`}
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
       <h1>${esc(plan.title)}</h1>
-      ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : ''}
+      ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : plan.teaser && plan.tagline ? `<p class="plan-tagline">${esc(plan.teaser)}</p>` : ''}
       <p class="sub">${day ? day + ', ' : ''}${fmtDate(plan.date)} · ${plan.start}–${plan.end} Uhr</p>
       <div class="pills">
         ${weatherPill(plan.weather, plan.daytime)}
@@ -5992,13 +6024,9 @@ RENDER.plan = (ideaId) => {
     </section>` : ''}
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
+    ${!plan.recipe?.ingredients?.length ? ideaPrepHTML(idea, plan.date) : ''}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
-    ${idea.shop?.length && !plan.recipe?.ingredients?.length ? `
-    <section class="panel">
-      <div class="panel-head">${icon('cart')}<h2>Einkaufsliste</h2></div>
-      <ul class="needs">${idea.shop.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
-    </section>` : ''}
-    ${idea.tip ? `<p class="hint">${icon('sparkle')} Tipp: ${esc(idea.tip)}</p>` : ''}
+    ${ideaExtrasHTML(idea)}
     ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
     ${idea.prep ? `<p class="hint">${icon('cart')} Vorbereitung: ${esc(idea.prep === true ? 'Material vorher besorgen.' : idea.prep)}</p>` : ''}
     ${plan.todos.length ? `<p class="hint">${icon('bell')} Vorher erledigen: ${plan.todos.map(esc).join(', ')}</p>` : ''}
@@ -6348,7 +6376,7 @@ RENDER.date = (id) => {
           </div>`).join('')}
       </section>
       ${plan.communityId && community.api ? communityRateHTML(plan.communityId) : ''}` : ''}
-    ${!past ? timeline(plan) : ''}
+    ${!past ? timeline(plan) + ideaExtrasHTML(plan) : ''}
     ${!past && mySurprise ? prepPanel(plan, secret?.checks, 'data-check', 'Deine geheime Vorbereitung') : ''}
     ${!past && !d.surprise ? prepPanel(plan, d.checks, 'data-dcheck', 'Vorbereitung') : ''}
     ${costSummaryHTML(d)}

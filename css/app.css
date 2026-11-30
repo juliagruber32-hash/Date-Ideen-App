@@ -1628,3 +1628,16 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 .prep-count, .status, .budget-out { font-family: var(--font-body); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
 /* „Date eintragen“ steht fest am Ende des Plans – schwebt nicht mehr über dem Inhalt */
 .sticky-actions { position: static; background: none; padding-top: 0; margin-top: 16px; }
+
+/* Ideen im neuen Aufbau: Untertitel kursiv, Vorbereitung, Twist, Schritte zum Aufklappen */
+.plan-tagline { font-style: italic; color: var(--muted); margin: 2px 0 6px; font-size: 1.02rem; }
+.prep-box .panel-head { align-items: baseline; }
+.prep-cost { margin-left: auto; font-weight: 600; color: var(--muted); font-size: .9rem; font-variant-numeric: lining-nums tabular-nums; }
+.prep-tag { display: inline-block; margin: 0 0 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 600; }
+.idea-twist { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 18%, transparent); }
+.idea-twist p, .idea-tip p { margin: 0; }
+.tl-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.tl-more > summary::-webkit-details-marker { display: none; }
+.tl-more > summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin: -3px 0 0 4px; transition: transform .2s; }
+.tl-more[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+.tl-more > .note-text { margin-top: 6px; }

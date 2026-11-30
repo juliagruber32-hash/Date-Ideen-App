@@ -276,9 +276,9 @@ await test('Ideen, die immer gehen: Merkmale und Alkohol-Alternativen', async ()
     assert.ok(i.title && i.teaser && i.steps?.length && i.times?.length, `${i.id} vollständig`);
     for (const m of i.moods ?? []) assert.ok(MOODS.has(m), `${i.id}: Stimmung ${m}`);
     // Wo Alkohol vorkommt, steht immer eine Alternative dabei
-    const txt = [i.title, i.teaser, i.tip ?? '', ...i.steps.map((s) => `${s.t} ${s.note ?? ''}`)].join(' ');
+    const txt = [i.title, i.teaser, i.tip ?? "", i.twist ?? "", i.noalc ?? "", ...(i.ready ?? []), ...(i.shop ?? []), ...i.steps.map((s) => `${s.t} ${s.note ?? ""}`)].join(" ");
     if (/\bWein\b|Glühwein|\bBier\b|Biergarten|Cocktail|\bSekt\b|Punsch|Aperitivo|Aperitif|\bDrinks?\b|anstoßen|Brauerei/i.test(txt)) {
-      assert.ok(/alkoholfrei|ohne Alkohol|Kinderpunsch|Mocktail|oder Tee|Traubensaft|Säften/i.test(txt), `${i.id}: Alternative ohne Alkohol`);
+      assert.ok(i.noalc || /alkoholfrei|ohne Alkohol|Kinderpunsch|Mocktail|oder Tee|Traubensaft|Säften/i.test(txt), `${i.id}: Alternative ohne Alkohol`);
     }
   }
   const by = (id) => ideas.find((i) => i.id === id);
@@ -352,6 +352,27 @@ await test('Saisonale Orte und Stadt/Land', async () => {
   assert.equal(eng.weatherFit(by('hofladen-radrunde'), { date: '2026-06-01', weather: { known: true, temp: 22 } }), true);
   assert.equal(eng.weatherFit(by('stadt-unbekannt'), { date: '2026-06-01', weather: { known: true, temp: 22 } }), false);
   eng.setLocality(null);
+  // Advent: 1. Advent bis 24.12., jedes Jahr neu berechnet
+  assert.equal(eng.firstAdvent(2026), '2026-11-29');
+  assert.equal(eng.firstAdvent(2027), '2027-11-28');
+  const advent = by('plaetzchen-duell');
+  assert.equal(eng.inSeason(advent, '2026-11-28'), false);
+  assert.equal(eng.inSeason(advent, '2026-11-29'), true);
+  assert.equal(eng.inSeason(advent, '2026-12-25'), false);
+  assert.equal(eng.inSeason(by('weihnachtskarten'), '2026-12-19'), false, 'Karten nur bis 18.12.');
+  // Sternbild nur um Neumond (09.12.2026 ist Neumond), nicht bei Vollmond (24.12.2026)
+  assert.equal(eng.nearNewMoon('2026-12-09'), true);
+  assert.equal(eng.nearNewMoon('2026-12-24'), false);
+  // Neuer Aufbau: Untertitel, Schritte mit Anleitung, Twist und Tipp
+  for (const id of ['plaetzchen-duell', 'rezeptbuch', 'raclette', 'sterne-app', 'wichtel-date']) {
+    const i = by(id);
+    assert.ok(i.teaser && i.twist && i.tip && i.steps.every((st) => st.note), `${id}: Aufbau`);
+  }
+  // Etwa jeder 3. Immer-Vorschlag saisonal
+  const pool = [...Array(9)].map((_, k) => ({ id: `x${k}`, always: true })).concat([{ id: 's1', always: true, seasonKey: 'advent' }, { id: 's2', always: true, season: ['12-01', '12-31'] }]);
+  const mixed = eng.seasonMix(pool).map((i) => i.id);
+  assert.equal(mixed[2], 's1');
+  assert.equal(mixed[5], 's2');
 });
 
 await test('Rechtliche Seiten sind vorhanden', async () => {
