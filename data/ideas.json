@@ -8862,272 +8862,426 @@
     "id": "fern-spaziergang",
     "title": "Spaziergang am Telefon",
     "emoji": "📞",
-    "teaser": "Jeder läuft bei sich eine Runde, ihr erzählt euch, was ihr seht.",
+    "teaser": "Zwei Städte, ein Spaziergang – ihr erzählt euch, was ihr seht.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Telefon-Spaziergang",
-        "min": 45
-      }
-    ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "audience": "fern",
+    "ready": [
+      "Kopfhörer",
+      "Warme Jacke"
+    ],
+    "steps": [
+      {
+        "t": "Losgehen",
+        "min": 5,
+        "note": "Gleichzeitig vor die Tür, Anruf starten."
+      },
+      {
+        "t": "Fremdenführer",
+        "min": 30,
+        "note": "Abwechselnd führt einer durch seine Straße: „Rechts ist die Bäckerei, in der ich jeden Samstag …“"
+      },
+      {
+        "t": "Bank-Pause",
+        "min": 10,
+        "note": "Beide setzen sich irgendwo hin und schicken sich ein Foto der Aussicht."
+      }
+    ],
+    "twist": "Jeder bekommt eine Fotoaufgabe vom anderen: „etwas Rotes“, „das schönste Fenster“, „etwas, das nach dir aussieht“.",
+    "tip": "Beim nächsten Wiedersehen lauft ihr die Runde des anderen gemeinsam."
   },
   {
     "id": "fern-paket",
     "title": "Überraschungspaket",
     "emoji": "📦",
-    "teaser": "Jeder packt dem anderen ein Paket mit fünf kleinen Dingen – geöffnet wird gemeinsam per Video.",
+    "teaser": "Fünf kleine Dinge im Paket – geöffnet wird gemeinsam per Video.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 20,
     "times": [
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Pakete auspacken per Video",
-        "min": 45
-      }
-    ],
     "moods": [
       "romantisch",
       "lustig"
     ],
+    "always": true,
+    "audience": "fern",
+    "ready": [
+      "Karton, Polstermaterial",
+      "Fünf Kleinigkeiten unter 20 €",
+      "Das Paket eine Woche vorher abschicken"
+    ],
     "prep": "Paket rechtzeitig vorher verschicken.",
-    "always": true
+    "steps": [
+      {
+        "t": "Bereitmachen",
+        "min": 5,
+        "note": "Paket ungeöffnet vor die Kamera, Snacks bereit."
+      },
+      {
+        "t": "Auspacken",
+        "min": 30,
+        "note": "Abwechselnd ein Teil auspacken. Der Packende erklärt, warum es drin ist."
+      },
+      {
+        "t": "Ausprobieren",
+        "min": 10,
+        "note": "Ein Teil sofort gemeinsam ausprobieren (Tee, Süßigkeit, Duft)."
+      }
+    ],
+    "twist": "Ein Teil im Paket ist ein Rätsel – der andere muss erraten, an welchen gemeinsamen Moment es erinnert.",
+    "tip": "Das nächste Paket kommt in die andere Richtung."
   },
   {
     "id": "fern-kochkurs",
     "title": "Einer kocht vor, einer nach",
     "emoji": "👩‍🍳",
-    "teaser": "Einer zeigt sein Lieblingsrezept Schritt für Schritt, der andere kocht live mit.",
+    "teaser": "Dein Lieblingsrezept, live erklärt – ich koche mit.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 15,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Kochen per Video",
-        "min": 60
-      },
-      {
-        "t": "Essen & bewerten",
-        "min": 30
-      }
     ],
     "moods": [
       "kulinarisch",
       "lustig"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "20:00"
     },
-    "always": true,
     "shop": [
       "Zutaten fürs Rezept (beide)"
-    ]
+    ],
+    "steps": [
+      {
+        "t": "Mise en place",
+        "min": 15,
+        "note": "Beide stellen alle Zutaten vor die Kamera."
+      },
+      {
+        "t": "Kochen",
+        "min": 45,
+        "note": "Einer erklärt Schritt für Schritt wie in einer Kochshow, der andere kocht nach."
+      },
+      {
+        "t": "Essen & bewerten",
+        "min": 30,
+        "note": "Gleichzeitig probieren: Wessen Version ist besser?"
+      }
+    ],
+    "twist": "Der „Koch“ verheimlicht eine Zutat bis zum Schluss – der andere muss sie beim Probieren erraten.",
+    "tip": "Nächstes Mal wird getauscht."
   },
   {
     "id": "fern-sterne",
     "title": "Derselbe Himmel",
     "emoji": "🌙",
-    "teaser": "Gleichzeitig rausgehen und denselben Mond anschauen – am Telefon.",
+    "teaser": "Gleichzeitig rausgehen und denselben Mond anschauen.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Draußen telefonieren",
-        "min": 30
-      }
-    ],
     "moods": [
       "romantisch"
     ],
+    "always": true,
     "needsClear": true,
-    "always": true
+    "out": "kurz",
+    "audience": "fern",
+    "ready": [
+      "Warme Jacke",
+      "Sternen-App"
+    ],
+    "steps": [
+      {
+        "t": "Rausgehen",
+        "min": 5,
+        "note": "Zur gleichen Zeit vor die Tür oder auf den Balkon."
+      },
+      {
+        "t": "Suchen",
+        "min": 15,
+        "note": "Mond und hellste Sterne suchen – mit der App die Sternbilder benennen."
+      },
+      {
+        "t": "Wünschen",
+        "min": 10,
+        "note": "Jeder erzählt, was er sich für das nächste Wiedersehen wünscht."
+      }
+    ],
+    "twist": "Ihr sucht euch einen „gemeinsamen Stern“ aus – ab jetzt schaut jeder an schweren Tagen kurz nach ihm.",
+    "tip": "Bei Vollmond wiederholen."
   },
   {
     "id": "fern-playlist",
     "title": "Playlist-Tausch",
     "emoji": "🎧",
-    "teaser": "Jeder stellt eine Playlist für den anderen zusammen – gehört wird zur selben Zeit.",
+    "teaser": "Eine Playlist für den anderen – gehört wird zur selben Zeit.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Playlists hören & besprechen",
-        "min": 60
-      }
     ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "ready": [
+      "Musik-App mit geteilter Playlist",
+      "Kopfhörer"
+    ],
+    "steps": [
+      {
+        "t": "Zusammenstellen",
+        "min": 20,
+        "note": "Jeder zehn Lieder für den anderen: Was soll er hören, wenn er dich vermisst?"
+      },
+      {
+        "t": "Gleichzeitig hören",
+        "min": 35,
+        "note": "Erst eine Playlist, dann die andere. Kommentare per Chat erlaubt."
+      },
+      {
+        "t": "Lieblingslied",
+        "min": 5,
+        "note": "Welches Lied kommt in eure gemeinsame Liste?"
+      }
+    ],
+    "twist": "Ein Lied in jeder Playlist ist eine Botschaft – der Titel ergibt einen Satz an den anderen.",
+    "tip": "Die gemeinsame Liste wird zur Wiedersehens-Playlist für die Autofahrt."
   },
   {
     "id": "fern-wiedersehen",
     "title": "Das nächste Wiedersehen planen",
     "emoji": "🗓️",
-    "teaser": "Kalender auf, Wochenende aussuchen, Programm schmieden – Vorfreude ist die halbe Freude.",
+    "teaser": "Vorfreude ist die halbe Freude.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Wiedersehen planen",
-        "min": 60
-      }
     ],
     "moods": [
       "romantisch",
       "abenteuerlich"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "ready": [
+      "Kalender",
+      "Datewell geöffnet"
+    ],
+    "steps": [
+      {
+        "t": "Datum",
+        "min": 15,
+        "note": "Kalender abgleichen, Wochenende festlegen, Anreise klären."
+      },
+      {
+        "t": "Wunschliste",
+        "min": 25,
+        "note": "Jeder drei Dinge, die er unbedingt machen will. Daraus ein Programm."
+      },
+      {
+        "t": "Eintragen",
+        "min": 20,
+        "note": "Das Wiedersehen als Date eintragen – mit Countdown."
+      }
+    ],
+    "twist": "Jeder plant einen geheimen Programmpunkt, den der andere erst vor Ort erfährt.",
+    "tip": "Datewell zeigt euch den Countdown auf der Startseite."
   },
   {
     "id": "fern-quiz",
     "title": "Wie gut kennst du mich – per Video",
     "emoji": "❓",
-    "teaser": "Zehn Fragen über euch, gleichzeitig aufschreiben, gleichzeitig zeigen.",
+    "teaser": "Zehn Fragen, gleichzeitig aufschreiben, gleichzeitig zeigen.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Quiz",
-        "min": 45
-      }
     ],
     "moods": [
       "lustig",
       "romantisch"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "ready": [
+      "Papier und dicker Stift",
+      "Videoanruf"
+    ],
+    "steps": [
+      {
+        "t": "Fragen",
+        "min": 10,
+        "note": "Jeder fünf Fragen über sich, z. B. „Was ist mein Lieblingsessen nach einem schlechten Tag?“"
+      },
+      {
+        "t": "Quiz",
+        "min": 30,
+        "note": "Beide schreiben die Antwort auf, auf „drei“ hochhalten."
+      },
+      {
+        "t": "Auswertung",
+        "min": 5,
+        "note": "Wer hat mehr Punkte?"
+      }
+    ],
+    "twist": "Bei einer Frage antworten beide über sich selbst UND über den anderen – wie nah liegt ihr beieinander?",
+    "tip": "In einem halben Jahr mit denselben Fragen wiederholen."
   },
   {
     "id": "fern-lesen",
     "title": "Vorlesen am Telefon",
     "emoji": "📖",
-    "teaser": "Ein Kapitel pro Abend aus demselben Buch – zum Einschlafen.",
+    "teaser": "Ein Kapitel pro Abend – zum Einschlafen.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Vorlesen",
-        "min": 30
-      }
     ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "22:00"
     },
-    "always": true
+    "ready": [
+      "Dasselbe Buch auf beiden Seiten (oder nur beim Vorleser)",
+      "Kopfhörer"
+    ],
+    "steps": [
+      {
+        "t": "Einkuscheln",
+        "min": 5,
+        "note": "Licht aus, Kopfhörer rein."
+      },
+      {
+        "t": "Vorlesen",
+        "min": 25,
+        "note": "Abwechselnd pro Abend. Wer einschläft, verpasst das Ende des Kapitels."
+      }
+    ],
+    "twist": "Der Vorleser darf am Ende jedes Kapitels eine eigene Zeile über euch beide erfinden.",
+    "tip": "Ein Buch für die ganze Zeit bis zum Wiedersehen."
   },
   {
     "id": "fern-wohnung",
     "title": "Wohnungs-Tour",
     "emoji": "🏠",
-    "teaser": "Zeig mir dein Zuhause, als wäre ich zum ersten Mal da – mit allen Geschichten zu den Dingen.",
+    "teaser": "Zeig mir dein Zuhause, als wäre ich zum ersten Mal da.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Tour per Video",
-        "min": 45
-      }
     ],
     "moods": [
       "lustig",
       "romantisch"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "ready": [
+      "Videoanruf",
+      "Aufgeräumt muss es nicht sein"
+    ],
+    "steps": [
+      {
+        "t": "Tour",
+        "min": 30,
+        "note": "Raum für Raum, mit den Geschichten zu den Dingen: Woher ist das Bild, wer hat die Tasse geschenkt?"
+      },
+      {
+        "t": "Fragen",
+        "min": 15,
+        "note": "Der Besucher darf jede Schublade öffnen lassen – einmal."
+      }
+    ],
+    "twist": "Der Gast sucht einen Platz aus, an dem beim nächsten Besuch ein Geschenk liegen soll.",
+    "tip": "Beim nächsten Mal ist die andere Wohnung dran."
   },
   {
     "id": "fern-malen",
     "title": "Malen nach Beschreibung",
     "emoji": "✏️",
-    "teaser": "Einer beschreibt ein Bild, der andere malt es nach – ohne hinzuschauen. Dann vergleichen.",
+    "teaser": "Einer beschreibt, der andere malt – ohne hinzuschauen.",
     "place": "drinnen",
     "reach": 0,
-    "audience": "fern",
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Malen & vergleichen",
-        "min": 45
-      }
     ],
     "moods": [
       "lustig",
       "kreativ"
     ],
+    "always": true,
+    "audience": "fern",
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "ready": [
+      "Papier und Stifte auf beiden Seiten",
+      "Ein Bild oder Foto als Vorlage"
+    ],
+    "steps": [
+      {
+        "t": "Runde 1",
+        "min": 20,
+        "note": "Einer beschreibt ein Bild, ohne den Gegenstand zu nennen. Der andere malt."
+      },
+      {
+        "t": "Runde 2",
+        "min": 20,
+        "note": "Tausch."
+      },
+      {
+        "t": "Vernissage",
+        "min": 5,
+        "note": "Beide Bilder gleichzeitig in die Kamera halten."
+      }
+    ],
+    "twist": "Das Vorlagenbild ist ein Foto von euch beiden – der Maler merkt es erst am Ende.",
+    "tip": "Schickt euch die Originale per Post."
   },
   {
     "id": "adventskalender",
@@ -9306,38 +9460,57 @@
     "id": "fasching-kostuem",
     "title": "Kostüm-Abend",
     "emoji": "🎭",
-    "teaser": "Aus dem eigenen Kleiderschrank ein Paarkostüm basteln – und so zu Abend essen.",
+    "teaser": "Ein Paarkostüm aus dem eigenen Kleiderschrank.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Kostüme bauen",
-        "min": 45
-      },
-      {
-        "t": "Dinner im Kostüm",
-        "min": 75
-      }
-    ],
     "moods": [
       "lustig",
       "kreativ"
     ],
+    "always": true,
     "season": [
-      "01-20",
-      "02-20"
+      "01-11",
+      "03-04"
     ],
-    "always": true
+    "ready": [
+      "Euer Kleiderschrank",
+      "Klebeband, Pappe, Schminke"
+    ],
+    "steps": [
+      {
+        "t": "Kostüm-Idee",
+        "min": 15,
+        "note": "Ein berühmtes Paar auslosen: Romeo & Julia, Salz & Pfeffer, Ketchup & Senf …"
+      },
+      {
+        "t": "Basteln",
+        "min": 30,
+        "note": "Nur mit dem, was da ist. Schminke erlaubt."
+      },
+      {
+        "t": "Dinner im Kostüm",
+        "min": 60,
+        "note": "Im Kostüm kochen und essen – Rollenspiel ausdrücklich erwünscht."
+      },
+      {
+        "t": "Fotoshooting",
+        "min": 15,
+        "note": "Die besten Posen fürs Album."
+      }
+    ],
+    "twist": "Jeder baut dem anderen heimlich ein Accessoire, das zum Kostüm passt.",
+    "tip": "Fotos gehören ins Jahresalbum.",
+    "noalc": "Bunte Mocktails passen zur Party."
   },
   {
     "id": "ostereier",
     "title": "Ostereier färben",
     "emoji": "🥚",
-    "teaser": "Eier kochen, färben, bemalen – und eins für den anderen verstecken.",
+    "teaser": "Färben, bemalen – und eins für den anderen verstecken.",
     "place": "drinnen",
     "reach": 0,
     "cost": 6,
@@ -9345,134 +9518,203 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Färben & bemalen",
-        "min": 70
-      },
-      {
-        "t": "Verstecken & suchen",
-        "min": 20
-      }
-    ],
     "moods": [
       "kreativ",
       "lustig"
     ],
+    "always": true,
     "season": [
       "03-15",
       "04-25"
     ],
-    "always": true
+    "shop": [
+      "10 weiße Eier",
+      "Eierfarben oder Naturfarben (Rotkohl, Kurkuma, Zwiebelschalen)",
+      "Essig"
+    ],
+    "steps": [
+      {
+        "t": "Kochen",
+        "min": 15,
+        "note": "Eier 10 Minuten hart kochen."
+      },
+      {
+        "t": "Färben",
+        "min": 35,
+        "note": "Naturfarben: Rotkohl gibt Blau, Kurkuma Gelb, Zwiebelschalen Braun-Rot. Für Muster Blätter mit Nylonstrumpf ans Ei binden."
+      },
+      {
+        "t": "Bemalen",
+        "min": 20,
+        "note": "Mit Filzstift: Jeder bemalt drei Eier für den anderen."
+      },
+      {
+        "t": "Verstecken",
+        "min": 20,
+        "note": "Jeder versteckt drei Eier für den anderen."
+      }
+    ],
+    "twist": "Ein Ei enthält statt Dotter eine Botschaft – ausgeblasen, mit Zettel drin.",
+    "tip": "Aus den Eiern wird morgen Eiersalat."
   },
   {
     "id": "fruehjahrsputz-tanz",
     "title": "Frühjahrsputz mit Musik",
     "emoji": "🧹",
-    "teaser": "Lauter Lieblingsmusik, ein Zimmer gemeinsam ausmisten – danach Pizza als Belohnung.",
+    "teaser": "Ein Zimmer ausmisten – mit lauter Lieblingsmusik.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Ausmisten & putzen",
-        "min": 75
-      },
-      {
-        "t": "Belohnung",
-        "min": 45
-      }
-    ],
     "moods": [
       "lustig"
     ],
+    "always": true,
     "season": [
       "03-01",
-      "04-30"
+      "05-15"
     ],
-    "always": true
+    "ready": [
+      "Müllsäcke, Kisten für „Spenden“",
+      "Lieblingsplaylist",
+      "Pizza für danach"
+    ],
+    "steps": [
+      {
+        "t": "Musik an",
+        "min": 5,
+        "note": "Ein Zimmer auswählen, Playlist laut."
+      },
+      {
+        "t": "Ausmisten",
+        "min": 40,
+        "note": "Drei Stapel: behalten, spenden, weg. Regel: Was ein Jahr nicht benutzt wurde, darf gehen."
+      },
+      {
+        "t": "Putzen",
+        "min": 30,
+        "note": "Jeder eine Hälfte, Wettrennen erlaubt."
+      },
+      {
+        "t": "Belohnung",
+        "min": 45,
+        "note": "Pizza im frisch geputzten Zimmer."
+      }
+    ],
+    "twist": "Wer beim Ausmisten einen „Schatz“ findet (altes Foto, Brief, Erinnerungsstück), erzählt die Geschichte dazu.",
+    "tip": "Die Spenden-Kiste gleich am nächsten Tag wegbringen."
   },
   {
     "id": "erdbeeren-zuhause",
     "title": "Erdbeer-Abend",
     "emoji": "🍓",
-    "teaser": "Erdbeeren mit Schokolade, als Smoothie, als Bowle – oder alkoholfrei mit Sprudel.",
+    "teaser": "Mit Schokolade, als Smoothie oder Bowle.",
     "place": "drinnen",
     "reach": 0,
     "cost": 12,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Erdbeeren zubereiten",
-        "min": 30
-      },
-      {
-        "t": "Naschen auf dem Balkon",
-        "min": 30
-      }
-    ],
     "moods": [
       "romantisch",
       "kulinarisch"
     ],
+    "always": true,
     "season": [
       "05-20",
       "07-15"
     ],
-    "always": true,
     "shop": [
-      "Erdbeeren",
+      "500 g Erdbeeren",
       "Schokolade",
-      "Sprudel"
-    ]
+      "Sprudel oder Sekt",
+      "Minze",
+      "Joghurt"
+    ],
+    "steps": [
+      {
+        "t": "Schokoerdbeeren",
+        "min": 15,
+        "note": "Schokolade schmelzen, Erdbeeren eintauchen, auf Backpapier fest werden lassen."
+      },
+      {
+        "t": "Bowle",
+        "min": 15,
+        "note": "Erdbeeren, Minze, Sprudel – oder mit Sekt."
+      },
+      {
+        "t": "Naschen",
+        "min": 30,
+        "note": "Auf dem Balkon oder am offenen Fenster."
+      }
+    ],
+    "twist": "Blindtest: Jeder bekommt drei Erdbeeren – eine davon mit „Spezialfüllung“ (Pfeffer, Basilikum).",
+    "tip": "Wenn es Spaß gemacht hat: Erdbeeren selbst pflücken – Datewell zeigt Felder in eurer Nähe.",
+    "noalc": "Bowle mit Sprudel statt Sekt."
   },
   {
     "id": "grillen-balkon",
     "title": "Grillabend zu zweit",
     "emoji": "🔥",
-    "teaser": "Kleiner Grill, Gemüse und Würstchen oder Halloumi – der Sommer riecht nach Rauch.",
+    "teaser": "Kleiner Grill, große Gefühle – der Sommer riecht nach Rauch.",
     "place": "drinnen",
     "reach": 0,
     "cost": 20,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Grillen",
-        "min": 45
-      },
-      {
-        "t": "Essen draußen",
-        "min": 45
-      }
-    ],
     "moods": [
       "kulinarisch",
       "gemütlich"
     ],
+    "always": true,
     "season": [
       "05-01",
       "09-15"
     ],
-    "always": true,
     "shop": [
       "Grillgut oder Halloumi",
-      "Gemüse",
+      "Gemüse (Zucchini, Paprika, Maiskolben)",
       "Brot",
-      "Grillkohle"
-    ]
+      "Grillkohle (falls Holzkohle)",
+      "Zutaten für zwei Soßen"
+    ],
+    "ready": [
+      "Grill (vorher klären, ob auf dem Balkon erlaubt)"
+    ],
+    "steps": [
+      {
+        "t": "Anheizen",
+        "min": 15,
+        "note": "Grill an, Gemüse marinieren."
+      },
+      {
+        "t": "Soßen-Duell",
+        "min": 15,
+        "note": "Jeder macht eine Soße – Blindvergleich beim Essen."
+      },
+      {
+        "t": "Grillen",
+        "min": 30,
+        "note": "Abwechselnd Grillmeister."
+      },
+      {
+        "t": "Essen draußen",
+        "min": 30,
+        "note": "Lichterkette an, Füße hoch."
+      }
+    ],
+    "twist": "Ein Burger oder Spieß wird für den anderen gebaut – mit einer Zutat, die er nicht erwartet.",
+    "tip": "Grillreste werden morgen zum Salat.",
+    "noalc": "Radler alkoholfrei oder Limonade statt Bier."
   },
   {
     "id": "kuerbis-schnitzen",
     "title": "Kürbisse schnitzen",
     "emoji": "🎃",
-    "teaser": "Zwei Kürbisse, zwei Gesichter – und aus dem Inneren eine Suppe.",
+    "teaser": "Zwei Kürbisse, zwei Gesichter – und eine Suppe aus dem Inneren.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
@@ -9480,96 +9722,148 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Schnitzen",
-        "min": 75
-      },
-      {
-        "t": "Kürbissuppe",
-        "min": 45
-      }
-    ],
     "moods": [
       "kreativ",
       "kulinarisch"
     ],
+    "always": true,
     "season": [
       "10-01",
       "10-31"
     ],
-    "always": true
+    "shop": [
+      "Zwei Schnitzkürbisse",
+      "Ein Hokkaido für die Suppe",
+      "Teelichter",
+      "Kokosmilch, Ingwer"
+    ],
+    "ready": [
+      "Scharfes Messer, Löffel, Filzstift"
+    ],
+    "steps": [
+      {
+        "t": "Aushöhlen",
+        "min": 20,
+        "note": "Deckel abschneiden, Kerne raus (die Kerne aufheben!)."
+      },
+      {
+        "t": "Schnitzen",
+        "min": 50,
+        "note": "Gesicht vorzeichnen, schnitzen. Jeder schnitzt das Gesicht des anderen – in Kürbis-Form."
+      },
+      {
+        "t": "Kürbissuppe",
+        "min": 30,
+        "note": "Hokkaido mit Schale würfeln, mit Zwiebel, Ingwer und Brühe kochen, mit Kokosmilch pürieren."
+      },
+      {
+        "t": "Licht an",
+        "min": 20,
+        "note": "Teelichter rein, Licht aus, Suppe essen."
+      }
+    ],
+    "twist": "Kürbiskerne rösten (Salz, Paprika, 15 Min. bei 180 °C) – wer die meisten in den Mund wirft, gewinnt.",
+    "tip": "Die Kürbisse vor die Tür stellen – an Halloween freuen sich die Nachbarskinder."
   },
   {
     "id": "gruselfilm",
     "title": "Grusel-Abend",
     "emoji": "👻",
-    "teaser": "Licht aus, ein Gruselfilm, Decke bis zur Nase. Wer zuckt zuerst?",
+    "teaser": "Licht aus, Decke bis zur Nase – wer zuckt zuerst?",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Gruselfilm",
-        "min": 90
-      }
-    ],
     "moods": [
       "abenteuerlich",
       "lustig"
     ],
+    "always": true,
     "season": [
       "10-15",
-      "11-05"
+      "11-02"
     ],
-    "always": true
+    "ready": [
+      "Ein Gruselfilm",
+      "Decke",
+      "Snacks in Schalen (Popcorn, Gummiwürmer)"
+    ],
+    "steps": [
+      {
+        "t": "Grusel-Ecke",
+        "min": 10,
+        "note": "Licht aus, eine Kerze, Decke bereit."
+      },
+      {
+        "t": "Film",
+        "min": 90,
+        "note": "Gruselfaktor-Skala: Nach jeder Schreckszene zeigt jeder mit den Fingern 1–5."
+      },
+      {
+        "t": "Licht an",
+        "min": 20,
+        "note": "Wer hat öfter gezuckt? Welche Szene war die schlimmste?"
+      }
+    ],
+    "twist": "Einer der beiden darf in einer ruhigen Szene einmal „Buh!“ machen – aber nur einmal.",
+    "tip": "An Halloween mit Kürbis und Kürbissuppe kombinieren."
   },
   {
     "id": "punsch-zuhause",
     "title": "Punsch-Abend zuhause",
     "emoji": "🍵",
-    "teaser": "Einen Topf Punsch kochen – mit oder ohne Alkohol – und Plätzchen dazu.",
+    "teaser": "Ein Topf Punsch, Plätzchen und ein dicker Pulli.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Punsch kochen",
-        "min": 20
-      },
-      {
-        "t": "Gemütlich trinken & naschen",
-        "min": 70
-      }
-    ],
     "moods": [
       "gemütlich",
       "kulinarisch"
     ],
+    "always": true,
     "season": [
       "11-15",
       "01-15"
     ],
-    "always": true,
     "shop": [
-      "Saft (Apfel, Orange)",
-      "Tee",
-      "Gewürze (Zimt, Nelken)",
-      "ggf. Rotwein",
-      "Plätzchen"
-    ]
+      "1 l Apfel- oder Orangensaft",
+      "Früchtetee",
+      "Zimtstange, Nelken, Sternanis",
+      "Orange",
+      "Plätzchen",
+      "Optional: Rotwein"
+    ],
+    "steps": [
+      {
+        "t": "Punsch kochen",
+        "min": 20,
+        "note": "Saft und Tee mit Gewürzen und Orangenscheiben erhitzen – nicht kochen. Wer mag, nimmt einen Teil Rotwein."
+      },
+      {
+        "t": "Punsch-Tasting",
+        "min": 20,
+        "note": "Jeder würzt eine Tasse nach – mehr Zimt? Ingwer? Honig?"
+      },
+      {
+        "t": "Gemütlich",
+        "min": 50,
+        "note": "Decke, Kerzen, Plätzchen. Frage: Welche Weihnachtstradition willst du mit mir einführen?"
+      }
+    ],
+    "twist": "Jeder bekommt einen „geheimen Gewürz-Joker“ – eine Prise von etwas Unerwartetem für die Tasse des anderen.",
+    "tip": "Das beste Punschrezept kommt ins Rezeptbuch.",
+    "noalc": "Mit Saft und Tee ganz ohne Alkohol – Kinderpunsch eben."
   },
   {
     "id": "weihnachtsfilm",
     "title": "Weihnachtsfilm-Marathon",
     "emoji": "🎄",
-    "teaser": "Drei Weihnachtsfilme, Lebkuchen, Decke. Pause nur für Nachschub.",
+    "teaser": "Drei Weihnachtsfilme, Lebkuchen, Decke.",
     "place": "drinnen",
     "reach": 0,
     "cost": 5,
@@ -9577,21 +9871,51 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Filme schauen",
-        "min": 270
-      }
-    ],
     "moods": [
       "gemütlich",
       "romantisch"
     ],
+    "always": true,
     "season": [
       "12-01",
       "12-30"
     ],
-    "always": true
+    "shop": [
+      "Lebkuchen, Spekulatius, Mandarinen"
+    ],
+    "ready": [
+      "Drei Weihnachtsfilme (einer pro Person, einer gemeinsam)",
+      "Decke"
+    ],
+    "steps": [
+      {
+        "t": "Film 1",
+        "min": 90,
+        "note": "Der Lieblingsweihnachtsfilm des einen."
+      },
+      {
+        "t": "Pause",
+        "min": 15,
+        "note": "Kakao kochen, Fenster auf."
+      },
+      {
+        "t": "Film 2",
+        "min": 90,
+        "note": "Der Lieblingsfilm des anderen."
+      },
+      {
+        "t": "Pause",
+        "min": 15,
+        "note": "Snacks nachfüllen."
+      },
+      {
+        "t": "Film 3",
+        "min": 90,
+        "note": "Ein Film, den keiner von euch kennt."
+      }
+    ],
+    "twist": "Weihnachtsfilm-Bingo: Schneefall, Kuss unterm Mistelzweig, jemand verpasst einen Flug – wer zuerst eine Reihe hat, gewinnt.",
+    "tip": "Führt eine Liste eurer Weihnachtsfilme – im nächsten Advent kommt der neue Liebling dazu."
   },
   {
     "id": "sommer-nachtpicknick",
@@ -9657,22 +9981,12 @@
     "id": "curry-abend",
     "title": "Curry-Abend",
     "emoji": "🍛",
-    "teaser": "Ein Curry, das nach Urlaub riecht, dazu selbst gemachtes Fladenbrot aus der Pfanne.",
+    "teaser": "Ein Curry, das nach Urlaub riecht – mit Fladenbrot aus der Pfanne.",
     "place": "drinnen",
     "reach": 0,
     "cost": 15,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Curry & Fladenbrot kochen",
-        "min": 75
-      },
-      {
-        "t": "Essen",
-        "min": 45
-      }
     ],
     "moods": [
       "kulinarisch",
@@ -9680,33 +9994,48 @@
     ],
     "always": true,
     "shop": [
-      "Currypaste oder Currypulver",
+      "Currypaste oder -pulver",
       "Kokosmilch",
-      "Gemüse",
+      "Gemüse (Süßkartoffel, Spinat, Kichererbsen)",
       "Reis",
-      "Mehl & Joghurt fürs Fladenbrot"
-    ]
+      "Mehl und Joghurt fürs Fladenbrot"
+    ],
+    "steps": [
+      {
+        "t": "Fladenbrot-Teig",
+        "min": 15,
+        "note": "250 g Mehl, 150 g Joghurt, 1 TL Backpulver, Salz – kneten, ruhen lassen."
+      },
+      {
+        "t": "Curry",
+        "min": 40,
+        "note": "Zwiebel, Knoblauch, Ingwer anbraten, Currypaste, Gemüse, Kokosmilch, 20 Minuten köcheln."
+      },
+      {
+        "t": "Brot backen",
+        "min": 20,
+        "note": "Teig in sechs Stücke, dünn ausrollen, in der heißen Pfanne ohne Öl backen."
+      },
+      {
+        "t": "Essen",
+        "min": 45,
+        "note": "Mit den Händen – mit Brot tunken wie in Indien."
+      }
+    ],
+    "twist": "Jeder darf die Schärfe der Portion des anderen bestimmen – mit Chili-Flocken.",
+    "tip": "Curry schmeckt am nächsten Tag noch besser.",
+    "noalc": "Mango-Lassi aus Joghurt, Mango und etwas Milch passt perfekt."
   },
   {
     "id": "tacos",
     "title": "Taco-Abend",
     "emoji": "🌮",
-    "teaser": "Alles in Schälchen auf den Tisch, jeder baut seine Tacos selbst. Kleckern erwünscht.",
+    "teaser": "Alles in Schälchen – jeder baut selbst. Kleckern erwünscht.",
     "place": "drinnen",
     "reach": 0,
     "cost": 15,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Füllungen vorbereiten",
-        "min": 40
-      },
-      {
-        "t": "Tacos bauen & essen",
-        "min": 50
-      }
     ],
     "moods": [
       "kulinarisch",
@@ -9717,31 +10046,41 @@
       "Tortillas",
       "Bohnen oder Hackfleisch",
       "Avocado",
-      "Tomaten",
-      "Käse",
+      "Tomaten, rote Zwiebel, Koriander",
+      "Käse, Sauerrahm",
       "Limette"
-    ]
+    ],
+    "steps": [
+      {
+        "t": "Guacamole",
+        "min": 15,
+        "note": "Avocado zerdrücken, Limette, Salz, Zwiebel, Tomate."
+      },
+      {
+        "t": "Füllungen",
+        "min": 25,
+        "note": "Bohnen oder Hack mit Kreuzkümmel und Paprika anbraten. Toppings in Schälchen."
+      },
+      {
+        "t": "Taco-Bar",
+        "min": 50,
+        "note": "Jeder baut seine eigenen – und einen für den anderen."
+      }
+    ],
+    "twist": "„Taco-Roulette“: Einer der Tacos für den anderen ist extra scharf. Wer ihn erwischt, darf den nächsten Film wählen.",
+    "tip": "Reste werden morgen zur Burrito-Bowl.",
+    "noalc": "Limettenlimonade oder Agua fresca statt Bier."
   },
   {
     "id": "dumplings",
     "title": "Teigtaschen falten",
     "emoji": "🥟",
-    "teaser": "Teig ausrollen, füllen, falten – wer faltet die schönsten? Gegessen werden alle.",
+    "teaser": "Füllen, falten – wer faltet die schönsten?",
     "place": "drinnen",
     "reach": 0,
     "cost": 12,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Teigtaschen falten",
-        "min": 50
-      },
-      {
-        "t": "Dämpfen & essen",
-        "min": 40
-      }
     ],
     "moods": [
       "kulinarisch",
@@ -9749,32 +10088,41 @@
     ],
     "always": true,
     "shop": [
-      "Mehl",
-      "Hackfleisch oder Gemüse",
-      "Ingwer",
-      "Sojasauce"
-    ]
+      "Fertige Teigblätter (Asia-Laden) oder Mehl",
+      "Hackfleisch oder Gemüse (Kohl, Pilze)",
+      "Ingwer, Frühlingszwiebeln",
+      "Sojasauce, Reisessig"
+    ],
+    "steps": [
+      {
+        "t": "Füllung",
+        "min": 20,
+        "note": "Alles fein hacken und mit Sojasauce und Ingwer würzen."
+      },
+      {
+        "t": "Falten",
+        "min": 40,
+        "note": "Mit Video-Anleitung: Halbmond, Säckchen, Plissee. Wer schafft die meisten Falten?"
+      },
+      {
+        "t": "Dämpfen & essen",
+        "min": 30,
+        "note": "Dämpfen oder in der Pfanne anbraten, dann mit Dip essen."
+      }
+    ],
+    "twist": "Eine Teigtasche bekommt eine Überraschungsfüllung (z. B. ein Stück Schokolade). Wer sie erwischt, darf sich etwas wünschen.",
+    "tip": "Rohe Teigtaschen einfrieren – Vorrat für schnelle Abende."
   },
   {
     "id": "flammkuchen",
     "title": "Flammkuchen vom Blech",
     "emoji": "🥧",
-    "teaser": "Dünner Teig, Schmand, Zwiebeln – oder süß mit Apfel und Zimt.",
+    "teaser": "Dünner Teig, Schmand, Zwiebeln – oder süß mit Apfel.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Teig & Belag",
-        "min": 25
-      },
-      {
-        "t": "Backen & essen",
-        "min": 35
-      }
     ],
     "moods": [
       "kulinarisch",
@@ -9782,32 +10130,43 @@
     ],
     "always": true,
     "shop": [
-      "Flammkuchenteig oder Mehl",
+      "Flammkuchenteig oder Mehl, Öl",
       "Schmand",
       "Zwiebeln",
-      "Speck oder Räuchertofu"
-    ]
+      "Speck oder Räuchertofu",
+      "Für süß: Apfel, Zimt, Zucker"
+    ],
+    "steps": [
+      {
+        "t": "Teig & Belag",
+        "min": 20,
+        "note": "Teig dünn ausrollen, Schmand drauf, belegen."
+      },
+      {
+        "t": "Backen",
+        "min": 15,
+        "note": "So heiß wie möglich, ca. 12 Minuten."
+      },
+      {
+        "t": "Essen",
+        "min": 25,
+        "note": "Ein herzhafter, ein süßer – geteilt."
+      }
+    ],
+    "twist": "Jeder belegt eine Ecke des Blechs mit einer Geheimkombination, die der andere probieren muss.",
+    "tip": "Mit Salat wird es ein ganzes Abendessen.",
+    "noalc": "Traubenschorle statt Weißwein."
   },
   {
     "id": "kaesebrett",
     "title": "Käse- und Gemüsebrett",
     "emoji": "🧀",
-    "teaser": "Ein großes Brett mit allem, was schmeckt – dazu Wein oder Traubensaft.",
+    "teaser": "Ein großes Brett mit allem, was schmeckt.",
     "place": "drinnen",
     "reach": 0,
     "cost": 20,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Brett anrichten",
-        "min": 20
-      },
-      {
-        "t": "Naschen & reden",
-        "min": 70
-      }
     ],
     "moods": [
       "kulinarisch",
@@ -9815,33 +10174,43 @@
     ],
     "always": true,
     "shop": [
-      "Käse",
-      "Gemüse & Obst",
-      "Brot",
-      "Nüsse",
+      "Drei Käsesorten (hart, weich, würzig)",
+      "Gemüse und Obst (Trauben, Feigen, Gurke)",
+      "Brot oder Cracker",
+      "Nüsse, Honig",
       "Wein oder Traubensaft"
-    ]
+    ],
+    "steps": [
+      {
+        "t": "Anrichten",
+        "min": 20,
+        "note": "Großes Brett, alles in kleinen Häufchen – wie im Magazin."
+      },
+      {
+        "t": "Probieren",
+        "min": 40,
+        "note": "Jede Kombination testen: Käse mit Honig, mit Feige, mit Walnuss."
+      },
+      {
+        "t": "Reden",
+        "min": 30,
+        "note": "Frage: Welcher Ort der Welt schmeckt für dich am besten?"
+      }
+    ],
+    "twist": "Blind-Kombination: Jeder füttert den anderen mit einer Kombination – der muss raten, was es ist.",
+    "tip": "Der Lieblingskäse kommt auf die Einkaufsliste für den nächsten Wochenmarkt.",
+    "noalc": "Traubensaft oder alkoholfreier Wein passen genauso."
   },
   {
     "id": "brunch-zuhause",
     "title": "Großer Sonntagsbrunch",
     "emoji": "🥐",
-    "teaser": "Rührei, Obstsalat, frischer Kaffee – das Hotelfrühstück im eigenen Wohnzimmer.",
+    "teaser": "Das Hotelfrühstück im eigenen Wohnzimmer.",
     "place": "drinnen",
     "reach": 0,
     "cost": 15,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Brunch vorbereiten",
-        "min": 30
-      },
-      {
-        "t": "Langer Brunch",
-        "min": 90
-      }
     ],
     "moods": [
       "gemütlich",
@@ -9851,16 +10220,36 @@
     "shop": [
       "Brötchen",
       "Eier",
-      "Obst",
-      "Aufstrich",
-      "Kaffee"
-    ]
+      "Obst für Obstsalat",
+      "Aufstriche, Käse",
+      "Frischer Kaffee, Orangensaft"
+    ],
+    "steps": [
+      {
+        "t": "Vorbereiten",
+        "min": 30,
+        "note": "Einer macht Rührei und Obstsalat, der andere deckt den Tisch wie im Hotel."
+      },
+      {
+        "t": "Brunch",
+        "min": 75,
+        "note": "Ohne Uhr. Zeitung, Musik, zweite Runde Kaffee."
+      },
+      {
+        "t": "Plan für den Tag",
+        "min": 15,
+        "note": "Was machen wir mit dem Rest des Sonntags?"
+      }
+    ],
+    "twist": "Jeder darf eine „Hotel-Bestellung“ aufgeben, die der andere erfüllen muss (Eier auf eine bestimmte Art, frisch gepresster Saft).",
+    "tip": "Einmal im Monat brunchen – ein schönes Ritual.",
+    "noalc": "Mimosa aus Orangensaft und Sprudel."
   },
   {
     "id": "eis-selbst",
     "title": "Eis selbst machen",
     "emoji": "🍦",
-    "teaser": "Gefrorene Bananen, ein Mixer, Toppings – fertig ist das schnellste Eis der Welt.",
+    "teaser": "Gefrorene Bananen, ein Mixer – das schnellste Eis der Welt.",
     "place": "drinnen",
     "reach": 0,
     "cost": 5,
@@ -9868,208 +10257,312 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Eis mixen",
-        "min": 15
-      },
-      {
-        "t": "Eisbecher bauen & essen",
-        "min": 30
-      }
-    ],
     "moods": [
       "kulinarisch",
       "lustig"
     ],
+    "always": true,
     "season": [
       "05-01",
       "09-15"
     ],
-    "always": true
+    "shop": [
+      "4 Bananen (am Vortag in Scheiben einfrieren)",
+      "Toppings: Schokolade, Nüsse, Beeren, Erdnussbutter"
+    ],
+    "steps": [
+      {
+        "t": "Mixen",
+        "min": 15,
+        "note": "Gefrorene Bananen im Mixer cremig pürieren. Zwei Sorten: pur und mit Kakao."
+      },
+      {
+        "t": "Eisbecher",
+        "min": 15,
+        "note": "Jeder baut einen Becher für den anderen."
+      },
+      {
+        "t": "Essen",
+        "min": 15,
+        "note": "Mit langem Löffel."
+      }
+    ],
+    "twist": "Wer die verrückteste Sorte erfindet (z. B. Banane-Basilikum), gewinnt.",
+    "tip": "Im Sommer mit Erdbeeren oder Mango wiederholen."
   },
   {
     "id": "quizshow",
     "title": "Eure eigene Quizshow",
     "emoji": "🏆",
-    "teaser": "Jeder stellt zehn Fragen aus seinem Lieblingsthema. Der Verlierer macht morgen Frühstück.",
+    "teaser": "Zehn Fragen aus dem Lieblingsthema – der Verlierer macht Frühstück.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Fragen ausdenken",
-        "min": 20
-      },
-      {
-        "t": "Quiz",
-        "min": 40
-      }
-    ],
     "moods": [
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Zettel, Stifte",
+      "Ein Kochlöffel als Buzzer"
+    ],
+    "steps": [
+      {
+        "t": "Fragen",
+        "min": 20,
+        "note": "Jeder schreibt zehn Fragen aus seinem Lieblingsthema (Fußball, Pflanzen, Serien …)."
+      },
+      {
+        "t": "Quizshow",
+        "min": 35,
+        "note": "Moderator mit Showstimme, Kandidat am Buzzer."
+      },
+      {
+        "t": "Siegerehrung",
+        "min": 5,
+        "note": "Krone aus Papier für den Sieger."
+      }
+    ],
+    "twist": "Eine Frage pro Runde ist eine Schätzfrage über euch („Wie viele Tage kennen wir uns?“).",
+    "tip": "Der Verlierer macht morgen Frühstück."
   },
   {
     "id": "schatzsuche-wohnung",
     "title": "Schatzsuche in der Wohnung",
     "emoji": "🗝️",
-    "teaser": "Einer versteckt Hinweise in der Wohnung, der andere folgt der Spur bis zur Überraschung.",
+    "teaser": "Eine Spur aus Hinweisen – bis zur Überraschung.",
     "place": "drinnen",
     "reach": 0,
     "cost": 5,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Hinweise verstecken",
-        "min": 30
-      },
-      {
-        "t": "Schatzsuche",
-        "min": 30
-      }
-    ],
     "moods": [
       "abenteuerlich",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Zettel, Stift",
+      "Ein kleiner Schatz (Schokolade, Gutschein, Brief)"
+    ],
+    "steps": [
+      {
+        "t": "Verstecken",
+        "min": 30,
+        "note": "Einer schreibt fünf Hinweise mit kleinen Rätseln über gemeinsame Erinnerungen und versteckt sie. Der andere wartet draußen."
+      },
+      {
+        "t": "Suchen",
+        "min": 25,
+        "note": "Hinweis für Hinweis – jeder führt zu einem Ort in der Wohnung."
+      },
+      {
+        "t": "Der Schatz",
+        "min": 5,
+        "note": "Am Ende wartet die Überraschung."
+      }
+    ],
+    "twist": "Ein Hinweis ist eine Aufgabe („Singe unser Lied“), erst dann gibt es den nächsten.",
+    "tip": "Nächstes Mal wird getauscht."
   },
   {
     "id": "memoiren",
     "title": "Interview mit dir",
     "emoji": "🎙️",
-    "teaser": "Ein Abend als Reporter: Interview über das Leben des anderen – aufgenommen für später.",
+    "teaser": "Ein Abend als Reporter – aufgenommen für später.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Interview führen",
-        "min": 45
-      },
-      {
-        "t": "Tauschen",
-        "min": 45
-      }
-    ],
     "moods": [
       "romantisch",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Handy zum Aufnehmen",
+      "Eine Liste mit Fragen"
+    ],
+    "steps": [
+      {
+        "t": "Fragen vorbereiten",
+        "min": 10,
+        "note": "Jeder bereitet zehn Fragen vor: Kindheit, erste Liebe, Träume, Wendepunkte."
+      },
+      {
+        "t": "Interview 1",
+        "min": 40,
+        "note": "Einer fragt, der andere erzählt. Aufnahme läuft."
+      },
+      {
+        "t": "Interview 2",
+        "min": 40,
+        "note": "Tausch."
+      }
+    ],
+    "twist": "Die letzte Frage ist immer: „Was soll ich dich in zehn Jahren fragen?“",
+    "tip": "Speichert die Aufnahmen gut – in zehn Jahren sind sie unbezahlbar."
   },
   {
     "id": "wohnung-umraeumen",
     "title": "Wohnung neu denken",
     "emoji": "🛋️",
-    "teaser": "Ein Zimmer gemeinsam umstellen – mit Plan auf Papier und Pizza danach.",
+    "teaser": "Ein Zimmer umstellen – mit Plan und Pizza.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Plan zeichnen",
-        "min": 20
-      },
-      {
-        "t": "Umräumen",
-        "min": 90
-      },
-      {
-        "t": "Pizza",
-        "min": 40
-      }
-    ],
     "moods": [
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Maßband, Papier",
+      "Pizza für danach"
+    ],
+    "steps": [
+      {
+        "t": "Plan",
+        "min": 20,
+        "note": "Zimmer vermessen, auf Papier skizzieren, Möbel als Papierschnipsel verschieben."
+      },
+      {
+        "t": "Umräumen",
+        "min": 90,
+        "note": "Mit Musik. Erst die großen Möbel, dann die Details."
+      },
+      {
+        "t": "Pizza",
+        "min": 40,
+        "note": "Im neuen Zimmer essen – fühlt es sich anders an?"
+      }
+    ],
+    "twist": "Jeder darf ein Ding im Zimmer bestimmen, das der andere nicht verschieben darf.",
+    "tip": "Vorher-Nachher-Foto."
   },
   {
     "id": "sprache-lernen",
-    "title": "Zehn Wörter in einer neuen Sprache",
+    "title": "Zehn Sätze in einer neuen Sprache",
     "emoji": "🗣️",
-    "teaser": "Eine Sprache, die keiner von euch kann. Zehn Sätze lernen – und abfragen.",
+    "teaser": "Eine Sprache, die keiner von euch kann.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Lernen",
-        "min": 30
-      },
-      {
-        "t": "Abfragen beim Essen",
-        "min": 30
-      }
     ],
     "moods": [
       "lustig",
       "kultur"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Sprach-App oder Video",
+      "Zettel"
+    ],
+    "steps": [
+      {
+        "t": "Sprache wählen",
+        "min": 5,
+        "note": "Am besten eine, in deren Land ihr gern reisen würdet."
+      },
+      {
+        "t": "Lernen",
+        "min": 25,
+        "note": "Zehn Sätze: Hallo, danke, ich liebe dich, noch ein Bier bitte, wo ist der Strand …"
+      },
+      {
+        "t": "Abendessen in der Sprache",
+        "min": 30,
+        "note": "Beim Essen nur noch die zehn Sätze benutzen."
+      }
+    ],
+    "twist": "Jeder lernt heimlich einen elften Satz – und sagt ihn beim Essen.",
+    "tip": "Wenn es Spaß macht: Plant eine Reise dorthin."
   },
   {
     "id": "konzert-wohnzimmer",
     "title": "Konzert im Wohnzimmer",
     "emoji": "🎻",
-    "teaser": "Ein Live-Konzert-Mitschnitt auf großem Bildschirm, Licht aus, Ton laut.",
+    "teaser": "Ein Live-Mitschnitt, Licht aus, Ton laut.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Konzert schauen",
-        "min": 90
-      }
     ],
     "moods": [
       "kultur",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Ein Konzertmitschnitt (Streaming)",
+      "Guter Lautsprecher",
+      "Lichterkette"
+    ],
+    "steps": [
+      {
+        "t": "Bühne",
+        "min": 10,
+        "note": "Licht aus, Lichterkette an, Sofa als Tribüne."
+      },
+      {
+        "t": "Konzert",
+        "min": 70,
+        "note": "Mitsingen, mittanzen, Feuerzeug-Ersatz: Handylicht."
+      },
+      {
+        "t": "Zugabe",
+        "min": 10,
+        "note": "Jeder wählt ein Lied als Zugabe."
+      }
+    ],
+    "twist": "Eintrittskarten gestalten – mit Sitzplatz und Konzertnamen.",
+    "tip": "Datewell zeigt euch echte Konzerte in eurer Nähe."
   },
   {
     "id": "museum-online",
     "title": "Museum vom Sofa",
     "emoji": "🖼️",
-    "teaser": "Ein virtueller Rundgang durch ein berühmtes Museum – jeder sucht sein Lieblingsbild.",
+    "teaser": "Ein virtueller Rundgang – jeder sucht sein Lieblingsbild.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Virtueller Rundgang",
-        "min": 60
-      }
-    ],
     "moods": [
       "kultur",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Laptop oder Fernseher",
+      "Ein virtueller Museumsrundgang"
+    ],
+    "steps": [
+      {
+        "t": "Rundgang",
+        "min": 40,
+        "note": "Durch die Säle klicken. Jeder merkt sich drei Bilder."
+      },
+      {
+        "t": "Führung",
+        "min": 20,
+        "note": "Jeder führt den anderen zu seinem Lieblingsbild und erklärt, warum."
+      }
+    ],
+    "twist": "Stellt ein Gemälde nach – mit allem, was die Wohnung hergibt. Foto!",
+    "tip": "Das Museum im echten Leben besuchen – das nächste Date."
   },
   {
     "id": "saisonal-kochen",
@@ -10082,73 +10575,121 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Kochen",
-        "min": 50
-      },
-      {
-        "t": "Essen",
-        "min": 40
-      }
-    ],
     "moods": [
       "kulinarisch"
     ],
     "always": true,
     "shop": [
-      "Gemüse der Saison"
-    ]
+      "Drei Gemüsesorten der Saison (Markt oder Supermarkt)",
+      "Grundzutaten aus dem Vorrat"
+    ],
+    "steps": [
+      {
+        "t": "Einkaufen",
+        "min": 20,
+        "note": "Was gibt es gerade? Drei Gemüse aussuchen."
+      },
+      {
+        "t": "Rezept erfinden",
+        "min": 10,
+        "note": "Ohne Rezept: Was passt zusammen?"
+      },
+      {
+        "t": "Kochen",
+        "min": 30,
+        "note": "Gemeinsam, mit Musik."
+      },
+      {
+        "t": "Essen",
+        "min": 30,
+        "note": "Frage: Welche Jahreszeit schmeckt dir am besten?"
+      }
+    ],
+    "twist": "Jeder darf eine Zutat „verbieten“ – sie darf heute nicht in den Topf.",
+    "tip": "Das Gericht kommt ins Rezeptbuch – mit Datum."
   },
   {
     "id": "fotos-damals",
     "title": "Fotos aus der Kindheit",
     "emoji": "🧒",
-    "teaser": "Kinderfotos raussuchen und erzählen: Was war damals los?",
+    "teaser": "Kinderfotos raussuchen – was war damals los?",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Fotos zeigen & erzählen",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Kinderfotos (Alben oder abfotografiert)"
+    ],
+    "steps": [
+      {
+        "t": "Suchen",
+        "min": 15,
+        "note": "Jeder sucht zehn Fotos aus seiner Kindheit."
+      },
+      {
+        "t": "Erzählen",
+        "min": 35,
+        "note": "Abwechselnd: Wo war das, wer ist das, wie hast du dich gefühlt?"
+      },
+      {
+        "t": "Nachstellen",
+        "min": 10,
+        "note": "Ein Foto nachstellen – gleiche Pose, heute."
+      }
+    ],
+    "twist": "Jeder zeigt ein Foto, auf dem er sich nicht erkennt – der andere muss ihn finden.",
+    "tip": "Die nachgestellten Fotos gehören ins Fotobuch."
   },
   {
     "id": "pizza-teig-gehen",
     "title": "Neapolitanische Pizza",
     "emoji": "🍕",
-    "teaser": "Teig schon morgens ansetzen, abends dünn ausziehen und so heiß wie möglich backen.",
+    "teaser": "Teig am Morgen ansetzen, am Abend so heiß wie möglich backen.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Teig ausziehen & belegen",
-        "min": 30
-      },
-      {
-        "t": "Backen & essen",
-        "min": 30
-      }
-    ],
     "moods": [
       "kulinarisch"
     ],
+    "always": true,
+    "shop": [
+      "500 g Pizzamehl (Tipo 00)",
+      "2 g Hefe",
+      "San-Marzano-Tomaten",
+      "Mozzarella oder Fior di Latte",
+      "Basilikum"
+    ],
     "prep": "Teig einige Stunden vorher ansetzen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Teig ausziehen",
+        "min": 20,
+        "note": "Den morgens angesetzten Teig von der Mitte nach außen mit den Fingern ausziehen – nicht rollen."
+      },
+      {
+        "t": "Belegen",
+        "min": 10,
+        "note": "Wenig ist mehr: Tomaten, Käse, Basilikum."
+      },
+      {
+        "t": "Backen & essen",
+        "min": 30,
+        "note": "Ofen auf Maximum, Blech mitvorheizen. 6–8 Minuten."
+      }
+    ],
+    "twist": "Jeder versucht, die Pizza wie ein Pizzaiolo in die Luft zu werfen – mit Video.",
+    "tip": "Am Vorabend oder am Morgen: 500 g Mehl, 325 ml Wasser, 2 g Hefe, 15 g Salz – 8 Stunden gehen lassen.",
+    "noalc": "Limonade oder Wasser mit Zitrone statt Wein."
   },
   {
     "id": "sonnenaufgang-wiese",
@@ -10453,7 +10994,7 @@
     "id": "aquarell",
     "title": "Aquarell nach Video",
     "emoji": "🖌️",
-    "teaser": "Ein Anfänger-Video, zwei Pinsel, ein Motiv. Wessen Bild sieht dem Original ähnlicher?",
+    "teaser": "Ein Anfänger-Video, zwei Pinsel – wessen Bild ist näher am Original?",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
@@ -10461,114 +11002,192 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Malen",
-        "min": 60
-      }
-    ],
     "moods": [
       "kreativ",
       "entspannt"
     ],
+    "always": true,
+    "ready": [
+      "Wasserfarben, Aquarellpapier, zwei Pinsel",
+      "Zwei Gläser Wasser",
+      "Ein Anfänger-Video"
+    ],
     "prep": "Wasserfarben und Papier bereitlegen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Grundlagen",
+        "min": 15,
+        "note": "Nass-in-Nass ausprobieren, Farbverläufe üben."
+      },
+      {
+        "t": "Malen",
+        "min": 35,
+        "note": "Das Motiv aus dem Video – Schritt für Schritt."
+      },
+      {
+        "t": "Vernissage",
+        "min": 10,
+        "note": "Beide Bilder nebeneinander – Titel und fiktiver Preis."
+      }
+    ],
+    "twist": "Jeder malt ein winziges Detail in das Bild, das im Video nicht vorkommt – etwas, das zu euch gehört.",
+    "tip": "Rahmt das schönere Bild – oder beide."
   },
   {
     "id": "handlettering",
     "title": "Schön schreiben",
     "emoji": "✒️",
-    "teaser": "Handlettering ausprobieren – und den ersten schönen Spruch für den anderen schreiben.",
+    "teaser": "Handlettering ausprobieren – und den ersten Spruch für den anderen schreiben.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Üben",
-        "min": 45
-      },
-      {
-        "t": "Spruch für den anderen",
-        "min": 15
-      }
-    ],
     "moods": [
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Pinselstift oder Filzstift",
+      "Papier",
+      "Eine Vorlage aus dem Netz"
+    ],
+    "steps": [
+      {
+        "t": "Grundstriche",
+        "min": 20,
+        "note": "Dünn hoch, dick runter – üben, bis es fließt."
+      },
+      {
+        "t": "Buchstaben",
+        "min": 25,
+        "note": "Das Alphabet in einer Schrift."
+      },
+      {
+        "t": "Spruch",
+        "min": 15,
+        "note": "Ein Spruch oder Kosename für den anderen."
+      }
+    ],
+    "twist": "Der Spruch wird ohne Absprache geschrieben – erst am Ende zeigen.",
+    "tip": "Den Spruch einrahmen oder als Karte verwenden."
   },
   {
     "id": "playlist-roadtrip",
     "title": "Roadtrip-Playlist",
     "emoji": "🚗",
-    "teaser": "Die Playlist für euren nächsten Ausflug – inklusive Lied, bei dem beide mitsingen.",
+    "teaser": "Die Playlist für euren nächsten Ausflug.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Playlist bauen",
-        "min": 45
-      }
-    ],
     "moods": [
       "lustig",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Musik-App mit gemeinsamer Playlist",
+      "Eine Karte für den nächsten Ausflug"
+    ],
+    "steps": [
+      {
+        "t": "Ziel",
+        "min": 10,
+        "note": "Wohin geht der nächste Ausflug?"
+      },
+      {
+        "t": "Playlist",
+        "min": 30,
+        "note": "Jeder zehn Lieder. Pflicht: ein Lied, bei dem beide mitsingen."
+      },
+      {
+        "t": "Reihenfolge",
+        "min": 5,
+        "note": "Vom ruhigen Start bis zum Ankommen-Lied."
+      }
+    ],
+    "twist": "Ein Lied in der Playlist ist ein „Geheimtrack“ – der andere erfährt erst auf der Fahrt, warum er drin ist.",
+    "tip": "Den Ausflug gleich als Date eintragen."
   },
   {
     "id": "stricken",
     "title": "Stricken oder Häkeln lernen",
     "emoji": "🧶",
-    "teaser": "Ein Knäuel, zwei Nadeln, ein Anfänger-Video. Am Ende steht ein (schiefer) Topflappen.",
+    "teaser": "Ein Knäuel, ein Video – und ein schiefer Topflappen.",
     "place": "drinnen",
     "reach": 0,
     "cost": 8,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Lernen",
-        "min": 60
-      }
-    ],
     "moods": [
       "kreativ",
       "entspannt"
     ],
+    "always": true,
+    "ready": [
+      "Wolle und passende Nadeln (vorher besorgen)",
+      "Ein Anfänger-Video"
+    ],
     "prep": "Wolle und Nadeln vorher besorgen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Anschlagen",
+        "min": 15,
+        "note": "Maschen anschlagen – der schwierigste Teil."
+      },
+      {
+        "t": "Stricken",
+        "min": 40,
+        "note": "Rechte Maschen, Reihe für Reihe."
+      },
+      {
+        "t": "Bewundern",
+        "min": 5,
+        "note": "Wessen Stück ist gerader?"
+      }
+    ],
+    "twist": "Jeder strickt ein paar Reihen am Stück des anderen weiter – das Ergebnis ist ein Gemeinschaftswerk.",
+    "tip": "Mit etwas Übung wird daraus ein Schal – für den anderen."
   },
   {
     "id": "dehnen-abend",
     "title": "Abend-Stretching",
     "emoji": "🤸",
-    "teaser": "Zwanzig Minuten gemeinsam dehnen, danach fühlt sich das Sofa doppelt gut an.",
+    "teaser": "Zwanzig Minuten dehnen – danach ist das Sofa doppelt gut.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Stretching",
-        "min": 30
-      }
-    ],
     "moods": [
       "entspannt",
       "aktiv"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Matten oder Decken",
+      "Ein Stretching-Video"
+    ],
+    "steps": [
+      {
+        "t": "Dehnen",
+        "min": 20,
+        "note": "Nacken, Schultern, Rücken, Beine – im Takt des Videos."
+      },
+      {
+        "t": "Partner-Dehnen",
+        "min": 10,
+        "note": "Gegenseitig sanft unterstützen."
+      }
+    ],
+    "twist": "Wer zuerst die Zehen erreicht, bestimmt den Film danach.",
+    "tip": "Zehn Minuten vor dem Schlafengehen – auch im Alltag."
   },
   {
     "id": "lauf-challenge",
@@ -10676,54 +11295,76 @@
     "id": "morgenroutine",
     "title": "Langsamer Morgen",
     "emoji": "☀️",
-    "teaser": "Wecker aus, Frühstück ans Bett, Zeitung oder Buch – vor zehn Uhr passiert nichts.",
+    "teaser": "Wecker aus, Frühstück ans Bett – vor zehn Uhr passiert nichts.",
     "place": "drinnen",
     "reach": 0,
     "cost": 5,
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Frühstück im Bett",
-        "min": 60
-      },
-      {
-        "t": "Lesen & dösen",
-        "min": 60
-      }
-    ],
     "moods": [
       "entspannt",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Croissants oder Brötchen",
+      "Obst, Marmelade"
+    ],
+    "steps": [
+      {
+        "t": "Frühstück im Bett",
+        "min": 60,
+        "note": "Einer holt alles auf einem Tablett. Krümel sind erlaubt."
+      },
+      {
+        "t": "Lesen & dösen",
+        "min": 60,
+        "note": "Jeder sein Buch, Füße zusammen."
+      }
+    ],
+    "twist": "Jeder bringt dem anderen eine kleine Überraschung aufs Tablett.",
+    "tip": "Einmal im Monat – ein Morgen ohne Wecker."
   },
   {
     "id": "sauna-zuhause-dampf",
     "title": "Dampfbad im Badezimmer",
     "emoji": "♨️",
-    "teaser": "Heiß duschen bis das Bad dampft, ein paar Tropfen Eukalyptus, danach Tee und Decke.",
+    "teaser": "Heiß duschen, bis das Bad dampft – dann Tee und Decke.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Dampfbad",
-        "min": 20
-      },
-      {
-        "t": "Ausruhen mit Tee",
-        "min": 25
-      }
-    ],
     "moods": [
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Eukalyptusöl",
+      "Handtücher",
+      "Tee"
+    ],
+    "steps": [
+      {
+        "t": "Dampf",
+        "min": 15,
+        "note": "Heiß duschen, Tür zu, ein paar Tropfen Eukalyptus. Zusammen auf dem Badewannenrand sitzen."
+      },
+      {
+        "t": "Abkühlen",
+        "min": 5,
+        "note": "Kurz kalt abduschen – wer traut sich?"
+      },
+      {
+        "t": "Ausruhen",
+        "min": 25,
+        "note": "Decke, Tee, Füße hoch."
+      }
+    ],
+    "twist": "Wer am längsten kalt duscht, bestimmt den Abend danach.",
+    "tip": "Im Winter einmal pro Woche – gut gegen Erkältungen."
   },
   {
     "id": "puzzle-zeitreise",
@@ -10753,72 +11394,92 @@
     "id": "kuschelwettbewerb-film",
     "title": "Stummfilm-Abend",
     "emoji": "🎞️",
-    "teaser": "Ein Stummfilm-Klassiker, dazu sprecht ihr die Dialoge selbst.",
+    "teaser": "Ein Stummfilm-Klassiker – die Dialoge sprecht ihr selbst.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Film mit eigenen Dialogen",
-        "min": 60
-      }
     ],
     "moods": [
       "lustig",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Ein kurzer Stummfilm (frei verfügbar)",
+      "Popcorn"
+    ],
+    "steps": [
+      {
+        "t": "Rollen verteilen",
+        "min": 5,
+        "note": "Jeder übernimmt zwei Figuren."
+      },
+      {
+        "t": "Film",
+        "min": 45,
+        "note": "Ton aus, eigene Dialoge, Geräusche selbst gemacht."
+      },
+      {
+        "t": "Kritik",
+        "min": 10,
+        "note": "Welche Szene war die beste?"
+      }
+    ],
+    "twist": "Jeder bekommt einen geheimen Satz, den er im Film unterbringen muss.",
+    "tip": "Aufnehmen – das Hörspiel ist danach Gold wert."
   },
   {
     "id": "nachrichten-ohne",
     "title": "Nachrichtenfreier Abend",
     "emoji": "🌿",
-    "teaser": "Keine Nachrichten, keine Mails – nur gute Neuigkeiten aus eurer eigenen Woche erzählen.",
+    "teaser": "Keine Nachrichten – nur gute Neuigkeiten aus eurer Woche.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Gute Neuigkeiten erzählen",
-        "min": 45
-      }
-    ],
     "moods": [
       "entspannt",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Handys auf lautlos",
+      "Tee oder Kakao"
+    ],
+    "steps": [
+      {
+        "t": "Gute Neuigkeiten",
+        "min": 25,
+        "note": "Jeder erzählt fünf gute Dinge aus seiner Woche – auch winzige."
+      },
+      {
+        "t": "Schlagzeile",
+        "min": 10,
+        "note": "Jeder schreibt die Schlagzeile seiner Woche, wie in einer Zeitung."
+      },
+      {
+        "t": "Ausblick",
+        "min": 10,
+        "note": "Eine gute Neuigkeit, die ihr nächste Woche gemeinsam schaffen wollt."
+      }
+    ],
+    "twist": "Eine gute Neuigkeit muss über den anderen sein – etwas, das er diese Woche gut gemacht hat.",
+    "tip": "Sammelt die Schlagzeilen – am Jahresende eure Chronik."
   },
   {
     "id": "zwei-gerichte-ein-preis",
     "title": "5-Euro-Dinner",
     "emoji": "💶",
-    "teaser": "Zusammen fünf Euro, ein Einkauf, ein Abendessen. Wie kreativ werdet ihr?",
+    "teaser": "Zusammen fünf Euro, ein Einkauf, ein Abendessen.",
     "place": "drinnen",
     "reach": 0,
     "cost": 5,
     "times": [
       "abend"
-    ],
-    "steps": [
-      {
-        "t": "Für 5 € einkaufen",
-        "min": 30
-      },
-      {
-        "t": "Kochen",
-        "min": 50
-      },
-      {
-        "t": "Essen",
-        "min": 40
-      }
     ],
     "moods": [
       "kulinarisch",
@@ -10827,30 +11488,66 @@
     "always": true,
     "shop": [
       "Einkauf für zusammen 5 €"
-    ]
+    ],
+    "steps": [
+      {
+        "t": "Einkaufen",
+        "min": 30,
+        "note": "Mit genau 5 € in den Supermarkt. Vorrat zu Hause: nur Salz, Pfeffer, Öl."
+      },
+      {
+        "t": "Kochen",
+        "min": 50,
+        "note": "Was kann man daraus machen? Kreativität zählt."
+      },
+      {
+        "t": "Essen",
+        "min": 40,
+        "note": "Bewertung: Geschmack, Einfallsreichtum, Preis-Leistung."
+      }
+    ],
+    "twist": "Jeder darf im Laden eine Zutat aussuchen, ohne dass der andere sie sieht – erst zuhause wird ausgepackt.",
+    "tip": "Das Gewinnergericht kommt als „Spar-Klassiker“ ins Rezeptbuch."
   },
   {
     "id": "vinyl",
     "title": "Platten hören",
     "emoji": "💿",
-    "teaser": "Alte Platten oder CDs rauskramen, eine nach der anderen – mit den Geschichten dazu.",
+    "teaser": "Alte Platten oder CDs – mit den Geschichten dazu.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Musik hören",
-        "min": 60
-      }
-    ],
     "moods": [
       "gemütlich",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Platten, CDs oder eine Playlist aus Jugendzeiten",
+      "Plattenspieler oder Lautsprecher"
+    ],
+    "steps": [
+      {
+        "t": "Rauskramen",
+        "min": 10,
+        "note": "Jeder sucht fünf Alben, die ihm etwas bedeuten."
+      },
+      {
+        "t": "Hören",
+        "min": 45,
+        "note": "Ein Lied pro Album, mit der Geschichte dazu."
+      },
+      {
+        "t": "Das Album",
+        "min": 5,
+        "note": "Welches Album hört ihr ganz?"
+      }
+    ],
+    "twist": "Jeder hat eine „peinliche Platte“ dabei, die er damals geliebt hat.",
+    "tip": "Ein Plattenladen-Bummel ist ein schönes nächstes Date."
   },
   {
     "id": "gemuesebeet",
@@ -10886,27 +11583,43 @@
     "id": "mitternachtssnack",
     "title": "Mitternachtssnack",
     "emoji": "🌙",
-    "teaser": "Um Mitternacht in der Küche: Toast, Kakao, Flüstern. Wie früher bei Übernachtungspartys.",
+    "teaser": "Um Mitternacht in der Küche: Toast, Kakao, Flüstern.",
     "place": "drinnen",
     "reach": 0,
     "cost": 3,
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Mitternachtssnack",
-        "min": 30
-      }
-    ],
     "moods": [
       "lustig",
       "romantisch"
     ],
+    "always": true,
     "start": {
       "abend": "23:30"
     },
-    "always": true
+    "ready": [
+      "Toast, Käse, Kakao"
+    ],
+    "steps": [
+      {
+        "t": "Schleichen",
+        "min": 5,
+        "note": "Licht nur in der Küche, flüstern ist Pflicht."
+      },
+      {
+        "t": "Snack",
+        "min": 15,
+        "note": "Käsetoast und Kakao – wie bei Übernachtungspartys früher."
+      },
+      {
+        "t": "Flüstergespräch",
+        "min": 10,
+        "note": "Was war deine liebste Übernachtungsparty als Kind?"
+      }
+    ],
+    "twist": "Wer laut lacht, muss morgen die Krümel wegmachen.",
+    "tip": "Einen Wecker auf 23:55 stellen – Spontanität darf man planen."
   },
   {
     "id": "tagesausflug-ohne-plan",
