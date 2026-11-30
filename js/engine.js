@@ -51,6 +51,29 @@ export function setPreferences(p) {
   preferences = p ?? {};
 }
 
+// Für wen passt eine Idee? (Einstellung des Paares: Kinder, Fernbeziehung) – Ideen mit „audience“ nur dann
+let audience = [];
+export function setAudience(list) {
+  audience = list ?? [];
+}
+
+/** Vollmond (± 1,5 Tage) – für Ideen, die nur bei Vollmond Sinn ergeben. */
+export function nearFullMoon(iso) {
+  const days = (new Date(`${iso}T21:00:00Z`).getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+  const age = ((days % 29.530588853) + 29.530588853) % 29.530588853;
+  return Math.abs(age - 14.77) <= 1.5;
+}
+
+/** Besondere Bedingungen einer Idee: nur bei Schnee, nur bei Vollmond. */
+function needsOk(idea, ctx, weather) {
+  for (const n of idea.needs ?? []) {
+    if (n === 'schnee' && !(weather?.known && weather.snow)) return false;
+    if (n === 'vollmond' && !nearFullMoon(ctx.date ?? isoDate(today()))) return false;
+    if (n === 'regen' && !(weather?.known && (weather.rain ?? weather.wet))) return false;
+  }
+  return true;
+}
+
 export function tasteProfile(dates) {
   const moods = {};
   const ideas = {};
@@ -109,8 +132,10 @@ export const outdoorKind = (idea) => (idea.place === 'draußen' ? idea.outdoor ?
 export function eveningFit(idea, { date, weather, sunset = null } = {}) {
   const iso = date ?? isoDate(today());
   if (!inSeason(idea, iso)) return false;
+  if (idea.prep || (idea.audience && !audience.includes(idea.audience)) || !needsOk(idea, { date: iso }, weather)) return false;
   const kind = outdoorKind(idea);
   if (!kind) return true;
+  if (idea.needs?.includes('regen')) return true; // Regenspaziergang: gerade bei Regen
   const known = weather?.known;
   const rain = known && (weather.rain ?? weather.wet);
   if (kind === 'kalt') return !rain;
@@ -127,11 +152,12 @@ export function eveningFit(idea, { date, weather, sunset = null } = {}) {
 export function weatherFit(idea, { date, weather } = {}) {
   const iso = date ?? isoDate(today());
   if (!inSeason(idea, iso)) return false;
+  if ((idea.audience && !audience.includes(idea.audience)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.place !== 'draußen') return true;
   const m = Number(iso.slice(5, 7));
   const wet = weather?.known && weather.wet && !(idea.outdoor === 'kalt' && weather.snow);
   const cold = weather?.known ? weather.cold || (weather.temp != null && weather.temp < 8) : m >= 11 || m <= 3;
-  if (wet) return false;
+  if (wet && !idea.needs?.includes('regen')) return false;
   if (cold) return COLD_OK.has(idea.id) || ['kalt', 'dunkel'].includes(idea.outdoor) || (idea.season && inSeason(idea, iso)) ? 'warm' : false;
   return true;
 }
@@ -168,6 +194,10 @@ function inSeason(idea, iso) {
 
 function fits(idea, ctx, weather, useMood = true) {
   if (!inSeason(idea, ctx.date)) return false;
+  if (idea.audience && !audience.includes(idea.audience)) return false;
+  // Braucht Vorbereitung (Einkauf, Material): nicht für heute spontan, nur für später
+  if (idea.prep && ctx.date === isoDate(today())) return false;
+  if (!needsOk(idea, ctx, weather)) return false;
   if (availability && availability(idea) === false) return false;
   if (useMood && ctx.mood && !(idea.moods ?? []).includes(ctx.mood)) return false;
   if (useMood && ctx.moods?.length && !(idea.moods ?? []).some((m) => ctx.moods.includes(m))) return false;
@@ -176,7 +206,7 @@ function fits(idea, ctx, weather, useMood = true) {
   if (idea.reach > ctx.reach) return false;
   if (!idea.times.includes(ctx.daytime)) return false;
   if (weather?.known) {
-    if (weather.wet && idea.place === 'draußen' && !(idea.outdoor === 'kalt' && weather.snow)) return false; // bei Regen nur drinnen
+    if (weather.wet && idea.place === 'draußen' && !(idea.outdoor === 'kalt' && weather.snow) && !idea.needs?.includes('regen')) return false; // bei Regen nur drinnen
     if (idea.needsClear && !weather.clear) return false;
   }
   return true;

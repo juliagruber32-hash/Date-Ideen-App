@@ -259,6 +259,50 @@ await test('Orte-Katalog: Einordnung und Kacheln wie in der App', async () => {
   assert.ok(Math.abs(area.row[1] - 48.0005) < 0.001, 'Mittelpunkt einer Fläche');
 });
 
+await test('Ideen, die immer gehen: Merkmale und Alkohol-Alternativen', async () => {
+  const eng = await import(pathToFileURL(join(root, 'js/engine.js')).href);
+  const ideas = JSON.parse(readFileSync(join(root, 'data/ideas.json'), 'utf8'));
+  assert.ok(ideas.length >= 290, `rund 300 Ideen (${ideas.length})`);
+  const ids = new Set();
+  const MOODS = new Set(eng.MOODS.map(([m]) => m));
+  for (const i of ideas) {
+    assert.ok(!ids.has(i.id), `doppelte ID ${i.id}`);
+    ids.add(i.id);
+    assert.ok(i.title && i.teaser && i.steps?.length && i.times?.length, `${i.id} vollständig`);
+    for (const m of i.moods ?? []) assert.ok(MOODS.has(m), `${i.id}: Stimmung ${m}`);
+    // Wo Alkohol vorkommt, steht immer eine Alternative dabei
+    const txt = [i.title, i.teaser, ...i.steps.map((s) => `${s.t} ${s.note ?? ''}`)].join(' ');
+    if (/\bWein\b|Glühwein|\bBier\b|Biergarten|Cocktail|\bSekt\b|Punsch|Aperitivo|Aperitif|\bDrinks?\b|anstoßen|Brauerei/i.test(txt)) {
+      assert.ok(/alkoholfrei|ohne Alkohol|Kinderpunsch|Mocktail|oder Tee|Traubensaft|Säften/i.test(txt), `${i.id}: Alternative ohne Alkohol`);
+    }
+  }
+  const by = (id) => ideas.find((i) => i.id === id);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => (String(u).includes('ideas.json') ? { ok: true, json: async () => ideas } : realFetch(u));
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = iso(new Date());
+  const later = iso(new Date(Date.now() + 5 * 86400000));
+  const ctx = (date) => ({ date, daytime: 'abend', budget: 100, reach: 2, moods: [] });
+  // Braucht Vorbereitung: nicht heute spontan, aber für später
+  const res = async (date) => (await eng.suggest(ctx(date), { known: false }, { count: 400 })).ideas.map((i) => i.id);
+  assert.ok(!(await res(today)).includes('raetselbox'), 'Rätselbox nicht heute');
+  assert.ok((await res(later)).includes('raetselbox'), 'Rätselbox für später');
+  // Eltern- und Fernbeziehungs-Ideen nur mit passender Einstellung
+  assert.ok(!(await res(later)).includes('fern-dinner'));
+  eng.setAudience(['fern']);
+  assert.ok((await res(later)).includes('fern-dinner'));
+  eng.setAudience([]);
+  // Nur bei Schnee / bei Regen
+  assert.equal(eng.weatherFit(by('schnee-date'), { date: '2026-12-10', weather: { known: true, temp: -1, wet: true, snow: true, rain: false } }), 'warm');
+  assert.equal(eng.weatherFit(by('schnee-date'), { date: '2026-12-10', weather: { known: true, temp: -1, wet: false } }), false);
+  assert.equal(eng.eveningFit(by('regenspaziergang'), { date: '2026-11-10', weather: { known: true, temp: 8, wet: true, rain: true } }), true);
+  assert.equal(eng.eveningFit(by('regenspaziergang'), { date: '2026-11-10', weather: { known: true, temp: 8, wet: false } }), false);
+  // Spielplatz gestrichen, eigene Fragen statt bekannter Liste
+  assert.ok(!by('spielplatz'));
+  assert.ok(!JSON.stringify(ideas).includes('36 Fragen'));
+  globalThis.fetch = realFetch;
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);

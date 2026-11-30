@@ -349,7 +349,8 @@
       {
         "t": "Drink in einer Bar",
         "min": 60,
-        "q": "Bar"
+        "q": "Bar",
+        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
       }
     ],
     "moods": [
@@ -510,7 +511,8 @@
         "t": "Einkehr in Hütte oder Biergarten",
         "min": 75,
         "q": "Biergarten",
-        "food": true
+        "food": true,
+        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
       }
     ],
     "moods": [
@@ -701,7 +703,8 @@
       },
       {
         "t": "Gehzeit: Musik & Aperitif",
-        "min": 60
+        "min": 60,
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       },
       {
         "t": "Belegen, backen, bewerten",
@@ -1005,7 +1008,8 @@
       {
         "t": "Malen & anstoßen",
         "min": 120,
-        "todo": "Vorher das Mal-Material besorgen (siehe Liste – Drogerie oder Bastelladen in der Nähe)"
+        "todo": "Vorher das Mal-Material besorgen (siehe Liste – Drogerie oder Bastelladen in der Nähe)",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       }
     ],
     "recipe": {
@@ -1258,7 +1262,8 @@
       {
         "t": "Drink danach",
         "min": 45,
-        "q": "Bar"
+        "q": "Bar",
+        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
       }
     ],
     "moods": [
@@ -1343,7 +1348,8 @@
       },
       {
         "t": "Kleiner Abendspaziergang",
-        "min": 30
+        "min": 30,
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       }
     ],
     "moods": [
@@ -1372,7 +1378,8 @@
       },
       {
         "t": "Heißer Punsch",
-        "min": 30
+        "min": 30,
+        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
       }
     ],
     "moods": [
@@ -1405,7 +1412,8 @@
         "t": "Snack im Biergarten",
         "min": 45,
         "q": "Biergarten",
-        "food": true
+        "food": true,
+        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
       }
     ],
     "moods": [
@@ -1839,7 +1847,7 @@
     "id": "nachtspaziergang",
     "title": "Nachtspaziergang mit Fragen",
     "emoji": "🌙",
-    "teaser": "Durch die beleuchtete Stadt, mit 36 Fragen zum Verlieben.",
+    "teaser": "Durch die beleuchteten Straßen – mit Fragen, die man sich sonst nie stellt.",
     "place": "draußen",
     "cost": 0,
     "reach": 1,
@@ -1854,7 +1862,7 @@
         "t": "Spaziergang durch die Altstadt",
         "min": 90,
         "q": "Altstadt",
-        "url": "https://www.google.com/search?q=36+fragen+zum+verlieben"
+        "note": "Was hat dich diese Woche glücklich gemacht? Welchen Traum hast du noch nie laut ausgesprochen? Was magst du an uns am meisten?"
       }
     ],
     "moods": [
@@ -1882,7 +1890,8 @@
       {
         "t": "Aperitif",
         "min": 30,
-        "q": "Cocktailbar"
+        "q": "Cocktailbar",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       },
       {
         "t": "Mehrgangmenü",
@@ -2040,7 +2049,8 @@
         "t": "Glühwein & Punsch",
         "min": 30,
         "q": "Weihnachtsmarkt",
-        "food": true
+        "food": true,
+        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
       },
       {
         "t": "Gebrannte Mandeln für den Heimweg",
@@ -2071,7 +2081,8 @@
       {
         "t": "Drink danach",
         "min": 60,
-        "q": "Bar"
+        "q": "Bar",
+        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
       }
     ],
     "moods": [
@@ -2169,7 +2180,8 @@
       {
         "t": "Brauerei",
         "min": 90,
-        "q": "Brauerei Brauhaus"
+        "q": "Brauerei Brauhaus",
+        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
       },
       {
         "t": "Brotzeit im Bräustüberl",
@@ -2301,7 +2313,8 @@
       {
         "t": "Cocktail",
         "min": 60,
-        "q": "Cocktailbar"
+        "q": "Cocktailbar",
+        "note": "Ohne Alkohol: Jede Bar mixt auch Mocktails."
       }
     ],
     "moods": [
@@ -2331,7 +2344,8 @@
         "t": "Biergarten",
         "min": 60,
         "q": "Biergarten",
-        "food": true
+        "food": true,
+        "note": "Ohne Alkohol: alkoholfreies Bier, Radler alkoholfrei oder Schorle."
       }
     ],
     "moods": [
@@ -2359,7 +2373,8 @@
       {
         "t": "Weinprobe",
         "min": 60,
-        "q": "Weinbar"
+        "q": "Weinbar",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       },
       {
         "t": "Abendessen",
@@ -2392,7 +2407,8 @@
       {
         "t": "Cocktailbar",
         "min": 120,
-        "q": "Cocktailbar"
+        "q": "Cocktailbar",
+        "note": "Ohne Alkohol: Jede Bar mixt auch Mocktails."
       }
     ],
     "moods": [
@@ -2424,7 +2440,8 @@
       {
         "t": "Live-Jazz",
         "min": 120,
-        "q": "Jazz Live Musik"
+        "q": "Jazz Live Musik",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       }
     ],
     "moods": [
@@ -2458,7 +2475,8 @@
       {
         "t": "Ein Glas Wein danach",
         "min": 60,
-        "q": "Weinbar"
+        "q": "Weinbar",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       }
     ],
     "moods": [
@@ -2586,7 +2604,8 @@
       {
         "t": "Drink danach",
         "min": 60,
-        "q": "Bar"
+        "q": "Bar",
+        "note": "Ohne Alkohol: Limo, Schorle oder Mocktail."
       }
     ],
     "moods": [
@@ -2612,7 +2631,8 @@
       {
         "t": "Aperitivo",
         "min": 45,
-        "q": "Weinbar"
+        "q": "Weinbar",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       },
       {
         "t": "Pasta & Wein",
@@ -2645,7 +2665,8 @@
         "t": "Tapas",
         "min": 120,
         "q": "Tapas Bar",
-        "food": true
+        "food": true,
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       }
     ],
     "moods": [
@@ -2678,7 +2699,8 @@
       {
         "t": "Drink zum Aufwärmen",
         "min": 45,
-        "q": "Bar"
+        "q": "Bar",
+        "note": "Ohne Alkohol: heiße Schokolade, Tee oder Kinderpunsch."
       }
     ],
     "moods": [
@@ -2745,7 +2767,8 @@
       {
         "t": "Ein Glas Wein",
         "min": 60,
-        "q": "Weinbar"
+        "q": "Weinbar",
+        "note": "Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein bzw. Spritz."
       }
     ],
     "moods": [
@@ -2814,7 +2837,8 @@
       {
         "t": "Heißer Punsch",
         "min": 30,
-        "q": "Weihnachtsmarkt"
+        "q": "Weihnachtsmarkt",
+        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
       }
     ],
     "moods": [
@@ -2889,7 +2913,8 @@
       {
         "t": "Mixen & probieren",
         "min": 120,
-        "recipe": true
+        "recipe": true,
+        "note": "Ohne Alkohol: Jedes Rezept geht auch als Mocktail – Sirup und Soda statt Rum."
       }
     ],
     "moods": [
@@ -3054,7 +3079,8 @@
       {
         "t": "Zweiter Weihnachtsmarkt",
         "min": 75,
-        "q": "Christkindlmarkt"
+        "q": "Christkindlmarkt",
+        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
       }
     ],
     "moods": [
@@ -3157,7 +3183,7 @@
       {
         "t": "Glühwein oder Punsch kochen",
         "min": 20,
-        "note": "Heiß in die Thermoskanne füllen"
+        "note": "Heiß in die Thermoskanne füllen · Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
       },
       {
         "t": "Winterspaziergang",
@@ -3175,5 +3201,5973 @@
       "romantisch",
       "entspannt"
     ]
+  },
+  {
+    "id": "kochduell",
+    "title": "Kochduell mit Geheimzutat",
+    "emoji": "🥘",
+    "teaser": "Jeder kauft eine Zutat, die der andere verkochen muss. Wer gewinnt, sucht das Dessert aus.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 25,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Geheimzutat besorgen",
+        "min": 20,
+        "note": "Jeder für sich, nicht verraten!"
+      },
+      {
+        "t": "Kochen – jeder sein Gericht",
+        "min": 60
+      },
+      {
+        "t": "Probieren & küren",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "wohnzimmer-picknick",
+    "title": "Wohnzimmer-Picknick",
+    "emoji": "🧺",
+    "teaser": "Decke auf den Boden, Kerzen an, Fingerfood – Picknick ohne Ameisen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Decke, Kissen & Kerzen aufbauen",
+        "min": 15
+      },
+      {
+        "t": "Picknick auf dem Teppich",
+        "min": 90,
+        "note": "Brot, Käse oder Hummus, Obst – was der Kühlschrank hergibt"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "tip": "Falls der Bäcker noch offen hat: ein frisches Baguette dazu.",
+    "always": true
+  },
+  {
+    "id": "laender-abend",
+    "title": "Länder-Abend",
+    "emoji": "🌍",
+    "teaser": "Ein Land auslosen, dann Essen, Musik und Film passend dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 30,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Land auslosen",
+        "min": 5,
+        "note": "Globus drehen oder Zettel ziehen"
+      },
+      {
+        "t": "Gericht aus dem Land kochen",
+        "min": 75
+      },
+      {
+        "t": "Film oder Musik von dort",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "fragen-abend",
+    "title": "Fragen, die ihr euch nie gestellt habt",
+    "emoji": "💬",
+    "teaser": "Eine Kanne Tee, Handys weg – und Fragen, die tiefer gehen als „Wie war dein Tag?“.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fragen-Abend",
+        "min": 90,
+        "note": "Wofür bist du gerade dankbar? Was wolltest du als Kind werden – und warum? Wann hast du dich zuletzt richtig mutig gefühlt? Was sollten wir öfter zusammen machen? Welche Erinnerung an uns möchtest du nie vergessen?"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "playlist",
+    "title": "Eure Playlist",
+    "emoji": "🎶",
+    "teaser": "Jeder bringt fünf Lieder mit Geschichte mit – daraus wird eure gemeinsame Playlist.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Lieder raussuchen",
+        "min": 15
+      },
+      {
+        "t": "Vorspielen & Geschichten erzählen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "puzzle-podcast",
+    "title": "Puzzle & Podcast",
+    "emoji": "🧩",
+    "teaser": "1000 Teile, ein guter Podcast, eine Kanne Tee. Nichts muss, alles kann.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Puzzeln mit Podcast",
+        "min": 120
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "gemütlich"
+    ],
+    "prep": "Puzzle vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "waffel-abend",
+    "title": "Waffel-Abend",
+    "emoji": "🧇",
+    "teaser": "Süß gegen herzhaft: Zimt-Zucker oder Käse-Schnittlauch – wer baut die beste Waffel?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Teig anrühren",
+        "min": 15
+      },
+      {
+        "t": "Waffeln backen & belegen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "tanzstunde-zuhause",
+    "title": "Tanzstunde im Wohnzimmer",
+    "emoji": "💃",
+    "teaser": "Ein Walzer- oder Discofox-Video und los. Stolpern ausdrücklich erlaubt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Tisch zur Seite, Video an",
+        "min": 10
+      },
+      {
+        "t": "Tanzen üben",
+        "min": 50
+      },
+      {
+        "t": "Einmal „richtig“ durchtanzen",
+        "min": 10
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "traumreise",
+    "title": "Traumreise planen",
+    "emoji": "🗺️",
+    "teaser": "Karte auf den Tisch: Wohin geht es, wenn Geld keine Rolle spielt?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Traumziele sammeln",
+        "min": 30
+      },
+      {
+        "t": "Eine Reise im Detail ausmalen",
+        "min": 60,
+        "note": "Route, Unterkunft, was ihr dort essen würdet"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "kindheitsfilm",
+    "title": "Kindheits-Filmabend",
+    "emoji": "📼",
+    "teaser": "Jeder zeigt seinen Lieblingsfilm von früher, dazu Süßigkeiten von damals.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Film eins",
+        "min": 90
+      },
+      {
+        "t": "Pause mit Süßigkeiten von früher",
+        "min": 15
+      },
+      {
+        "t": "Film zwei (oder morgen)",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "ramen",
+    "title": "Ramen selbst gemacht",
+    "emoji": "🍜",
+    "teaser": "Brühe, Nudeln, Ei und Toppings – ein Topf, zwei Schalen, beschlagene Fenster.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Brühe ansetzen & Toppings schnippeln",
+        "min": 45
+      },
+      {
+        "t": "Ramen essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "raetselbox",
+    "title": "Rätselabend aus der Box",
+    "emoji": "🔍",
+    "teaser": "Ein Escape-Spiel für zuhause zu zweit lösen. Wer braucht mehr Tipps?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 25,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Rätsel lösen",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "lustig"
+    ],
+    "prep": "Escape-Spiel für zuhause vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "fondue-schoko",
+    "title": "Schokofondue",
+    "emoji": "🍫",
+    "teaser": "Schokolade schmelzen, Obst schnippeln, eintauchen – am besten bei Kerzenlicht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 12,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Obst schneiden & Schokolade schmelzen",
+        "min": 20
+      },
+      {
+        "t": "Tunken & naschen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "blind-kochen",
+    "title": "Blind verkosten",
+    "emoji": "🙈",
+    "teaser": "Augen zu: Wer errät mehr Zutaten? Gewürze, Obst, Käse, Säfte.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Probierteller vorbereiten – jeder für den anderen",
+        "min": 20
+      },
+      {
+        "t": "Blind verkosten",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "fruehstueck-abend",
+    "title": "Frühstück am Abend",
+    "emoji": "🍳",
+    "teaser": "Pancakes, Rührei und Kakao um 20 Uhr – weil man es darf.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Pancakes & Rührei",
+        "min": 30
+      },
+      {
+        "t": "Langes Abend-Frühstück",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "kartenhaus",
+    "title": "Kartenhaus-Wettbewerb",
+    "emoji": "🃏",
+    "teaser": "Zwei Kartenspiele, zehn Minuten – wer baut höher? Danach eine Runde Mau-Mau.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Kartenhaus bauen",
+        "min": 30
+      },
+      {
+        "t": "Kartenspiel-Runde",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "wohnzimmer-kino-doppel",
+    "title": "Doppelvorstellung",
+    "emoji": "🍿",
+    "teaser": "Jeder darf einen Film wählen, ohne Veto. Popcorn selbst gemacht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Popcorn machen",
+        "min": 10
+      },
+      {
+        "t": "Film eins",
+        "min": 100
+      },
+      {
+        "t": "Film zwei – oder morgen weiter",
+        "min": 100
+      }
+    ],
+    "moods": [
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "pizza-resteessen",
+    "title": "Kühlschrank-Pizza",
+    "emoji": "🍕",
+    "teaser": "Fertiger Teig oder schneller Hefeteig – belegt wird mit allem, was noch da ist.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Teig machen",
+        "min": 20
+      },
+      {
+        "t": "Belegen & backen",
+        "min": 30
+      },
+      {
+        "t": "Essen",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "gedichte",
+    "title": "Gedichte-Abend",
+    "emoji": "📜",
+    "teaser": "Jeder liest dem anderen drei Gedichte vor – eins schönes, eins lustiges, eins selbst geschrieben.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Gedichte aussuchen & schreiben",
+        "min": 30
+      },
+      {
+        "t": "Vorlesen bei Kerzenlicht",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "suppe-brot",
+    "title": "Suppe & selbst gebackenes Brot",
+    "emoji": "🥖",
+    "teaser": "Ein schnelles Brot im Ofen, eine große Suppe auf dem Herd. Mehr braucht ein kalter Abend nicht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Brotteig & Suppe ansetzen",
+        "min": 30
+      },
+      {
+        "t": "Backen lassen, Tisch decken",
+        "min": 40
+      },
+      {
+        "t": "Essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "hoerspiel",
+    "title": "Hörspiel im Dunkeln",
+    "emoji": "🎧",
+    "teaser": "Licht aus, Decke drüber, ein Krimi-Hörspiel – und erst danach diskutieren, wer es war.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Hörspiel hören",
+        "min": 75
+      },
+      {
+        "t": "Wer war es? Tipps vergleichen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "abenteuerlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "quiz-uebereinander",
+    "title": "Wie gut kennst du mich?",
+    "emoji": "❓",
+    "teaser": "Jeder schreibt zehn Fragen über sich. Wer hat am Ende mehr Punkte?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fragen aufschreiben",
+        "min": 15
+      },
+      {
+        "t": "Quiz",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "dessert-duell",
+    "title": "Dessert-Duell",
+    "emoji": "🍰",
+    "teaser": "Jeder macht ein Dessert für den anderen – ohne zu verraten, was.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Desserts zubereiten",
+        "min": 45
+      },
+      {
+        "t": "Servieren & bewerten",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "tee-zeremonie",
+    "title": "Tee-Verkostung",
+    "emoji": "🫖",
+    "teaser": "Vier Teesorten, ganz in Ruhe aufgebrüht. Welche wird euer Abendtee?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Tee aufbrühen & vergleichen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "fotos-sortieren",
+    "title": "Fotos vom letzten Jahr",
+    "emoji": "🖼️",
+    "teaser": "Durch die Handyfotos scrollen, die zehn schönsten auswählen und eine kleine Ausstellung an die Wand hängen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fotos auswählen",
+        "min": 45
+      },
+      {
+        "t": "Drucken oder als Diashow zeigen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "karaoke-zuhause",
+    "title": "Karaoke im Wohnzimmer",
+    "emoji": "🎤",
+    "teaser": "Karaoke-Videos auf dem Fernseher, Haarbürste als Mikrofon. Die Nachbarn verzeihen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Karaoke",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "dinner-in-weiss",
+    "title": "Dinner in Weiß",
+    "emoji": "🕯️",
+    "teaser": "Beide ganz in Weiß, Tischdecke, Kerzen, drei kleine Gänge – wie im Restaurant, nur bei euch.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 25,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Tisch festlich decken",
+        "min": 20
+      },
+      {
+        "t": "Drei Gänge kochen",
+        "min": 60
+      },
+      {
+        "t": "Dinner",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "cocktail-mocktail",
+    "title": "Mocktail-Bar zuhause",
+    "emoji": "🍹",
+    "teaser": "Bunte Drinks ohne Alkohol mixen – mit Minze, Ingwer, Limette. Wer will, darf einen Schuss dazugeben.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Bar aufbauen",
+        "min": 15
+      },
+      {
+        "t": "Mixen & probieren",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "bauen-lego",
+    "title": "Bauabend",
+    "emoji": "🧱",
+    "teaser": "Ein Bausatz, zwei Paar Hände, eine Anleitung, die keiner liest.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 30,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Gemeinsam bauen",
+        "min": 120
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "prep": "Bausatz vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "brettspiel-neu",
+    "title": "Neues Spiel lernen",
+    "emoji": "🎲",
+    "teaser": "Ein Spiel, das ihr beide noch nicht kennt – Regeln lesen gehört dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 25,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Regeln lernen",
+        "min": 20
+      },
+      {
+        "t": "Spielen",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "prep": "Neues Spiel vorher besorgen oder ausleihen.",
+    "always": true
+  },
+  {
+    "id": "zeitkapsel",
+    "title": "Zeitkapsel",
+    "emoji": "📦",
+    "teaser": "Gegenstände, Fotos und ein Brief in eine Dose – geöffnet wird in fünf Jahren.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Dinge auswählen",
+        "min": 30
+      },
+      {
+        "t": "Briefe schreiben",
+        "min": 30
+      },
+      {
+        "t": "Verschließen & verstecken",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "handmassage",
+    "title": "Hand- & Fußmassage",
+    "emoji": "🤲",
+    "teaser": "Warmes Wasser, eine Creme, zwanzig Minuten pro Person. Mehr braucht es nicht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fußbad",
+        "min": 15
+      },
+      {
+        "t": "Massage – erst du, dann ich",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "sushi-alternative-bowls",
+    "title": "Bowl-Bar",
+    "emoji": "🥗",
+    "teaser": "Reis oder Nudeln, dazu Schälchen mit Toppings – jeder baut seine eigene Bowl.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Toppings schnippeln",
+        "min": 30
+      },
+      {
+        "t": "Bowls bauen & essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "fernsehserie-pilot",
+    "title": "Pilotfolgen-Abend",
+    "emoji": "📺",
+    "teaser": "Fünf erste Folgen von Serien, die ihr nicht kennt. Welche schaut ihr weiter?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Pilotfolgen schauen",
+        "min": 150
+      }
+    ],
+    "moods": [
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "stromausfall",
+    "title": "Abend ohne Strom",
+    "emoji": "🕯️",
+    "teaser": "Sicherung bleibt drin, aber Licht und Bildschirme aus: Kerzen, Karten, Gespräche.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Kerzen an, Handys in die Schublade",
+        "min": 5
+      },
+      {
+        "t": "Kartenspiel bei Kerzenlicht",
+        "min": 60
+      },
+      {
+        "t": "Reden",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "rezept-oma",
+    "title": "Omas Rezept",
+    "emoji": "👵",
+    "teaser": "Ein Familienrezept von früher nachkochen – mit der Geschichte dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Rezept nachkochen",
+        "min": 60
+      },
+      {
+        "t": "Essen & Geschichten erzählen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "schachduell",
+    "title": "Schach mit Uhr",
+    "emoji": "♟️",
+    "teaser": "Zehn-Minuten-Partien, Best of Five. Der Sieger wählt den Film.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Schachpartien",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "kuscheldecke-sterne",
+    "title": "Sterne an der Decke",
+    "emoji": "✨",
+    "teaser": "Mit einem Sternenprojektor oder Taschenlampen-Folie den Himmel ins Schlafzimmer holen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Licht aus, Sterne an",
+        "min": 60,
+        "note": "Dazu eine App, die die Sternbilder erklärt"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "pancake-turm",
+    "title": "Pancake-Turm",
+    "emoji": "🥞",
+    "teaser": "Wer schafft den höchsten Pancake-Turm, bevor er umfällt? Danach wird er gegessen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Pancakes backen & stapeln",
+        "min": 40
+      },
+      {
+        "t": "Brunch",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "ueberraschungs-menue",
+    "title": "Überraschungsmenü",
+    "emoji": "🍽️",
+    "teaser": "Einer kocht, der andere weiß nicht, was kommt. Nächstes Mal umgekehrt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Kochen (der andere entspannt)",
+        "min": 60
+      },
+      {
+        "t": "Menü servieren",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "spiele-von-frueher",
+    "title": "Spiele von früher",
+    "emoji": "🪀",
+    "teaser": "Stadt-Land-Fluss, Galgenmännchen, Tabu ohne Karten – Spiele, die nur Papier brauchen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Spielerunde",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "wein-alternativ-tasting",
+    "title": "Saft- und Weinverkostung",
+    "emoji": "🍇",
+    "teaser": "Drei Sorten verdeckt probieren und raten – Wein, oder alkoholfrei mit Säften und Schorlen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Verdeckt einschenken",
+        "min": 10
+      },
+      {
+        "t": "Verkosten & raten",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "dokumentation",
+    "title": "Doku & Diskussion",
+    "emoji": "🎬",
+    "teaser": "Eine Doku über etwas, das ihr beide nicht kennt – und danach darüber reden.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Doku schauen",
+        "min": 90
+      },
+      {
+        "t": "Darüber reden",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kultur",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "backen-plaetzchen",
+    "title": "Kekse backen",
+    "emoji": "🍪",
+    "teaser": "Teig ausrollen, ausstechen, verzieren – und die Hälfte direkt aufessen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Teig machen",
+        "min": 30
+      },
+      {
+        "t": "Ausstechen & backen",
+        "min": 45
+      },
+      {
+        "t": "Verzieren & naschen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "kissenschlacht-fort",
+    "title": "Kissenfestung",
+    "emoji": "🏰",
+    "teaser": "Aus Sofa, Decken und Stühlen eine Festung bauen – und darin den Abend verbringen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Festung bauen",
+        "min": 30
+      },
+      {
+        "t": "Lesen, reden, Film in der Festung",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "lustig",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "lichterspaziergang",
+    "title": "Lichterspaziergang",
+    "emoji": "✨",
+    "teaser": "Durch die beleuchteten Straßen im Advent – Fenster gucken, Lichterketten zählen.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Lichterspaziergang",
+        "min": 60,
+        "note": "Die schönste Fensterdeko wird zum Sieger gekürt"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "season": [
+      "11-25",
+      "12-31"
+    ],
+    "tip": "Falls noch ein Stand offen hat: ein Kakao oder Kinderpunsch to go – oder ihr nehmt Tee in der Thermoskanne mit.",
+    "always": true
+  },
+  {
+    "id": "geocaching",
+    "title": "Geocaching zu zweit",
+    "emoji": "🧭",
+    "teaser": "App laden und den nächsten versteckten Schatz in der Nähe suchen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Schatzsuche",
+        "min": 120,
+        "note": "Tipp: Mit einem einfachen Cache in der Nähe anfangen"
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "bruecken",
+    "title": "Von Brücke zu Brücke",
+    "emoji": "🌉",
+    "teaser": "Am Fluss entlang, auf jeder Brücke kurz stehen bleiben und aufs Wasser schauen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang am Fluss",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "tip": "Falls unterwegs ein Café offen hat: auf der letzten Brücke einen Kaffee to go.",
+    "always": true
+  },
+  {
+    "id": "schnee-date",
+    "title": "Schnee-Date",
+    "emoji": "☃️",
+    "teaser": "Nach frischem Schnee raus: Schneeengel, Schneeballschlacht, Schneemann.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Im Schnee toben",
+        "min": 60
+      },
+      {
+        "t": "Aufwärmen zuhause mit Kakao",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "needs": [
+      "schnee"
+    ],
+    "always": true
+  },
+  {
+    "id": "mondschein",
+    "title": "Mondscheinwanderung",
+    "emoji": "🌕",
+    "teaser": "Bei Vollmond eine Runde laufen. Auf einer Strecke, die ihr gut kennt – Taschenlampe für den Notfall in die Tasche.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Mondscheinwanderung",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "needs": [
+      "vollmond"
+    ],
+    "needsClear": true,
+    "always": true
+  },
+  {
+    "id": "bank-hopping",
+    "title": "Bank-Hopping",
+    "emoji": "🪑",
+    "teaser": "Die schönsten Bänke der Gegend suchen und auf jeder eine Frage beantworten.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Bänke suchen",
+        "min": 90,
+        "note": "Fragen z. B.: Was war dein schönster Tag dieses Jahr? Was hast du an mir zuerst bemerkt?"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "hofladen-radrunde",
+    "title": "Radrunde übers Land",
+    "emoji": "🚲",
+    "teaser": "Mit dem Rad über Feldwege, Pause am Feldrand mit mitgebrachter Brotzeit.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 2,
+    "cost": 5,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Radtour",
+        "min": 120
+      },
+      {
+        "t": "Brotzeit am Feldrand",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "entspannt"
+    ],
+    "tip": "Liegt ein Hofladen auf dem Weg und hat er offen: dort die Brotzeit kaufen.",
+    "always": true
+  },
+  {
+    "id": "drachen",
+    "title": "Drachen steigen lassen",
+    "emoji": "🪁",
+    "teaser": "Ein windiger Tag, ein Hügel, ein Drachen – und ihr zwei an der Schnur.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Drachen steigen lassen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "season": [
+      "09-15",
+      "11-30"
+    ],
+    "prep": "Drachen vorher besorgen (oder selbst basteln).",
+    "always": true
+  },
+  {
+    "id": "laub-spaziergang",
+    "title": "Laub & Kastanien",
+    "emoji": "🍂",
+    "teaser": "Durchs raschelnde Laub laufen, Kastanien sammeln, die schönsten Blätter mitnehmen.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Herbstspaziergang",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "romantisch"
+    ],
+    "season": [
+      "09-15",
+      "11-30"
+    ],
+    "tip": "Falls ein Maronistand offen hat: eine Tüte heiße Maronen teilen.",
+    "always": true
+  },
+  {
+    "id": "lieblingsorte",
+    "title": "Meine Lieblingsorte",
+    "emoji": "📍",
+    "teaser": "Jeder zeigt dem anderen zwei Orte, die ihm etwas bedeuten – und erzählt die Geschichte dazu.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Lieblingsorte zeigen",
+        "min": 120
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "sonnenuntergang-feld",
+    "title": "Sonnenuntergang am Feldrand",
+    "emoji": "🌾",
+    "teaser": "Eine Decke, ein freier Blick nach Westen und eine Thermoskanne Tee.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Sonnenuntergang schauen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "start": {
+      "abend": "18:30"
+    },
+    "always": true
+  },
+  {
+    "id": "wolken",
+    "title": "Wolken gucken",
+    "emoji": "☁️",
+    "teaser": "Auf der Wiese liegen und Figuren in den Wolken finden. Wer sieht den Drachen zuerst?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Wolken gucken",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "lustig"
+    ],
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "always": true
+  },
+  {
+    "id": "fotowalk-blau",
+    "title": "Blaue Stunde",
+    "emoji": "📷",
+    "teaser": "Kurz nach Sonnenuntergang raus: Die Stadt im blauen Licht fotografieren.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Foto-Spaziergang zur blauen Stunde",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "picknick-fensterbank-balkon",
+    "title": "Balkon-Abendessen",
+    "emoji": "🌇",
+    "teaser": "Den kleinen Tisch nach draußen tragen, Lichterkette an, Abendessen unter freiem Himmel.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Balkon herrichten",
+        "min": 15
+      },
+      {
+        "t": "Abendessen draußen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "waldbaden",
+    "title": "Waldbaden",
+    "emoji": "🌲",
+    "teaser": "Langsam durch den Wald gehen, still sein, riechen, hören. Eine Stunde ohne Ziel.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Langsamer Waldspaziergang",
+        "min": 75,
+        "note": "Handys im Flugmodus"
+      }
+    ],
+    "moods": [
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "bach-staudamm",
+    "title": "Staudamm bauen",
+    "emoji": "🪨",
+    "teaser": "An einem Bach Steine schichten und Wasser umleiten – wie früher.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Am Bach bauen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "abenteuerlich"
+    ],
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "stadt-unbekannt",
+    "title": "Unbekannte Straßen",
+    "emoji": "🗺️",
+    "teaser": "Nur Straßen nehmen, in denen ihr noch nie wart. Wohin führt euch das?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Entdecker-Spaziergang",
+        "min": 90,
+        "note": "Bei jeder Kreuzung würfelt einer: geradeaus, links oder rechts"
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "sternschnuppen",
+    "title": "Sternschnuppen-Nacht",
+    "emoji": "🌠",
+    "teaser": "Im August zur Perseiden-Zeit: Decke ins Feld, Augen nach oben, Wünsche bereit.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Sternschnuppen zählen",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "season": [
+      "08-05",
+      "08-20"
+    ],
+    "needsClear": true,
+    "start": {
+      "abend": "22:00"
+    },
+    "always": true
+  },
+  {
+    "id": "herbststurm",
+    "title": "Nebelspaziergang",
+    "emoji": "🌫️",
+    "teaser": "An einem nebligen Morgen raus. Alles wird leise und geheimnisvoll.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang im Nebel",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "season": [
+      "10-01",
+      "02-28"
+    ],
+    "always": true
+  },
+  {
+    "id": "kirschbluete",
+    "title": "Blütenspaziergang",
+    "emoji": "🌸",
+    "teaser": "Wenn die Bäume blühen: die schönste Allee der Gegend suchen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Blütenspaziergang",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "season": [
+      "03-25",
+      "05-10"
+    ],
+    "always": true
+  },
+  {
+    "id": "weg-ohne-ziel",
+    "title": "Mit dem Zug ins Blaue",
+    "emoji": "🚆",
+    "teaser": "Zum Bahnhof, den nächsten Regionalzug nehmen, an einer unbekannten Station aussteigen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 2,
+    "cost": 15,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Zugfahrt",
+        "min": 45
+      },
+      {
+        "t": "Ort erkunden",
+        "min": 120
+      },
+      {
+        "t": "Zurückfahren",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "abenteuerlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "pilze-beeren",
+    "title": "Beeren sammeln",
+    "emoji": "🫐",
+    "teaser": "Im Sommer am Waldrand Heidelbeeren oder Brombeeren sammeln – und daraus einen Nachtisch machen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Beeren sammeln",
+        "min": 75
+      },
+      {
+        "t": "Nachtisch daraus machen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "season": [
+      "07-01",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "schlittenfahren",
+    "title": "Schlittenfahren",
+    "emoji": "🛷",
+    "teaser": "Den nächsten Hügel suchen und rodeln, bis die Hosen nass sind.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Rodeln",
+        "min": 90
+      },
+      {
+        "t": "Aufwärmen mit Tee",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "needs": [
+      "schnee"
+    ],
+    "always": true
+  },
+  {
+    "id": "eisblumen",
+    "title": "Frostspaziergang",
+    "emoji": "❄️",
+    "teaser": "An einem klaren Frosttag raus: Raureif, Eisblumen, knirschender Boden.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Frostspaziergang",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "season": [
+      "11-01",
+      "02-28"
+    ],
+    "always": true
+  },
+  {
+    "id": "dorfrunde",
+    "title": "Dorfrunde mit Fragen",
+    "emoji": "🏡",
+    "teaser": "Einmal ums Dorf oder um den Block – mit einer Frage an jeder Ecke.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang",
+        "min": 45,
+        "note": "Was würdest du heute anders machen? Worauf freust du dich gerade?"
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "vogelstimmen",
+    "title": "Vogelkonzert am Morgen",
+    "emoji": "🐦",
+    "teaser": "Früh raus, eine App für Vogelstimmen – wie viele erkennt ihr?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Morgenspaziergang",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "abenteuerlich"
+    ],
+    "season": [
+      "04-01",
+      "06-30"
+    ],
+    "start": {
+      "tag": "06:30"
+    },
+    "always": true
+  },
+  {
+    "id": "regenspaziergang",
+    "title": "Regenspaziergang",
+    "emoji": "☔",
+    "teaser": "Gummistiefel, ein großer Schirm für zwei – und durch jede Pfütze.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang im Regen",
+        "min": 45
+      },
+      {
+        "t": "Zuhause trocknen & Tee",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "needs": [
+      "regen"
+    ],
+    "always": true
+  },
+  {
+    "id": "aussicht-morgen",
+    "title": "Kaffee mit Aussicht",
+    "emoji": "☕",
+    "teaser": "Früh auf den nächsten Hügel, Kaffee aus der Thermoskanne, die Welt wacht auf.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Zum Aussichtspunkt",
+        "min": 30
+      },
+      {
+        "t": "Kaffee mit Blick",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "start": {
+      "tag": "08:00"
+    },
+    "always": true
+  },
+  {
+    "id": "flusssteine",
+    "title": "Steine flitschen",
+    "emoji": "🌊",
+    "teaser": "An den See oder Fluss – wessen Stein springt öfter?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Steine flitschen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "fahrrad-nacht",
+    "title": "Nachtradeln",
+    "emoji": "🚴",
+    "teaser": "Mit Licht am Rad durch die leeren Straßen – die Stadt gehört euch.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Radrunde bei Nacht",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "aktiv"
+    ],
+    "season": [
+      "04-15",
+      "10-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "kunst-im-freien",
+    "title": "Kunst im Freien",
+    "emoji": "🗿",
+    "teaser": "Skulpturen, Wandbilder, Brunnen – öffentliche Kunst in eurer Gegend suchen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Kunst-Spaziergang",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "kultur",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "friedhof-geschichte",
+    "title": "Alte Gassen & Geschichten",
+    "emoji": "🏛️",
+    "teaser": "Hausinschriften und Gedenktafeln lesen und die Geschichten dahinter nachschlagen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Geschichtsspaziergang",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "kultur"
+    ],
+    "always": true
+  },
+  {
+    "id": "joggen",
+    "title": "Zusammen joggen",
+    "emoji": "🏃",
+    "teaser": "Eine lockere Runde im gemeinsamen Tempo – reden muss noch gehen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Joggen",
+        "min": 40
+      },
+      {
+        "t": "Dehnen",
+        "min": 10
+      }
+    ],
+    "moods": [
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "workout-park",
+    "title": "Workout im Park",
+    "emoji": "💪",
+    "teaser": "Eine Bank, eine Wiese, ein Video: Kniebeugen, Liegestütze, Planks – gegenseitig anfeuern.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Aufwärmen",
+        "min": 10
+      },
+      {
+        "t": "Workout",
+        "min": 30
+      },
+      {
+        "t": "Dehnen auf der Wiese",
+        "min": 10
+      }
+    ],
+    "moods": [
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "federball",
+    "title": "Federball-Duell",
+    "emoji": "🏸",
+    "teaser": "Wie lange haltet ihr den Ball in der Luft? Danach ein echtes Spiel bis 21.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Federball",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "prep": "Federballschläger bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "frisbee",
+    "title": "Frisbee im Park",
+    "emoji": "🥏",
+    "teaser": "Werfen, rennen, fangen – und die Frisbee ein paarmal aus dem Gebüsch holen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Frisbee",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "prep": "Frisbee bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "tischtennis-park",
+    "title": "Tischtennis draußen",
+    "emoji": "🏓",
+    "teaser": "Die nächste Platte im Park suchen. Wer verliert, gibt das Eis aus.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Tischtennis",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "prep": "Schläger und Ball bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "treppenlauf",
+    "title": "Treppen-Challenge",
+    "emoji": "🪜",
+    "teaser": "Die längste Treppe der Stadt – wie oft schafft ihr sie in 20 Minuten?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Aufwärmen",
+        "min": 10
+      },
+      {
+        "t": "Treppen laufen",
+        "min": 20
+      },
+      {
+        "t": "Ausblick genießen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "inliner",
+    "title": "Inliner-Runde",
+    "emoji": "🛼",
+    "teaser": "Ein glatter Radweg, zwei Paar Rollen, Hand in Hand (für die Balance natürlich).",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Inlinern",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "lustig"
+    ],
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "prep": "Inliner und Schoner bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "wanderung-kurz",
+    "title": "Feierabendrunde",
+    "emoji": "🥾",
+    "teaser": "Eine kurze Wanderung direkt nach der Arbeit – raus, durchatmen, zurück zum Abendessen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Feierabend-Wanderung",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "entspannt"
+    ],
+    "season": [
+      "04-15",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "yoga-park",
+    "title": "Yoga im Park",
+    "emoji": "🧘",
+    "teaser": "Zwei Matten auf der Wiese, ein Video für Anfänger, Sonne auf der Haut.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Yoga",
+        "min": 45
+      },
+      {
+        "t": "Liegen bleiben",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "aktiv"
+    ],
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "fussball-1gg1",
+    "title": "Elfmeterschießen",
+    "emoji": "⚽",
+    "teaser": "Ein Ball, ein Tor auf dem Bolzplatz – fünf Elfer für jeden, dann Sudden Death.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Elfmeterschießen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "prep": "Ball bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "schwimmen-see",
+    "title": "Morgens schwimmen",
+    "emoji": "🏊",
+    "teaser": "Früh an den See, bevor andere da sind. Kurz rein, lange in der Sonne trocknen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Schwimmen",
+        "min": 45
+      },
+      {
+        "t": "Frühstück am Ufer",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "romantisch"
+    ],
+    "season": [
+      "06-15",
+      "08-31"
+    ],
+    "start": {
+      "tag": "08:00"
+    },
+    "always": true
+  },
+  {
+    "id": "radtour-sonnenaufgang",
+    "title": "Radtour zum Sonnenaufgang",
+    "emoji": "🌄",
+    "teaser": "Früh los, Fahrradlicht an, zum höchsten Punkt in der Nähe radeln.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Radtour",
+        "min": 60
+      },
+      {
+        "t": "Sonnenaufgang",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "romantisch"
+    ],
+    "season": [
+      "05-01",
+      "08-31"
+    ],
+    "needsClear": true,
+    "start": {
+      "tag": "05:30"
+    },
+    "always": true
+  },
+  {
+    "id": "slackline",
+    "title": "Balancieren",
+    "emoji": "🤸",
+    "teaser": "Auf einem Baumstamm oder einer Mauer balancieren – wer schafft es weiter?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Balancier-Parcours",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "workout-zuhause",
+    "title": "Workout im Wohnzimmer",
+    "emoji": "🏋️",
+    "teaser": "Ein 30-Minuten-Video, zwei Handtücher, gegenseitig anspornen – danach ein Smoothie.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 3,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Workout",
+        "min": 30
+      },
+      {
+        "t": "Smoothie",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "schneeschuh",
+    "title": "Schneewanderung",
+    "emoji": "🥾",
+    "teaser": "Bei Schnee eine Runde durch Felder und Wald – danach Füße an die Heizung.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Wanderung im Schnee",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "romantisch"
+    ],
+    "needs": [
+      "schnee"
+    ],
+    "always": true
+  },
+  {
+    "id": "brief-zukunft",
+    "title": "Brief an euch in einem Jahr",
+    "emoji": "✉️",
+    "teaser": "Jeder schreibt einen Brief, versiegelt, Datum drauf, ab in die Schublade.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Briefe schreiben",
+        "min": 45
+      },
+      {
+        "t": "Versiegeln & verstecken",
+        "min": 10
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "portraet",
+    "title": "Porträt in 10 Minuten",
+    "emoji": "🖍️",
+    "teaser": "Ihr zeichnet euch gegenseitig, ohne Radiergummi. Danach Vernissage am Kühlschrank.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Gegenseitig zeichnen",
+        "min": 30
+      },
+      {
+        "t": "Vernissage",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "geschichte-zu-zweit",
+    "title": "Geschichte zu zweit",
+    "emoji": "📖",
+    "teaser": "Abwechselnd je ein Satz. Erst am Ende gebt ihr der Geschichte einen Titel.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Geschichte schreiben",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "bucket-list",
+    "title": "Eure Bucket List",
+    "emoji": "📝",
+    "teaser": "20 Dinge, die ihr noch zusammen erleben wollt – und das erste gleich planen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Liste schreiben",
+        "min": 45
+      },
+      {
+        "t": "Das Erste in den Kalender eintragen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "kerzen-giessen",
+    "title": "Kerzen gießen",
+    "emoji": "🕯️",
+    "teaser": "Wachsreste schmelzen, Gläser füllen, Duft aussuchen – Licht für den Winter.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Wachs schmelzen",
+        "min": 20
+      },
+      {
+        "t": "Kerzen gießen",
+        "min": 40
+      },
+      {
+        "t": "Auskühlen lassen bei Tee",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "gemütlich"
+    ],
+    "season": [
+      "10-01",
+      "02-28"
+    ],
+    "prep": "Docht und Gläser vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "kraeuter-fensterbank",
+    "title": "Kräuter fürs Fensterbrett",
+    "emoji": "🌿",
+    "teaser": "Töpfe bemalen, Basilikum und Minze einpflanzen, Namen geben.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Töpfe bemalen",
+        "min": 30
+      },
+      {
+        "t": "Einpflanzen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "season": [
+      "03-15",
+      "08-31"
+    ],
+    "prep": "Töpfe, Erde und Samen vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "ja-abend",
+    "title": "Ja-Abend",
+    "emoji": "👍",
+    "teaser": "Einer macht drei Vorschläge, der andere sagt zu allem Ja – im Rahmen von 20 €.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Vorschlag eins",
+        "min": 40
+      },
+      {
+        "t": "Vorschlag zwei",
+        "min": 40
+      },
+      {
+        "t": "Vorschlag drei",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "lustig",
+      "abenteuerlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "collage",
+    "title": "Collage aus Zeitschriften",
+    "emoji": "✂️",
+    "teaser": "Alte Zeitschriften, Schere, Kleber: Wie sieht euer nächstes Jahr aus?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 3,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Ausschneiden & kleben",
+        "min": 60
+      },
+      {
+        "t": "Einander erklären",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "fotobuch-handy",
+    "title": "Fotostory in einer Stunde",
+    "emoji": "📸",
+    "teaser": "Eine kleine Geschichte in zehn Fotos erzählen – Requisiten aus der Wohnung.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Story ausdenken",
+        "min": 15
+      },
+      {
+        "t": "Fotos machen",
+        "min": 45
+      },
+      {
+        "t": "Zeigen & lachen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "song-schreiben",
+    "title": "Euer eigener Song",
+    "emoji": "🎸",
+    "teaser": "Eine bekannte Melodie, ein neuer Text über euch zwei. Aufnehmen ist Pflicht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Text schreiben",
+        "min": 45
+      },
+      {
+        "t": "Aufnehmen",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "upcycling",
+    "title": "Upcycling-Abend",
+    "emoji": "🔨",
+    "teaser": "Ein altes Möbelstück, Farbe, Schleifpapier – und ein neues Lieblingsstück.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Abschleifen",
+        "min": 45
+      },
+      {
+        "t": "Streichen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "kreativ"
+    ],
+    "prep": "Farbe und Schleifpapier vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "pflanzen-tausch",
+    "title": "Ableger ziehen",
+    "emoji": "🪴",
+    "teaser": "Von euren Zimmerpflanzen Ableger schneiden, in Gläser stellen und benennen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Ableger schneiden & einsetzen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "comic-tag",
+    "title": "Comic eures Tages",
+    "emoji": "💭",
+    "teaser": "Sechs Kästchen, ein Stift: Euer Tag als Comic – jeder zeichnet seine Version.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Comic zeichnen",
+        "min": 40
+      },
+      {
+        "t": "Vergleichen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "kurzfilm",
+    "title": "Kurzfilm drehen",
+    "emoji": "🎥",
+    "teaser": "Ein Handy, eine Idee, drei Minuten Film. Genre wird ausgelost: Krimi, Liebesfilm oder Doku.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Drehbuch skizzieren",
+        "min": 20
+      },
+      {
+        "t": "Drehen",
+        "min": 60
+      },
+      {
+        "t": "Premiere mit Popcorn",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "stoff-beutel",
+    "title": "Taschen bemalen",
+    "emoji": "👜",
+    "teaser": "Zwei Stoffbeutel, Textilstifte – jeder gestaltet einen für den anderen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Bemalen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "kreativ"
+    ],
+    "prep": "Stoffbeutel und Textilstifte vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "origami",
+    "title": "Origami-Abend",
+    "emoji": "🦢",
+    "teaser": "Kraniche, Herzen, Boote – mit Anleitung aus dem Netz. Wer faltet den schönsten Kranich?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 3,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Falten",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "liebesbrief",
+    "title": "Liebesbriefe mit der Hand",
+    "emoji": "💌",
+    "teaser": "Jeder schreibt dem anderen einen Brief – mit Füller, auf schönem Papier. Vorgelesen wird nicht, nur getauscht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Briefe schreiben",
+        "min": 45
+      },
+      {
+        "t": "Tauschen & lesen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "eigenes-spiel",
+    "title": "Ein eigenes Brettspiel",
+    "emoji": "🎲",
+    "teaser": "Ein Spielbrett aus Pappe, Regeln aus eurer Beziehung. Wer zuerst beim ersten Date ankommt, gewinnt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Spiel erfinden & basteln",
+        "min": 75
+      },
+      {
+        "t": "Probe spielen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "steine-bemalen",
+    "title": "Steine bemalen",
+    "emoji": "🎨",
+    "teaser": "Glatte Steine sammeln, bemalen und beim nächsten Spaziergang verstecken.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Steine sammeln",
+        "min": 30
+      },
+      {
+        "t": "Bemalen zuhause",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "wunschglas",
+    "title": "Glas der kleinen Wünsche",
+    "emoji": "🫙",
+    "teaser": "Jeder schreibt 20 kleine Wünsche auf Zettel. Wenn einer mal nicht weiß, was – Zettel ziehen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Wünsche schreiben",
+        "min": 30
+      },
+      {
+        "t": "Den ersten Zettel ziehen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "rezeptbuch",
+    "title": "Euer Rezeptbuch",
+    "emoji": "📒",
+    "teaser": "Eure Lieblingsgerichte aufschreiben, mit Fotos und kleinen Geschichten dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Rezepte sammeln & aufschreiben",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "kreide",
+    "title": "Kreidebilder",
+    "emoji": "🖍️",
+    "teaser": "Straßenkreide, ein Stück Hof oder Gehweg – ein riesiges Bild zu zweit.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 3,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Kreidebild malen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "always": true
+  },
+  {
+    "id": "fotoautomat-zuhause",
+    "title": "Fotowand zuhause",
+    "emoji": "🤳",
+    "teaser": "Ein Bettlaken als Hintergrund, Hüte und Brillen aus dem Schrank – euer eigener Fotoautomat.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fotowand aufbauen",
+        "min": 15
+      },
+      {
+        "t": "Fotos machen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "weihnachtskarten",
+    "title": "Karten selbst gestalten",
+    "emoji": "💌",
+    "teaser": "Stempel, Washi-Tape, Glitzer – Karten für Familie und Freunde.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Karten basteln",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "gemütlich"
+    ],
+    "season": [
+      "11-15",
+      "12-20"
+    ],
+    "always": true
+  },
+  {
+    "id": "gemeinsam-lesen",
+    "title": "Zusammen lesen",
+    "emoji": "📚",
+    "teaser": "Jeder sein Buch, eine Decke für zwei, Tee. Ab und zu einen schönen Satz vorlesen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Lesen",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "vorlesen",
+    "title": "Vorleseabend",
+    "emoji": "📖",
+    "teaser": "Einer liest vor, der andere hört zu – ein Kapitel pro Abend, eine Geschichte für viele Abende.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Vorlesen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "yoga-zuhause",
+    "title": "Yoga zu zweit",
+    "emoji": "🧘",
+    "teaser": "Partner-Yoga für Anfänger – mit Video, viel Lachen und am Ende langer Entspannung.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Yoga",
+        "min": 40
+      },
+      {
+        "t": "Entspannung",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "meditation",
+    "title": "Gemeinsam still werden",
+    "emoji": "🕯️",
+    "teaser": "Zehn Minuten Meditation, dann ein Gespräch ohne Eile.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Geführte Meditation",
+        "min": 15
+      },
+      {
+        "t": "Reden bei Tee",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "sonnenaufgang-balkon",
+    "title": "Sonnenaufgang vom Fenster",
+    "emoji": "🌅",
+    "teaser": "Wecker stellen, Kaffee kochen, gemeinsam den Himmel hell werden sehen – im Schlafanzug.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Sonnenaufgang schauen",
+        "min": 30
+      },
+      {
+        "t": "Zurück unter die Decke",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "needsClear": true,
+    "start": {
+      "tag": "06:30"
+    },
+    "always": true
+  },
+  {
+    "id": "baden-musik",
+    "title": "Bad mit Musik",
+    "emoji": "🛁",
+    "teaser": "Badewanne, Kerzen, eine ruhige Playlist – und danach Fußmassage.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Baden",
+        "min": 45
+      },
+      {
+        "t": "Fußmassage",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "atemuebung",
+    "title": "Abendspaziergang ohne Worte",
+    "emoji": "🚶",
+    "teaser": "Eine halbe Stunde schweigend gehen, danach erzählen, was jeder bemerkt hat.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Stiller Spaziergang",
+        "min": 30
+      },
+      {
+        "t": "Erzählen",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "massage-lernen",
+    "title": "Massage lernen",
+    "emoji": "💆",
+    "teaser": "Ein Video zur Nackenmassage – erst üben, dann genießen. Und dann tauschen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Massage lernen & üben",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "tagebuch",
+    "title": "Dankbarkeits-Abend",
+    "emoji": "🙏",
+    "teaser": "Jeder schreibt zehn Dinge auf, für die er am anderen dankbar ist – dann vorlesen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Aufschreiben",
+        "min": 20
+      },
+      {
+        "t": "Vorlesen",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "haengematte",
+    "title": "Hängematte & Hörbuch",
+    "emoji": "🌳",
+    "teaser": "Eine Hängematte im Garten oder Park, ein Hörbuch für zwei, ein Nickerchen erlaubt.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Hörbuch in der Hängematte",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "entspannt"
+    ],
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "regen-lauschen",
+    "title": "Regen lauschen",
+    "emoji": "🌧️",
+    "teaser": "Fenster einen Spalt auf, Licht aus, Decke an – und einfach dem Regen zuhören.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Regen lauschen & reden",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "needs": [
+      "regen"
+    ],
+    "always": true
+  },
+  {
+    "id": "handy-detox",
+    "title": "Ein Tag ohne Handy",
+    "emoji": "📵",
+    "teaser": "Beide Handys in eine Schublade – ein ganzer Tag nur ihr zwei.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Handys weg",
+        "min": 5
+      },
+      {
+        "t": "Tag ohne Bildschirm",
+        "min": 360,
+        "note": "Frühstück, Spaziergang, Kochen, Lesen – was euch einfällt"
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "kraeutertee-mischen",
+    "title": "Teemischungen erfinden",
+    "emoji": "🍵",
+    "teaser": "Getrocknete Kräuter, Blüten, Gewürze – eure eigene Hausmischung.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Mischen & probieren",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "sonntag-langsam",
+    "title": "Ganz langsamer Sonntag",
+    "emoji": "🛋️",
+    "teaser": "Ausschlafen, langes Frühstück, nichts planen. Das Programm ist kein Programm.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Ausschlafen & Frühstück",
+        "min": 120
+      },
+      {
+        "t": "Faulenzen",
+        "min": 180
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "eltern-kerzen",
+    "title": "Babyphone-Dinner",
+    "emoji": "🕯️",
+    "teaser": "Kinder im Bett, Tisch für zwei, Kerzen an – und das Babyphone als einziger Gast.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Schnelles Lieblingsessen",
+        "min": 30
+      },
+      {
+        "t": "Dinner bei Kerzenlicht",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kulinarisch"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-erinnerungen",
+    "title": "Damals vor den Kindern",
+    "emoji": "📷",
+    "teaser": "Fotos von früher anschauen: Wie war euer erstes gemeinsames Jahr?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Alte Fotos anschauen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-spiel",
+    "title": "Erwachsenen-Spieleabend",
+    "emoji": "🎲",
+    "teaser": "Kein Memory, kein Uno – ein Spiel, das nur euch beiden Spaß macht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Spielen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-kino",
+    "title": "Kinoabend ab 20:30",
+    "emoji": "🍿",
+    "teaser": "Ein Film ab 12 – oder ab 16. Popcorn bleibt diesmal bei euch.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 3,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Film",
+        "min": 110
+      }
+    ],
+    "moods": [
+      "gemütlich"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-fragen",
+    "title": "Nicht über die Kinder reden",
+    "emoji": "🤫",
+    "teaser": "Eine Stunde mit einer Regel: Die Kinder sind kein Thema. Worüber redet ihr dann?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Reden – ohne Kinder-Themen",
+        "min": 60,
+        "note": "Was würdest du gern mal wieder machen? Worauf hast du dich diese Woche gefreut?"
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-dessert",
+    "title": "Nur Nachtisch",
+    "emoji": "🍨",
+    "teaser": "Kein Abendessen, nur Dessert – das, was ihr den Kindern nie zum Abendessen erlauben würdet.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Dessert zubereiten",
+        "min": 20
+      },
+      {
+        "t": "Naschen auf dem Sofa",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-massage",
+    "title": "Fünf Minuten für jeden",
+    "emoji": "💆",
+    "teaser": "Nacken, Schultern, Füße – gegenseitig, bis keiner mehr an die Wäsche denkt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Massage im Wechsel",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-balkon",
+    "title": "Balkon-Date",
+    "emoji": "🌙",
+    "teaser": "Babyphone in Reichweite, zwei Decken, ein Glas Wein oder Tee – und der Himmel über euch.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Draußen sitzen & reden",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-kochen",
+    "title": "Zusammen kochen statt schnell",
+    "emoji": "🍝",
+    "teaser": "Einmal in Ruhe kochen, ohne Hunger-Countdown aus dem Kinderzimmer.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Gemeinsam kochen",
+        "min": 45
+      },
+      {
+        "t": "Essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "romantisch"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-zukunft",
+    "title": "Wenn die Kinder groß sind",
+    "emoji": "🌅",
+    "teaser": "Was macht ihr zwei, wenn die Kinder ausgezogen sind? Träumen ist erlaubt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Pläne schmieden",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-musik",
+    "title": "Eure Lieder von früher",
+    "emoji": "🎶",
+    "teaser": "Die Songs aus eurer Kennenlernzeit – laut genug für euch, leise genug fürs Kinderzimmer.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Musik hören & erzählen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-bad",
+    "title": "Gemeinsam baden",
+    "emoji": "🛁",
+    "teaser": "Badewanne für zwei, ein Badezusatz, der nicht nach Erdbeere riecht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 3,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Baden",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "audience": "eltern",
+    "start": {
+      "abend": "20:30"
+    },
+    "always": true
+  },
+  {
+    "id": "eltern-fruehstueck",
+    "title": "Frühstück vor dem Wecker",
+    "emoji": "☕",
+    "teaser": "Eine halbe Stunde früher aufstehen – Kaffee zu zweit, bevor der Tag losgeht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Kaffee & Frühstück zu zweit",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "audience": "eltern",
+    "start": {
+      "tag": "06:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-dinner",
+    "title": "Dinner per Video",
+    "emoji": "🍽️",
+    "teaser": "Gleiches Rezept, zwei Küchen, ein Tisch – auf dem Bildschirm.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Gleichzeitig kochen",
+        "min": 45
+      },
+      {
+        "t": "Zusammen essen per Video",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kulinarisch"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-film",
+    "title": "Film gleichzeitig",
+    "emoji": "🎬",
+    "teaser": "Auf „Drei, zwei, eins, Play!“ – derselbe Film, zwei Sofas, ein Anruf.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Film gemeinsam schauen",
+        "min": 120
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "romantisch"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-spiel",
+    "title": "Online-Spieleabend",
+    "emoji": "🎮",
+    "teaser": "Ein Online-Brettspiel oder Quiz zu zweit – mit Videoanruf daneben.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Spielen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-brief",
+    "title": "Echte Briefe",
+    "emoji": "✉️",
+    "teaser": "Gleichzeitig einen Brief schreiben und abschicken. Das Öffnen machen ihr dann zusammen am Telefon.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 2,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Brief schreiben",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "fern-spaziergang",
+    "title": "Spaziergang am Telefon",
+    "emoji": "📞",
+    "teaser": "Jeder läuft bei sich eine Runde, ihr erzählt euch, was ihr seht.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Telefon-Spaziergang",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "fern-paket",
+    "title": "Überraschungspaket",
+    "emoji": "📦",
+    "teaser": "Jeder packt dem anderen ein Paket mit fünf kleinen Dingen – geöffnet wird gemeinsam per Video.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 20,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Pakete auspacken per Video",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "prep": "Paket rechtzeitig vorher verschicken.",
+    "always": true
+  },
+  {
+    "id": "fern-kochkurs",
+    "title": "Einer kocht vor, einer nach",
+    "emoji": "👩‍🍳",
+    "teaser": "Einer zeigt sein Lieblingsrezept Schritt für Schritt, der andere kocht live mit.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Kochen per Video",
+        "min": 60
+      },
+      {
+        "t": "Essen & bewerten",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-sterne",
+    "title": "Derselbe Himmel",
+    "emoji": "🌙",
+    "teaser": "Gleichzeitig rausgehen und denselben Mond anschauen – am Telefon.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Draußen telefonieren",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "needsClear": true,
+    "always": true
+  },
+  {
+    "id": "fern-playlist",
+    "title": "Playlist-Tausch",
+    "emoji": "🎧",
+    "teaser": "Jeder stellt eine Playlist für den anderen zusammen – gehört wird zur selben Zeit.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Playlists hören & besprechen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-wiedersehen",
+    "title": "Das nächste Wiedersehen planen",
+    "emoji": "🗓️",
+    "teaser": "Kalender auf, Wochenende aussuchen, Programm schmieden – Vorfreude ist die halbe Freude.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Wiedersehen planen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-quiz",
+    "title": "Wie gut kennst du mich – per Video",
+    "emoji": "❓",
+    "teaser": "Zehn Fragen über euch, gleichzeitig aufschreiben, gleichzeitig zeigen.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Quiz",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-lesen",
+    "title": "Vorlesen am Telefon",
+    "emoji": "📖",
+    "teaser": "Ein Kapitel pro Abend aus demselben Buch – zum Einschlafen.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Vorlesen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "start": {
+      "abend": "22:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-wohnung",
+    "title": "Wohnungs-Tour",
+    "emoji": "🏠",
+    "teaser": "Zeig mir dein Zuhause, als wäre ich zum ersten Mal da – mit allen Geschichten zu den Dingen.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Tour per Video",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "fern-malen",
+    "title": "Malen nach Beschreibung",
+    "emoji": "✏️",
+    "teaser": "Einer beschreibt ein Bild, der andere malt es nach – ohne hinzuschauen. Dann vergleichen.",
+    "place": "drinnen",
+    "reach": 0,
+    "audience": "fern",
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Malen & vergleichen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "always": true
+  },
+  {
+    "id": "adventskalender",
+    "title": "Adventskalender füreinander",
+    "emoji": "🎁",
+    "teaser": "24 kleine Dinge – Zettel, Süßes, Gutscheine. Jeder bastelt einen für den anderen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Kalender basteln",
+        "min": 120
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "romantisch"
+    ],
+    "season": [
+      "11-10",
+      "11-30"
+    ],
+    "prep": "Kleinigkeiten vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "lebkuchenhaus",
+    "title": "Lebkuchenhaus bauen",
+    "emoji": "🏠",
+    "teaser": "Ein Haus aus Lebkuchen, Zuckerguss als Mörtel. Einsturz gehört dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Bauen & verzieren",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "season": [
+      "11-20",
+      "12-30"
+    ],
+    "prep": "Lebkuchen und Zuckerguss vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "silvester-rueckblick",
+    "title": "Jahresrückblick",
+    "emoji": "🎆",
+    "teaser": "Die schönsten Momente des Jahres aufschreiben – und drei Wünsche fürs nächste.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Rückblick schreiben",
+        "min": 45
+      },
+      {
+        "t": "Wünsche",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "season": [
+      "12-27",
+      "01-02"
+    ],
+    "always": true
+  },
+  {
+    "id": "fasching-kostuem",
+    "title": "Kostüm-Abend",
+    "emoji": "🎭",
+    "teaser": "Aus dem eigenen Kleiderschrank ein Paarkostüm basteln – und so zu Abend essen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Kostüme bauen",
+        "min": 45
+      },
+      {
+        "t": "Dinner im Kostüm",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "season": [
+      "01-20",
+      "02-20"
+    ],
+    "always": true
+  },
+  {
+    "id": "ostereier",
+    "title": "Ostereier färben",
+    "emoji": "🥚",
+    "teaser": "Eier kochen, färben, bemalen – und eins für den anderen verstecken.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 6,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Färben & bemalen",
+        "min": 60
+      },
+      {
+        "t": "Verstecken & suchen",
+        "min": 20
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "season": [
+      "03-15",
+      "04-25"
+    ],
+    "always": true
+  },
+  {
+    "id": "fruehjahrsputz-tanz",
+    "title": "Frühjahrsputz mit Musik",
+    "emoji": "🧹",
+    "teaser": "Lauter Lieblingsmusik, ein Zimmer gemeinsam ausmisten – danach Pizza als Belohnung.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Ausmisten & putzen",
+        "min": 90
+      },
+      {
+        "t": "Belohnung",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "season": [
+      "03-01",
+      "04-30"
+    ],
+    "always": true
+  },
+  {
+    "id": "erdbeeren-zuhause",
+    "title": "Erdbeer-Abend",
+    "emoji": "🍓",
+    "teaser": "Erdbeeren mit Schokolade, als Smoothie, als Bowle – oder alkoholfrei mit Sprudel.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 12,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Erdbeeren zubereiten",
+        "min": 30
+      },
+      {
+        "t": "Naschen auf dem Balkon",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kulinarisch"
+    ],
+    "season": [
+      "05-20",
+      "07-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "grillen-balkon",
+    "title": "Grillabend zu zweit",
+    "emoji": "🔥",
+    "teaser": "Kleiner Grill, Gemüse und Würstchen oder Halloumi – der Sommer riecht nach Rauch.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Grillen",
+        "min": 45
+      },
+      {
+        "t": "Essen draußen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "gemütlich"
+    ],
+    "season": [
+      "05-01",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "kuerbis-schnitzen",
+    "title": "Kürbisse schnitzen",
+    "emoji": "🎃",
+    "teaser": "Zwei Kürbisse, zwei Gesichter – und aus dem Inneren eine Suppe.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Schnitzen",
+        "min": 60
+      },
+      {
+        "t": "Kürbissuppe",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "kulinarisch"
+    ],
+    "season": [
+      "10-01",
+      "10-31"
+    ],
+    "always": true
+  },
+  {
+    "id": "gruselfilm",
+    "title": "Grusel-Abend",
+    "emoji": "👻",
+    "teaser": "Licht aus, ein Gruselfilm, Decke bis zur Nase. Wer zuckt zuerst?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Gruselfilm",
+        "min": 100
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "lustig"
+    ],
+    "season": [
+      "10-15",
+      "11-05"
+    ],
+    "always": true
+  },
+  {
+    "id": "punsch-zuhause",
+    "title": "Punsch-Abend zuhause",
+    "emoji": "🍵",
+    "teaser": "Einen Topf Punsch kochen – mit oder ohne Alkohol – und Plätzchen dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Punsch kochen",
+        "min": 20
+      },
+      {
+        "t": "Gemütlich trinken & naschen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "kulinarisch"
+    ],
+    "season": [
+      "11-15",
+      "01-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "weihnachtsfilm",
+    "title": "Weihnachtsfilm-Marathon",
+    "emoji": "🎄",
+    "teaser": "Drei Weihnachtsfilme, Lebkuchen, Decke. Pause nur für Nachschub.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Filme schauen",
+        "min": 270
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "romantisch"
+    ],
+    "season": [
+      "12-01",
+      "12-30"
+    ],
+    "always": true
+  },
+  {
+    "id": "sommer-nachtpicknick",
+    "title": "Nachtpicknick",
+    "emoji": "🌙",
+    "teaser": "Warme Sommernacht, Decke auf der Wiese, Kerzen in Gläsern, eine Kühlbox.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Picknick im Dunkeln",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "season": [
+      "06-01",
+      "08-31"
+    ],
+    "start": {
+      "abend": "21:00"
+    },
+    "always": true
+  },
+  {
+    "id": "wasserschlacht",
+    "title": "Wasserschlacht",
+    "emoji": "💦",
+    "teaser": "Heißester Tag des Jahres, Wasserpistolen oder Gartenschlauch – keine Gnade.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 5,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Wasserschlacht",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "season": [
+      "06-15",
+      "08-31"
+    ],
+    "prep": "Wasserpistolen bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "curry-abend",
+    "title": "Curry-Abend",
+    "emoji": "🍛",
+    "teaser": "Ein Curry, das nach Urlaub riecht, dazu selbst gemachtes Fladenbrot aus der Pfanne.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Curry & Fladenbrot kochen",
+        "min": 60
+      },
+      {
+        "t": "Essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "tacos",
+    "title": "Taco-Abend",
+    "emoji": "🌮",
+    "teaser": "Alles in Schälchen auf den Tisch, jeder baut seine Tacos selbst. Kleckern erwünscht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Füllungen vorbereiten",
+        "min": 40
+      },
+      {
+        "t": "Tacos bauen & essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "dumplings",
+    "title": "Teigtaschen falten",
+    "emoji": "🥟",
+    "teaser": "Teig ausrollen, füllen, falten – wer faltet die schönsten? Gegessen werden alle.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 12,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Teigtaschen falten",
+        "min": 60
+      },
+      {
+        "t": "Dämpfen & essen",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "flammkuchen",
+    "title": "Flammkuchen vom Blech",
+    "emoji": "🥧",
+    "teaser": "Dünner Teig, Schmand, Zwiebeln – oder süß mit Apfel und Zimt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Teig & Belag",
+        "min": 25
+      },
+      {
+        "t": "Backen & essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "gemütlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "kaesebrett",
+    "title": "Käse- und Gemüsebrett",
+    "emoji": "🧀",
+    "teaser": "Ein großes Brett mit allem, was schmeckt – dazu Wein oder Traubensaft.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Brett anrichten",
+        "min": 20
+      },
+      {
+        "t": "Naschen & reden",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "brunch-zuhause",
+    "title": "Großer Sonntagsbrunch",
+    "emoji": "🥐",
+    "teaser": "Rührei, Obstsalat, frischer Kaffee – das Hotelfrühstück im eigenen Wohnzimmer.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Brunch vorbereiten",
+        "min": 30
+      },
+      {
+        "t": "Langer Brunch",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "eis-selbst",
+    "title": "Eis selbst machen",
+    "emoji": "🍦",
+    "teaser": "Gefrorene Bananen, ein Mixer, Toppings – fertig ist das schnellste Eis der Welt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Eis mixen",
+        "min": 15
+      },
+      {
+        "t": "Eisbecher bauen & essen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "season": [
+      "05-01",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "quizshow",
+    "title": "Eure eigene Quizshow",
+    "emoji": "🏆",
+    "teaser": "Jeder stellt zehn Fragen aus seinem Lieblingsthema. Der Verlierer macht morgen Frühstück.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fragen ausdenken",
+        "min": 20
+      },
+      {
+        "t": "Quiz",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "sternzeichen",
+    "title": "Horoskope vorlesen",
+    "emoji": "♒",
+    "teaser": "Die Horoskope der Woche vorlesen – und gemeinsam darüber lachen, was stimmt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Horoskope & Geschichten",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "schatzsuche-wohnung",
+    "title": "Schatzsuche in der Wohnung",
+    "emoji": "🗝️",
+    "teaser": "Einer versteckt Hinweise in der Wohnung, der andere folgt der Spur bis zur Überraschung.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Hinweise verstecken",
+        "min": 30
+      },
+      {
+        "t": "Schatzsuche",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "memoiren",
+    "title": "Interview mit dir",
+    "emoji": "🎙️",
+    "teaser": "Ein Abend als Reporter: Interview über das Leben des anderen – aufgenommen für später.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Interview führen",
+        "min": 45
+      },
+      {
+        "t": "Tauschen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "wohnung-umraeumen",
+    "title": "Wohnung neu denken",
+    "emoji": "🛋️",
+    "teaser": "Ein Zimmer gemeinsam umstellen – mit Plan auf Papier und Pizza danach.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Plan zeichnen",
+        "min": 20
+      },
+      {
+        "t": "Umräumen",
+        "min": 90
+      },
+      {
+        "t": "Pizza",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "sprache-lernen",
+    "title": "Zehn Wörter in einer neuen Sprache",
+    "emoji": "🗣️",
+    "teaser": "Eine Sprache, die keiner von euch kann. Zehn Sätze lernen – und abfragen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Lernen",
+        "min": 30
+      },
+      {
+        "t": "Abfragen beim Essen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kultur"
+    ],
+    "always": true
+  },
+  {
+    "id": "konzert-wohnzimmer",
+    "title": "Konzert im Wohnzimmer",
+    "emoji": "🎻",
+    "teaser": "Ein Live-Konzert-Mitschnitt auf großem Bildschirm, Licht aus, Ton laut.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Konzert schauen",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "kultur",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "museum-online",
+    "title": "Museum vom Sofa",
+    "emoji": "🖼️",
+    "teaser": "Ein virtueller Rundgang durch ein berühmtes Museum – jeder sucht sein Lieblingsbild.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Virtueller Rundgang",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "kultur",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "saisonal-kochen",
+    "title": "Was die Saison hergibt",
+    "emoji": "🥕",
+    "teaser": "Nur Zutaten der Saison – was daraus wird, entscheidet ihr am Herd.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Kochen",
+        "min": 50
+      },
+      {
+        "t": "Essen",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "kulinarisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "fotos-damals",
+    "title": "Fotos aus der Kindheit",
+    "emoji": "🧒",
+    "teaser": "Kinderfotos raussuchen und erzählen: Was war damals los?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Fotos zeigen & erzählen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "pizza-teig-gehen",
+    "title": "Neapolitanische Pizza",
+    "emoji": "🍕",
+    "teaser": "Teig schon morgens ansetzen, abends dünn ausziehen und so heiß wie möglich backen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Teig ausziehen & belegen",
+        "min": 30
+      },
+      {
+        "t": "Backen & essen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "kulinarisch"
+    ],
+    "prep": "Teig einige Stunden vorher ansetzen.",
+    "always": true
+  },
+  {
+    "id": "sonnenaufgang-wiese",
+    "title": "Barfuß im Morgentau",
+    "emoji": "🌱",
+    "teaser": "Früh raus, Schuhe aus, über die nasse Wiese – wach wie nach einem Kaffee.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Barfuß-Runde",
+        "min": 30
+      },
+      {
+        "t": "Frühstück zuhause",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "lustig"
+    ],
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "start": {
+      "tag": "07:00"
+    },
+    "always": true
+  },
+  {
+    "id": "baum-finden",
+    "title": "Euer Baum",
+    "emoji": "🌳",
+    "teaser": "Den schönsten Baum der Gegend suchen – und ihn ab jetzt jedes Jahr besuchen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Baum suchen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "wanderweg-neu",
+    "title": "Neue Runde vor der Haustür",
+    "emoji": "🥾",
+    "teaser": "Auf der Karte einen Weg suchen, den ihr noch nie gegangen seid – maximal 5 km.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Wanderung",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "abenteuerlich"
+    ],
+    "always": true
+  },
+  {
+    "id": "sonnenuntergang-bruecke",
+    "title": "Sonnenuntergang von oben",
+    "emoji": "🌇",
+    "teaser": "Ein Parkhausdach, eine Brücke oder ein Hügel – wer findet den besten Platz für den Sonnenuntergang?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Platz suchen",
+        "min": 30
+      },
+      {
+        "t": "Sonnenuntergang",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "stille-kirche",
+    "title": "Kirchen & Kapellen",
+    "emoji": "⛪",
+    "teaser": "Kleine Kapellen in der Gegend besuchen – einen Moment still sitzen, egal ob gläubig.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Kapellen-Runde",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kultur",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "photo-alphabet",
+    "title": "Foto-Alphabet",
+    "emoji": "🔤",
+    "teaser": "Buchstaben in der Umgebung fotografieren, bis ihr eure Namen zusammen habt.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Buchstaben suchen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "sterne-app",
+    "title": "Sternbilder finden",
+    "emoji": "🔭",
+    "teaser": "Eine Sternen-App, ein dunkler Feldweg, warme Jacken. Wer findet den Großen Wagen zuerst?",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Sterne suchen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "needsClear": true,
+    "start": {
+      "abend": "21:00"
+    },
+    "always": true
+  },
+  {
+    "id": "wasserfall",
+    "title": "Zum nächsten Wasserfall",
+    "emoji": "💧",
+    "teaser": "Den nächsten Wasserfall oder die nächste Quelle suchen – das Rauschen ist das Ziel.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 2,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Ausflug",
+        "min": 150
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "picknick-winter",
+    "title": "Winterpicknick",
+    "emoji": "🧣",
+    "teaser": "Thermoskanne mit Suppe, dicke Decke, eine Bank in der Wintersonne.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 5,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Picknick in der Wintersonne",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "season": [
+      "11-01",
+      "02-28"
+    ],
+    "always": true
+  },
+  {
+    "id": "fruehling-markt-picknick",
+    "title": "Erstes Picknick des Jahres",
+    "emoji": "🧺",
+    "teaser": "Sobald die Sonne wärmt: Decke, Brot, Obst – und die erste Sonnenbräune.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 10,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Picknick",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "season": [
+      "03-20",
+      "05-31"
+    ],
+    "always": true
+  },
+  {
+    "id": "aquarell",
+    "title": "Aquarell nach Video",
+    "emoji": "🖌️",
+    "teaser": "Ein Anfänger-Video, zwei Pinsel, ein Motiv. Wessen Bild sieht dem Original ähnlicher?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Malen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "prep": "Wasserfarben und Papier bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "handlettering",
+    "title": "Schön schreiben",
+    "emoji": "✒️",
+    "teaser": "Handlettering ausprobieren – und den ersten schönen Spruch für den anderen schreiben.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Üben",
+        "min": 45
+      },
+      {
+        "t": "Spruch für den anderen",
+        "min": 15
+      }
+    ],
+    "moods": [
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "playlist-roadtrip",
+    "title": "Roadtrip-Playlist",
+    "emoji": "🚗",
+    "teaser": "Die Playlist für euren nächsten Ausflug – inklusive Lied, bei dem beide mitsingen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Playlist bauen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "stricken",
+    "title": "Stricken oder Häkeln lernen",
+    "emoji": "🧶",
+    "teaser": "Ein Knäuel, zwei Nadeln, ein Anfänger-Video. Am Ende steht ein (schiefer) Topflappen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Lernen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "prep": "Wolle und Nadeln vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "dehnen-abend",
+    "title": "Abend-Stretching",
+    "emoji": "🤸",
+    "teaser": "Zwanzig Minuten gemeinsam dehnen, danach fühlt sich das Sofa doppelt gut an.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Stretching",
+        "min": 25
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "lauf-challenge",
+    "title": "5-km-Challenge",
+    "emoji": "🏅",
+    "teaser": "Ein Lauf-Plan für Anfänger – heute ist Woche eins, Tag eins.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Laufen & Gehen im Wechsel",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "aktiv"
+    ],
+    "always": true
+  },
+  {
+    "id": "seilspringen",
+    "title": "Seilspringen im Hof",
+    "emoji": "🪢",
+    "teaser": "Wer schafft mehr Sprünge am Stück? Danach Doppel-Seil wie auf dem Schulhof.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Seilspringen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "aktiv",
+      "lustig"
+    ],
+    "prep": "Springseil bereitlegen.",
+    "always": true
+  },
+  {
+    "id": "tanzen-draussen",
+    "title": "Tanzen unter freiem Himmel",
+    "emoji": "💃",
+    "teaser": "Ein Lautsprecher, ein ruhiger Platz am Abend – und ein Lied, zu dem ihr tanzt.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Tanzen",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "always": true
+  },
+  {
+    "id": "gedanken-spaziergang",
+    "title": "Was-wäre-wenn-Spaziergang",
+    "emoji": "🤔",
+    "teaser": "Beim Gehen nur Was-wäre-wenn-Fragen: Was wäre, wenn wir morgen auswandern würden?",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "morgenroutine",
+    "title": "Langsamer Morgen",
+    "emoji": "☀️",
+    "teaser": "Wecker aus, Frühstück ans Bett, Zeitung oder Buch – vor zehn Uhr passiert nichts.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Frühstück im Bett",
+        "min": 60
+      },
+      {
+        "t": "Lesen & dösen",
+        "min": 60
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "sauna-zuhause-dampf",
+    "title": "Dampfbad im Badezimmer",
+    "emoji": "♨️",
+    "teaser": "Heiß duschen bis das Bad dampft, ein paar Tropfen Eukalyptus, danach Tee und Decke.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Dampfbad",
+        "min": 20
+      },
+      {
+        "t": "Ausruhen mit Tee",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "entspannt"
+    ],
+    "always": true
+  },
+  {
+    "id": "puzzle-zeitreise",
+    "title": "Erinnerungs-Spaziergang",
+    "emoji": "👣",
+    "teaser": "Die Wege eures ersten Dates noch einmal gehen – zu Fuß oder in Gedanken auf der Karte.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang zu euren Orten",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "kuschelwettbewerb-film",
+    "title": "Stummfilm-Abend",
+    "emoji": "🎞️",
+    "teaser": "Ein Stummfilm-Klassiker, dazu sprecht ihr die Dialoge selbst.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Film mit eigenen Dialogen",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "always": true
+  },
+  {
+    "id": "nachrichten-ohne",
+    "title": "Nachrichtenfreier Abend",
+    "emoji": "🌿",
+    "teaser": "Keine Nachrichten, keine Mails – nur gute Neuigkeiten aus eurer eigenen Woche erzählen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Gute Neuigkeiten erzählen",
+        "min": 45
+      }
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "zwei-gerichte-ein-preis",
+    "title": "5-Euro-Dinner",
+    "emoji": "💶",
+    "teaser": "Zusammen fünf Euro, ein Einkauf, ein Abendessen. Wie kreativ werdet ihr?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 5,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Für 5 € einkaufen",
+        "min": 30
+      },
+      {
+        "t": "Kochen",
+        "min": 45
+      },
+      {
+        "t": "Essen",
+        "min": 40
+      }
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true
+  },
+  {
+    "id": "vinyl",
+    "title": "Platten hören",
+    "emoji": "💿",
+    "teaser": "Alte Platten oder CDs rauskramen, eine nach der anderen – mit den Geschichten dazu.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Musik hören",
+        "min": 75
+      }
+    ],
+    "moods": [
+      "gemütlich",
+      "romantisch"
+    ],
+    "always": true
+  },
+  {
+    "id": "gemuesebeet",
+    "title": "Hochbeet anlegen",
+    "emoji": "🥬",
+    "teaser": "Ein kleines Beet oder ein Balkonkasten – säen, gießen, gemeinsam warten.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Beet anlegen",
+        "min": 90
+      }
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "season": [
+      "03-15",
+      "06-15"
+    ],
+    "prep": "Erde und Samen vorher besorgen.",
+    "always": true
+  },
+  {
+    "id": "mitternachtssnack",
+    "title": "Mitternachtssnack",
+    "emoji": "🌙",
+    "teaser": "Um Mitternacht in der Küche: Toast, Kakao, Flüstern. Wie früher bei Übernachtungspartys.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 3,
+    "times": [
+      "abend"
+    ],
+    "steps": [
+      {
+        "t": "Mitternachtssnack",
+        "min": 30
+      }
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "start": {
+      "abend": "23:30"
+    },
+    "always": true
+  },
+  {
+    "id": "tagesausflug-ohne-plan",
+    "title": "Würfel-Ausflug",
+    "emoji": "🎲",
+    "teaser": "Würfeln entscheidet: Richtung, Kilometer, Verkehrsmittel. Ihr fahrt einfach los.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 2,
+    "cost": 15,
+    "times": [
+      "tag"
+    ],
+    "steps": [
+      {
+        "t": "Würfeln & losfahren",
+        "min": 30
+      },
+      {
+        "t": "Ankommen & entdecken",
+        "min": 150
+      }
+    ],
+    "moods": [
+      "abenteuerlich",
+      "lustig"
+    ],
+    "always": true
   }
 ]

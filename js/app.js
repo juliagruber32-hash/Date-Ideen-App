@@ -3,7 +3,7 @@ import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
-import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit } from './engine.js';
+import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
@@ -163,6 +163,7 @@ function render(scrollTop = false) {
   formDirty = false;
   pendingRender = false;
   setPreferences(S().settings.prefs);
+  setAudience([S().settings.kids ? 'eltern' : '', S().settings.longDistance ? 'fern' : ''].filter(Boolean));
   setAvailability(ideaAvailable);
   try {
     buildProfile({ dates: S().dates.map(fullPlanOrMeta), favorites: S().favorites, learn: S().settings.learn ?? {}, ideaById });
@@ -931,7 +932,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v82';
+const APP_VERSION = 'v83';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5802,6 +5803,8 @@ RENDER.plan = (ideaId) => {
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
+    ${idea.tip ? `<p class="hint">${icon('sparkle')} Tipp: ${esc(idea.tip)}</p>` : ''}
+    ${idea.prep ? `<p class="hint">${icon('cart')} Vorbereitung: ${esc(idea.prep === true ? 'Material vorher besorgen.' : idea.prep)}</p>` : ''}
     ${plan.todos.length ? `<p class="hint">${icon('bell')} Vorher erledigen: ${plan.todos.map(esc).join(', ')}</p>` : ''}
 
     ${fromPoll ? '' : `
@@ -7770,6 +7773,11 @@ const SETTINGS_PAGES = {
           <div class="scale"><span>0 €</span><span>50</span><span>100</span><span>150</span><span>200 €+</span></div>
         </div>
       </section>
+      <section class="panel">
+        <h2 class="section-title">Was auf euch zutrifft</h2>
+        ${toggle('id="pf-kids"', 'Wir haben Kinder', !!st.kids, { sub: 'Dann gibt es auch Dates für zuhause, wenn die Kinder schlafen.' })}
+        ${toggle('id="pf-distance"', 'Wir führen eine Fernbeziehung', !!st.longDistance, { sub: 'Dann gibt es auch Dates per Videoanruf.' })}
+      </section>
       <section class="panel form">
         <div class="field"><label class="label" for="s-city">Euer Zuhause</label>
           ${locField('s-city', st.geo ? { name: st.geo.name, sub: st.geo.sub ?? st.geo.country ?? '' } : st.city ? { name: st.city } : null)}
@@ -7794,6 +7802,14 @@ const SETTINGS_PAGES = {
       else return toast('Du kannst bis zu 4 auswählen');
       b.setAttribute('aria-pressed', String(moods.has(v)));
       savePref({ moods: [...moods] });
+    });
+    $('#pf-kids').addEventListener('change', (e) => {
+      store.update((s) => (s.settings.kids = e.target.checked));
+      saved();
+    });
+    $('#pf-distance').addEventListener('change', (e) => {
+      store.update((s) => (s.settings.longDistance = e.target.checked));
+      saved();
     });
     bindChips(root, 'pf-place', (v) => savePref({ place: v }));
     bindChips(root, 'pf-diet', (v) => savePref({ diet: v }));
