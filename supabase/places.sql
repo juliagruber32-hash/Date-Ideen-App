@@ -43,3 +43,6 @@ as $$
   delete from public.place_cache where created_at < now() - interval '30 days';
 $$;
 revoke execute on function public.place_cache_cleanup() from public, anon, authenticated;
+
+-- Google-Inhalte dürfen nicht zwischengespeichert werden: alte Einträge (bis App-Version v77) entfernen.
+delete from public.place_cache where key like 'gd|%' or key like 'gs|%';

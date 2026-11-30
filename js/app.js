@@ -6,7 +6,7 @@ import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from '.
 import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
-import { googleDetails, googleSearch, googleViaServer, setGoogleProxy } from './gplaces.js';
+import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
 import { setPlacesProxy } from './places.js';
 import { generateLocalDates, travelLine } from './generate.js';
 import { eventsAvailable, eventWhen, fetchEvents, ideaFromEvent, setEventsProxy } from './events.js';
@@ -116,6 +116,13 @@ window.addEventListener('popstate', (e) => {
   }, { passive: true });
 })();
 
+// Alter Google-Zwischenspeicher (bis v77) – Google-Inhalte dürfen nicht gespeichert werden
+try {
+  localStorage.removeItem('date-ideen.gplaces.v1');
+} catch {
+  /* egal */
+}
+
 // Beim Öffnen: ruhiger Startbildschirm, bis klar ist, wer angemeldet ist und wer du im Paar bist.
 // Sonst blitzt kurz der alte Zwischenstand auf (z. B. „Wer bist du?“).
 let booting = true;
@@ -131,6 +138,7 @@ setTimeout(() => {
 }, 8000);
 
 function render(scrollTop = false) {
+  if (current.name !== 'ort') gInfo.clear();
   if (booting && bootDone()) booting = false;
   if (booting && !OPEN_ROUTES.has(current.name) && !auth.needed) {
     // Keine gespeicherte Anmeldung → gleich im Bordeaux des Intros, damit nichts hell aufblitzt
@@ -921,7 +929,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v77';
+const APP_VERSION = 'v78';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1164,12 +1172,6 @@ const imgJob = (job, target) => {
   imgJobs.set(id, { job, target });
   return id;
 };
-const gJobs = new Map();
-const gJob = (place) => {
-  const id = `g${++imgSeq}`;
-  gJobs.set(id, place);
-  return id;
-};
 // Google-Fotos brauchen die Herkunft der Seite (Schlüssel ist auf die Webseite beschränkt)
 const refPol = (src) => (/googleapis\.com/.test(src) ? 'strict-origin-when-cross-origin' : 'no-referrer');
 const imgTag = (src) => `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="${refPol(src)}" onerror="this.parentNode.classList.add('noimg');this.remove()">`;
@@ -1193,7 +1195,6 @@ function creditImages() {
 }
 
 function hydrateMedia() {
-  const key = googleKey();
   $$('[data-img]', root).forEach((el) => {
     const j = imgJobs.get(el.dataset.img);
     el.removeAttribute('data-img');
@@ -1207,18 +1208,6 @@ function hydrateMedia() {
     });
   });
   creditImages();
-  if (!key) return;
-  $$('[data-grating]', root).forEach((el) => {
-    const p = gJobs.get(el.dataset.grating);
-    el.removeAttribute('data-grating');
-    if (!p) return;
-    const gid = p.id ?? `${p.name}@${p.lat}`;
-    googleDetails({ ...p, id: gid }, key).then((g) => {
-      // Merken, damit die Bewertung beim nächsten Neuzeichnen sofort dasteht (kein Flackern)
-      gRatings.set(gid, g?.rating ? g : null);
-      if (g?.rating) el.innerHTML = gRatingHTML(g);
-    }).catch(() => {});
-  });
 }
 
 /** Vorschaubild für eine Idee: Foto des Orts oder ein passendes Themenbild. */
@@ -1227,14 +1216,8 @@ function ideaThumb(i, cls) {
   return thumb(img, i.emoji ?? '💡', cls, ideaJobFor(i), i);
 }
 
-const gRatings = new Map(); // schon geladene Google-Bewertungen (null = keine vorhanden)
-const gRatingHTML = (g) => `${icon('star')} Google ${String(g.rating).replace('.', ',')} <span class="muted">(${g.count.toLocaleString('de-DE')})</span>`;
-const gRating = (p) => {
-  if (!googleKey() || p?.lat == null) return '';
-  const gid = p.id ?? `${p.name}@${p.lat}`;
-  if (gRatings.has(gid)) return gRatings.get(gid) ? `<span class="g-rating">${gRatingHTML(gRatings.get(gid))}</span>` : '';
-  return `<span class="g-rating" data-grating="${gJob(p)}"></span>`;
-};
+// Google-Bewertungen gibt es nur noch live auf der Detailseite eines Orts (nicht in Listen, Karten und Plänen)
+const gRating = () => '';
 
 // Farbstimmung für Karten ohne Foto – passend zur Art des Dates
 const TONES = { romantisch: 'rose', kultur: 'ink', aktiv: 'olive', abenteuerlich: 'olive', kulinarisch: 'clay', gemütlich: 'sand', entspannt: 'sage', lustig: 'plum', kreativ: 'plum' };
@@ -1813,7 +1796,8 @@ function bindDiscoverTabs() {
 
 /* --- Ort im Detail: Bilder, Bewertungen, Reservierung, Anfahrt -------------- */
 
-const gInfo = new Map(); // Google-Details je Ort
+// Google-Bewertung nur für den gerade geöffneten Ort (beim Verlassen der Seite verworfen – kein Zwischenspeicher)
+const gInfo = new Map();
 
 const ssGet = (k) => {
   try {
@@ -1862,8 +1846,10 @@ RENDER.ort = (id) => {
     </header>
 
     <section class="panel rating-box">
-      ${g?.rating ? `<div class="g-rating"><strong>${String(g.rating).replace('.', ',')}</strong>${stars(g.rating)}<span class="muted small">${g.count} Bewertungen${g.price ? ` · ${g.price}` : ''}</span><span class="g-attrib">Google Maps</span></div>` : `<p class="muted small">${googleKey() ? 'Keine Google-Bewertung gefunden.' : 'Bewertungen und Fotos von Google siehst du direkt bei Google Maps.'}</p>`}
-      <a class="link" href="${esc(g?.mapsUri || mapLink(p))}" target="_blank" rel="noopener">Google-Bewertungen ansehen${icon('external')}</a>
+      ${g?.rating ? `<div class="g-rating"><strong>${String(g.rating).replace('.', ',')}</strong>${stars(g.rating)}<span class="muted small">${g.count.toLocaleString('de-DE')} Bewertungen</span></div><p class="g-attrib" aria-label="Bewertungen von Google Maps"><span class="g-logo">Google Maps</span></p>`
+        : g === undefined && googleKey() ? '<p class="muted small"><span class="spinner tiny"></span> Bewertung wird geladen …</p>'
+          : g?.limited || !googleKey() ? '' : '<p class="muted small">Keine Google-Bewertung gefunden.</p>'}
+      <a class="link" href="${esc(g?.mapsUri || mapLink(p))}" target="_blank" rel="noopener">Bewertungen bei Google Maps ansehen${icon('external')}</a>
     </section>
 
     <section class="panel stack">
@@ -1903,17 +1889,16 @@ RENDER.ort = (id) => {
     await toggleFav(`ort-${p.id}`);
     render();
   });
-  const key = googleKey();
-  if (key && !gInfo.has(id)) {
-    googleDetails(p, key)
+  if (googleKey() && !gInfo.has(id)) {
+    gInfo.set(id, undefined);
+    googleRating(p)
       .then((info) => {
         gInfo.set(id, info);
-        if (info?.hours && !p.hours) p.hours = info.hours;
         if (current.name === 'ort' && current.param === id) render();
       })
-      .catch((e) => {
-        gInfo.set(id, null);
-        toast(e.message);
+      .catch(() => {
+        gInfo.set(id, { limited: true }); // nicht erreichbar: nur der Link zu Google Maps
+        if (current.name === 'ort' && current.param === id) render();
       });
   }
 };
@@ -2950,10 +2935,9 @@ function genExtras(i) {
   const places = (i.steps ?? []).map((s) => s.place).filter((p) => p?.lat != null);
   return `
     ${facts.length ? `<p class="gen-meta">${facts.map(esc).join(' · ')}</p>` : ''}
-    ${googleKey() && places.length ? `<div class="g-ratings">${places.map((p) => `<span class="g-place"><small class="muted">${esc(p.name)}</small> ${gRating(p)}</span>`).join('')}</div>` : ''}
     <div class="links">
       ${mp?.lat != null ? `<a class="link" href="https://www.google.com/maps/dir/?api=1&destination=${mp.lat},${mp.lon}" target="_blank" rel="noopener">Route${icon('external')}</a>
-      <a class="link" href="https://www.google.com/maps/search/?api=1&query=${g}" target="_blank" rel="noopener">Google-Bewertungen${icon('external')}</a>` : ''}
+      <a class="link" href="https://www.google.com/maps/search/?api=1&query=${g}" target="_blank" rel="noopener">Bewertungen bei Google Maps ansehen${icon('external')}</a>` : ''}
       ${i.ticketUrl ? `<a class="link" href="${esc(i.ticketUrl)}" target="_blank" rel="noopener">Tickets${icon('external')}</a>` : ''}
     </div>`;
 }
@@ -5717,7 +5701,6 @@ RENDER.plan = (ideaId) => {
     draft.picks[Number(el.dataset.pickStep)] = el.dataset.pickPlace;
     draft.openAlt = null;
     render();
-    fillGoogleHours(draft);
   });
   on('[data-from-plan]', 'click', (_, el) => {
     session.ortBack = ['plan', ideaId, 'Plan'];
@@ -5793,15 +5776,6 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
     if (soft.length) {
       const fb = await searchMixed([...new Set(soft.map((id) => categoryById(id).fallback))], center, radius, 2).catch(() => ({}));
       for (const id of soft) groups[id] = fb[categoryById(id).fallback] ?? [];
-    }
-    // Immer noch nichts (z. B. Schwarzlicht-Minigolf, Weihnachtsmarkt)? Mit Google-Schlüssel bei Google suchen
-    const gKey = googleKey();
-    const G_TEXT = { rooftop: 'Rooftop Bar', livemusic: 'Live Musik Bar', botanic: 'Botanischer Garten', blacklight: 'Schwarzlicht Minigolf', xmas: 'Weihnachtsmarkt Christkindlmarkt', karaoke: 'Karaoke Bar', escape: 'Escape Room', climbing: 'Boulderhalle', cooking: 'Kochkurs', pottery: 'Töpferkurs', arcade: 'Lasertag', bowling: 'Bowling', spa: 'Therme', icerink: 'Eishalle Eislaufen', boat: 'Bootsverleih', bookshop: 'Buchhandlung' };
-    if (gKey) {
-      for (const id of ids.filter((x) => !groups[x]?.length && G_TEXT[x])) {
-        const found = await googleSearch(G_TEXT[id], center, Math.max(radius, 30000), gKey).catch(() => []);
-        groups[id] = found.map((p) => ({ ...p, category: id, km: distanceKm(center, p) })).filter((p) => p.km <= Math.max(radius, 30000) / 1000 * 2).sort((a, b) => a.km - b.km);
-      }
     }
     // Nichts gefunden (z. B. Weihnachtsmarkt nicht in den Kartendaten)? Für Nebenstationen eine passende Alternative
     const realCat = {};
@@ -5895,24 +5869,6 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
   }
   draft.nearLoading = false;
   if (current.name === 'plan') render();
-  fillGoogleHours(draft);
-}
-
-/** Fehlende Öffnungszeiten der gewählten Orte von Google holen (eigener Schlüssel oder Server). */
-function fillGoogleHours(draft) {
-  const key = googleKey();
-  if (!key) return;
-  for (const id of Object.values(draft.picks ?? {})) {
-    const p = placeIndex.get(id);
-    if (!p || p.hours || p.hoursTried) continue;
-    p.hoursTried = true;
-    googleDetails(p, key).then((g) => {
-      if (!g?.hours) return;
-      p.hours = g.hours;
-      for (const list of Object.values(draft.near ?? {})) for (const x of list) if (x.id === id) x.hours = g.hours;
-      if (current.name === 'plan') render();
-    }).catch(() => {});
-  }
 }
 
 /** Ist das Date vorbei (Datum vergangen oder heute nach dem Ende)? */

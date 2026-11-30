@@ -8,7 +8,8 @@
 //
 // Geheimnisse (Supabase → Edge Functions → Secrets):
 //   GOOGLE_PLACES_KEY   – Google-Places-Schlüssel (optional)
-//   GOOGLE_DAILY_LIMIT  – max. Google-Abfragen pro Tag (optional, Standard 300)
+//   GOOGLE_DAILY_LIMIT  – max. Google-Abfragen pro Tag (optional, Standard 30 ≈ 930 im Monat,
+//                         unter dem kostenlosen Kontingent von 1.000 Bewertungs-Abfragen pro Monat)
 //   APP_ORIGIN          – Webseite der App (optional, Standard https://juliagruber32-hash.github.io)
 // SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase automatisch bereit.
 
@@ -17,7 +18,7 @@ const SUPABASE_URL = env('SUPABASE_URL');
 const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
 const GOOGLE_KEY = env('GOOGLE_PLACES_KEY');
 const TICKETMASTER_KEY = env('TICKETMASTER_KEY'); // Veranstaltungen – der Schlüssel bleibt auf dem Server
-const DAILY_LIMIT = Number(env('GOOGLE_DAILY_LIMIT', '300')) || 300;
+const DAILY_LIMIT = Number(env('GOOGLE_DAILY_LIMIT', '30')) || 30;
 const APP_ORIGIN = env('APP_ORIGIN', 'https://juliagruber32-hash.github.io');
 const TTL_MS = 7 * 24 * 3600 * 1000;
 
@@ -53,12 +54,10 @@ async function rest(path, init = {}) {
   return text ? JSON.parse(text) : true;
 }
 
-// Google-Inhalte nur kurz zwischenspeichern (Nutzungsbedingungen der Google Maps Platform)
-const GOOGLE_TTL_MS = 24 * 3600 * 1000;
 async function cacheGet(key) {
   const rows = await rest(`place_cache?key=eq.${encodeURIComponent(key)}&select=data,created_at`).catch(() => null);
   const row = rows?.[0];
-  const ttl = /^g[ds]\|/.test(key) ? GOOGLE_TTL_MS : /^tm\|/.test(key) ? 3 * 3600 * 1000 : TTL_MS;
+  const ttl = /^tm\|/.test(key) ? 3 * 3600 * 1000 : TTL_MS;
   if (!row || Date.now() - new Date(row.created_at).getTime() > ttl) return undefined;
   return row.data;
 }
@@ -74,13 +73,13 @@ async function cachePut(key, data) {
 /** Zählt eine Google-Abfrage; false, wenn das Tageslimit erreicht ist. */
 async function googleTake() {
   const ok = await rest('rpc/google_take', { method: 'POST', body: JSON.stringify({ lim: DAILY_LIMIT }) }).catch(() => null);
-  return ok === null ? true : ok === true; // ohne Tabelle (noch nicht eingerichtet) nicht blockieren
+  return ok === true; // kann nicht gezählt werden → sicherheitshalber keine Google-Abfrage (Freikontingent)
 }
 
 /** Ist die Anfrage von einem angemeldeten Datewell-Konto? */
 // Test-Zugang für automatische Prüfungen: nur Ortssuche, keine Nutzerdaten. Aus, solange PLACES_TEST_KEY fehlt.
 const TEST_KEY = env('PLACES_TEST_KEY');
-const TEST_ACTIONS = new Set(['status', 'overpass', 'nominatim', 'events', 'google_details', 'google_search']);
+const TEST_ACTIONS = new Set(['status', 'overpass', 'nominatim', 'events', 'google_details']);
 const isTestCall = (req) => TEST_KEY.length >= 24 && req.headers.get('x-test-key') === TEST_KEY;
 
 async function signedIn(req) {
@@ -132,25 +131,9 @@ async function nominatim(params) {
 
 /* ------------------------------------------------------------ Google */
 
-const PRICE = { PRICE_LEVEL_FREE: 'kostenlos', PRICE_LEVEL_INEXPENSIVE: '€', PRICE_LEVEL_MODERATE: '€€', PRICE_LEVEL_EXPENSIVE: '€€€', PRICE_LEVEL_VERY_EXPENSIVE: '€€€€' };
-const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const hhmm = (h, m) => `${String(h ?? 0).padStart(2, '0')}:${String(m ?? 0).padStart(2, '0')}`;
-
-/** Google-Öffnungszeiten in das OpenStreetMap-Format umwandeln (z. B. „Mo off; Tu 10:00-18:00“). */
-export function toOsmHours(periods) {
-  if (!periods?.length) return '';
-  if (periods.length === 1 && !periods[0].close) return '24/7';
-  const byDay = Array.from({ length: 7 }, () => []);
-  for (const p of periods) {
-    if (!p.open || !p.close) continue;
-    byDay[p.open.day].push(`${hhmm(p.open.hour, p.open.minute)}-${hhmm(p.close.hour, p.close.minute)}`);
-  }
-  return [1, 2, 3, 4, 5, 6, 0].map((d) => `${DAYS[d]} ${byDay[d].length ? byDay[d].join(',') : 'off'}`).join('; ');
-}
-
 async function google(path, body, fieldMask) {
   if (!GOOGLE_KEY) throw new Error('Kein Google-Schlüssel auf dem Server');
-  if (!(await googleTake())) throw new Error('Tageslimit für Google erreicht');
+  if (!(await googleTake())) return { limited: true };
   const res = await fetch(`https://places.googleapis.com/v1/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': GOOGLE_KEY, 'X-Goog-FieldMask': fieldMask, Referer: `${APP_ORIGIN}/` },
@@ -161,48 +144,18 @@ async function google(path, body, fieldMask) {
 }
 
 
-async function googleDetails({ name, street = '', lat, lon }, self) {
+// Nur Bewertung, Anzahl und Link – live, ohne Zwischenspeicher (Nutzungsbedingungen der Google Maps Platform)
+async function googleDetails({ name, street = '', lat, lon }) {
   const data = await google('places:searchText', {
     textQuery: `${name} ${street}`.trim(),
     languageCode: 'de',
     maxResultCount: 1,
     locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: 300 } },
-  }, 'places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri,places.websiteUri,places.priceLevel,places.regularOpeningHours');
+  }, 'places.id,places.rating,places.userRatingCount,places.googleMapsUri');
+  if (data.limited) return { limited: true };
   const g = data.places?.[0];
   if (!g) return null;
-  return {
-    rating: g.rating ?? null,
-    count: g.userRatingCount ?? 0,
-    photo: '', // keine Google-Fotos (Bildrechte)
-    mapsUri: g.googleMapsUri ?? '',
-    website: g.websiteUri ?? '',
-    price: PRICE[g.priceLevel] ?? '',
-    hours: toOsmHours(g.regularOpeningHours?.periods),
-  };
-}
-
-async function googleSearch({ text, lat, lon, radius = 30000 }, self) {
-  const data = await google('places:searchText', {
-    textQuery: text,
-    languageCode: 'de',
-    maxResultCount: 10,
-    locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: Math.min(radius, 50000) } },
-  }, 'places.id,places.displayName,places.location,places.formattedAddress,places.websiteUri,places.rating,places.userRatingCount,places.businessStatus,places.regularOpeningHours');
-  return (data.places ?? [])
-    .filter((g) => g.location && g.businessStatus !== 'CLOSED_PERMANENTLY')
-    .map((g) => ({
-      id: `g${g.id}`,
-      name: g.displayName?.text ?? '',
-      lat: g.location.latitude,
-      lon: g.location.longitude,
-      street: (g.formattedAddress ?? '').split(',')[0],
-      city: ((g.formattedAddress ?? '').split(',')[1] ?? '').replace(/\d{5}/, '').trim(),
-      website: g.websiteUri ?? '',
-      hours: toOsmHours(g.regularOpeningHours?.periods),
-      price: null,
-      image: '', // keine Google-Fotos (Bildrechte)
-      google: { rating: g.rating ?? null, count: g.userRatingCount ?? 0 },
-    }));
+  return { rating: g.rating ?? null, count: g.userRatingCount ?? 0, mapsUri: g.googleMapsUri ?? '' };
 }
 
 
@@ -279,21 +232,7 @@ export async function handle(req) {
       case 'google_details': {
         const p = body.place ?? {};
         if (!p.name || p.lat == null) return json({ error: 'Ort fehlt' }, 400);
-        const key = `gd|${p.name}|${Number(p.lat).toFixed(4)}|${Number(p.lon).toFixed(4)}`;
-        const hit = await cacheGet(key);
-        if (hit !== undefined) return json(hit);
-        const data = await googleDetails(p, self);
-        await cachePut(key, data);
-        return json(data);
-      }
-      case 'google_search': {
-        if (!body.text || body.lat == null) return json({ error: 'Suchbegriff fehlt' }, 400);
-        const key = `gs|${body.text}|${Number(body.lat).toFixed(2)}|${Number(body.lon).toFixed(2)}|${body.radius ?? 30000}`;
-        const hit = await cacheGet(key);
-        if (hit !== undefined) return json(hit);
-        const data = await googleSearch(body, self);
-        await cachePut(key, data);
-        return json(data);
+        return json(await googleDetails(p));
       }
       default:
         return json({ error: 'Unbekannte Aktion' }, 400);
