@@ -5222,7 +5222,7 @@
     "id": "lichterspaziergang",
     "title": "Lichterspaziergang",
     "emoji": "✨",
-    "teaser": "Durch die beleuchteten Straßen im Advent – Fenster gucken, Lichterketten zählen.",
+    "teaser": "Fenster gucken, Lichterketten zählen – der Advent von draußen.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -5230,55 +5230,93 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Lichterspaziergang",
-        "min": 60,
-        "note": "Die schönste Fensterdeko wird zum Sieger gekürt"
-      }
-    ],
     "moods": [
       "romantisch",
       "gemütlich"
     ],
+    "always": true,
     "season": [
       "11-25",
       "12-31"
     ],
-    "tip": "Falls noch ein Stand offen hat: ein Kakao oder Kinderpunsch to go – oder ihr nehmt Tee in der Thermoskanne mit.",
-    "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Warme Kleidung",
+      "Thermoskanne mit Kakao oder Punsch"
+    ],
+    "steps": [
+      {
+        "t": "Route wählen",
+        "min": 5,
+        "note": "Altstadt, Wohnviertel mit Einfamilienhäusern oder die Straße mit dem schönsten Weihnachtsschmuck."
+      },
+      {
+        "t": "Lichter-Safari",
+        "min": 40,
+        "note": "Jeder vergibt Punkte: schönstes Fenster, kitschigster Garten, mutigste Lichterkette."
+      },
+      {
+        "t": "Kakao-Pause",
+        "min": 15,
+        "note": "Auf einer Bank, Thermoskanne raus. Welches Haus würdest du nehmen?"
+      }
+    ],
+    "twist": "Lichter-Bingo: Rentier, Schlitten, Stern im Fenster, blinkender Weihnachtsmann – wer zuerst eine Reihe hat, gewinnt.",
+    "tip": "Fotografiert euer Lieblingshaus – nächstes Jahr schaut ihr, ob es noch mehr Lichter hat.",
+    "noalc": "Kakao oder Kinderpunsch in der Thermoskanne."
   },
   {
     "id": "geocaching",
     "title": "Geocaching zu zweit",
     "emoji": "🧭",
-    "teaser": "App laden und den nächsten versteckten Schatz in der Nähe suchen.",
+    "teaser": "Moderne Schatzsuche – der nächste Cache ist näher, als ihr denkt.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Schatzsuche",
-        "min": 120,
-        "note": "Tipp: Mit einem einfachen Cache in der Nähe anfangen"
-      }
     ],
     "moods": [
       "abenteuerlich",
       "aktiv"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Geocaching-App (kostenlos)",
+      "Stift fürs Logbuch",
+      "Eine Kleinigkeit zum Tauschen"
+    ],
+    "steps": [
+      {
+        "t": "Cache wählen",
+        "min": 10,
+        "note": "In der App drei Caches in der Nähe aussuchen – einen leichten, einen mittleren, einen kniffligen."
+      },
+      {
+        "t": "Suche 1 & 2",
+        "min": 60,
+        "note": "Den Koordinaten folgen, suchen, im Logbuch unterschreiben."
+      },
+      {
+        "t": "Der knifflige",
+        "min": 40,
+        "note": "Rätsel lösen, Hinweis nur im Notfall."
+      },
+      {
+        "t": "Heimweg",
+        "min": 10,
+        "note": "Welcher Fundort war der schönste?"
+      }
+    ],
+    "twist": "Ihr legt einen eigenen Tauschgegenstand mit einer kleinen Botschaft in den letzten Cache – für das nächste Paar, das ihn findet.",
+    "tip": "Versteckt irgendwann einen eigenen Cache an einem Ort, der euch etwas bedeutet."
   },
   {
     "id": "bruecken",
     "title": "Von Brücke zu Brücke",
     "emoji": "🌉",
-    "teaser": "Am Fluss entlang, auf jeder Brücke kurz stehen bleiben und aufs Wasser schauen.",
+    "teaser": "Am Fluss entlang – auf jeder Brücke kurz stehen bleiben.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5286,19 +5324,35 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Spaziergang am Fluss",
-        "min": 90
-      }
-    ],
     "moods": [
       "entspannt",
       "romantisch"
     ],
-    "tip": "Falls unterwegs ein Café offen hat: auf der letzten Brücke einen Kaffee to go.",
     "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Bequeme Schuhe",
+      "Karte mit den Brücken eurer Stadt"
+    ],
+    "steps": [
+      {
+        "t": "Start",
+        "min": 10,
+        "note": "An der ersten Brücke: Welche Richtung?"
+      },
+      {
+        "t": "Brücken-Runde",
+        "min": 60,
+        "note": "Auf jeder Brücke eine Frage: Wohin würdest du mit einem Boot fahren? Was würdest du ins Wasser werfen?"
+      },
+      {
+        "t": "Ankommen",
+        "min": 20,
+        "note": "Auf der letzten Brücke den Sonnenuntergang oder die Lichter abwarten."
+      }
+    ],
+    "twist": "Auf einer Brücke werft ihr gleichzeitig ein Blatt ins Wasser und lauft auf die andere Seite – wessen Blatt kommt zuerst?",
+    "tip": "Zählt eure Brücken – irgendwann habt ihr alle der Stadt."
   },
   {
     "id": "schnee-date",
@@ -5365,7 +5419,7 @@
     "id": "mondschein",
     "title": "Mondscheinwanderung",
     "emoji": "🌕",
-    "teaser": "Bei Vollmond eine Runde laufen. Auf einer Strecke, die ihr gut kennt – Taschenlampe für den Notfall in die Tasche.",
+    "teaser": "Bei Vollmond eine Runde laufen, die ihr gut kennt.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -5373,28 +5427,46 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Mondscheinwanderung",
-        "min": 90
-      }
-    ],
     "moods": [
       "romantisch",
       "abenteuerlich"
     ],
+    "always": true,
     "needs": [
       "vollmond"
     ],
     "needsClear": true,
-    "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Taschenlampe für den Notfall",
+      "Warme Kleidung",
+      "Tee in der Thermoskanne"
+    ],
+    "steps": [
+      {
+        "t": "Lampe aus",
+        "min": 10,
+        "note": "Am Startpunkt kurz warten, bis die Augen sich gewöhnen."
+      },
+      {
+        "t": "Wandern",
+        "min": 60,
+        "note": "Auf einem bekannten, sicheren Weg. Wie sieht alles im Mondlicht aus?"
+      },
+      {
+        "t": "Mondpause",
+        "min": 20,
+        "note": "Auf einer Bank oder Lichtung: Tee und die Frage, was ihr bei Mondlicht schon erlebt habt."
+      }
+    ],
+    "twist": "Fünf Minuten lang ohne zu sprechen gehen und nur auf Geräusche achten – danach sagt jeder, was er gehört hat.",
+    "tip": "Datewell schlägt die Idee nur um Vollmond herum vor – nächster Termin im Kalender."
   },
   {
     "id": "bank-hopping",
     "title": "Bank-Hopping",
     "emoji": "🪑",
-    "teaser": "Die schönsten Bänke der Gegend suchen und auf jeder eine Frage beantworten.",
+    "teaser": "Die schönsten Bänke der Gegend – und auf jeder eine Frage.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5402,24 +5474,40 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Bänke suchen",
-        "min": 90,
-        "note": "Fragen z. B.: Was war dein schönster Tag dieses Jahr? Was hast du an mir zuerst bemerkt?"
-      }
-    ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Zettel mit zehn Fragen (oder spontan)",
+      "Thermoskanne"
+    ],
+    "steps": [
+      {
+        "t": "Start",
+        "min": 10,
+        "note": "Jeder schlägt eine Bank vor, die er mag."
+      },
+      {
+        "t": "Bank-Runde",
+        "min": 70,
+        "note": "Fünf Bänke, auf jeder eine Frage: Was würdest du deinem 15-jährigen Ich sagen? Was soll in deinem Nachruf stehen?"
+      },
+      {
+        "t": "Krönung",
+        "min": 10,
+        "note": "Welche Bank wird „eure“ Bank?"
+      }
+    ],
+    "twist": "Ihr gebt jeder Bank einen Namen und tragt sie in eine private Karte ein.",
+    "tip": "Kommt zu „eurer“ Bank zurück – zum Jahrestag."
   },
   {
     "id": "hofladen-radrunde",
     "title": "Radrunde übers Land",
     "emoji": "🚲",
-    "teaser": "Mit dem Rad über Feldwege, Pause am Feldrand mit mitgebrachter Brotzeit.",
+    "teaser": "Über Feldwege, mit Brotzeit vom Hofladen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 2,
@@ -5427,29 +5515,47 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Radtour",
-        "min": 120
-      },
-      {
-        "t": "Brotzeit am Feldrand",
-        "min": 30
-      }
-    ],
     "moods": [
       "aktiv",
       "entspannt"
     ],
-    "tip": "Liegt ein Hofladen auf dem Weg und hat er offen: dort die Brotzeit kaufen.",
     "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Fahrräder, Luft in den Reifen",
+      "Rucksack für die Brotzeit",
+      "Ein Hofladen oder Bauernmarkt auf der Strecke"
+    ],
+    "steps": [
+      {
+        "t": "Route",
+        "min": 10,
+        "note": "Eine Runde von 20–30 km mit einem Hofladen auf halber Strecke."
+      },
+      {
+        "t": "Radtour",
+        "min": 90,
+        "note": "Gemütliches Tempo, Pausen an schönen Stellen."
+      },
+      {
+        "t": "Hofladen",
+        "min": 20,
+        "note": "Brot, Käse, Obst – direkt vom Hof."
+      },
+      {
+        "t": "Brotzeit am Feldrand",
+        "min": 30,
+        "note": "Decke ins Gras, Picknick."
+      }
+    ],
+    "twist": "Jeder kauft im Hofladen heimlich ein Produkt für den anderen.",
+    "tip": "Notiert den Hofladen – für den nächsten Wochenendeinkauf."
   },
   {
     "id": "drachen",
     "title": "Drachen steigen lassen",
     "emoji": "🪁",
-    "teaser": "Ein windiger Tag, ein Hügel, ein Drachen – und ihr zwei an der Schnur.",
+    "teaser": "Ein windiger Tag, ein Hügel, ein Drachen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5457,28 +5563,45 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Drachen steigen lassen",
-        "min": 60
-      }
-    ],
     "moods": [
       "lustig",
       "aktiv"
     ],
+    "always": true,
     "season": [
       "09-15",
       "11-30"
     ],
+    "ready": [
+      "Drachen (selbst gebaut oder gekauft)",
+      "Windjacke"
+    ],
     "prep": "Drachen vorher besorgen (oder selbst basteln).",
-    "always": true
+    "steps": [
+      {
+        "t": "Hügel suchen",
+        "min": 10,
+        "note": "Freies Feld oder Hügel – ohne Stromleitungen."
+      },
+      {
+        "t": "Starten",
+        "min": 20,
+        "note": "Einer hält, einer läuft. Wechseln."
+      },
+      {
+        "t": "Fliegen lassen",
+        "min": 30,
+        "note": "Abwechselnd steuern, Kunststücke versuchen."
+      }
+    ],
+    "twist": "Schreibt einen Wunsch auf einen kleinen Zettel und klebt ihn auf den Drachen – er fliegt mit hoch.",
+    "tip": "Nächstes Mal den Drachen selbst bauen."
   },
   {
     "id": "laub-spaziergang",
     "title": "Laub & Kastanien",
     "emoji": "🍂",
-    "teaser": "Durchs raschelnde Laub laufen, Kastanien sammeln, die schönsten Blätter mitnehmen.",
+    "teaser": "Durchs raschelnde Laub – mit vollen Taschen nach Hause.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -5486,28 +5609,44 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Herbstspaziergang",
-        "min": 60
-      }
-    ],
     "moods": [
       "gemütlich",
       "romantisch"
     ],
+    "always": true,
     "season": [
       "09-15",
       "11-30"
     ],
-    "tip": "Falls ein Maronistand offen hat: eine Tüte heiße Maronen teilen.",
-    "always": true
+    "ready": [
+      "Warme Jacke",
+      "Stoffbeutel"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang",
+        "min": 40,
+        "note": "Durch den Park oder Wald – absichtlich durch die tiefsten Laubhaufen."
+      },
+      {
+        "t": "Sammeln",
+        "min": 15,
+        "note": "Kastanien, Eicheln, die schönsten Blätter."
+      },
+      {
+        "t": "Laubschlacht",
+        "min": 5,
+        "note": "Ein Arm voll Laub über den anderen."
+      }
+    ],
+    "twist": "Jeder sucht das schönste Blatt für den anderen – zuhause wird es gepresst.",
+    "tip": "Aus Kastanien und Blättern wird zuhause eine Herbstdeko."
   },
   {
     "id": "lieblingsorte",
     "title": "Meine Lieblingsorte",
     "emoji": "📍",
-    "teaser": "Jeder zeigt dem anderen zwei Orte, die ihm etwas bedeuten – und erzählt die Geschichte dazu.",
+    "teaser": "Zwei Orte, die dir etwas bedeuten – und die Geschichte dazu.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5515,22 +5654,44 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Lieblingsorte zeigen",
-        "min": 120
-      }
-    ],
     "moods": [
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Bequeme Schuhe",
+      "Fahrrad oder Bus, je nach Entfernung"
+    ],
+    "steps": [
+      {
+        "t": "Ort 1",
+        "min": 30,
+        "note": "Der Erste führt zu seinem Lieblingsort und erzählt die Geschichte."
+      },
+      {
+        "t": "Ort 2",
+        "min": 30,
+        "note": "Der Andere führt zu seinem."
+      },
+      {
+        "t": "Ort 3 & 4",
+        "min": 50,
+        "note": "Je ein weiterer Ort – gern etwas Überraschendes."
+      },
+      {
+        "t": "Ein neuer Ort",
+        "min": 10,
+        "note": "Zum Schluss einen Ort aussuchen, der „eurer“ wird."
+      }
+    ],
+    "twist": "Am letzten Ort hat einer vorher heimlich etwas hinterlegt (einen Zettel, eine Kleinigkeit).",
+    "tip": "Fotografiert jeden Ort – eure Karte der Erinnerungen."
   },
   {
     "id": "sonnenuntergang-feld",
     "title": "Sonnenuntergang am Feldrand",
     "emoji": "🌾",
-    "teaser": "Eine Decke, ein freier Blick nach Westen und eine Thermoskanne Tee.",
+    "teaser": "Eine Decke, freier Blick nach Westen, Tee.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5538,27 +5699,45 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Sonnenuntergang schauen",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
+    "always": true,
+    "area": "land",
     "start": {
       "abend": "18:30"
     },
-    "always": true,
-    "area": "land"
+    "ready": [
+      "Decke",
+      "Thermoskanne Tee",
+      "Datewell zeigt die Uhrzeit des Sonnenuntergangs"
+    ],
+    "steps": [
+      {
+        "t": "Platz finden",
+        "min": 15,
+        "note": "Ein Feldrand oder Hügel mit Blick nach Westen."
+      },
+      {
+        "t": "Sonnenuntergang",
+        "min": 30,
+        "note": "Decke ausbreiten, Tee, still schauen."
+      },
+      {
+        "t": "Blaue Stunde",
+        "min": 15,
+        "note": "Wenn die Sonne weg ist: Was war dein schönster Sonnenuntergang?"
+      }
+    ],
+    "twist": "Jeder versucht, den Moment vorherzusagen, in dem die Sonne ganz verschwindet – auf die Minute.",
+    "tip": "Kommt zur gleichen Stelle zu einer anderen Jahreszeit zurück."
   },
   {
     "id": "wolken",
     "title": "Wolken gucken",
     "emoji": "☁️",
-    "teaser": "Auf der Wiese liegen und Figuren in den Wolken finden. Wer sieht den Drachen zuerst?",
+    "teaser": "Auf der Wiese liegen und Figuren finden.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5566,27 +5745,39 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Wolken gucken",
-        "min": 45
-      }
-    ],
     "moods": [
       "entspannt",
       "lustig"
     ],
+    "always": true,
     "season": [
       "04-01",
       "09-30"
     ],
-    "always": true
+    "ready": [
+      "Decke",
+      "Sonnencreme"
+    ],
+    "steps": [
+      {
+        "t": "Liegen",
+        "min": 30,
+        "note": "Rücken an Rücken oder Kopf an Kopf. Wer sieht zuerst einen Drachen, ein Gesicht, ein Tier?"
+      },
+      {
+        "t": "Geschichte",
+        "min": 15,
+        "note": "Aus drei Wolken eine Geschichte erfinden."
+      }
+    ],
+    "twist": "Jeder beschreibt eine Wolke so, dass der andere sie finden muss – ohne zu zeigen.",
+    "tip": "Wolkenarten nachlesen – Cumulus, Cirrus – beim nächsten Mal seid ihr Experten."
   },
   {
     "id": "fotowalk-blau",
     "title": "Blaue Stunde",
     "emoji": "📷",
-    "teaser": "Kurz nach Sonnenuntergang raus: Die Stadt im blauen Licht fotografieren.",
+    "teaser": "Kurz nach Sonnenuntergang – die Stadt in blauem Licht.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -5594,24 +5785,41 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Foto-Spaziergang zur blauen Stunde",
-        "min": 60
-      }
-    ],
     "moods": [
       "kreativ",
       "romantisch"
     ],
     "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Handy mit Nachtmodus",
+      "Warme Jacke"
+    ],
+    "steps": [
+      {
+        "t": "Losgehen",
+        "min": 10,
+        "note": "Zum Sonnenuntergang starten."
+      },
+      {
+        "t": "Fotografieren",
+        "min": 40,
+        "note": "Spiegelungen, Lichter, Silhouetten. Jeder sucht fünf Motive."
+      },
+      {
+        "t": "Galerie",
+        "min": 10,
+        "note": "Im Café oder auf einer Bank die besten Fotos zeigen."
+      }
+    ],
+    "twist": "Jeder macht ein Porträt vom anderen im blauen Licht – das wird das neue Kontaktbild.",
+    "tip": "Druckt das beste Foto aus."
   },
   {
     "id": "picknick-fensterbank-balkon",
     "title": "Balkon-Abendessen",
     "emoji": "🌇",
-    "teaser": "Den kleinen Tisch nach draußen tragen, Lichterkette an, Abendessen unter freiem Himmel.",
+    "teaser": "Der kleine Tisch nach draußen, Lichterkette an.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 0,
@@ -5619,83 +5827,132 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Balkon herrichten",
-        "min": 15
-      },
-      {
-        "t": "Abendessen draußen",
-        "min": 75
-      }
-    ],
     "moods": [
       "romantisch",
       "gemütlich"
     ],
+    "always": true,
     "season": [
       "05-15",
       "09-15"
     ],
-    "always": true,
-    "space": "balkon"
+    "space": "balkon",
+    "shop": [
+      "Etwas Leichtes für draußen: Salat, Brot, Käse, Obst"
+    ],
+    "ready": [
+      "Tisch, zwei Stühle, Lichterkette",
+      "Decke für später"
+    ],
+    "steps": [
+      {
+        "t": "Balkon herrichten",
+        "min": 15,
+        "note": "Tisch raus, Lichterkette, Kerze im Glas."
+      },
+      {
+        "t": "Abendessen",
+        "min": 45,
+        "note": "Unter freiem Himmel – Frage: Wo würdest du am liebsten auf einem Balkon frühstücken?"
+      },
+      {
+        "t": "Sitzen bleiben",
+        "min": 30,
+        "note": "Decke, Sterne, Stadtgeräusche."
+      }
+    ],
+    "twist": "Jeder bringt ein Getränk für den anderen mit – erraten, was drin ist.",
+    "tip": "Lasst die Lichterkette draußen – dann geht es spontan.",
+    "noalc": "Holunderschorle oder Eistee statt Wein."
   },
   {
     "id": "waldbaden",
     "title": "Waldbaden",
     "emoji": "🌲",
-    "teaser": "Langsam durch den Wald gehen, still sein, riechen, hören. Eine Stunde ohne Ziel.",
+    "teaser": "Langsam gehen, still sein, riechen, hören.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Langsamer Waldspaziergang",
-        "min": 60,
-        "note": "Handys im Flugmodus"
-      }
     ],
     "moods": [
       "entspannt"
     ],
     "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Bequeme Kleidung",
+      "Handy auf Flugmodus"
+    ],
+    "steps": [
+      {
+        "t": "Ankommen",
+        "min": 10,
+        "note": "Am Waldrand stehen bleiben, drei tiefe Atemzüge."
+      },
+      {
+        "t": "Langsam gehen",
+        "min": 35,
+        "note": "Halbes Tempo. Ein Baum anfassen, Moos riechen, zuhören."
+      },
+      {
+        "t": "Sitzen",
+        "min": 15,
+        "note": "An einen Baum lehnen. Erzählen, was jeder wahrgenommen hat."
+      }
+    ],
+    "twist": "Jeder bringt dem anderen eine „Waldgabe“ mit – etwas, das er unterwegs gefunden hat.",
+    "tip": "Einmal im Monat – der Wald verändert sich mit jeder Jahreszeit."
   },
   {
     "id": "stadt-unbekannt",
     "title": "Unbekannte Straßen",
     "emoji": "🗺️",
-    "teaser": "Nur Straßen nehmen, in denen ihr noch nie wart. Wohin führt euch das?",
+    "teaser": "Nur Straßen, in denen ihr noch nie wart.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Entdecker-Spaziergang",
-        "min": 90,
-        "note": "Bei jeder Kreuzung würfelt einer: geradeaus, links oder rechts"
-      }
     ],
     "moods": [
       "abenteuerlich",
       "lustig"
     ],
     "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Bequeme Schuhe",
+      "Etwas Geld für einen Kaffee unterwegs"
+    ],
+    "steps": [
+      {
+        "t": "Würfelregel",
+        "min": 5,
+        "note": "An jeder Kreuzung entscheidet abwechselnd einer: links, rechts oder geradeaus – nur unbekannte Straßen."
+      },
+      {
+        "t": "Entdecken",
+        "min": 70,
+        "note": "Schaufenster, Hinterhöfe, kleine Läden. Ein Foto pro Straße."
+      },
+      {
+        "t": "Fundstück",
+        "min": 15,
+        "note": "Im ersten Café, das auftaucht, einkehren."
+      }
+    ],
+    "twist": "Jeder sucht ein Haus aus, in dem er gerne wohnen würde – und erfindet die Geschichte der Menschen, die dort leben.",
+    "tip": "Markiert die neuen Straßen auf einer Karte – wie viel von eurer Stadt kennt ihr wirklich?"
   },
   {
     "id": "sternschnuppen",
     "title": "Sternschnuppen-Nacht",
     "emoji": "🌠",
-    "teaser": "Im August zur Perseiden-Zeit: Decke ins Feld, Augen nach oben, Wünsche bereit.",
+    "teaser": "Perseiden: Decke ins Feld, Augen nach oben, Wünsche bereit.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -5703,32 +5960,51 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Sternschnuppen zählen",
-        "min": 90
-      }
-    ],
     "moods": [
       "romantisch",
       "abenteuerlich"
     ],
+    "always": true,
     "season": [
       "08-05",
       "08-20"
     ],
     "needsClear": true,
+    "afterSunset": 60,
+    "area": "land",
     "start": {
       "abend": "22:00"
     },
-    "always": true,
-    "area": "land"
+    "ready": [
+      "Decke, Isomatte",
+      "Thermoskanne, Snacks",
+      "Warme Pullis"
+    ],
+    "steps": [
+      {
+        "t": "Platz",
+        "min": 15,
+        "note": "Dunkel, weit weg von Laternen. Am besten Blick nach Nordosten."
+      },
+      {
+        "t": "Augen gewöhnen",
+        "min": 15,
+        "note": "15 Minuten kein Handy."
+      },
+      {
+        "t": "Zählen",
+        "min": 60,
+        "note": "Jeder zählt für sich. Bei jeder Sternschnuppe leise einen Wunsch."
+      }
+    ],
+    "twist": "Wer zuerst zehn Sternschnuppen gezählt hat, darf einen Wunsch laut sagen – der andere muss ihn erfüllen.",
+    "tip": "Um den 12. August ist der Höhepunkt – Datewell erinnert euch."
   },
   {
     "id": "herbststurm",
     "title": "Nebelspaziergang",
     "emoji": "🌫️",
-    "teaser": "An einem nebligen Morgen raus. Alles wird leise und geheimnisvoll.",
+    "teaser": "An einem nebligen Morgen wird alles leise und geheimnisvoll.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -5736,27 +6012,44 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Spaziergang im Nebel",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
+    "always": true,
     "season": [
       "10-01",
       "02-28"
     ],
-    "always": true
+    "ready": [
+      "Warme Jacke",
+      "Kaffee to go"
+    ],
+    "steps": [
+      {
+        "t": "Rausgehen",
+        "min": 5,
+        "note": "Sobald der Nebel da ist."
+      },
+      {
+        "t": "Spaziergang",
+        "min": 45,
+        "note": "Am Feld, am Fluss oder im Park. Wie weit seht ihr?"
+      },
+      {
+        "t": "Aufwärmen",
+        "min": 10,
+        "note": "Kaffee oder Kakao – drinnen oder aus der Thermoskanne."
+      }
+    ],
+    "twist": "Jeder erfindet eine kurze Gruselgeschichte über eine Gestalt im Nebel – erzählt im Flüsterton.",
+    "tip": "Nebelfotos sind magisch – nehmt die Kamera mit."
   },
   {
     "id": "kirschbluete",
     "title": "Blütenspaziergang",
     "emoji": "🌸",
-    "teaser": "Wenn die Bäume blühen: die schönste Allee der Gegend suchen.",
+    "teaser": "Die schönste blühende Allee der Gegend suchen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5764,26 +6057,43 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Blütenspaziergang",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch"
     ],
+    "always": true,
     "season": [
       "03-25",
       "05-10"
     ],
-    "always": true
+    "ready": [
+      "Kamera",
+      "Decke für ein kurzes Picknick"
+    ],
+    "steps": [
+      {
+        "t": "Suchen",
+        "min": 15,
+        "note": "Wo blühen gerade Kirschen, Magnolien oder Apfelbäume?"
+      },
+      {
+        "t": "Spaziergang",
+        "min": 35,
+        "note": "Unter den Bäumen langsam gehen."
+      },
+      {
+        "t": "Blütenfoto",
+        "min": 10,
+        "note": "Ein Foto zu zweit unter dem schönsten Baum."
+      }
+    ],
+    "twist": "Fangt ein fallendes Blütenblatt – wer eins fängt, darf sich etwas wünschen.",
+    "tip": "Notiert Ort und Datum – nächstes Jahr kommt ihr wieder."
   },
   {
     "id": "weg-ohne-ziel",
     "title": "Mit dem Zug ins Blaue",
     "emoji": "🚆",
-    "teaser": "Zum Bahnhof, den nächsten Regionalzug nehmen, an einer unbekannten Station aussteigen.",
+    "teaser": "Den nächsten Regionalzug nehmen – irgendwo aussteigen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 2,
@@ -5791,30 +6101,39 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Zugfahrt",
-        "min": 45
-      },
-      {
-        "t": "Ort erkunden",
-        "min": 120
-      },
-      {
-        "t": "Zurückfahren",
-        "min": 45
-      }
-    ],
     "moods": [
       "abenteuerlich"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Tagesticket oder Deutschlandticket",
+      "Rucksack mit Wasser und Snacks"
+    ],
+    "steps": [
+      {
+        "t": "Zugfahrt",
+        "min": 45,
+        "note": "Zum Bahnhof, den nächsten Regionalzug nehmen. Ein Würfel entscheidet, an der wievielten Station ihr aussteigt."
+      },
+      {
+        "t": "Ort erkunden",
+        "min": 120,
+        "note": "Kirche, Marktplatz, Café, ein Weg aus dem Ort hinaus."
+      },
+      {
+        "t": "Zurückfahren",
+        "min": 45,
+        "note": "Fotos durchschauen: Was war der schönste Moment?"
+      }
+    ],
+    "twist": "Am Zielort fragt jeder einen Einheimischen nach seinem Lieblingsort – und ihr geht hin.",
+    "tip": "Führt eine Liste der zufälligen Orte – irgendwann ist sie lang."
   },
   {
     "id": "pilze-beeren",
     "title": "Beeren sammeln",
     "emoji": "🫐",
-    "teaser": "Im Sommer am Waldrand Heidelbeeren oder Brombeeren sammeln – und daraus einen Nachtisch machen.",
+    "teaser": "Am Waldrand Heidelbeeren oder Brombeeren – und daraus ein Nachtisch.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5822,64 +6141,90 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Beeren sammeln",
-        "min": 90,
-        "note": "Nur sammeln, was ihr sicher kennt – und zuhause gut waschen."
-      },
-      {
-        "t": "Nachtisch daraus machen",
-        "min": 30
-      }
-    ],
     "moods": [
       "kulinarisch",
       "entspannt"
     ],
+    "always": true,
     "season": [
       "07-01",
       "09-15"
     ],
-    "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Zwei Dosen oder Körbchen",
+      "Lange Hosen (Brombeeren kratzen!)"
+    ],
+    "steps": [
+      {
+        "t": "Suchen",
+        "min": 20,
+        "note": "Waldränder, Lichtungen – nur sammeln, was ihr sicher erkennt. Auf Wegen bleiben."
+      },
+      {
+        "t": "Sammeln",
+        "min": 70,
+        "note": "Wer hat mehr im Körbchen?"
+      },
+      {
+        "t": "Nachtisch",
+        "min": 30,
+        "note": "Zuhause: Beeren gut waschen, mit Joghurt oder Pfannkuchen."
+      }
+    ],
+    "twist": "Jeder darf drei Beeren aus dem Korb des anderen naschen – aber nur mit dessen Erlaubnis.",
+    "tip": "Aus vielen Beeren wird Marmelade – mit Datum aufs Glas."
   },
   {
     "id": "schlittenfahren",
     "title": "Schlittenfahren",
     "emoji": "🛷",
-    "teaser": "Den nächsten Hügel suchen und rodeln, bis die Hosen nass sind.",
+    "teaser": "Rodeln, bis die Hosen nass sind.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Rodeln",
-        "min": 90
-      },
-      {
-        "t": "Aufwärmen mit Tee",
-        "min": 30
-      }
     ],
     "moods": [
       "lustig",
       "aktiv"
     ],
+    "always": true,
     "needs": [
       "schnee"
     ],
-    "always": true
+    "ready": [
+      "Schlitten oder Bob (auch geliehen)",
+      "Wasserfeste Kleidung",
+      "Thermoskanne"
+    ],
+    "steps": [
+      {
+        "t": "Hügel",
+        "min": 10,
+        "note": "Einen sicheren Hang ohne Straße am Ende suchen."
+      },
+      {
+        "t": "Rodeln",
+        "min": 80,
+        "note": "Allein, zu zweit, auf dem Bauch – Wettrennen erlaubt."
+      },
+      {
+        "t": "Aufwärmen",
+        "min": 30,
+        "note": "Tee oder Kakao, nasse Handschuhe auf die Heizung."
+      }
+    ],
+    "twist": "Wer bei einer Fahrt umkippt, muss den Schlitten das nächste Mal allein hochziehen.",
+    "tip": "Nach dem Rodeln: heißes Bad oder Fondue zuhause."
   },
   {
     "id": "eisblumen",
     "title": "Frostspaziergang",
     "emoji": "❄️",
-    "teaser": "An einem klaren Frosttag raus: Raureif, Eisblumen, knirschender Boden.",
+    "teaser": "Raureif, Eisblumen, knirschender Boden.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -5887,27 +6232,44 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Frostspaziergang",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
+    "always": true,
     "season": [
       "11-01",
       "02-28"
     ],
-    "always": true
+    "ready": [
+      "Warme Kleidung",
+      "Kamera"
+    ],
+    "steps": [
+      {
+        "t": "Rausgehen",
+        "min": 5,
+        "note": "Am besten morgens nach einer klaren Nacht."
+      },
+      {
+        "t": "Frost-Fotografie",
+        "min": 40,
+        "note": "Raureif auf Blättern, Eis auf Pfützen – ganz nah ran."
+      },
+      {
+        "t": "Aufwärmen",
+        "min": 15,
+        "note": "Kakao zuhause oder im Café."
+      }
+    ],
+    "twist": "Jeder darf einmal auf eine gefrorene Pfütze treten – wer das schönere Knack-Geräusch macht, gewinnt.",
+    "tip": "Die schönsten Frostfotos als Hintergrund für den Winter."
   },
   {
     "id": "dorfrunde",
     "title": "Dorfrunde mit Fragen",
     "emoji": "🏡",
-    "teaser": "Einmal ums Dorf oder um den Block – mit einer Frage an jeder Ecke.",
+    "teaser": "Einmal ums Dorf – mit einer Frage an jeder Ecke.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -5916,25 +6278,36 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Spaziergang",
-        "min": 45,
-        "note": "Was würdest du heute anders machen? Worauf freust du dich gerade?"
-      }
-    ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
     "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Warme Jacke",
+      "Fragen im Kopf oder auf dem Handy"
+    ],
+    "steps": [
+      {
+        "t": "Runde",
+        "min": 40,
+        "note": "An jeder Ecke eine Frage: Was würdest du hier verändern? Wer hat hier früher gewohnt?"
+      },
+      {
+        "t": "Ausklang",
+        "min": 5,
+        "note": "Zurück an der Haustür: Welche Antwort hat dich überrascht?"
+      }
+    ],
+    "twist": "Jeder sucht unterwegs ein Detail, das dem anderen noch nie aufgefallen ist.",
+    "tip": "Wiederholt es mit einer anderen Route."
   },
   {
     "id": "vogelstimmen",
     "title": "Vogelkonzert am Morgen",
     "emoji": "🐦",
-    "teaser": "Früh raus, eine App für Vogelstimmen – wie viele erkennt ihr?",
+    "teaser": "Früh raus – wie viele Vögel erkennt ihr?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -5942,31 +6315,48 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Morgenspaziergang",
-        "min": 60
-      }
-    ],
     "moods": [
       "entspannt",
       "abenteuerlich"
     ],
+    "always": true,
     "season": [
       "04-01",
       "06-30"
     ],
+    "area": "land",
     "start": {
       "tag": "06:30"
     },
-    "always": true,
-    "area": "land"
+    "ready": [
+      "Vogelstimmen-App (kostenlos)",
+      "Kaffee in der Thermoskanne"
+    ],
+    "steps": [
+      {
+        "t": "Früh raus",
+        "min": 10,
+        "note": "Kurz nach Sonnenaufgang ist das Konzert am lautesten."
+      },
+      {
+        "t": "Zuhören",
+        "min": 40,
+        "note": "Stehen bleiben, App aufnehmen lassen, raten."
+      },
+      {
+        "t": "Frühstück",
+        "min": 10,
+        "note": "Kaffee auf einer Bank – wie viele Arten habt ihr?"
+      }
+    ],
+    "twist": "Jeder versucht, einen Vogel nachzupfeifen – der andere muss raten, welcher es ist.",
+    "tip": "Notiert die Arten – im Frühling wird die Liste jede Woche länger."
   },
   {
     "id": "regenspaziergang",
     "title": "Regenspaziergang",
     "emoji": "☔",
-    "teaser": "Gummistiefel, ein großer Schirm für zwei – und durch jede Pfütze.",
+    "teaser": "Gummistiefel, ein großer Schirm – und durch jede Pfütze.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -5975,61 +6365,79 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Spaziergang im Regen",
-        "min": 30
-      },
-      {
-        "t": "Zuhause trocknen & Tee",
-        "min": 30
-      }
-    ],
     "moods": [
       "lustig",
       "romantisch"
     ],
+    "always": true,
     "needs": [
       "regen"
     ],
-    "always": true
+    "ready": [
+      "Gummistiefel, Regenjacken",
+      "Ein großer Schirm für zwei",
+      "Tee für danach"
+    ],
+    "steps": [
+      {
+        "t": "Raus",
+        "min": 30,
+        "note": "Bewusst durch die Pfützen. Wie riecht der Regen?"
+      },
+      {
+        "t": "Trocknen & Tee",
+        "min": 30,
+        "note": "Zuhause: Handtücher, Tee, Decke – das Beste am Regenspaziergang."
+      }
+    ],
+    "twist": "Ein Kuss im Regen ist Pflicht – wie im Film.",
+    "tip": "Datewell schlägt die Idee nur bei Regen vor."
   },
   {
     "id": "aussicht-morgen",
     "title": "Kaffee mit Aussicht",
     "emoji": "☕",
-    "teaser": "Früh auf den nächsten Hügel, Kaffee aus der Thermoskanne, die Welt wacht auf.",
+    "teaser": "Früh auf den Hügel – die Welt wacht auf.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Zum Aussichtspunkt",
-        "min": 30
-      },
-      {
-        "t": "Kaffee mit Blick",
-        "min": 30
-      }
     ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
+    "always": true,
     "start": {
       "tag": "08:00"
     },
-    "always": true
+    "ready": [
+      "Kaffee in der Thermoskanne",
+      "Zwei Becher",
+      "Ein Croissant"
+    ],
+    "steps": [
+      {
+        "t": "Aufstieg",
+        "min": 30,
+        "note": "Zum nächsten Aussichtspunkt."
+      },
+      {
+        "t": "Kaffee mit Blick",
+        "min": 30,
+        "note": "Frage: Was ist heute dein einziges Ziel?"
+      }
+    ],
+    "twist": "Jeder sucht in der Aussicht einen Ort, an dem er schon einmal war, und erzählt, was dort passiert ist.",
+    "tip": "Wiederholt es zu jeder Jahreszeit."
   },
   {
     "id": "flusssteine",
     "title": "Steine flitschen",
     "emoji": "🌊",
-    "teaser": "An den See oder Fluss – wessen Stein springt öfter?",
+    "teaser": "Wessen Stein springt öfter?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6037,22 +6445,38 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Steine flitschen",
-        "min": 45
-      }
-    ],
     "moods": [
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Nichts – nur ein ruhiges Gewässer"
+    ],
+    "steps": [
+      {
+        "t": "Steine suchen",
+        "min": 10,
+        "note": "Flach, rund, handtellergroß."
+      },
+      {
+        "t": "Flitschen",
+        "min": 25,
+        "note": "Zehn Würfe pro Person. Sprünge zählen."
+      },
+      {
+        "t": "Der letzte Stein",
+        "min": 10,
+        "note": "Mit einem Wunsch werfen."
+      }
+    ],
+    "twist": "Ein Stein wird vorher mit einem Wort beschrieben (Stift) und behalten – euer Glücksstein.",
+    "tip": "Der Rekord wird nächstes Mal gebrochen."
   },
   {
     "id": "fahrrad-nacht",
     "title": "Nachtradeln",
     "emoji": "🚴",
-    "teaser": "Mit Licht am Rad durch die leeren Straßen – die Stadt gehört euch.",
+    "teaser": "Mit Licht durch leere Straßen – die Stadt gehört euch.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -6060,53 +6484,86 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Radrunde bei Nacht",
-        "min": 60
-      }
-    ],
     "moods": [
       "abenteuerlich",
       "aktiv"
     ],
+    "always": true,
     "season": [
       "04-15",
       "10-15"
     ],
-    "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Fahrräder mit funktionierendem Licht",
+      "Reflektoren, Helme"
+    ],
+    "steps": [
+      {
+        "t": "Route",
+        "min": 5,
+        "note": "Ruhige Straßen, Radwege, beleuchtete Plätze."
+      },
+      {
+        "t": "Fahren",
+        "min": 45,
+        "note": "Nebeneinander, langsam, Lieblingsmusik im Kopf."
+      },
+      {
+        "t": "Halt am Wasser",
+        "min": 10,
+        "note": "Brücke oder Ufer – kurz stehen bleiben."
+      }
+    ],
+    "twist": "Jeder wählt einen Ort, an dem der andere „blind“ (mit Ansage) hingeführt wird.",
+    "tip": "Im Sommer mit Eis zum Abschluss."
   },
   {
     "id": "kunst-im-freien",
     "title": "Kunst im Freien",
     "emoji": "🗿",
-    "teaser": "Skulpturen, Wandbilder, Brunnen – öffentliche Kunst in eurer Gegend suchen.",
+    "teaser": "Skulpturen, Wandbilder, Brunnen – Kunst ohne Eintritt.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Kunst-Spaziergang",
-        "min": 90
-      }
     ],
     "moods": [
       "kultur",
       "kreativ"
     ],
     "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Karte oder Liste mit öffentlicher Kunst in eurer Stadt"
+    ],
+    "steps": [
+      {
+        "t": "Suchen",
+        "min": 10,
+        "note": "Drei bis fünf Kunstwerke in der Nähe aussuchen."
+      },
+      {
+        "t": "Kunst-Runde",
+        "min": 60,
+        "note": "Vor jedem Werk: Jeder sagt, was er sieht, bevor ihr nachlest, was es bedeutet."
+      },
+      {
+        "t": "Eigenes Werk",
+        "min": 20,
+        "note": "Eine eigene „Skulptur“ aus euch beiden stellen – Foto!"
+      }
+    ],
+    "twist": "Jeder erfindet zu einem Werk eine völlig falsche Erklärung – der andere muss raten, welche falsch ist.",
+    "tip": "Die Stadt hat sicher eine Führung zu Street Art – ein Date für später."
   },
   {
     "id": "friedhof-geschichte",
     "title": "Alte Gassen & Geschichten",
     "emoji": "🏛️",
-    "teaser": "Hausinschriften und Gedenktafeln lesen und die Geschichten dahinter nachschlagen.",
+    "teaser": "Hausinschriften und Gedenktafeln – und die Geschichten dahinter.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6114,23 +6571,40 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Geschichtsspaziergang",
-        "min": 90
-      }
-    ],
     "moods": [
       "kultur"
     ],
     "always": true,
-    "area": "stadt"
+    "area": "stadt",
+    "ready": [
+      "Handy zum Nachlesen",
+      "Bequeme Schuhe"
+    ],
+    "steps": [
+      {
+        "t": "Altstadt",
+        "min": 10,
+        "note": "Zum ältesten Teil eurer Stadt."
+      },
+      {
+        "t": "Spurensuche",
+        "min": 60,
+        "note": "Inschriften, Wappen, Jahreszahlen. Jede Tafel: Was ist hier passiert?"
+      },
+      {
+        "t": "Einkehr",
+        "min": 20,
+        "note": "In einem alten Gasthaus oder Café einkehren."
+      }
+    ],
+    "twist": "Jeder erfindet eine Gedenktafel für euch beide – was würde draufstehen?",
+    "tip": "Eine Stadtführung mit Nachtwächter ist das nächste Date."
   },
   {
     "id": "joggen",
     "title": "Zusammen joggen",
     "emoji": "🏃",
-    "teaser": "Eine lockere Runde im gemeinsamen Tempo – reden muss noch gehen.",
+    "teaser": "Eine lockere Runde – reden muss noch gehen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6139,176 +6613,80 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Joggen",
-        "min": 35
-      },
-      {
-        "t": "Dehnen",
-        "min": 10
-      }
-    ],
     "moods": [
       "aktiv"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Laufschuhe",
+      "Wasser"
+    ],
+    "steps": [
+      {
+        "t": "Einlaufen",
+        "min": 5,
+        "note": "Langsam los."
+      },
+      {
+        "t": "Laufen",
+        "min": 30,
+        "note": "Gemeinsames Tempo, das der Langsamere bestimmt."
+      },
+      {
+        "t": "Dehnen",
+        "min": 10,
+        "note": "Gegenseitig helfen."
+      }
+    ],
+    "twist": "In der letzten Minute ein Sprint bis zur nächsten Laterne – der Sieger wählt das Frühstück.",
+    "tip": "Lauft die Runde jede Woche und notiert die Zeit."
   },
   {
     "id": "workout-park",
     "title": "Workout im Park",
     "emoji": "💪",
-    "teaser": "Eine Bank, eine Wiese, ein Video: Kniebeugen, Liegestütze, Planks – gegenseitig anfeuern.",
+    "teaser": "Eine Bank, eine Wiese – gegenseitig anfeuern.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Aufwärmen",
-        "min": 10
-      },
-      {
-        "t": "Workout",
-        "min": 25
-      },
-      {
-        "t": "Dehnen auf der Wiese",
-        "min": 10
-      }
-    ],
-    "moods": [
-      "aktiv"
-    ],
-    "always": true
-  },
-  {
-    "id": "federball",
-    "title": "Federball-Duell",
-    "emoji": "🏸",
-    "teaser": "Wie lange haltet ihr den Ball in der Luft? Danach ein echtes Spiel bis 21.",
-    "place": "draußen",
-    "outdoor": "hell",
-    "reach": 1,
-    "cost": 0,
-    "times": [
-      "tag"
-    ],
-    "steps": [
-      {
-        "t": "Federball",
-        "min": 60
-      }
-    ],
-    "moods": [
-      "lustig",
-      "aktiv"
-    ],
-    "season": [
-      "04-01",
-      "09-30"
-    ],
-    "prep": "Federballschläger bereitlegen.",
-    "always": true
-  },
-  {
-    "id": "frisbee",
-    "title": "Frisbee im Park",
-    "emoji": "🥏",
-    "teaser": "Werfen, rennen, fangen – und die Frisbee ein paarmal aus dem Gebüsch holen.",
-    "place": "draußen",
-    "outdoor": "hell",
-    "reach": 1,
-    "cost": 0,
-    "times": [
-      "tag"
-    ],
-    "steps": [
-      {
-        "t": "Frisbee",
-        "min": 60
-      }
-    ],
-    "moods": [
-      "lustig",
-      "aktiv"
-    ],
-    "season": [
-      "04-01",
-      "09-30"
-    ],
-    "prep": "Frisbee bereitlegen.",
-    "always": true
-  },
-  {
-    "id": "tischtennis-park",
-    "title": "Tischtennis draußen",
-    "emoji": "🏓",
-    "teaser": "Die nächste Platte im Park suchen. Wer verliert, gibt das Eis aus.",
-    "place": "draußen",
-    "outdoor": "hell",
-    "reach": 1,
-    "cost": 0,
-    "times": [
-      "tag"
-    ],
-    "steps": [
-      {
-        "t": "Tischtennis",
-        "min": 60
-      }
-    ],
-    "moods": [
-      "lustig",
-      "aktiv"
-    ],
-    "season": [
-      "04-01",
-      "09-30"
-    ],
-    "prep": "Schläger und Ball bereitlegen.",
-    "always": true
-  },
-  {
-    "id": "treppenlauf",
-    "title": "Treppen-Challenge",
-    "emoji": "🪜",
-    "teaser": "Die längste Treppe der Stadt – wie oft schafft ihr sie in 20 Minuten?",
-    "place": "draußen",
-    "outdoor": "hell",
-    "reach": 1,
-    "cost": 0,
-    "times": [
-      "tag"
-    ],
-    "steps": [
-      {
-        "t": "Aufwärmen",
-        "min": 10
-      },
-      {
-        "t": "Treppen laufen",
-        "min": 20
-      },
-      {
-        "t": "Ausblick genießen",
-        "min": 15
-      }
     ],
     "moods": [
       "aktiv"
     ],
     "always": true,
-    "area": "stadt"
+    "ready": [
+      "Sportkleidung",
+      "Decke oder Matte",
+      "Wasser"
+    ],
+    "steps": [
+      {
+        "t": "Aufwärmen",
+        "min": 10,
+        "note": "Lockeres Traben, Arme kreisen."
+      },
+      {
+        "t": "Zirkel",
+        "min": 25,
+        "note": "Kniebeugen, Liegestütze an der Bank, Planks, Ausfallschritte – je 40 Sekunden, 20 Pause."
+      },
+      {
+        "t": "Dehnen",
+        "min": 10,
+        "note": "Auf der Wiese, Sonne im Gesicht."
+      }
+    ],
+    "twist": "Partnerübung zum Schluss: Rücken an Rücken hinsetzen und wieder aufstehen – ohne Hände.",
+    "tip": "Drei Mal pro Woche – macht euch einen gemeinsamen Plan."
   },
   {
-    "id": "inliner",
-    "title": "Inliner-Runde",
-    "emoji": "🛼",
-    "teaser": "Ein glatter Radweg, zwei Paar Rollen, Hand in Hand (für die Balance natürlich).",
+    "id": "federball",
+    "title": "Federball-Duell",
+    "emoji": "🏸",
+    "teaser": "Wie lange bleibt der Ball in der Luft?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6316,28 +6694,223 @@
     "times": [
       "tag"
     ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "always": true,
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "ready": [
+      "Federballschläger und Bälle"
+    ],
+    "prep": "Federballschläger bereitlegen.",
     "steps": [
       {
-        "t": "Inlinern",
-        "min": 60
+        "t": "Rekordversuch",
+        "min": 20,
+        "note": "Wie viele Ballwechsel schafft ihr am Stück?"
+      },
+      {
+        "t": "Spiel bis 21",
+        "min": 30,
+        "note": "Ein echtes Spiel – Netz ist der Weg zwischen euch."
+      },
+      {
+        "t": "Revanche",
+        "min": 10,
+        "note": "Mit der schwachen Hand."
       }
+    ],
+    "twist": "Wer einen Punkt macht, darf dem anderen eine Bedingung für den nächsten Ballwechsel auferlegen (nur Rückhand, auf einem Bein).",
+    "tip": "Der Rekord wird beim nächsten Mal gebrochen."
+  },
+  {
+    "id": "frisbee",
+    "title": "Frisbee im Park",
+    "emoji": "🥏",
+    "teaser": "Werfen, rennen, fangen – und ab und zu aus dem Gebüsch holen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "always": true,
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "ready": [
+      "Frisbee",
+      "Wasser"
+    ],
+    "prep": "Frisbee bereitlegen.",
+    "steps": [
+      {
+        "t": "Einwerfen",
+        "min": 15,
+        "note": "Kurze Distanz, Technik üben: Rückhand, Vorhand."
+      },
+      {
+        "t": "Ziel-Spiel",
+        "min": 25,
+        "note": "Einen Baum als Ziel – wer trifft öfter? (Wie Frisbee-Golf.)"
+      },
+      {
+        "t": "Weitwurf",
+        "min": 20,
+        "note": "Wer wirft am weitesten?"
+      }
+    ],
+    "twist": "Jeder Fang im Sprung bringt einen Bonuspunkt – und die Freiheit, das Eis danach auszusuchen.",
+    "tip": "Viele Parks haben Disc-Golf-Anlagen – das nächste Level."
+  },
+  {
+    "id": "tischtennis-park",
+    "title": "Tischtennis draußen",
+    "emoji": "🏓",
+    "teaser": "Die nächste Platte im Park – wer verliert, gibt das Eis aus.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "always": true,
+    "season": [
+      "04-01",
+      "09-30"
+    ],
+    "ready": [
+      "Zwei Schläger, Bälle (mehrere!)"
+    ],
+    "prep": "Schläger und Ball bereitlegen.",
+    "steps": [
+      {
+        "t": "Einspielen",
+        "min": 10,
+        "note": "Locker hin und her."
+      },
+      {
+        "t": "Match",
+        "min": 40,
+        "note": "Best of Five bis 11."
+      },
+      {
+        "t": "Rundlauf",
+        "min": 10,
+        "note": "Zum Schluss Spaßrunde: nach jedem Schlag eine halbe Drehung."
+      }
+    ],
+    "twist": "Der Verlierer jedes Satzes muss beim nächsten Satz mit der falschen Hand spielen.",
+    "tip": "Wer verliert, gibt das Eis aus."
+  },
+  {
+    "id": "treppenlauf",
+    "title": "Treppen-Challenge",
+    "emoji": "🪜",
+    "teaser": "Die längste Treppe der Stadt – wie oft schafft ihr sie?",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "aktiv"
+    ],
+    "always": true,
+    "area": "stadt",
+    "ready": [
+      "Sportschuhe",
+      "Wasser",
+      "Stoppuhr"
+    ],
+    "steps": [
+      {
+        "t": "Aufwärmen",
+        "min": 10,
+        "note": "Locker gehen, Waden dehnen."
+      },
+      {
+        "t": "Treppen laufen",
+        "min": 20,
+        "note": "Hoch laufen, runter gehen. Wer schafft mehr in 20 Minuten?"
+      },
+      {
+        "t": "Ausblick",
+        "min": 15,
+        "note": "Oben stehen bleiben und die Aussicht genießen."
+      }
+    ],
+    "twist": "Auf der obersten Stufe macht jeder ein Siegerfoto – Pose wählt der andere.",
+    "tip": "Versucht es in einem Monat noch einmal."
+  },
+  {
+    "id": "inliner",
+    "title": "Inliner-Runde",
+    "emoji": "🛼",
+    "teaser": "Ein glatter Radweg, Hand in Hand – für die Balance natürlich.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
     ],
     "moods": [
       "aktiv",
       "lustig"
     ],
+    "always": true,
     "season": [
       "04-01",
       "09-30"
     ],
+    "ready": [
+      "Inliner und Schutzausrüstung",
+      "Glatter Radweg oder Platz"
+    ],
     "prep": "Inliner und Schoner bereitlegen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Einrollen",
+        "min": 10,
+        "note": "Bremsen üben – wichtiger als schnell sein."
+      },
+      {
+        "t": "Runde",
+        "min": 40,
+        "note": "Hand in Hand, wer hinfällt, wird aufgehoben."
+      },
+      {
+        "t": "Tricks",
+        "min": 10,
+        "note": "Rückwärts fahren, Slalom um Becher."
+      }
+    ],
+    "twist": "Wer zuerst „Stopp“ ruft, muss den anderen auf einen Kaffee einladen.",
+    "tip": "Ihr habt keine Inliner? Viele Sportläden verleihen."
   },
   {
     "id": "wanderung-kurz",
     "title": "Feierabendrunde",
     "emoji": "🥾",
-    "teaser": "Eine kurze Wanderung direkt nach der Arbeit – raus, durchatmen, zurück zum Abendessen.",
+    "teaser": "Raus, durchatmen, zurück zum Abendessen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6345,84 +6918,132 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Feierabend-Wanderung",
-        "min": 60
-      }
-    ],
     "moods": [
       "aktiv",
       "entspannt"
     ],
+    "always": true,
     "season": [
       "04-15",
       "09-15"
     ],
-    "always": true
+    "ready": [
+      "Bequeme Schuhe",
+      "Wasser",
+      "Ein Weg, den ihr in einer Stunde schafft"
+    ],
+    "steps": [
+      {
+        "t": "Los",
+        "min": 5,
+        "note": "Direkt nach der Arbeit, ohne Umweg über das Sofa."
+      },
+      {
+        "t": "Wandern",
+        "min": 45,
+        "note": "Erst über den Arbeitstag reden, dann nur noch über Schönes."
+      },
+      {
+        "t": "Ankommen",
+        "min": 10,
+        "note": "Was war heute dein bester Moment?"
+      }
+    ],
+    "twist": "Ab der Hälfte darf keiner mehr über die Arbeit reden – wer es tut, kocht.",
+    "tip": "Plant zwei Feierabendrunden pro Woche fest ein."
   },
   {
     "id": "yoga-park",
     "title": "Yoga im Park",
     "emoji": "🧘",
-    "teaser": "Zwei Matten auf der Wiese, ein Video für Anfänger, Sonne auf der Haut.",
+    "teaser": "Zwei Matten auf der Wiese, Sonne auf der Haut.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Yoga",
-        "min": 45
-      },
-      {
-        "t": "Liegen bleiben",
-        "min": 15
-      }
     ],
     "moods": [
       "entspannt",
       "aktiv"
     ],
+    "always": true,
     "season": [
       "05-15",
       "09-15"
     ],
-    "always": true
+    "ready": [
+      "Zwei Matten oder Decken",
+      "Ein Anfänger-Video (vorher herunterladen)"
+    ],
+    "steps": [
+      {
+        "t": "Platz finden",
+        "min": 5,
+        "note": "Ruhige Ecke im Schatten."
+      },
+      {
+        "t": "Yoga",
+        "min": 40,
+        "note": "Sonnengruß, Baum, Krieger."
+      },
+      {
+        "t": "Liegen bleiben",
+        "min": 15,
+        "note": "Augen zu, Vögel hören."
+      }
+    ],
+    "twist": "Eine Partner-Pose zum Schluss – Foto für euch.",
+    "tip": "Viele Städte bieten im Sommer kostenloses Yoga im Park."
   },
   {
     "id": "fussball-1gg1",
     "title": "Elfmeterschießen",
     "emoji": "⚽",
-    "teaser": "Ein Ball, ein Tor auf dem Bolzplatz – fünf Elfer für jeden, dann Sudden Death.",
+    "teaser": "Fünf Elfer für jeden, dann Sudden Death.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Elfmeterschießen",
-        "min": 45
-      }
     ],
     "moods": [
       "lustig",
       "aktiv"
     ],
+    "always": true,
+    "ready": [
+      "Ein Ball",
+      "Ein Bolzplatz oder zwei Jacken als Tor"
+    ],
     "prep": "Ball bereitlegen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Einschießen",
+        "min": 10,
+        "note": "Abwechselnd ins Tor."
+      },
+      {
+        "t": "Elfmeterschießen",
+        "min": 25,
+        "note": "Fünf pro Person, dann Sudden Death."
+      },
+      {
+        "t": "Siegerehrung",
+        "min": 10,
+        "note": "Mit Torjubel-Nachstellung."
+      }
+    ],
+    "twist": "Vor jedem Schuss sagt der Schütze die Ecke an – trifft er trotzdem, zählt es doppelt.",
+    "tip": "Revanche nächste Woche."
   },
   {
     "id": "schwimmen-see",
     "title": "Morgens schwimmen",
     "emoji": "🏊",
-    "teaser": "Früh an den See, bevor andere da sind. Kurz rein, lange in der Sonne trocknen.",
+    "teaser": "Früh an den See, bevor andere da sind.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6430,21 +7051,11 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Schwimmen",
-        "min": 30,
-        "note": "Nur an offiziellen Badestellen."
-      },
-      {
-        "t": "Frühstück am Ufer",
-        "min": 30
-      }
-    ],
     "moods": [
       "aktiv",
       "romantisch"
     ],
+    "always": true,
     "season": [
       "06-15",
       "08-31"
@@ -6452,50 +7063,87 @@
     "start": {
       "tag": "08:00"
     },
-    "always": true
+    "ready": [
+      "Badesachen, Handtücher",
+      "Frühstück in der Tasche",
+      "Nur an offiziellen Badestellen schwimmen"
+    ],
+    "steps": [
+      {
+        "t": "Ankommen",
+        "min": 10,
+        "note": "Der See ist noch still."
+      },
+      {
+        "t": "Schwimmen",
+        "min": 20,
+        "note": "Kurz rein – je früher, desto kälter."
+      },
+      {
+        "t": "Frühstück am Ufer",
+        "min": 30,
+        "note": "In der Sonne trocknen."
+      }
+    ],
+    "twist": "Wer zuerst bis zum Hals im Wasser ist, darf sich das Frühstück aussuchen.",
+    "tip": "An einer offiziellen Badestelle schwimmen – sicherer."
   },
   {
     "id": "radtour-sonnenaufgang",
     "title": "Radtour zum Sonnenaufgang",
     "emoji": "🌄",
-    "teaser": "Früh los, Fahrradlicht an, zum höchsten Punkt in der Nähe radeln.",
+    "teaser": "Früh los, Licht an, zum höchsten Punkt.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Radtour",
-        "min": 60
-      },
-      {
-        "t": "Sonnenaufgang",
-        "min": 30
-      }
     ],
     "moods": [
       "aktiv",
       "romantisch"
     ],
+    "always": true,
     "season": [
       "05-01",
       "08-31"
     ],
     "needsClear": true,
+    "area": "land",
     "start": {
       "tag": "05:30"
     },
-    "always": true,
-    "area": "land"
+    "ready": [
+      "Fahrräder mit Licht",
+      "Thermoskanne Kaffee",
+      "Datewell zeigt die Uhrzeit des Sonnenaufgangs"
+    ],
+    "steps": [
+      {
+        "t": "Losfahren",
+        "min": 45,
+        "note": "Im Dunkeln los, die Welt schläft noch."
+      },
+      {
+        "t": "Sonnenaufgang",
+        "min": 30,
+        "note": "Oben ankommen, Kaffee, zuschauen."
+      },
+      {
+        "t": "Rückfahrt",
+        "min": 15,
+        "note": "Bergab zum Frühstück."
+      }
+    ],
+    "twist": "Jeder sagt beim ersten Sonnenstrahl ein Wort, das den Tag beschreiben soll.",
+    "tip": "Danach: großes Frühstück."
   },
   {
     "id": "slackline",
     "title": "Balancieren",
     "emoji": "🤸",
-    "teaser": "Auf einem Baumstamm oder einer Mauer balancieren – wer schafft es weiter?",
+    "teaser": "Baumstamm, Mauer, Bordstein – wer kommt weiter?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -6503,17 +7151,33 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Balancier-Parcours",
-        "min": 45
-      }
-    ],
     "moods": [
       "lustig",
       "aktiv"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Bequeme Schuhe"
+    ],
+    "steps": [
+      {
+        "t": "Parcours",
+        "min": 10,
+        "note": "Drei Balancierstrecken suchen."
+      },
+      {
+        "t": "Balancieren",
+        "min": 25,
+        "note": "Wer kommt weiter? Mit Hilfe der Hand des anderen – dann ohne."
+      },
+      {
+        "t": "Rekord",
+        "min": 10,
+        "note": "Mit geschlossenen Augen?"
+      }
+    ],
+    "twist": "Rückwärts balancieren, während der andere ein Lied singt.",
+    "tip": "Wer Spaß hat: Slackline kaufen und im Park aufspannen."
   },
   {
     "id": "workout-zuhause",
@@ -6562,7 +7226,7 @@
     "id": "schneeschuh",
     "title": "Schneewanderung",
     "emoji": "🥾",
-    "teaser": "Bei Schnee eine Runde durch Felder und Wald – danach Füße an die Heizung.",
+    "teaser": "Durch Felder und Wald im Schnee – danach Füße an die Heizung.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -6570,21 +7234,39 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Wanderung im Schnee",
-        "min": 90
-      }
-    ],
     "moods": [
       "aktiv",
       "romantisch"
     ],
+    "always": true,
     "needs": [
       "schnee"
     ],
-    "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Wasserfeste Schuhe",
+      "Thermoskanne",
+      "Mütze, Handschuhe"
+    ],
+    "steps": [
+      {
+        "t": "Los",
+        "min": 10,
+        "note": "Ein Weg, den ihr kennt – im Schnee sieht alles anders aus."
+      },
+      {
+        "t": "Wandern",
+        "min": 60,
+        "note": "Spuren lesen: Wer ist hier vor euch gelaufen? Hase, Reh, Fuchs?"
+      },
+      {
+        "t": "Aufwärmen",
+        "min": 20,
+        "note": "Tee aus der Thermoskanne."
+      }
+    ],
+    "twist": "Jeder schreibt in den Schnee eine Nachricht für den anderen – Foto, bevor sie schmilzt.",
+    "tip": "Bei viel Schnee: Schneeschuhe leihen."
   },
   {
     "id": "brief-zukunft",
@@ -7343,7 +8025,7 @@
     "id": "steine-bemalen",
     "title": "Steine bemalen",
     "emoji": "🎨",
-    "teaser": "Glatte Steine sammeln, bemalen und beim nächsten Spaziergang verstecken.",
+    "teaser": "Glatte Steine sammeln, bemalen – und verstecken.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -7351,20 +8033,28 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Steine sammeln",
-        "min": 30
-      },
-      {
-        "t": "Bemalen zuhause",
-        "min": 30
-      }
-    ],
     "moods": [
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Acrylstifte (vorhanden oder kaufen)",
+      "Beutel für die Steine"
+    ],
+    "steps": [
+      {
+        "t": "Sammeln",
+        "min": 30,
+        "note": "Glatte, flache Steine an Fluss oder Weg."
+      },
+      {
+        "t": "Bemalen",
+        "min": 30,
+        "note": "Zuhause: Motive, Sprüche, Muster."
+      }
+    ],
+    "twist": "Jeder bemalt einen Stein mit einer Botschaft für den anderen und versteckt ihn auf dem nächsten Spaziergang.",
+    "tip": "Die anderen Steine legt ihr unterwegs für Fremde aus."
   },
   {
     "id": "wunschglas",
@@ -7461,7 +8151,7 @@
     "id": "kreide",
     "title": "Kreidebilder",
     "emoji": "🖍️",
-    "teaser": "Straßenkreide, ein Stück Hof oder Gehweg – ein riesiges Bild zu zweit.",
+    "teaser": "Ein Stück Gehweg, ein riesiges Bild zu zweit.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -7469,21 +8159,37 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Kreidebild malen",
-        "min": 60
-      }
-    ],
     "moods": [
       "kreativ",
       "lustig"
     ],
+    "always": true,
     "season": [
       "04-01",
       "09-30"
     ],
-    "always": true
+    "shop": [
+      "Straßenkreide"
+    ],
+    "steps": [
+      {
+        "t": "Motiv",
+        "min": 10,
+        "note": "Was wird es? Eine Landschaft, ein Fenster in eine andere Welt, ein Spielfeld?"
+      },
+      {
+        "t": "Malen",
+        "min": 40,
+        "note": "Groß, bunt, zusammen."
+      },
+      {
+        "t": "Foto",
+        "min": 10,
+        "note": "Draufstellen oder -legen, als wärt ihr Teil des Bildes."
+      }
+    ],
+    "twist": "Malt ein Himmel-und-Hölle-Feld dazu – und spielt es.",
+    "tip": "Kinder aus der Nachbarschaft freuen sich am nächsten Tag."
   },
   {
     "id": "fotoautomat-zuhause",
@@ -7834,7 +8540,7 @@
     "id": "atemuebung",
     "title": "Abendspaziergang ohne Worte",
     "emoji": "🚶",
-    "teaser": "Eine halbe Stunde schweigend gehen, danach erzählen, was jeder bemerkt hat.",
+    "teaser": "Eine halbe Stunde schweigen – dann erzählen.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -7842,20 +8548,27 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Stiller Spaziergang",
-        "min": 25
-      },
-      {
-        "t": "Erzählen",
-        "min": 20
-      }
-    ],
     "moods": [
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Bequeme Schuhe"
+    ],
+    "steps": [
+      {
+        "t": "Schweigen",
+        "min": 25,
+        "note": "Nebeneinander gehen, ohne zu reden. Nur wahrnehmen."
+      },
+      {
+        "t": "Erzählen",
+        "min": 20,
+        "note": "Was hast du bemerkt, gehört, gedacht?"
+      }
+    ],
+    "twist": "Ihr dürft euch während des Schweigens mit Handzeichen auf Dinge aufmerksam machen – aber nur dreimal.",
+    "tip": "Einmal pro Woche – das Gespräch danach wird jedes Mal tiefer."
   },
   {
     "id": "massage-lernen",
@@ -7941,7 +8654,7 @@
     "id": "haengematte",
     "title": "Hängematte & Hörbuch",
     "emoji": "🌳",
-    "teaser": "Eine Hängematte im Garten oder Park, ein Hörbuch für zwei, ein Nickerchen erlaubt.",
+    "teaser": "Eine Hängematte, ein Hörbuch für zwei.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -7949,21 +8662,38 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Hörbuch in der Hängematte",
-        "min": 90
-      }
-    ],
     "moods": [
       "entspannt"
     ],
+    "always": true,
     "season": [
       "05-15",
       "09-15"
     ],
-    "always": true,
-    "space": "balkon"
+    "space": "balkon",
+    "ready": [
+      "Hängematte (Garten, Balkon oder Park)",
+      "Hörbuch und Kopfhörer-Splitter"
+    ],
+    "steps": [
+      {
+        "t": "Aufhängen",
+        "min": 10,
+        "note": "Zwischen zwei Bäume oder am Balkongeländer – stabil!"
+      },
+      {
+        "t": "Hörbuch",
+        "min": 70,
+        "note": "Ein Kapitel nach dem anderen, Nickerchen erlaubt."
+      },
+      {
+        "t": "Gespräch",
+        "min": 10,
+        "note": "Wie geht die Geschichte weiter?"
+      }
+    ],
+    "twist": "Wer zuerst einschläft, verpasst – der andere darf am Ende eine falsche Zusammenfassung erzählen.",
+    "tip": "Das Hörbuch zu Ende hören – nächste Woche."
   },
   {
     "id": "regen-lauschen",
@@ -9921,7 +10651,7 @@
     "id": "sommer-nachtpicknick",
     "title": "Nachtpicknick",
     "emoji": "🌙",
-    "teaser": "Warme Sommernacht, Decke auf der Wiese, Kerzen in Gläsern, eine Kühlbox.",
+    "teaser": "Warme Nacht, Decke, Kerzen in Gläsern.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -9929,16 +10659,11 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Picknick im Dunkeln",
-        "min": 90
-      }
-    ],
     "moods": [
       "romantisch",
       "abenteuerlich"
     ],
+    "always": true,
     "season": [
       "06-01",
       "08-31"
@@ -9946,13 +10671,40 @@
     "start": {
       "abend": "21:00"
     },
-    "always": true
+    "shop": [
+      "Fingerfood: Brot, Käse, Trauben, Oliven",
+      "Getränke für die Kühlbox"
+    ],
+    "ready": [
+      "Decke, Kerzen in Gläsern",
+      "Kühlbox, Mückenspray"
+    ],
+    "steps": [
+      {
+        "t": "Platz",
+        "min": 15,
+        "note": "Wiese oder Ufer, ruhig, mit Blick in den Himmel."
+      },
+      {
+        "t": "Picknick",
+        "min": 45,
+        "note": "Kerzen an, Essen auf die Decke."
+      },
+      {
+        "t": "Liegen",
+        "min": 30,
+        "note": "Sterne, Grillen, Sommernacht."
+      }
+    ],
+    "twist": "Jeder bringt ein Getränk und ein Essen mit, das nach einem Urlaubsland schmeckt – der andere rät, welches.",
+    "tip": "Alles wieder mitnehmen – auch die Kerzen.",
+    "noalc": "Limonade oder Eistee in der Kühlbox statt Wein."
   },
   {
     "id": "wasserschlacht",
     "title": "Wasserschlacht",
     "emoji": "💦",
-    "teaser": "Heißester Tag des Jahres, Wasserpistolen oder Gartenschlauch – keine Gnade.",
+    "teaser": "Heißester Tag des Jahres – keine Gnade.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -9960,22 +10712,41 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Wasserschlacht",
-        "min": 45
-      }
-    ],
     "moods": [
       "lustig",
       "aktiv"
     ],
+    "always": true,
     "season": [
       "06-15",
       "08-31"
     ],
+    "shop": [
+      "Wasserpistolen oder Wasserbomben (wiederverwendbar)"
+    ],
+    "ready": [
+      "Wechselkleidung, Handtücher"
+    ],
     "prep": "Wasserpistolen bereitlegen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Aufrüsten",
+        "min": 10,
+        "note": "Pistolen füllen, Basis festlegen."
+      },
+      {
+        "t": "Schlacht",
+        "min": 25,
+        "note": "Regeln: nicht ins Gesicht, Waffenstillstand beim Nachfüllen."
+      },
+      {
+        "t": "Trocknen",
+        "min": 10,
+        "note": "In der Sonne liegen."
+      }
+    ],
+    "twist": "Ein geheimes „Super-Weapon“ (Eimer) darf jeder genau einmal einsetzen.",
+    "tip": "Danach: Eis."
   },
   {
     "id": "curry-abend",
@@ -10695,67 +11466,91 @@
     "id": "sonnenaufgang-wiese",
     "title": "Barfuß im Morgentau",
     "emoji": "🌱",
-    "teaser": "Früh raus, Schuhe aus, über die nasse Wiese – wach wie nach einem Kaffee.",
+    "teaser": "Schuhe aus, über die nasse Wiese – wach wie nach einem Kaffee.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Barfuß-Runde",
-        "min": 30
-      },
-      {
-        "t": "Frühstück zuhause",
-        "min": 30
-      }
     ],
     "moods": [
       "entspannt",
       "lustig"
     ],
+    "always": true,
     "season": [
       "05-15",
       "09-15"
     ],
+    "area": "land",
     "start": {
       "tag": "07:00"
     },
-    "always": true,
-    "area": "land"
+    "ready": [
+      "Handtuch für die Füße"
+    ],
+    "steps": [
+      {
+        "t": "Barfuß-Runde",
+        "min": 30,
+        "note": "Langsam über die Wiese, auf die Kälte achten."
+      },
+      {
+        "t": "Frühstück",
+        "min": 30,
+        "note": "Zuhause, mit warmen Socken."
+      }
+    ],
+    "twist": "Jeder findet ein Gras-Detail (Tautropfen, Spinnennetz) und zeigt es dem anderen.",
+    "tip": "Nach einer klaren Nacht ist der Tau am schönsten."
   },
   {
     "id": "baum-finden",
     "title": "Euer Baum",
     "emoji": "🌳",
-    "teaser": "Den schönsten Baum der Gegend suchen – und ihn ab jetzt jedes Jahr besuchen.",
+    "teaser": "Den schönsten Baum suchen – und jedes Jahr besuchen.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Baum suchen",
-        "min": 60
-      }
     ],
     "moods": [
       "romantisch",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Bequeme Schuhe",
+      "Kamera"
+    ],
+    "steps": [
+      {
+        "t": "Suchen",
+        "min": 40,
+        "note": "Durch Park, Wald, Feldrand – welcher Baum hat Charakter?"
+      },
+      {
+        "t": "Taufe",
+        "min": 10,
+        "note": "Dem Baum einen Namen geben."
+      },
+      {
+        "t": "Foto",
+        "min": 10,
+        "note": "Foto vor dem Baum – das erste von vielen."
+      }
+    ],
+    "twist": "Jeder umarmt den Baum und erzählt ihm (laut!), wie ihr euch kennengelernt habt.",
+    "tip": "Besucht den Baum jedes Jahr am gleichen Tag – eine Fotoserie über die Jahre."
   },
   {
     "id": "wanderweg-neu",
     "title": "Neue Runde vor der Haustür",
     "emoji": "🥾",
-    "teaser": "Auf der Karte einen Weg suchen, den ihr noch nie gegangen seid – maximal 5 km.",
+    "teaser": "Ein Weg, den ihr noch nie gegangen seid – maximal 5 km.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -10763,23 +11558,40 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Wanderung",
-        "min": 90
-      }
-    ],
     "moods": [
       "aktiv",
       "abenteuerlich"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Karten-App",
+      "Wasser"
+    ],
+    "steps": [
+      {
+        "t": "Route",
+        "min": 10,
+        "note": "Auf der Karte eine neue Runde ab der Haustür suchen."
+      },
+      {
+        "t": "Wandern",
+        "min": 70,
+        "note": "Neue Straßen, neue Wege, ein neuer Blick auf die Gegend."
+      },
+      {
+        "t": "Fundstück",
+        "min": 10,
+        "note": "Was war die schönste Entdeckung?"
+      }
+    ],
+    "twist": "An jeder Weggabelung entscheidet abwechselnd einer, ohne Karte.",
+    "tip": "Markiert die Runde auf der Karte – eure Sammlung wächst."
   },
   {
     "id": "sonnenuntergang-bruecke",
     "title": "Sonnenuntergang von oben",
     "emoji": "🌇",
-    "teaser": "Eine Brücke oder ein Hügel – wer findet den besten Platz für den Sonnenuntergang?",
+    "teaser": "Wer findet den besten Platz?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -10787,38 +11599,40 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Platz suchen",
-        "min": 30
-      },
-      {
-        "t": "Sonnenuntergang",
-        "min": 30
-      }
-    ],
     "moods": [
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Datewell zeigt die Uhrzeit des Sonnenuntergangs",
+      "Etwas zu trinken"
+    ],
+    "steps": [
+      {
+        "t": "Platz suchen",
+        "min": 30,
+        "note": "Jeder schlägt einen Platz vor – ihr probiert beide aus."
+      },
+      {
+        "t": "Sonnenuntergang",
+        "min": 30,
+        "note": "Auf dem besseren Platz bleiben."
+      }
+    ],
+    "twist": "Jeder macht ein Foto vom Sonnenuntergang und eins vom anderen im Abendlicht – welches ist schöner?",
+    "tip": "Kommt im Winter zur selben Stelle – die Sonne geht ganz woanders unter."
   },
   {
     "id": "stille-kirche",
     "title": "Kirchen & Kapellen",
     "emoji": "⛪",
-    "teaser": "Kleine Kapellen in der Gegend besuchen – einen Moment still sitzen, egal ob gläubig.",
+    "teaser": "Einen Moment still sitzen – egal, ob gläubig.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
     "cost": 0,
     "times": [
       "tag"
-    ],
-    "steps": [
-      {
-        "t": "Kapellen-Runde",
-        "min": 60
-      }
     ],
     "moods": [
       "kultur",
@@ -10826,13 +11640,34 @@
     ],
     "always": true,
     "hoursUnsure": true,
-    "tip": "Kirchen und Kapellen sind nicht immer offen – vorher kurz prüfen."
+    "ready": [
+      "Öffnungszeiten der Kapellen vorher prüfen"
+    ],
+    "steps": [
+      {
+        "t": "Erste Kapelle",
+        "min": 20,
+        "note": "Reingehen, still sitzen, ein Licht anzünden."
+      },
+      {
+        "t": "Zweite Kapelle",
+        "min": 20,
+        "note": "Was fällt euch auf? Fenster, Geruch, Stille."
+      },
+      {
+        "t": "Gespräch",
+        "min": 20,
+        "note": "Auf einer Bank draußen: Woran glaubst du?"
+      }
+    ],
+    "twist": "Jeder schreibt einen Wunsch in ein Fürbittbuch – ohne dem anderen zu verraten, was.",
+    "tip": "Viele Dorfkirchen sind tagsüber offen – mit Fahrrad lässt sich eine Runde verbinden."
   },
   {
     "id": "photo-alphabet",
     "title": "Foto-Alphabet",
     "emoji": "🔤",
-    "teaser": "Buchstaben in der Umgebung fotografieren, bis ihr eure Namen zusammen habt.",
+    "teaser": "Buchstaben in der Umgebung finden – bis eure Namen fertig sind.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -10840,17 +11675,28 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Buchstaben suchen",
-        "min": 60
-      }
-    ],
     "moods": [
       "kreativ",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Handy"
+    ],
+    "steps": [
+      {
+        "t": "Suchen",
+        "min": 50,
+        "note": "Buchstaben in Schildern, Ästen, Zäunen, Schatten. Erst eure Namen, dann ein ganzes Wort."
+      },
+      {
+        "t": "Zusammensetzen",
+        "min": 10,
+        "note": "In einer Collage-App zu euren Namen zusammenfügen."
+      }
+    ],
+    "twist": "Ein Buchstabe muss aus euch selbst bestehen – Körperhaltung!",
+    "tip": "Ausdrucken und rahmen – ein schönes Geschenk."
   },
   {
     "id": "sterne-app",
@@ -10913,7 +11759,7 @@
     "id": "wasserfall",
     "title": "Zum nächsten Wasserfall",
     "emoji": "💧",
-    "teaser": "Den nächsten Wasserfall oder die nächste Quelle suchen – das Rauschen ist das Ziel.",
+    "teaser": "Das Rauschen ist das Ziel.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 2,
@@ -10921,24 +11767,47 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Ausflug",
-        "min": 150
-      }
-    ],
     "moods": [
       "abenteuerlich",
       "entspannt"
     ],
     "always": true,
-    "area": "land"
+    "area": "land",
+    "ready": [
+      "Wanderschuhe",
+      "Brotzeit",
+      "Wasser"
+    ],
+    "steps": [
+      {
+        "t": "Anfahrt",
+        "min": 30,
+        "note": "Zum Wanderparkplatz."
+      },
+      {
+        "t": "Wanderung",
+        "min": 60,
+        "note": "Zum Wasserfall oder zur Quelle."
+      },
+      {
+        "t": "Rast",
+        "min": 30,
+        "note": "Brotzeit mit Rauschen."
+      },
+      {
+        "t": "Rückweg",
+        "min": 30,
+        "note": "Gemütlich zurück."
+      }
+    ],
+    "twist": "Jeder sagt am Wasserfall etwas, das er loslassen möchte – das Wasser nimmt es mit.",
+    "tip": "Nächstes Mal: eine Klamm oder Schlucht."
   },
   {
     "id": "picknick-winter",
     "title": "Winterpicknick",
     "emoji": "🧣",
-    "teaser": "Thermoskanne mit Suppe, dicke Decke, eine Bank in der Wintersonne.",
+    "teaser": "Thermoskanne mit Suppe, Bank in der Wintersonne.",
     "place": "draußen",
     "outdoor": "kalt",
     "reach": 1,
@@ -10946,27 +11815,45 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Picknick in der Wintersonne",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch",
       "abenteuerlich"
     ],
+    "always": true,
     "season": [
       "11-01",
       "02-28"
     ],
-    "always": true
+    "ready": [
+      "Thermoskanne mit Suppe",
+      "Dicke Decke, Sitzkissen",
+      "Brot"
+    ],
+    "steps": [
+      {
+        "t": "Sonnige Bank",
+        "min": 15,
+        "note": "Eine Bank in der Wintersonne suchen."
+      },
+      {
+        "t": "Picknick",
+        "min": 30,
+        "note": "Suppe aus Bechern, Brot dazu."
+      },
+      {
+        "t": "Bewegen",
+        "min": 15,
+        "note": "Eine kleine Runde, um warm zu werden."
+      }
+    ],
+    "twist": "Jeder bringt eine geheime Beilage mit (Croutons, Käse, Kräuter).",
+    "tip": "Am schönsten an einem klaren, kalten Tag."
   },
   {
     "id": "fruehling-markt-picknick",
     "title": "Erstes Picknick des Jahres",
     "emoji": "🧺",
-    "teaser": "Sobald die Sonne wärmt: Decke, Brot, Obst – und die erste Sonnenbräune.",
+    "teaser": "Sobald die Sonne wärmt – die erste Sonnenbräune.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -10974,21 +11861,41 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Picknick",
-        "min": 90
-      }
-    ],
     "moods": [
       "romantisch",
       "gemütlich"
     ],
+    "always": true,
     "season": [
       "03-20",
       "05-31"
     ],
-    "always": true
+    "shop": [
+      "Brot, Käse, Obst, etwas Süßes"
+    ],
+    "ready": [
+      "Decke",
+      "Picknickkorb"
+    ],
+    "steps": [
+      {
+        "t": "Einkaufen",
+        "min": 20,
+        "note": "Auf dem Markt oder beim Bäcker das Beste besorgen."
+      },
+      {
+        "t": "Picknick",
+        "min": 60,
+        "note": "Erste Frühlingssonne – Jacke aus?"
+      },
+      {
+        "t": "Pläne",
+        "min": 10,
+        "note": "Was wollen wir diesen Sommer machen?"
+      }
+    ],
+    "twist": "Ein „Frühlingsvorsatz“ für jeden – der andere passt auf, dass er umgesetzt wird.",
+    "tip": "Die Sommerpläne gleich als Dates eintragen."
   },
   {
     "id": "aquarell",
@@ -11193,7 +12100,7 @@
     "id": "lauf-challenge",
     "title": "5-km-Challenge",
     "emoji": "🏅",
-    "teaser": "Ein Lauf-Plan für Anfänger – heute ist Woche eins, Tag eins.",
+    "teaser": "Ein Plan für Anfänger – heute ist Woche eins, Tag eins.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -11202,22 +12109,34 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Laufen & Gehen im Wechsel",
-        "min": 30
-      }
-    ],
     "moods": [
       "aktiv"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Laufschuhe",
+      "Eine Lauf-App mit Anfängerplan"
+    ],
+    "steps": [
+      {
+        "t": "Laufen & Gehen",
+        "min": 25,
+        "note": "Im Wechsel: 1 Minute laufen, 1,5 Minuten gehen."
+      },
+      {
+        "t": "Dehnen",
+        "min": 5,
+        "note": "Gegenseitig."
+      }
+    ],
+    "twist": "Ihr schließt eine Wette ab: Wer schafft die 5 km zuerst am Stück?",
+    "tip": "Drei Mal pro Woche – in acht Wochen lauft ihr 5 km."
   },
   {
     "id": "seilspringen",
     "title": "Seilspringen im Hof",
     "emoji": "🪢",
-    "teaser": "Wer schafft mehr Sprünge am Stück? Danach Doppel-Seil wie auf dem Schulhof.",
+    "teaser": "Wer schafft mehr Sprünge am Stück?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -11225,24 +12144,40 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Seilspringen",
-        "min": 30
-      }
-    ],
     "moods": [
       "aktiv",
       "lustig"
     ],
+    "always": true,
+    "ready": [
+      "Springseil (oder zwei)"
+    ],
     "prep": "Springseil bereitlegen.",
-    "always": true
+    "steps": [
+      {
+        "t": "Einhüpfen",
+        "min": 5,
+        "note": "Locker springen."
+      },
+      {
+        "t": "Rekorde",
+        "min": 15,
+        "note": "Meiste Sprünge am Stück, rückwärts, überkreuzt."
+      },
+      {
+        "t": "Zu zweit",
+        "min": 10,
+        "note": "Beide in einem Seil – wie auf dem Schulhof."
+      }
+    ],
+    "twist": "Ein Abzählreim aus der Kindheit muss gesungen werden – wer ihn noch kann, gewinnt.",
+    "tip": "Fünf Minuten Seilspringen am Tag – ein gutes Ritual."
   },
   {
     "id": "tanzen-draussen",
     "title": "Tanzen unter freiem Himmel",
     "emoji": "💃",
-    "teaser": "Ein Lautsprecher, ein ruhiger Platz am Abend – und ein Lied, zu dem ihr tanzt.",
+    "teaser": "Ein Lautsprecher, ein ruhiger Platz, ein Lied.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -11250,27 +12185,44 @@
     "times": [
       "abend"
     ],
-    "steps": [
-      {
-        "t": "Tanzen",
-        "min": 30
-      }
-    ],
     "moods": [
       "romantisch",
       "lustig"
     ],
+    "always": true,
     "season": [
       "05-15",
       "09-15"
     ],
-    "always": true
+    "ready": [
+      "Kleiner Lautsprecher",
+      "Euer Lied"
+    ],
+    "steps": [
+      {
+        "t": "Platz finden",
+        "min": 10,
+        "note": "Ein Platz, eine Wiese, ein Steg."
+      },
+      {
+        "t": "Tanzen",
+        "min": 15,
+        "note": "Euer Lied, dann zwei weitere."
+      },
+      {
+        "t": "Ausklang",
+        "min": 5,
+        "note": "Hand in Hand nach Hause."
+      }
+    ],
+    "twist": "Jeder wählt ein Lied, zu dem der andere tanzen muss – egal welches.",
+    "tip": "Wenn Leute stehen bleiben: einfach weitertanzen."
   },
   {
     "id": "gedanken-spaziergang",
     "title": "Was-wäre-wenn-Spaziergang",
     "emoji": "🤔",
-    "teaser": "Beim Gehen nur Was-wäre-wenn-Fragen: Was wäre, wenn wir morgen auswandern würden?",
+    "teaser": "Beim Gehen nur Was-wäre-wenn-Fragen.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -11279,17 +12231,28 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Spaziergang",
-        "min": 60
-      }
-    ],
     "moods": [
       "lustig",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Bequeme Schuhe"
+    ],
+    "steps": [
+      {
+        "t": "Spaziergang",
+        "min": 50,
+        "note": "Was wäre, wenn wir morgen auswandern? Wenn wir ein Café eröffnen? Wenn wir uns nie getroffen hätten?"
+      },
+      {
+        "t": "Die eine Frage",
+        "min": 10,
+        "note": "Welches Was-wäre-wenn soll wahr werden?"
+      }
+    ],
+    "twist": "Jeder darf eine Frage stellen, die er sich bisher nicht getraut hat.",
+    "tip": "Notiert die schönsten Antworten."
   },
   {
     "id": "morgenroutine",
@@ -11370,7 +12333,7 @@
     "id": "puzzle-zeitreise",
     "title": "Erinnerungs-Spaziergang",
     "emoji": "👣",
-    "teaser": "Die Wege eures ersten Dates noch einmal gehen – zu Fuß oder in Gedanken auf der Karte.",
+    "teaser": "Die Wege eures ersten Dates – noch einmal gehen.",
     "place": "draußen",
     "outdoor": "dunkel",
     "reach": 1,
@@ -11379,16 +12342,33 @@
       "abend",
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Spaziergang zu euren Orten",
-        "min": 60
-      }
-    ],
     "moods": [
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Erinnerungen",
+      "Bequeme Schuhe"
+    ],
+    "steps": [
+      {
+        "t": "Startpunkt",
+        "min": 10,
+        "note": "Wo habt ihr euch zum ersten Mal getroffen?"
+      },
+      {
+        "t": "Spaziergang",
+        "min": 40,
+        "note": "Die Wege von damals. Was hat jeder gedacht?"
+      },
+      {
+        "t": "Ankommen",
+        "min": 10,
+        "note": "Was würdest du deinem Ich von damals sagen?"
+      }
+    ],
+    "twist": "An einer Stelle stellt ihr ein Foto von damals nach.",
+    "tip": "Wiederholt es am Jahrestag."
   },
   {
     "id": "kuschelwettbewerb-film",
@@ -11553,7 +12533,7 @@
     "id": "gemuesebeet",
     "title": "Hochbeet anlegen",
     "emoji": "🥬",
-    "teaser": "Ein kleines Beet oder ein Balkonkasten – säen, gießen, gemeinsam warten.",
+    "teaser": "Säen, gießen, gemeinsam warten.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 0,
@@ -11561,23 +12541,44 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Beet anlegen",
-        "min": 90
-      }
-    ],
     "moods": [
       "kreativ",
       "entspannt"
     ],
+    "always": true,
     "season": [
       "03-15",
       "06-15"
     ],
+    "space": "balkon",
+    "shop": [
+      "Hochbeet-Erde oder Balkonkasten-Erde",
+      "Samen oder Jungpflanzen (Salat, Radieschen, Tomaten, Kräuter)"
+    ],
+    "ready": [
+      "Hochbeet oder Balkonkasten",
+      "Gießkanne"
+    ],
     "prep": "Erde und Samen vorher besorgen.",
-    "always": true,
-    "space": "balkon"
+    "steps": [
+      {
+        "t": "Planen",
+        "min": 20,
+        "note": "Was wächst wo? Hohe Pflanzen nach hinten."
+      },
+      {
+        "t": "Pflanzen",
+        "min": 50,
+        "note": "Erde einfüllen, säen, pflanzen, angießen."
+      },
+      {
+        "t": "Schilder",
+        "min": 20,
+        "note": "Pflanzenschilder basteln – mit Namen und Saattag."
+      }
+    ],
+    "twist": "Jeder pflanzt eine Überraschungspflanze, ohne zu verraten, welche. Erst beim Wachsen zeigt sich, was es ist.",
+    "tip": "Die erste Ernte wird ein gemeinsames Abendessen."
   },
   {
     "id": "mitternachtssnack",
@@ -11625,7 +12626,7 @@
     "id": "tagesausflug-ohne-plan",
     "title": "Würfel-Ausflug",
     "emoji": "🎲",
-    "teaser": "Würfeln entscheidet: Richtung, Kilometer, Verkehrsmittel. Ihr fahrt einfach los.",
+    "teaser": "Würfeln entscheidet: Richtung, Kilometer, Verkehrsmittel.",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 2,
@@ -11633,21 +12634,35 @@
     "times": [
       "tag"
     ],
-    "steps": [
-      {
-        "t": "Würfeln & losfahren",
-        "min": 30
-      },
-      {
-        "t": "Ankommen & entdecken",
-        "min": 150
-      }
-    ],
     "moods": [
       "abenteuerlich",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "ready": [
+      "Würfel",
+      "Karte",
+      "Tagesticket oder Auto"
+    ],
+    "steps": [
+      {
+        "t": "Würfeln",
+        "min": 30,
+        "note": "Erster Wurf: Himmelsrichtung. Zweiter Wurf ×10: Kilometer. Dritter Wurf: Verkehrsmittel."
+      },
+      {
+        "t": "Ankommen & entdecken",
+        "min": 120,
+        "note": "Was gibt es da? Café, Kirche, Aussicht."
+      },
+      {
+        "t": "Heimfahrt",
+        "min": 30,
+        "note": "Was war die größte Überraschung?"
+      }
+    ],
+    "twist": "Am Zielort darf jeder einmal würfeln, ob ihr links oder rechts geht.",
+    "tip": "Notiert die Würfelorte – eine Karte der Zufälle."
   },
   {
     "id": "plaetzchen-duell",
