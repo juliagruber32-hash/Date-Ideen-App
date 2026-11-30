@@ -1,7 +1,7 @@
 // Dates aus echten Orten in der Nähe zusammenstellen: Hauptort + passender zweiter Ort gleich daneben.
 // Berücksichtigt Vorlieben, Wetter, Tageszeit, Jahreszeit und Öffnungszeiten.
 
-import { categoryById, CATEGORIES, distanceKm, fmtKm, isXmasSeason, openFor, searchMixed, travelEstimates, fmtMin, xmasOpenOn } from './places.js';
+import { categoryById, CATEGORIES, distanceKm, fmtKm, isXmasSeason, offSeason, openFor, searchMixed, travelEstimates, fmtMin, xmasOpenOn } from './places.js';
 import { addMinutes } from './util.js';
 import { foodWord, formatOf } from './formats.js';
 import { catBias, visitedRecently } from './taste.js';
@@ -222,6 +222,7 @@ export async function generateLocalDates(opts) {
   };
   // Hat der Ort im ganzen Zeitfenster geöffnet? Weihnachtsmärkte zusätzlich nur in ihrem Zeitraum
   const openWindow = (p, iso, time, min) => {
+    if (offSeason(p, iso)) return false; // Sommerstockbahn & Co. außerhalb der Saison
     const h = openFor(p.hours, new Date(`${iso}T${time}:00`), min);
     if (p.category !== 'xmas') return h;
     const z = xmasOpenOn(p, iso);
@@ -291,6 +292,8 @@ export async function generateLocalDates(opts) {
       const idea = buildGeneratedIdea(main, best?.f ?? null, best?.pairing ?? null, { date: day, start: startTime, earliest: earliest(day) });
       // Feste Uhrzeit nur, wenn alle Stationen sicher geöffnet sind – sonst „Idee zum Selbstplanen“
       idea.hoursSure = mainOpen === true && (!best || best.sure);
+      // Am gewünschten Tag sicher zu → Verschiebe-Vorschlag („lieber Dienstagabend?“)
+      if (day !== date) idea.altDay = day;
       if (main.category === 'cinema') idea.program = true; // Uhrzeit nach dem Kinoprogramm
       out.push(idea);
       if (!many && out.length >= count) return out;

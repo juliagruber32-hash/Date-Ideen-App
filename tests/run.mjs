@@ -332,6 +332,28 @@ await test('Ideen, die immer gehen: Merkmale und Alkohol-Alternativen', async ()
   globalThis.fetch = realFetch;
 });
 
+await test('Saisonale Orte und Stadt/Land', async () => {
+  const pl = await import(pathToFileURL(join(root, 'js/places.js')).href);
+  const eng = await import(pathToFileURL(join(root, 'js/engine.js')).href);
+  assert.equal(pl.offSeason({ name: 'Sommerstockbahn Moosburg' }, '2026-12-07'), true);
+  assert.equal(pl.offSeason({ name: 'Sommerstockbahn Moosburg' }, '2026-07-07'), false);
+  assert.equal(pl.offSeason({ name: 'Freibad Erding' }, '2026-01-10'), true);
+  assert.equal(pl.offSeason({ name: 'Winterzauber am Rathaus' }, '2026-06-01'), true);
+  assert.equal(pl.offSeason({ name: 'Winterzauber am Rathaus' }, '2026-12-01'), false);
+  assert.equal(pl.offSeason({ name: 'Clariant-Arena Eisstadion' }, '2026-06-01'), false);
+  assert.equal(pl.offSeason({ name: 'Gasthof Sommer' }, '2026-12-01'), false);
+  const ideas = JSON.parse(readFileSync(join(root, 'data/ideas.json'), 'utf8'));
+  const by = (id) => ideas.find((i) => i.id === id);
+  assert.equal(by('hofladen-radrunde').area, 'land');
+  assert.equal(by('stadt-unbekannt').area, 'stadt');
+  eng.setLocality('stadt');
+  assert.equal(eng.weatherFit(by('hofladen-radrunde'), { date: '2026-06-01', weather: { known: true, temp: 22 } }), false);
+  eng.setLocality('land');
+  assert.equal(eng.weatherFit(by('hofladen-radrunde'), { date: '2026-06-01', weather: { known: true, temp: 22 } }), true);
+  assert.equal(eng.weatherFit(by('stadt-unbekannt'), { date: '2026-06-01', weather: { known: true, temp: 22 } }), false);
+  eng.setLocality(null);
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);

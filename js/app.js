@@ -3,17 +3,19 @@ import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
-import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion } from './engine.js';
+import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
-import { openFor, setHolidayRegion, setPlacesProxy, xmasOpenOn } from './places.js';
+import { offSeason, openFor, setHolidayRegion, setPlacesProxy, xmasOpenOn } from './places.js';
 import { holidayOn, stateFromText } from './holidays.js';
 import { generateLocalDates, travelLine } from './generate.js';
 import { eventsAvailable, eventWhen, fetchEvents, ideaFromEvent, setEventsProxy } from './events.js';
+import { catalogSearch, localityOf } from './catalog.js';
 import { allowedImage, findImage, imageCredit, topicFor } from './images.js';
 import { areaProgress, ensureArea, getArea, onAreaChange } from './area.js';
 import { buildProfile, learnScore, mainCat } from './taste.js';
+import { formatOf } from './formats.js';
 import * as photos from './photos.js';
 import * as CONFIG from './config.js';
 const SUPABASE = CONFIG.SUPABASE;
@@ -165,6 +167,7 @@ function render(scrollTop = false) {
   setPreferences(S().settings.prefs);
   setAudience([S().settings.kids ? 'eltern' : '', S().settings.longDistance ? 'fern' : '', S().settings.balcony ? 'balkon' : ''].filter(Boolean));
   setRegion(stateFromText(`${S().settings.geo?.sub ?? ''} ${S().settings.geo?.name ?? ''}`));
+  syncLocality();
   setAvailability(ideaAvailable);
   try {
     buildProfile({ dates: S().dates.map(fullPlanOrMeta), favorites: S().favorites, learn: S().settings.learn ?? {}, ideaById });
@@ -933,7 +936,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v86';
+const APP_VERSION = 'v87';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1147,6 +1150,24 @@ function areaSection() {
       ${counts.length ? `<div class="area-chips">${counts.map(([id, n]) => `<button type="button" class="area-chip" data-area-cat="${id}">${esc(AREA_LABELS[id])} <strong>${n >= 15 ? '15+' : n}</strong></button>`).join('')}</div>` : !pr ? '<p class="muted small">Noch nicht erkundet.</p>' : ''}
       ${a?.done ? '<p class="muted small">Vorschläge gibt es nur für Dates, die hier auch wirklich möglich sind.</p>' : ''}
     </section>`;
+}
+
+// Stadt oder Land – aus der Ortsdichte im Katalog, einmal pro Standort
+const localities = new Map();
+function syncLocality() {
+  const c = discoverCenter();
+  if (!c || store.inArtifact()) return setLocality(null);
+  const key = `${c.lat.toFixed(2)},${c.lon.toFixed(2)}`;
+  if (localities.has(key)) return setLocality(localities.get(key));
+  localities.set(key, null);
+  setLocality(null);
+  localityOf(c).then((l) => {
+    localities.set(key, l);
+    if (!l) return;
+    setLocality(l);
+    discover.feed = null; // Immer-Ideen passend zu Stadt oder Land neu wählen
+    if (current.name === 'entdecken') render();
+  });
 }
 
 function discoverCenter() {
@@ -2705,6 +2726,7 @@ const durLabel = (m) => DUR_OPTS.find(([v]) => v === String(m))?.[1] ?? fmtDurat
 const NEAR_CATS = { abend: ['restaurant', 'bar', 'cinema', 'theatre', 'wine', 'escape'], tag: ['cafe', 'museum', 'park', 'zoo', 'icecream', 'gallery'] };
 
 function feedDate() {
+  if (feedFilter.day && feedFilter.day >= isoDate(today())) return feedFilter.day;
   const t = today();
   const late = new Date().getHours() >= (feedFilter.daytime === 'abend' ? 21 : 16);
   return isoDate(late ? addDays(t, 1) : t);
@@ -2841,7 +2863,7 @@ function ideaMeta(i) {
     i.km != null ? `${fmtKm(i.km)}${t ? ` · ${fmtMin(t.min)}` : ''}` : '',
     fmtEuro(i.cost ?? 0),
     i.event ? '' : fmtDuration(ideaTotalMin(i)),
-    i.generated && i.hoursSure === false && !i.program ? 'Zeiten bitte prüfen' : '',
+    i.generated && i.hoursSure === false && !i.program ? (i.steps?.some((st) => st.cat === 'xmas') ? 'Zeitraum bitte vorher prüfen' : 'Zeiten bitte vorher prüfen') : '',
     i.program ? 'Uhrzeit nach Kinoprogramm' : '',
     r ? `★ ${r.avg}` : i.rating?.count ? `★ ${String(i.rating.avg).replace('.', ',')}` : '',
   ].filter(Boolean);
@@ -2849,6 +2871,34 @@ function ideaMeta(i) {
 
 const shownWhy = new Set();
 /** Große Fotokarte zum Durchwischen. */
+/**
+ * Abwechslung: nie zweimal hintereinander dasselbe Format oder derselbe Ort –
+ * auch nicht direkt nach eurem letzten Date. Etwa jeder 5. Vorschlag ist bewusst etwas Neues.
+ */
+const formatKey = (i) => i.format || formatOf(mainCat(i))?.name || (i.reach === 0 ? `zuhause:${i.moods?.[0] ?? ''}` : `${i.place ?? ''}:${i.moods?.[0] ?? ''}`);
+const placeNames = (i) => (i.steps ?? []).map((st) => st.place?.name).filter(Boolean);
+function varyOrder(list) {
+  const past = [...S().dates].filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const doneFormats = new Set(past.map(formatKey));
+  const doneIdeas = new Set(past.map((x) => x.ideaId));
+  const isNew = (i) => !doneIdeas.has(i.id) && !doneFormats.has(formatKey(i));
+  const pool = [...list];
+  const out = [];
+  let prev = past[0] ?? null;
+  while (pool.length) {
+    const ok = (i) => !prev || (formatKey(i) !== formatKey(prev) && !placeNames(i).some((n) => placeNames(prev).includes(n)));
+    const wantNew = (out.length + 1) % 5 === 0;
+    let k = wantNew ? pool.findIndex((i) => ok(i) && isNew(i)) : -1;
+    if (k < 0) k = pool.findIndex(ok);
+    if (k < 0) k = 0; // nichts anderes übrig
+    prev = pool.splice(k, 1)[0];
+    out.push(prev);
+  }
+  return out;
+}
+
+/** „lieber Dienstagabend?“ – für Dates, deren Ort am gewünschten Tag sicher zu hat. */
+const altDayLabel = (iso, daytime) => `lieber ${whenLabel(iso, daytime).replace(/^(Heute|Morgen|Übermorgen)\b/, (w) => w.toLowerCase())}?`;
 function heroCard(i) {
   favRegistry.set(i.id, i);
   const nearMin = i.travel?.find((x) => x.mode === (i.km < 1.5 ? 'walking' : 'driving'))?.min ?? Infinity;
@@ -2868,7 +2918,7 @@ function heroCard(i) {
       ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
       ${favBtn(i, 'fav-pos')}
       <div class="hc-body">
-        <h3>${esc(i.title)}</h3>
+        <h3>${esc(i.title)}${i.altDay ? ` <span class="hc-alt">· ${esc(altDayLabel(i.altDay, feedFilter.daytime))}</span>` : ''}</h3>
         ${i.subtitle ? `<p class="hc-places">${icon('pin')}${esc(i.subtitle)}</p>` : ''}
         <p class="hc-teaser">${esc(i.teaser ?? '')}</p>
         <p class="hc-meta">${ideaMeta(i).map(esc).join(' · ')}</p>
@@ -3037,14 +3087,27 @@ function renderForYou(head) {
   // Ein gemeinsamer Bereich: Dates aus echten Orten in der Nähe und passende Ideen, abwechselnd
   const heroes = [];
   // Zwei Arten: fertige Pläne (alle Zeiten sicher) und Ideen zum Selbstplanen (Zeiten unsicher)
-  const genSure = (d.gen ?? []).filter((g) => g.hoursSure !== false || g.program);
-  const genOpen = (d.gen ?? []).filter((g) => g.hoursSure === false && !g.program);
-  const gq = [...genSure];
+  // Am gewünschten Tag sicher zu → mit Verschiebe-Vorschlag (nicht „zum Selbstplanen“)
+  const genSure = (d.gen ?? []).filter((g) => !g.altDay && (g.hoursSure !== false || g.program));
+  const genShift = (d.gen ?? []).filter((g) => g.altDay && (g.hoursSure !== false || g.program));
+  const genOpen = (d.gen ?? []).filter((g) => !g.altDay && g.hoursSure === false && !g.program);
+  const genDone = center && f.radiusKm !== 0 && !store.inArtifact() && d.gen && !d.genLoading && !d.genError;
+  const emptyNow = genDone && !genSure.length;
+  const gq = [...genSure, ...genShift];
   const fq = [...(d.feed ?? [])];
+  // Nichts Fertiges offen: zuerst Ideen für zuhause, die verschobenen Pläne danach
+  if (emptyNow) fq.sort((a, b) => (a.reach === 0 ? 0 : 1) - (b.reach === 0 ? 0 : 1));
   while (gq.length || fq.length) {
+    if (emptyNow) {
+      if (fq.length) heroes.push(fq.shift());
+      if (gq.length) heroes.push(gq.shift());
+      continue;
+    }
     if (gq.length) heroes.push(gq.shift());
     if (fq.length) heroes.push(fq.shift());
   }
+  const nextDay = genShift.map((g) => g.altDay).sort()[0];
+  heroes.splice(0, heroes.length, ...varyOrder(heroes));
   heroes.splice(2, 0, ...(d.events ?? []).slice(0, 2));
   const genBusy = center && f.radiusKm !== 0 && !store.inArtifact() && d.genLoading && !d.gen;
   const allBusy = (d.feedLoading && !d.feed) && (genBusy || !center);
@@ -3077,7 +3140,12 @@ function renderForYou(head) {
     </section>
 
     <section class="stack">
-      ${secHead(`${whenLabel(feedDate(), f.daytime)}${isXmasSeason(feedDate()) ? ' · Adventszeit' : ''}`, heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
+      ${secHead(`${whenLabel(feedDate(), f.daytime)}${isXmasSeason(feedDate()) ? ' · Adventszeit' : ''}`, f.day ? `<button type="button" class="linkish small" id="feed-today">Zurück zu heute</button>` : heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
+      ${emptyNow ? `<div class="empty-now">
+        <p>${esc(whenLabel(feedDate(), f.daytime))} hat bei euch in der Nähe kaum etwas offen. Wie wär's mit einem gemütlichen ${f.daytime === 'abend' ? 'Abend' : 'Tag'} zuhause?</p>
+        <div class="row wrap" style="gap:8px"><button type="button" class="btn sm soft" id="feed-home">${icon('home')}Ideen für zuhause</button>
+        ${nextDay ? `<button type="button" class="btn sm soft" data-feed-day="${esc(nextDay)}">${icon('calendar')}Fertige Pläne ${esc(relDay(nextDay) ? `für ${relDay(nextDay).toLowerCase()}` : `am ${fmtDate(nextDay, { weekday: 'long' })}`)} ansehen</button>` : ''}</div>
+      </div>` : ''}
       ${heroes.length && myRole() ? `<button type="button" class="match-inline" id="start-match"${lockAttr()} data-pair-lock-text="Beim Date-Match wischt ihr beide und seht, worauf ihr gemeinsam Lust habt.">${icon('heart')}<span><strong>Date-Match</strong> · Gemeinsam wischen – findet heraus, worauf ihr beide Lust habt</span>${icon('right')}</button>` : ''}
       ${allBusy && !heroes.length ? `<div class="hero-row">${skeletons(2, 'hero')}</div>`
         : heroes.length ? `<div class="hero-row">${heroes.map(heroCard).join('')}</div>${genBusy ? '<p class="muted small"><span class="spinner tiny"></span> Stelle zusätzlich Dates aus euren Orten zusammen …</p>' : ''}`
@@ -3122,6 +3190,22 @@ function renderForYou(head) {
     if (e.target.closest('[data-fav]')) return;
     const idea = favRegistry.get(el.dataset.openIdea) ?? ideaById(el.dataset.openIdea);
     if (idea) planIdeaNow(idea, el);
+  });
+  // Anderer Tag für die fertigen Pläne – und zurück zu heute
+  const setDay = (iso) => {
+    f.day = iso;
+    d.feedWeather = null;
+    d.feed = null;
+    d.gen = null;
+    d.events = null;
+    render(true);
+  };
+  on('[data-feed-day]', 'click', (_, el) => setDay(el.dataset.feedDay));
+  $('#feed-today')?.addEventListener('click', () => setDay(null));
+  $('#feed-home')?.addEventListener('click', () => {
+    f.radiusKm = 0; // „Zuhause“
+    d.feed = null;
+    render(true);
   });
   $('#gen-retry')?.addEventListener('click', () => {
     d.gen = null;
@@ -5391,6 +5475,16 @@ const OSM_COPY = 'https://www.openstreetmap.org/copyright';
 const osmCredit = (pre = 'Ortsdaten') => `<p class="osm-credit">${pre}: <a href="${OSM_COPY}" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a></p>`;
 const MAP_ATTR = `<a href="${OSM_COPY}" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a>`;
 
+/** Links einer Station: mit Ort nur Route und Reservieren direkt, Webseite, Karte und Bewertungen unter „Mehr“. */
+function stepLinksHTML(s) {
+  if (!s.links?.length) return '';
+  const a = (l) => `<a class="link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}${icon('external')}</a>`;
+  if (!s.place) return `<div class="links">${s.links.map(a).join('')}</div>`;
+  const main = s.links.filter((l) => /^(Route|Reservieren)$/.test(l.label));
+  const more = s.links.filter((l) => !main.includes(l));
+  return `<div class="links">${main.map(a).join('')}${more.length ? `<details class="more-links"><summary>Mehr</summary><div class="links">${more.map(a).join('')}</div></details>` : ''}</div>`;
+}
+
 function timeline(plan, extra = () => '') {
   return `
     <ol class="timeline">
@@ -5401,7 +5495,7 @@ function timeline(plan, extra = () => '') {
             <strong>${esc(s.title)}</strong>
             ${s.note ? `<p class="note-text">${esc(s.note)}</p>` : ''}
             ${s.place ? placeLine(s.place, plan.date, s.time) : ''}
-            ${s.links?.length ? `<div class="links">${s.links.map((l) => `<a class="link" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}${icon('external')}</a>`).join('')}</div>` : ''}
+            ${stepLinksHTML(s)}
             ${extra(i)}
           </div>
         </li>`).join('')}
@@ -5537,6 +5631,7 @@ function wayMin(a, b, fromHome = false) {
  */
 function stationOpen(p, iso, time, min) {
   if (!p || !time) return null;
+  if (offSeason(p, iso)) return false;
   const when = new Date(`${iso}T${time}:00`);
   const h = openFor(p.hours, when, min);
   if (p.category !== 'xmas' && !p.season) return h;
@@ -5692,7 +5787,23 @@ RENDER.plan = (ideaId) => {
   const closedAt = plan.steps.map((st, k) => (status[k] === false ? st : null)).filter(Boolean);
   // Plan B: draußen → eine Idee für drinnen mit ähnlicher Stimmung; Ort geschlossen → der nächste passende Ort
   let planB = '';
-  if (idea.place === 'draußen') {
+  const homeB = getLocality() === 'land';
+  if (idea.place === 'draußen' && !homeB && draft.planBPlace === undefined && !store.inArtifact()) {
+    draft.planBPlace = null; // lädt
+    const near = plan.steps.find((x) => x.place?.lat != null)?.place ?? center;
+    if (near) {
+      catalogSearch(['museum', 'cafe', 'cinema'], { lat: near.lat, lon: near.lon }, 2500, { limit: 4 }).then((g) => {
+        const all = Object.values(g ?? {}).flat().filter((x) => stationOpen(x, plan.date, plan.start, 90) !== false);
+        all.sort((a, b) => (stationOpen(b, plan.date, plan.start, 90) === true) - (stationOpen(a, plan.date, plan.start, 90) === true) || a.km - b.km);
+        draft.planBPlace = all[0] ?? false;
+        if (draft.planBPlace && current.name === 'plan') render();
+      }).catch(() => { draft.planBPlace = false; });
+    } else draft.planBPlace = false;
+  }
+  const bp = draft.planBPlace;
+  if (idea.place === 'draußen' && !homeB && bp) {
+    planB = `Falls das Wetter nicht mitspielt: <strong>${esc(bp.name)}</strong> (${esc(categoryById(bp.category)?.label ?? '')}, ${esc(fmtKm(bp.km))}) – drinnen und gleich in der Nähe. <a class="link inline" href="${esc(directionsLink(bp, bp.km < 1.5 ? 'walking' : 'driving'))}" target="_blank" rel="noopener">Route${icon('external')}</a>`;
+  } else if (idea.place === 'draußen') {
     // Ähnliche Idee für drinnen: gleiche Hauptstimmung, passende Tageszeit, nicht teurer, ohne Vorbereitung
     const fit = (x) => (x.moods?.[0] === idea.moods?.[0] ? 3 : 0) + ((x.moods ?? []).some((m) => (idea.moods ?? []).includes(m)) ? 1 : 0) + (x.times.includes(ctx.daytime) ? 2 : -5) + ((x.cost ?? 0) <= (idea.cost ?? 0) + 10 ? 1 : -2);
     const indoor = allIdeas().filter((x) => x.place === 'drinnen' && x.reach === 0 && x.always && !x.audience && !x.space && !x.prep && fit(x) >= 4)
@@ -5755,7 +5866,7 @@ RENDER.plan = (ideaId) => {
   ];
   const stepExtra = (k) => {
     const flag = status[k] === false ? `<p class="warn-text small">${icon('alert')}Zu dieser Zeit nicht durchgehend geöffnet${(draft.near?.[timed.map[k]] ?? []).length > 1 ? ' – tauscht den Ort oder ändert die Uhrzeit.' : ' – ändert die Uhrzeit.'}</p>`
-      : status[k] === null && timed.steps[k].place ? `<p class="muted small">${icon('clock')}Öffnungszeiten bitte vorher prüfen.</p>` : '';
+      : status[k] === null && timed.steps[k].place ? `<p class="muted small">${icon('clock')}${timed.steps[k].place.category === 'xmas' && xmasOpenOn(timed.steps[k].place, plan.date) == null ? 'Zeitraum bitte vorher prüfen.' : 'Öffnungszeiten bitte vorher prüfen.'}</p>` : '';
     const miss = missing.find((m) => m.k === k);
     if (miss?.closed && xmasOpenOn(miss.closed, plan.date) === false) {
       return `<p class="warn-text small">${icon('alert')}${esc(miss.closed.name)} ist vorbei (${fmtDate(miss.closed.season.from, { day: 'numeric', month: 'numeric' })}–${fmtDate(miss.closed.season.to, { day: 'numeric', month: 'numeric' })}).</p>`;

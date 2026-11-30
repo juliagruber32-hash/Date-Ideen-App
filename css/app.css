@@ -1608,3 +1608,15 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 /* Quellenangabe OpenStreetMap (ODbL) */
 .osm-credit { font-size: .72rem; color: var(--muted); text-align: center; margin: 6px 0 0; }
 .osm-credit a { color: inherit; }
+
+/* Verschiebe-Vorschlag, leerer Zustand, „Mehr“-Links */
+.hc-alt { font-weight: 600; color: var(--accent); white-space: nowrap; }
+.empty-now { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; display: grid; gap: 10px; justify-items: start; }
+.empty-now p { margin: 0; }
+.more-links { flex-basis: 100%; }
+.more-links > summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--accent); list-style: none; display: inline-block; padding: 4px 0; }
+.more-links > summary::-webkit-details-marker { display: none; }
+.more-links > summary::after { content: ' ▾'; }
+.more-links[open] > summary::after { content: ' ▴'; }
+.more-links > .links { margin-top: 4px; }
+.link.inline { display: inline-flex; }

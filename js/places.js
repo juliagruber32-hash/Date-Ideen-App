@@ -440,6 +440,8 @@ export function toPlace(el, cat, center) {
   // Angebote für Kinder sind kein Date-Ort (Kasperltheater, Spielplatz …)
   if (/kinder|kasperl|puppen(theater|bühne|spiel)|marionett|jugend(zentrum|treff|haus)|spielplatz|spielland|indoorspiel|krabbel|\bkita\b/i.test(`${t.name} ${t['theatre:genre'] ?? ''}`)) return null;
   if (/^(puppet|children|kids)/i.test(t['theatre:genre'] ?? '') || t.min_age === '0') return null;
+  const nowIso = new Date().toISOString().slice(0, 10);
+  if (offSeason({ name: t.name }, nowIso)) return null; // Sommerstockbahn im Dezember
   const lat = el.lat ?? el.center?.lat;
   const lon = el.lon ?? el.center?.lon;
   if (lat == null) return null;
@@ -507,6 +509,21 @@ export function xmasOpenOn(place, iso) {
   if (iso >= z.from && iso <= z.to) return true;
   // Zeitraum aus einem früheren Jahr: für dieses Jahr unbekannt
   return z.to.slice(0, 4) === iso.slice(0, 4) || (iso.slice(5, 7) === '01' && z.to.slice(0, 4) === iso.slice(0, 4)) ? false : null;
+}
+
+/**
+ * Saisonale Orte (Sommerstockbahn, Sommerkino, Freibad, Winterzauber …): außerhalb ihrer Saison sicher zu.
+ * Sommer: Mai bis September. Winter: November bis Februar.
+ */
+const SUMMER_NAME = /\bsommer(stock|eisstock|rodel|bahn|kino|keller|garten|bühne|biergarten|bar|terrasse|alm|wiese|fest|bad|lounge|strand)|\bsommer-|freibad|strandbad|naturbad|waldbad|seebad|beach ?(bar|club|lounge)|strandbar|stadtstrand/i;
+const WINTER_NAME = /winter(zauber|wald|dorf|traum|markt|garten-?markt|hütte|alm|lounge)|eiszauber|eisstock(bahn|platz)|natureisbahn|eislaufplatz/i;
+export function offSeason(place, iso) {
+  const m = Number(String(iso ?? '').slice(5, 7));
+  const n = place?.name ?? '';
+  if (!m || !n) return false;
+  if (SUMMER_NAME.test(n)) return m < 5 || m > 9;
+  if (WINTER_NAME.test(n) && !/halle|stadion|arena/i.test(n)) return m > 2 && m < 11;
+  return false;
 }
 
 const CUISINE = { italian: 'Italienisch', pizza: 'Pizza', german: 'Deutsch', regional: 'Regional', asian: 'Asiatisch', japanese: 'Japanisch', sushi: 'Sushi', chinese: 'Chinesisch', thai: 'Thailändisch', vietnamese: 'Vietnamesisch', indian: 'Indisch', greek: 'Griechisch', turkish: 'Türkisch', mexican: 'Mexikanisch', french: 'Französisch', spanish: 'Spanisch', burger: 'Burger', steak_house: 'Steakhaus', vegan: 'Vegan', vegetarian: 'Vegetarisch', coffee_shop: 'Kaffee', cake: 'Kuchen', ice_cream: 'Eis', bavarian: 'Bayerisch', austrian: 'Österreichisch', korean: 'Koreanisch', lebanese: 'Libanesisch' };

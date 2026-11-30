@@ -57,6 +57,11 @@ let audience = [];
 export function setAudience(list) {
   audience = list ?? [];
 }
+// Stadt oder Land (aus der Ortsdichte): Ideen mit „area“ nur dort, wo sie passen
+let locality = null;
+export const setLocality = (l) => (locality = l || null);
+export const getLocality = () => locality;
+const areaOk = (idea) => !idea.area || !locality || idea.area === locality;
 let region = null; // Bundesland – für Feiertage (Läden zu)
 export const setRegion = (state) => (region = state || null);
 
@@ -144,6 +149,7 @@ export const outdoorKind = (idea) => (idea.place === 'draußen' ? idea.outdoor ?
 export function eveningFit(idea, { date, weather, sunset = null } = {}) {
   const iso = date ?? isoDate(today());
   if (!inSeason(idea, iso)) return false;
+  if (!areaOk(idea)) return false;
   if (idea.prep || idea.hoursUnsure || (idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.shop && iso === isoDate(today()) && !shopsOpenNow()) return false;
   const kind = outdoorKind(idea);
@@ -164,7 +170,7 @@ export function eveningFit(idea, { date, weather, sunset = null } = {}) {
  */
 export function weatherFit(idea, { date, weather } = {}) {
   const iso = date ?? isoDate(today());
-  if (!inSeason(idea, iso)) return false;
+  if (!inSeason(idea, iso) || !areaOk(idea)) return false;
   if ((idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.place !== 'draußen') return true;
   const m = Number(iso.slice(5, 7));
@@ -209,6 +215,7 @@ function fits(idea, ctx, weather, useMood = true) {
   if (!inSeason(idea, ctx.date)) return false;
   if (idea.audience && !audience.includes(idea.audience)) return false;
   if (idea.space && !audience.includes(idea.space)) return false; // z. B. nur mit Balkon oder Garten
+  if (!areaOk(idea)) return false; // z. B. keine Radrunde übers Land mitten in der Stadt
   // Braucht Vorbereitung (Material): nicht für heute spontan, nur für später
   if (idea.prep && ctx.date === isoDate(today())) return false;
   // Braucht Einkauf: heute nur, solange die Läden offen haben
@@ -345,6 +352,7 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
   return {
     ideaId: idea.id,
     title: idea.title,
+    format: idea.format ?? '',
     subtitle: idea.subtitle ?? '',
     emoji: idea.emoji,
     teaser: idea.teaser,

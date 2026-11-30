@@ -105,6 +105,30 @@ export async function catalogSearch(catIds, center, radiusM, { limit = 40, extra
   return groups;
 }
 
+/**
+ * Wie dicht ist die Gegend? Anzahl Orte im Katalog im Umkreis (Standard 1,5 km).
+ * null = Gegend nicht im Katalog.
+ */
+export async function catalogDensity(center, radiusM = 1500) {
+  const rows = await rowsAround(center, radiusM);
+  if (!rows) return null;
+  const R = 6371000;
+  const rad = Math.PI / 180;
+  let n = 0;
+  for (const row of rows) {
+    const dLat = (row[1] - center.lat) * rad;
+    const dLon = (row[2] - center.lon) * rad * Math.cos(center.lat * rad);
+    if (Math.sqrt(dLat * dLat + dLon * dLon) * R <= radiusM) n++;
+  }
+  return n;
+}
+/** Stadt oder Land? 'stadt' / 'land' / null (dazwischen oder unbekannt). */
+export async function localityOf(center) {
+  const n = await catalogDensity(center, 1500).catch(() => null);
+  if (n == null) return null;
+  return n >= 200 ? 'stadt' : n <= 20 ? 'land' : null;
+}
+
 /** Orte, deren Name den Suchbegriff enthält (alle Ortsarten). null = Gegend nicht im Katalog. */
 export async function catalogByName(term, center, radiusM) {
   const rows = await rowsAround(center, radiusM);

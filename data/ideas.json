@@ -1151,7 +1151,8 @@
       "kultur",
       "abenteuerlich"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "area": "stadt"
   },
   {
     "id": "foto-challenge",
@@ -1356,7 +1357,8 @@
       "romantisch",
       "entspannt"
     ],
-    "outdoor": "hell"
+    "outdoor": "hell",
+    "area": "stadt"
   },
   {
     "id": "eislaufen",
@@ -2700,7 +2702,8 @@
       "abend": "19:30"
     },
     "outdoor": "dunkel",
-    "booking": true
+    "booking": true,
+    "area": "stadt"
   },
   {
     "id": "sonnenaufgang",
@@ -2766,7 +2769,8 @@
     ],
     "start": {
       "tag": "15:00"
-    }
+    },
+    "area": "stadt"
   },
   {
     "id": "konzertabend",
@@ -4501,7 +4505,8 @@
       "12-31"
     ],
     "tip": "Falls noch ein Stand offen hat: ein Kakao oder Kinderpunsch to go – oder ihr nehmt Tee in der Thermoskanne mit.",
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "geocaching",
@@ -4551,7 +4556,8 @@
       "romantisch"
     ],
     "tip": "Falls unterwegs ein Café offen hat: auf der letzten Brücke einen Kaffee to go.",
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "schnee-date",
@@ -4611,7 +4617,8 @@
       "vollmond"
     ],
     "needsClear": true,
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "bank-hopping",
@@ -4665,7 +4672,8 @@
       "entspannt"
     ],
     "tip": "Liegt ein Hofladen auf dem Weg und hat er offen: dort die Brotzeit kaufen.",
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "drachen",
@@ -4773,7 +4781,8 @@
     "start": {
       "abend": "18:30"
     },
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "wolken",
@@ -4825,7 +4834,8 @@
       "kreativ",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "picknick-fensterbank-balkon",
@@ -4882,7 +4892,8 @@
     "moods": [
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "stadt-unbekannt",
@@ -4907,7 +4918,8 @@
       "abenteuerlich",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "sternschnuppen",
@@ -4939,7 +4951,8 @@
     "start": {
       "abend": "22:00"
     },
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "herbststurm",
@@ -5058,7 +5071,8 @@
       "07-01",
       "09-15"
     ],
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "schlittenfahren",
@@ -5143,7 +5157,8 @@
       "romantisch",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "vogelstimmen",
@@ -5174,7 +5189,8 @@
     "start": {
       "tag": "06:30"
     },
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "regenspaziergang",
@@ -5288,7 +5304,8 @@
       "04-15",
       "10-15"
     ],
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "kunst-im-freien",
@@ -5312,7 +5329,8 @@
       "kultur",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "friedhof-geschichte",
@@ -5335,7 +5353,8 @@
     "moods": [
       "kultur"
     ],
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "joggen",
@@ -5512,7 +5531,8 @@
     "moods": [
       "aktiv"
     ],
-    "always": true
+    "always": true,
+    "area": "stadt"
   },
   {
     "id": "inliner",
@@ -5698,7 +5718,8 @@
     "start": {
       "tag": "05:30"
     },
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "slackline",
@@ -5776,7 +5797,8 @@
     "needs": [
       "schnee"
     ],
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "brief-zukunft",
@@ -8522,7 +8544,8 @@
     "start": {
       "tag": "07:00"
     },
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "baum-finden",
@@ -8675,7 +8698,8 @@
     "start": {
       "abend": "21:00"
     },
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "wasserfall",
@@ -8699,7 +8723,8 @@
       "abenteuerlich",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "area": "land"
   },
   {
     "id": "picknick-winter",
