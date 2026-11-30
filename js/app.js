@@ -936,7 +936,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v87';
+const APP_VERSION = 'v88';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -7758,7 +7758,7 @@ RENDER.mehr = (section) => {
       srow('data-section="konto"', 'user', shared ? 'Konto' : 'Gemeinsam nutzen', v.konto),
       srow('data-section="daten"', 'doc', 'Daten & Rechtliches'),
     ])}
-    <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i><br><small>Version ${APP_RELEASE}</small></p>`;
+    <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i><br><small>Version ${APP_RELEASE} (${APP_VERSION})</small></p>`;
   bindBack();
   on('[data-section]', 'click', (_, el) => go('mehr', el.dataset.section));
   on('[data-go]', 'click', (_, el) => go(el.dataset.go));
