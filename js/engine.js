@@ -1,5 +1,6 @@
 // Vorschlags-Logik: Ideen filtern, bewerten, auswählen und zu einem Plan mit Uhrzeiten machen.
 
+import { holidayOn } from './holidays.js';
 import { addMinutes, daysBetween, isoDate, parseISO, today } from './util.js';
 import { learnScore } from './taste.js';
 
@@ -55,6 +56,17 @@ export function setPreferences(p) {
 let audience = [];
 export function setAudience(list) {
   audience = list ?? [];
+}
+let region = null; // Bundesland – für Feiertage (Läden zu)
+export const setRegion = (state) => (region = state || null);
+
+/**
+ * Kann man heute noch einkaufen? Nicht sonntags, nicht an Feiertagen, nicht nach 19:30 Uhr
+ * (die meisten Läden schließen um 20 Uhr). Für spontane Ideen mit Einkauf.
+ */
+export function shopsOpenNow(now = new Date()) {
+  if (now.getDay() === 0 || holidayOn(now, region)) return false;
+  return now.getHours() * 60 + now.getMinutes() <= 19 * 60 + 30;
 }
 
 /** Vollmond (± 1,5 Tage) – für Ideen, die nur bei Vollmond Sinn ergeben. */
@@ -132,7 +144,8 @@ export const outdoorKind = (idea) => (idea.place === 'draußen' ? idea.outdoor ?
 export function eveningFit(idea, { date, weather, sunset = null } = {}) {
   const iso = date ?? isoDate(today());
   if (!inSeason(idea, iso)) return false;
-  if (idea.prep || (idea.audience && !audience.includes(idea.audience)) || !needsOk(idea, { date: iso }, weather)) return false;
+  if (idea.prep || idea.hoursUnsure || (idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
+  if (idea.shop && iso === isoDate(today()) && !shopsOpenNow()) return false;
   const kind = outdoorKind(idea);
   if (!kind) return true;
   if (idea.needs?.includes('regen')) return true; // Regenspaziergang: gerade bei Regen
@@ -152,7 +165,7 @@ export function eveningFit(idea, { date, weather, sunset = null } = {}) {
 export function weatherFit(idea, { date, weather } = {}) {
   const iso = date ?? isoDate(today());
   if (!inSeason(idea, iso)) return false;
-  if ((idea.audience && !audience.includes(idea.audience)) || !needsOk(idea, { date: iso }, weather)) return false;
+  if ((idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.place !== 'draußen') return true;
   const m = Number(iso.slice(5, 7));
   const wet = weather?.known && weather.wet && !(idea.outdoor === 'kalt' && weather.snow);
@@ -195,8 +208,11 @@ function inSeason(idea, iso) {
 function fits(idea, ctx, weather, useMood = true) {
   if (!inSeason(idea, ctx.date)) return false;
   if (idea.audience && !audience.includes(idea.audience)) return false;
-  // Braucht Vorbereitung (Einkauf, Material): nicht für heute spontan, nur für später
+  if (idea.space && !audience.includes(idea.space)) return false; // z. B. nur mit Balkon oder Garten
+  // Braucht Vorbereitung (Material): nicht für heute spontan, nur für später
   if (idea.prep && ctx.date === isoDate(today())) return false;
+  // Braucht Einkauf: heute nur, solange die Läden offen haben
+  if (idea.shop && ctx.date === isoDate(today()) && !shopsOpenNow()) return false;
   if (!needsOk(idea, ctx, weather)) return false;
   if (availability && availability(idea) === false) return false;
   if (useMood && ctx.mood && !(idea.moods ?? []).includes(ctx.mood)) return false;

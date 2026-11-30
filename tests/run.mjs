@@ -297,6 +297,30 @@ await test('Ideen, die immer gehen: Merkmale und Alkohol-Alternativen', async ()
   assert.equal(eng.weatherFit(by('schnee-date'), { date: '2026-12-10', weather: { known: true, temp: -1, wet: false } }), false);
   assert.equal(eng.eveningFit(by('regenspaziergang'), { date: '2026-11-10', weather: { known: true, temp: 8, wet: true, rain: true } }), true);
   assert.equal(eng.eveningFit(by('regenspaziergang'), { date: '2026-11-10', weather: { known: true, temp: 8, wet: false } }), false);
+  // Braucht Einkauf: nur, wenn die Läden offen haben (nicht sonntags, an Feiertagen, nach 19:30)
+  assert.equal(eng.shopsOpenNow(new Date('2026-11-28T18:00:00')), true, 'Samstag 18 Uhr');
+  assert.equal(eng.shopsOpenNow(new Date('2026-11-29T11:00:00')), false, 'Sonntag');
+  assert.equal(eng.shopsOpenNow(new Date('2026-11-30T20:15:00')), false, 'zu spät');
+  eng.setRegion('BY');
+  assert.equal(eng.shopsOpenNow(new Date('2026-06-04T11:00:00')), false, 'Fronleichnam in Bayern');
+  eng.setRegion('BE');
+  assert.equal(eng.shopsOpenNow(new Date('2026-06-04T11:00:00')), true, 'in Berlin kein Feiertag');
+  eng.setRegion(null);
+  for (const id of ['kochduell', 'zwei-gerichte-ein-preis', 'ramen', 'curry-abend', 'tacos', 'sushi-alternative-bowls', 'dinner-in-weiss', 'fondue-schoko', 'laender-abend', 'backen-plaetzchen']) assert.ok(by(id).shop?.length, `${id}: Einkaufsliste`);
+  for (const id of ['kuscheldecke-sterne', 'schachduell', 'fotos-sortieren']) assert.ok(by(id).prep, `${id}: Vorbereitung`);
+  // Balkon oder Garten nur mit Einstellung
+  for (const id of ['picknick-fensterbank-balkon', 'eltern-balkon', 'haengematte', 'gemuesebeet']) assert.equal(by(id).space, 'balkon');
+  assert.ok(!(await res(later)).includes('haengematte'));
+  // Sicherheit
+  assert.ok(!by('bach-staudamm') && !by('sternzeichen'));
+  assert.ok(!/Parkhaus/.test(by('sonnenuntergang-bruecke').teaser));
+  assert.ok(/waschen/.test(JSON.stringify(by('pilze-beeren'))) && /Badestelle/.test(JSON.stringify(by('schwimmen-see'))));
+  assert.equal(by('stille-kirche').hoursUnsure, true);
+  // Dauer: 30 Min., 45 Min. oder volle/halbe Stunden
+  for (const i of ideas.filter((x) => x.always)) {
+    const m = i.steps.reduce((a, s) => a + s.min, 0);
+    assert.ok(m === 30 || m === 45 || (m >= 60 && m % 30 === 0), `${i.id}: Dauer ${m}`);
+  }
   // Spielplatz gestrichen, eigene Fragen statt bekannter Liste
   assert.ok(!by('spielplatz'));
   assert.ok(!JSON.stringify(ideas).includes('36 Fragen'));

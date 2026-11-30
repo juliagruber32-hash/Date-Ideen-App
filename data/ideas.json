@@ -3221,7 +3221,7 @@
       },
       {
         "t": "Kochen – jeder sein Gericht",
-        "min": 60
+        "min": 55
       },
       {
         "t": "Probieren & küren",
@@ -3232,7 +3232,11 @@
       "lustig",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "je eine Geheimzutat",
+      "Grundzutaten fürs eigene Gericht"
+    ]
   },
   {
     "id": "wohnzimmer-picknick",
@@ -3252,7 +3256,7 @@
       },
       {
         "t": "Picknick auf dem Teppich",
-        "min": 90,
+        "min": 105,
         "note": "Brot, Käse oder Hummus, Obst – was der Kühlschrank hergibt"
       }
     ],
@@ -3286,14 +3290,17 @@
       },
       {
         "t": "Film oder Musik von dort",
-        "min": 90
+        "min": 100
       }
     ],
     "moods": [
       "kulinarisch",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Zutaten fürs Gericht aus dem ausgelosten Land"
+    ]
   },
   {
     "id": "fragen-abend",
@@ -3337,7 +3344,7 @@
       },
       {
         "t": "Vorspielen & Geschichten erzählen",
-        "min": 60
+        "min": 45
       }
     ],
     "moods": [
@@ -3390,7 +3397,7 @@
       },
       {
         "t": "Waffeln backen & belegen",
-        "min": 60
+        "min": 45
       }
     ],
     "moods": [
@@ -3417,7 +3424,7 @@
       },
       {
         "t": "Tanzen üben",
-        "min": 50
+        "min": 40
       },
       {
         "t": "Einmal „richtig“ durchtanzen",
@@ -3472,7 +3479,7 @@
     "steps": [
       {
         "t": "Film eins",
-        "min": 90
+        "min": 75
       },
       {
         "t": "Pause mit Süßigkeiten von früher",
@@ -3514,7 +3521,14 @@
       "kulinarisch",
       "gemütlich"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Ramen-Nudeln",
+      "Brühe oder Miso",
+      "Eier",
+      "Frühlingszwiebeln",
+      "Pilze oder Tofu"
+    ]
   },
   {
     "id": "raetselbox",
@@ -3558,14 +3572,19 @@
       },
       {
         "t": "Tunken & naschen",
-        "min": 45
+        "min": 40
       }
     ],
     "moods": [
       "romantisch",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Schokolade",
+      "Obst (Erdbeeren, Banane, Apfel)",
+      "Kekse oder Marshmallows"
+    ]
   },
   {
     "id": "blind-kochen",
@@ -3592,7 +3611,10 @@
       "lustig",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Probierteller: Obst, Käse, Gewürze, Säfte"
+    ]
   },
   {
     "id": "fruehstueck-abend",
@@ -3639,7 +3661,7 @@
       },
       {
         "t": "Kartenspiel-Runde",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
@@ -3712,7 +3734,7 @@
     "id": "gedichte",
     "title": "Gedichte-Abend",
     "emoji": "📜",
-    "teaser": "Jeder liest dem anderen drei Gedichte vor – eins schönes, eins lustiges, eins selbst geschrieben.",
+    "teaser": "Jeder liest dem anderen drei Gedichte vor – ein schönes, ein lustiges und ein selbst geschriebenes.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
@@ -3757,7 +3779,7 @@
       },
       {
         "t": "Essen",
-        "min": 45
+        "min": 50
       }
     ],
     "moods": [
@@ -3834,7 +3856,7 @@
     "steps": [
       {
         "t": "Desserts zubereiten",
-        "min": 45
+        "min": 30
       },
       {
         "t": "Servieren & bewerten",
@@ -3845,7 +3867,10 @@
       "kulinarisch",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Zutaten für zwei Desserts (jeder für sich)"
+    ]
   },
   {
     "id": "tee-zeremonie",
@@ -3885,7 +3910,7 @@
     "steps": [
       {
         "t": "Fotos auswählen",
-        "min": 45
+        "min": 30
       },
       {
         "t": "Drucken oder als Diashow zeigen",
@@ -3896,7 +3921,8 @@
       "romantisch",
       "gemütlich"
     ],
-    "always": true
+    "always": true,
+    "prep": "Fotos vorher auswählen lassen bzw. Drucker/Fotodienst bereithalten."
   },
   {
     "id": "karaoke-zuhause",
@@ -3942,14 +3968,18 @@
       },
       {
         "t": "Dinner",
-        "min": 75
+        "min": 70
       }
     ],
     "moods": [
       "romantisch",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Zutaten für drei kleine Gänge",
+      "weiße Kerzen"
+    ]
   },
   {
     "id": "cocktail-mocktail",
@@ -3969,14 +3999,21 @@
       },
       {
         "t": "Mixen & probieren",
-        "min": 60
+        "min": 45
       }
     ],
     "moods": [
       "lustig",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Limetten",
+      "Minze",
+      "Ingwer",
+      "Sirup",
+      "Soda"
+    ]
   },
   {
     "id": "bauen-lego",
@@ -4020,7 +4057,7 @@
       },
       {
         "t": "Spielen",
-        "min": 90
+        "min": 100
       }
     ],
     "moods": [
@@ -4043,7 +4080,7 @@
     "steps": [
       {
         "t": "Dinge auswählen",
-        "min": 30
+        "min": 15
       },
       {
         "t": "Briefe schreiben",
@@ -4078,7 +4115,7 @@
       },
       {
         "t": "Massage – erst du, dann ich",
-        "min": 40
+        "min": 45
       }
     ],
     "moods": [
@@ -4105,13 +4142,20 @@
       },
       {
         "t": "Bowls bauen & essen",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Reis oder Nudeln",
+      "Gemüse",
+      "Edamame oder Tofu",
+      "Sesam",
+      "Sojasauce"
+    ]
   },
   {
     "id": "fernsehserie-pilot",
@@ -4153,7 +4197,7 @@
       },
       {
         "t": "Kartenspiel bei Kerzenlicht",
-        "min": 60
+        "min": 70
       },
       {
         "t": "Reden",
@@ -4180,7 +4224,7 @@
     "steps": [
       {
         "t": "Rezept nachkochen",
-        "min": 60
+        "min": 75
       },
       {
         "t": "Essen & Geschichten erzählen",
@@ -4213,7 +4257,8 @@
     "moods": [
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "prep": "Schachspiel und Schachuhr (oder App) bereitlegen."
   },
   {
     "id": "kuscheldecke-sterne",
@@ -4237,7 +4282,8 @@
       "romantisch",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "prep": "Sternenprojektor oder Sternen-App vorher besorgen."
   },
   {
     "id": "pancake-turm",
@@ -4257,7 +4303,7 @@
       },
       {
         "t": "Brunch",
-        "min": 45
+        "min": 50
       }
     ],
     "moods": [
@@ -4291,7 +4337,10 @@
       "romantisch",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Zutaten fürs Menü (der Koch kauft heimlich)"
+    ]
   },
   {
     "id": "spiele-von-frueher",
@@ -4307,7 +4356,7 @@
     "steps": [
       {
         "t": "Spielerunde",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -4333,7 +4382,7 @@
       },
       {
         "t": "Verkosten & raten",
-        "min": 45
+        "min": 50
       }
     ],
     "moods": [
@@ -4388,7 +4437,7 @@
       },
       {
         "t": "Ausstechen & backen",
-        "min": 45
+        "min": 60
       },
       {
         "t": "Verzieren & naschen",
@@ -4399,7 +4448,14 @@
       "gemütlich",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Mehl",
+      "Butter",
+      "Zucker",
+      "Eier",
+      "Zuckerguss & Streusel"
+    ]
   },
   {
     "id": "kissenschlacht-fort",
@@ -4637,7 +4693,7 @@
     "steps": [
       {
         "t": "Drachen steigen lassen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -4666,7 +4722,7 @@
     "steps": [
       {
         "t": "Herbstspaziergang",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -4812,7 +4868,8 @@
       "05-15",
       "09-15"
     ],
-    "always": true
+    "always": true,
+    "space": "balkon"
   },
   {
     "id": "waldbaden",
@@ -4829,40 +4886,12 @@
     "steps": [
       {
         "t": "Langsamer Waldspaziergang",
-        "min": 75,
+        "min": 60,
         "note": "Handys im Flugmodus"
       }
     ],
     "moods": [
       "entspannt"
-    ],
-    "always": true
-  },
-  {
-    "id": "bach-staudamm",
-    "title": "Staudamm bauen",
-    "emoji": "🪨",
-    "teaser": "An einem Bach Steine schichten und Wasser umleiten – wie früher.",
-    "place": "draußen",
-    "outdoor": "hell",
-    "reach": 1,
-    "cost": 0,
-    "times": [
-      "tag"
-    ],
-    "steps": [
-      {
-        "t": "Am Bach bauen",
-        "min": 60
-      }
-    ],
-    "moods": [
-      "lustig",
-      "abenteuerlich"
-    ],
-    "season": [
-      "05-15",
-      "09-15"
     ],
     "always": true
   },
@@ -4966,7 +4995,7 @@
     "steps": [
       {
         "t": "Blütenspaziergang",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -5024,7 +5053,8 @@
     "steps": [
       {
         "t": "Beeren sammeln",
-        "min": 75
+        "min": 90,
+        "note": "Nur sammeln, was ihr sicher kennt – und zuhause gut waschen."
       },
       {
         "t": "Nachtisch daraus machen",
@@ -5173,7 +5203,7 @@
     "steps": [
       {
         "t": "Spaziergang im Regen",
-        "min": 45
+        "min": 30
       },
       {
         "t": "Zuhause trocknen & Tee",
@@ -5208,7 +5238,7 @@
       },
       {
         "t": "Kaffee mit Blick",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
@@ -5334,7 +5364,7 @@
     "steps": [
       {
         "t": "Joggen",
-        "min": 40
+        "min": 35
       },
       {
         "t": "Dehnen",
@@ -5365,7 +5395,7 @@
       },
       {
         "t": "Workout",
-        "min": 30
+        "min": 25
       },
       {
         "t": "Dehnen auf der Wiese",
@@ -5510,7 +5540,7 @@
     "steps": [
       {
         "t": "Inlinern",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -5539,7 +5569,7 @@
     "steps": [
       {
         "t": "Feierabend-Wanderung",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -5624,7 +5654,8 @@
     "steps": [
       {
         "t": "Schwimmen",
-        "min": 45
+        "min": 30,
+        "note": "Nur an offiziellen Badestellen."
       },
       {
         "t": "Frühstück am Ufer",
@@ -5773,7 +5804,7 @@
     "steps": [
       {
         "t": "Briefe schreiben",
-        "min": 45
+        "min": 50
       },
       {
         "t": "Versiegeln & verstecken",
@@ -5829,7 +5860,7 @@
     "steps": [
       {
         "t": "Geschichte schreiben",
-        "min": 40
+        "min": 45
       }
     ],
     "moods": [
@@ -5980,7 +6011,7 @@
     "steps": [
       {
         "t": "Ausschneiden & kleben",
-        "min": 60
+        "min": 70
       },
       {
         "t": "Einander erklären",
@@ -6012,7 +6043,7 @@
       },
       {
         "t": "Fotos machen",
-        "min": 45
+        "min": 30
       },
       {
         "t": "Zeigen & lachen",
@@ -6039,7 +6070,7 @@
     "steps": [
       {
         "t": "Text schreiben",
-        "min": 45
+        "min": 40
       },
       {
         "t": "Aufnehmen",
@@ -6070,7 +6101,7 @@
       },
       {
         "t": "Streichen",
-        "min": 60
+        "min": 75
       }
     ],
     "moods": [
@@ -6116,7 +6147,7 @@
     "steps": [
       {
         "t": "Comic zeichnen",
-        "min": 40
+        "min": 45
       },
       {
         "t": "Vergleichen",
@@ -6148,7 +6179,7 @@
       },
       {
         "t": "Drehen",
-        "min": 60
+        "min": 50
       },
       {
         "t": "Premiere mit Popcorn",
@@ -6248,7 +6279,7 @@
     "steps": [
       {
         "t": "Spiel erfinden & basteln",
-        "min": 75
+        "min": 90
       },
       {
         "t": "Probe spielen",
@@ -6280,7 +6311,7 @@
       },
       {
         "t": "Bemalen zuhause",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
@@ -6330,7 +6361,7 @@
     "steps": [
       {
         "t": "Rezepte sammeln & aufschreiben",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -6409,7 +6440,7 @@
     "steps": [
       {
         "t": "Karten basteln",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -6484,7 +6515,7 @@
     "steps": [
       {
         "t": "Yoga",
-        "min": 40
+        "min": 45
       },
       {
         "t": "Entspannung",
@@ -6568,7 +6599,7 @@
     "steps": [
       {
         "t": "Baden",
-        "min": 45
+        "min": 40
       },
       {
         "t": "Fußmassage",
@@ -6596,7 +6627,7 @@
     "steps": [
       {
         "t": "Stiller Spaziergang",
-        "min": 30
+        "min": 25
       },
       {
         "t": "Erzählen",
@@ -6645,7 +6676,7 @@
     "steps": [
       {
         "t": "Aufschreiben",
-        "min": 20
+        "min": 25
       },
       {
         "t": "Vorlesen",
@@ -6682,7 +6713,8 @@
       "05-15",
       "09-15"
     ],
-    "always": true
+    "always": true,
+    "space": "balkon"
   },
   {
     "id": "regen-lauschen",
@@ -6728,7 +6760,7 @@
       },
       {
         "t": "Tag ohne Bildschirm",
-        "min": 360,
+        "min": 355,
         "note": "Frühstück, Spaziergang, Kochen, Lesen – was euch einfällt"
       }
     ],
@@ -6860,7 +6892,7 @@
     "steps": [
       {
         "t": "Spielen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -6886,7 +6918,7 @@
     "steps": [
       {
         "t": "Film",
-        "min": 110
+        "min": 120
       }
     ],
     "moods": [
@@ -6970,7 +7002,7 @@
     "steps": [
       {
         "t": "Massage im Wechsel",
-        "min": 40
+        "min": 45
       }
     ],
     "moods": [
@@ -7008,7 +7040,8 @@
     "start": {
       "abend": "20:30"
     },
-    "always": true
+    "always": true,
+    "space": "balkon"
   },
   {
     "id": "eltern-kochen",
@@ -7168,7 +7201,7 @@
       },
       {
         "t": "Zusammen essen per Video",
-        "min": 60
+        "min": 75
       }
     ],
     "moods": [
@@ -7178,7 +7211,10 @@
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "always": true,
+    "shop": [
+      "Zutaten fürs gemeinsame Rezept (beide)"
+    ]
   },
   {
     "id": "fern-film",
@@ -7222,7 +7258,7 @@
     "steps": [
       {
         "t": "Spielen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -7237,7 +7273,7 @@
     "id": "fern-brief",
     "title": "Echte Briefe",
     "emoji": "✉️",
-    "teaser": "Gleichzeitig einen Brief schreiben und abschicken. Das Öffnen machen ihr dann zusammen am Telefon.",
+    "teaser": "Gleichzeitig einen Brief schreiben und abschicken. Das Öffnen macht ihr dann zusammen am Telefon.",
     "place": "drinnen",
     "reach": 0,
     "audience": "fern",
@@ -7337,7 +7373,10 @@
     "start": {
       "abend": "20:00"
     },
-    "always": true
+    "always": true,
+    "shop": [
+      "Zutaten fürs Rezept (beide)"
+    ]
   },
   {
     "id": "fern-sterne",
@@ -7597,7 +7636,7 @@
     "steps": [
       {
         "t": "Rückblick schreiben",
-        "min": 45
+        "min": 40
       },
       {
         "t": "Wünsche",
@@ -7631,7 +7670,7 @@
       },
       {
         "t": "Dinner im Kostüm",
-        "min": 60
+        "min": 75
       }
     ],
     "moods": [
@@ -7659,7 +7698,7 @@
     "steps": [
       {
         "t": "Färben & bemalen",
-        "min": 60
+        "min": 70
       },
       {
         "t": "Verstecken & suchen",
@@ -7690,7 +7729,7 @@
     "steps": [
       {
         "t": "Ausmisten & putzen",
-        "min": 90
+        "min": 75
       },
       {
         "t": "Belohnung",
@@ -7724,7 +7763,7 @@
       },
       {
         "t": "Naschen auf dem Balkon",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
@@ -7735,7 +7774,12 @@
       "05-20",
       "07-15"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Erdbeeren",
+      "Schokolade",
+      "Sprudel"
+    ]
   },
   {
     "id": "grillen-balkon",
@@ -7766,7 +7810,13 @@
       "05-01",
       "09-15"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Grillgut oder Halloumi",
+      "Gemüse",
+      "Brot",
+      "Grillkohle"
+    ]
   },
   {
     "id": "kuerbis-schnitzen",
@@ -7783,7 +7833,7 @@
     "steps": [
       {
         "t": "Schnitzen",
-        "min": 60
+        "min": 75
       },
       {
         "t": "Kürbissuppe",
@@ -7814,7 +7864,7 @@
     "steps": [
       {
         "t": "Gruselfilm",
-        "min": 100
+        "min": 90
       }
     ],
     "moods": [
@@ -7845,7 +7895,7 @@
       },
       {
         "t": "Gemütlich trinken & naschen",
-        "min": 60
+        "min": 70
       }
     ],
     "moods": [
@@ -7856,7 +7906,14 @@
       "11-15",
       "01-15"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Saft (Apfel, Orange)",
+      "Tee",
+      "Gewürze (Zimt, Nelken)",
+      "ggf. Rotwein",
+      "Plätzchen"
+    ]
   },
   {
     "id": "weihnachtsfilm",
@@ -7960,7 +8017,7 @@
     "steps": [
       {
         "t": "Curry & Fladenbrot kochen",
-        "min": 60
+        "min": 75
       },
       {
         "t": "Essen",
@@ -7971,7 +8028,14 @@
       "kulinarisch",
       "gemütlich"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Currypaste oder Currypulver",
+      "Kokosmilch",
+      "Gemüse",
+      "Reis",
+      "Mehl & Joghurt fürs Fladenbrot"
+    ]
   },
   {
     "id": "tacos",
@@ -7991,14 +8055,22 @@
       },
       {
         "t": "Tacos bauen & essen",
-        "min": 45
+        "min": 50
       }
     ],
     "moods": [
       "kulinarisch",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Tortillas",
+      "Bohnen oder Hackfleisch",
+      "Avocado",
+      "Tomaten",
+      "Käse",
+      "Limette"
+    ]
   },
   {
     "id": "dumplings",
@@ -8014,7 +8086,7 @@
     "steps": [
       {
         "t": "Teigtaschen falten",
-        "min": 60
+        "min": 50
       },
       {
         "t": "Dämpfen & essen",
@@ -8025,7 +8097,13 @@
       "kulinarisch",
       "kreativ"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Mehl",
+      "Hackfleisch oder Gemüse",
+      "Ingwer",
+      "Sojasauce"
+    ]
   },
   {
     "id": "flammkuchen",
@@ -8045,14 +8123,20 @@
       },
       {
         "t": "Backen & essen",
-        "min": 45
+        "min": 35
       }
     ],
     "moods": [
       "kulinarisch",
       "gemütlich"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Flammkuchenteig oder Mehl",
+      "Schmand",
+      "Zwiebeln",
+      "Speck oder Räuchertofu"
+    ]
   },
   {
     "id": "kaesebrett",
@@ -8072,14 +8156,21 @@
       },
       {
         "t": "Naschen & reden",
-        "min": 75
+        "min": 70
       }
     ],
     "moods": [
       "kulinarisch",
       "romantisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Käse",
+      "Gemüse & Obst",
+      "Brot",
+      "Nüsse",
+      "Wein oder Traubensaft"
+    ]
   },
   {
     "id": "brunch-zuhause",
@@ -8106,7 +8197,14 @@
       "gemütlich",
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Brötchen",
+      "Eier",
+      "Obst",
+      "Aufstrich",
+      "Kaffee"
+    ]
   },
   {
     "id": "eis-selbst",
@@ -8158,29 +8256,7 @@
       },
       {
         "t": "Quiz",
-        "min": 45
-      }
-    ],
-    "moods": [
-      "lustig"
-    ],
-    "always": true
-  },
-  {
-    "id": "sternzeichen",
-    "title": "Horoskope vorlesen",
-    "emoji": "♒",
-    "teaser": "Die Horoskope der Woche vorlesen – und gemeinsam darüber lachen, was stimmt.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 0,
-    "times": [
-      "abend"
-    ],
-    "steps": [
-      {
-        "t": "Horoskope & Geschichten",
-        "min": 30
+        "min": 40
       }
     ],
     "moods": [
@@ -8369,7 +8445,10 @@
     "moods": [
       "kulinarisch"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Gemüse der Saison"
+    ]
   },
   {
     "id": "fotos-damals",
@@ -8412,7 +8491,7 @@
       },
       {
         "t": "Backen & essen",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
@@ -8440,7 +8519,7 @@
       },
       {
         "t": "Frühstück zuhause",
-        "min": 45
+        "min": 30
       }
     ],
     "moods": [
@@ -8471,7 +8550,7 @@
     "steps": [
       {
         "t": "Baum suchen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -8508,7 +8587,7 @@
     "id": "sonnenuntergang-bruecke",
     "title": "Sonnenuntergang von oben",
     "emoji": "🌇",
-    "teaser": "Ein Parkhausdach, eine Brücke oder ein Hügel – wer findet den besten Platz für den Sonnenuntergang?",
+    "teaser": "Eine Brücke oder ein Hügel – wer findet den besten Platz für den Sonnenuntergang?",
     "place": "draußen",
     "outdoor": "hell",
     "reach": 1,
@@ -8546,14 +8625,16 @@
     "steps": [
       {
         "t": "Kapellen-Runde",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
       "kultur",
       "entspannt"
     ],
-    "always": true
+    "always": true,
+    "hoursUnsure": true,
+    "tip": "Kirchen und Kapellen sind nicht immer offen – vorher kurz prüfen."
   },
   {
     "id": "photo-alphabet",
@@ -8570,7 +8651,7 @@
     "steps": [
       {
         "t": "Buchstaben suchen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -8702,7 +8783,7 @@
     "steps": [
       {
         "t": "Malen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -8775,7 +8856,7 @@
     "steps": [
       {
         "t": "Lernen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -8799,7 +8880,7 @@
     "steps": [
       {
         "t": "Stretching",
-        "min": 25
+        "min": 30
       }
     ],
     "moods": [
@@ -8955,7 +9036,7 @@
       },
       {
         "t": "Ausruhen mit Tee",
-        "min": 30
+        "min": 25
       }
     ],
     "moods": [
@@ -8979,7 +9060,7 @@
     "steps": [
       {
         "t": "Spaziergang zu euren Orten",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -9001,7 +9082,7 @@
     "steps": [
       {
         "t": "Film mit eigenen Dialogen",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -9051,7 +9132,7 @@
       },
       {
         "t": "Kochen",
-        "min": 45
+        "min": 50
       },
       {
         "t": "Essen",
@@ -9062,7 +9143,10 @@
       "kulinarisch",
       "lustig"
     ],
-    "always": true
+    "always": true,
+    "shop": [
+      "Einkauf für zusammen 5 €"
+    ]
   },
   {
     "id": "vinyl",
@@ -9078,7 +9162,7 @@
     "steps": [
       {
         "t": "Musik hören",
-        "min": 75
+        "min": 60
       }
     ],
     "moods": [
@@ -9114,7 +9198,8 @@
       "06-15"
     ],
     "prep": "Erde und Samen vorher besorgen.",
-    "always": true
+    "always": true,
+    "space": "balkon"
   },
   {
     "id": "mitternachtssnack",
