@@ -931,7 +931,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v79';
+const APP_VERSION = 'v80';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3634,7 +3634,7 @@ RENDER.konto = () => {
         <span></span>
       </header>
       ${titles[mode] ? `<h1 class="auth-title">${titles[mode]}</h1>` : ''}
-      ${invitePending() && ['anmelden', 'registrieren'].includes(mode) ? `<div class="banner neutral-row">${icon('users')}<span>${pend?.inviter ? `Einladung von ${esc(pend.inviter)}: ` : ''}Erstelle ein Konto oder melde dich an – dann seid ihr verbunden.</span></div>` : ''}
+      ${invitePending() && ['anmelden', 'registrieren'].includes(mode) ? `<div class="banner neutral-row">${icon('users')}<span><strong>${pend?.inviter ? `Einladung von ${esc(pend.inviter)}` : 'Deine Einladung'}${pend?.code || getConfig()?.code ? ` · Code ${esc(pend?.code || getConfig()?.code)}` : ''}</strong><br>${mode === 'anmelden' ? 'Melde dich an' : 'Erstelle dein Konto'} – danach seid ihr automatisch verbunden. Den Code musst du nicht eintippen.</span></div>` : ''}
       ${auth.error ? `<p class="warn-text" role="alert">${esc(auth.error)}</p>` : ''}
       ${auth.info && mode !== 'bestaetigen' ? `<p class="hint" role="status">${esc(auth.info)}</p>` : ''}
       ${forms[mode] ?? forms.anmelden}
