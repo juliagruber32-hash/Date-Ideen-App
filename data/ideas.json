@@ -14076,5 +14076,1840 @@
     "twist": "Bei einem Lied gilt Kostüm-Pflicht: In 2 Minuten zieht jeder an, was er im Schrank findet – Mütze, Schal, Lichterkette.",
     "tip": "Speichert die Playlist – nächstes Jahr wird sie um fünf Lieder erweitert.",
     "noalc": "Kinderpunsch oder Holunderblüten-Schorle statt Sekt."
+  },
+  {
+    "id": "osternest-suche",
+    "title": "Osternest-Suche füreinander",
+    "emoji": "🐣",
+    "teaser": "Wie früher – nur dass ihr diesmal die Verstecke kennt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "03-20",
+      "04-25"
+    ],
+    "start": {
+      "tag": "11:00",
+      "abend": "18:00"
+    },
+    "shop": [
+      "Kleinigkeiten fürs Nest: Schokoeier, ein Buch, Samen, Gutscheine",
+      "Gras oder Holzwolle, Körbchen"
+    ],
+    "steps": [
+      {
+        "t": "Nester bauen",
+        "min": 20,
+        "note": "Getrennt: Jeder füllt ein Nest für den anderen – mit einem kleinen Geschenk, Süßem und einem Gutschein."
+      },
+      {
+        "t": "Verstecken",
+        "min": 10,
+        "note": "Einer versteckt in der Wohnung oder im Garten, der andere wartet. Dann umgekehrt."
+      },
+      {
+        "t": "Suchen",
+        "min": 20,
+        "note": "Mit „warm“ und „kalt“ – wie mit sechs."
+      },
+      {
+        "t": "Osterfrühstück",
+        "min": 40,
+        "note": "Mit gefärbten Eiern und dem Inhalt der Nester."
+      }
+    ],
+    "twist": "Das Nest enthält einen „Hinweis-Zettel“ – das eigentliche Geschenk liegt woanders.",
+    "tip": "Mit gefärbten Eiern vom Färbe-Abend wird es perfekt."
+  },
+  {
+    "id": "spargel-abend",
+    "title": "Spargel-Abend",
+    "emoji": "🌱",
+    "teaser": "Frischer Spargel, Hollandaise aus dem Topf, neue Kartoffeln.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "04-10",
+      "06-24"
+    ],
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "1 kg Spargel (weiß oder grün)",
+      "Neue Kartoffeln",
+      "2 Eigelb, Butter, Zitrone (Hollandaise)",
+      "Optional: Schinken oder Lachs"
+    ],
+    "steps": [
+      {
+        "t": "Schälen",
+        "min": 20,
+        "note": "Weißen Spargel vom Kopf zur Spitze schälen, Enden abschneiden. Grünen nur unten schälen."
+      },
+      {
+        "t": "Kochen",
+        "min": 25,
+        "note": "Kartoffeln kochen. Spargel in Salzwasser mit Zucker und Butter 12–15 Minuten garen."
+      },
+      {
+        "t": "Hollandaise",
+        "min": 15,
+        "note": "Eigelb mit Zitrone über Wasserdampf aufschlagen, flüssige Butter langsam einrühren."
+      },
+      {
+        "t": "Essen",
+        "min": 30,
+        "note": "Am Tisch mit Kerze – Spargelzeit ist kurz!"
+      }
+    ],
+    "twist": "Jeder probiert eine Stange mit einer ungewöhnlichen Beilage (Erdbeeren, Pesto, Parmesan) – Urteil gemeinsam.",
+    "tip": "Schalen und Enden auskochen – daraus wird morgen Spargelsuppe.",
+    "noalc": "Weißweinschorle ohne Alkohol oder Rhabarberschorle."
+  },
+  {
+    "id": "baerlauch-pesto",
+    "title": "Bärlauch-Pesto & Pasta",
+    "emoji": "🌿",
+    "teaser": "Der Frühling schmeckt nach Knoblauch – und kommt ins Glas.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "03-15",
+      "04-30"
+    ],
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "Bärlauch (vom Markt – beim Sammeln besteht Verwechslungsgefahr mit giftigen Pflanzen)",
+      "Parmesan, Pinienkerne oder Walnüsse, Olivenöl",
+      "Pasta"
+    ],
+    "steps": [
+      {
+        "t": "Waschen",
+        "min": 10,
+        "note": "Bärlauch waschen, trocken tupfen."
+      },
+      {
+        "t": "Pesto",
+        "min": 20,
+        "note": "Mit Nüssen, Parmesan, Öl und Salz pürieren – jeder würzt eine Hälfte nach seinem Geschmack."
+      },
+      {
+        "t": "Pasta",
+        "min": 30,
+        "note": "Nudeln kochen, mit Pesto mischen, Blindverkostung der beiden Hälften."
+      }
+    ],
+    "twist": "Wer das Pesto des anderen blind erkennt, bekommt das letzte Glas.",
+    "tip": "Pesto mit Öl bedeckt hält im Kühlschrank zwei Wochen."
+  },
+  {
+    "id": "fahrrad-fruehling",
+    "title": "Fahrrad-Frühjahrscheck & erste Tour",
+    "emoji": "🚲",
+    "teaser": "Ketten ölen, Reifen aufpumpen – und los in den Frühling.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 5,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "aktiv",
+      "abenteuerlich"
+    ],
+    "always": true,
+    "season": [
+      "03-01",
+      "04-30"
+    ],
+    "start": {
+      "tag": "14:00"
+    },
+    "ready": [
+      "Luftpumpe, Kettenöl, Lappen",
+      "Werkzeug für Sattel und Bremsen"
+    ],
+    "steps": [
+      {
+        "t": "Check",
+        "min": 30,
+        "note": "Reifen aufpumpen, Kette ölen, Bremsen und Licht prüfen. Gegenseitig helfen."
+      },
+      {
+        "t": "Erste Tour",
+        "min": 60,
+        "note": "Eine kurze Runde – wo blüht es schon?"
+      },
+      {
+        "t": "Café-Stopp",
+        "min": 30,
+        "note": "Erstes Eis oder Kuchen draußen."
+      }
+    ],
+    "twist": "Jeder schmückt das Rad des anderen heimlich mit einer Kleinigkeit (Klingel, Blume, Aufkleber).",
+    "tip": "Plant gleich die erste längere Tour als Date."
+  },
+  {
+    "id": "samenbomben",
+    "title": "Samenbomben basteln",
+    "emoji": "🌼",
+    "teaser": "Erde, Ton, Blumensamen – und dann heimlich die Stadt verschönern.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "lustig"
+    ],
+    "always": true,
+    "season": [
+      "03-15",
+      "05-15"
+    ],
+    "start": {
+      "tag": "15:00",
+      "abend": "18:00"
+    },
+    "shop": [
+      "Wildblumensamen (heimische Mischung)",
+      "Tonpulver oder Tonerde",
+      "Blumenerde"
+    ],
+    "steps": [
+      {
+        "t": "Mischen",
+        "min": 15,
+        "note": "5 Teile Erde, 5 Teile Ton, 1 Teil Samen, etwas Wasser – kneten."
+      },
+      {
+        "t": "Kugeln rollen",
+        "min": 20,
+        "note": "Walnussgroße Kugeln, einen Tag trocknen lassen."
+      },
+      {
+        "t": "Planen",
+        "min": 10,
+        "note": "Wo sollen sie hin? Brachflächen, eigener Garten, Balkon (nicht in Naturschutzgebieten)."
+      }
+    ],
+    "twist": "Jeder rollt eine „Herz-Bombe“ und wirft sie an einem Ort, der euch etwas bedeutet.",
+    "tip": "Im Sommer zurückkommen und schauen, was gewachsen ist."
+  },
+  {
+    "id": "rhabarber",
+    "title": "Rhabarber-Abend",
+    "emoji": "🥧",
+    "teaser": "Sauer macht verliebt – Kuchen, Kompott oder Schorle.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "04-15",
+      "06-20"
+    ],
+    "start": {
+      "tag": "15:00",
+      "abend": "18:00"
+    },
+    "shop": [
+      "500 g Rhabarber",
+      "Zucker, Vanillezucker",
+      "Für Streusel: Mehl, Butter, Zucker",
+      "Sprudelwasser"
+    ],
+    "steps": [
+      {
+        "t": "Schnippeln",
+        "min": 15,
+        "note": "Rhabarber schälen, in Stücke schneiden."
+      },
+      {
+        "t": "Streuselkuchen",
+        "min": 45,
+        "note": "Rhabarber in eine Form, Streusel drüber, 180 °C ca. 35 Minuten."
+      },
+      {
+        "t": "Sirup",
+        "min": 15,
+        "note": "Schalen mit Wasser und Zucker auskochen – Sirup für Schorle."
+      },
+      {
+        "t": "Kaffeetafel",
+        "min": 15,
+        "note": "Warmer Kuchen mit Vanilleeis oder Sahne."
+      }
+    ],
+    "twist": "Wer beim Probieren des rohen Rhabarbers das Gesicht nicht verzieht, gewinnt.",
+    "tip": "Den Sirup in eine Flasche füllen – Rhabarberschorle für eine Woche."
+  },
+  {
+    "id": "blumenstrauss",
+    "title": "Sträuße binden",
+    "emoji": "💐",
+    "teaser": "Vom Markt oder Feldrand – jeder bindet einen Strauß für den anderen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "04-01",
+      "06-30"
+    ],
+    "start": {
+      "tag": "10:00"
+    },
+    "ready": [
+      "Blumen vom Wochenmarkt oder Blumenfeld zum Selberschneiden",
+      "Schere, Bast oder Schnur",
+      "Zwei Vasen"
+    ],
+    "steps": [
+      {
+        "t": "Blumen holen",
+        "min": 30,
+        "note": "Auf dem Markt oder einem Selbstpflück-Feld – jeder sucht für sich aus."
+      },
+      {
+        "t": "Binden",
+        "min": 20,
+        "note": "Spiralförmig binden, Stiele schräg anschneiden."
+      },
+      {
+        "t": "Übergabe",
+        "min": 10,
+        "note": "Jeder erklärt, warum er diese Blumen gewählt hat."
+      }
+    ],
+    "twist": "Jede Blume im Strauß steht für etwas – der Beschenkte muss raten, wofür.",
+    "tip": "Ein Strauß pro Monat – die Wohnung blüht."
+  },
+  {
+    "id": "insektenhotel",
+    "title": "Insektenhotel bauen",
+    "emoji": "🐝",
+    "teaser": "Ein Zuhause für Wildbienen – und ein Projekt für zwei.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "03-01",
+      "05-15"
+    ],
+    "space": "balkon",
+    "start": {
+      "tag": "14:00"
+    },
+    "ready": [
+      "Eine Holzkiste oder alte Dose",
+      "Bambusröhrchen, Schilf, Hartholz mit Bohrlöchern",
+      "Säge, Bohrer, Draht"
+    ],
+    "steps": [
+      {
+        "t": "Material",
+        "min": 20,
+        "note": "Röhrchen auf Länge sägen, Löcher in Hartholz bohren (nicht ins Stirnholz)."
+      },
+      {
+        "t": "Füllen",
+        "min": 30,
+        "note": "Dicht an dicht in die Kiste stecken."
+      },
+      {
+        "t": "Aufhängen",
+        "min": 10,
+        "note": "Sonnig, regengeschützt, Richtung Süden."
+      }
+    ],
+    "twist": "Jeder darf ein „Zimmer“ im Hotel gestalten und benennen.",
+    "tip": "Ab April schauen, wer einzieht – ein Fotoalbum der Gäste."
+  },
+  {
+    "id": "kleidertausch",
+    "title": "Kleiderschrank-Frühling",
+    "emoji": "👗",
+    "teaser": "Aussortieren, kombinieren, Modenschau.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "03-01",
+      "05-31"
+    ],
+    "start": {
+      "tag": "14:00",
+      "abend": "18:30"
+    },
+    "ready": [
+      "Zwei Kisten: „Spenden“ und „Verkaufen“",
+      "Musik für den Laufsteg"
+    ],
+    "steps": [
+      {
+        "t": "Aussortieren",
+        "min": 40,
+        "note": "Jeder seinen Schrank – der andere hat ein Vetorecht für Lieblingsteile."
+      },
+      {
+        "t": "Neue Kombis",
+        "min": 20,
+        "note": "Jeder stellt für den anderen ein Outfit aus dessen Schrank zusammen, das er nie so getragen hätte."
+      },
+      {
+        "t": "Modenschau",
+        "min": 30,
+        "note": "Laufsteg im Flur, Musik an, Fotos."
+      }
+    ],
+    "twist": "Ein Outfit muss beim nächsten Date getragen werden – egal wie mutig.",
+    "tip": "Die Spenden-Kiste gleich am nächsten Tag wegbringen."
+  },
+  {
+    "id": "loewenzahn",
+    "title": "Pusteblumen & Löwenzahn-Sirup",
+    "emoji": "🌾",
+    "teaser": "Wünsche pusten und den Frühling ins Glas holen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 3,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "04-15",
+      "05-31"
+    ],
+    "out": "kurz",
+    "start": {
+      "tag": "14:00"
+    },
+    "ready": [
+      "Korb oder Beutel",
+      "Zucker, Zitrone"
+    ],
+    "steps": [
+      {
+        "t": "Wiese",
+        "min": 30,
+        "note": "Löwenzahnblüten an einer Wiese abseits von Straßen sammeln (nur so viele, wie ihr braucht)."
+      },
+      {
+        "t": "Pusteblumen",
+        "min": 10,
+        "note": "Jeder pustet drei Pusteblumen und wünscht sich etwas – leise."
+      },
+      {
+        "t": "Sirup ansetzen",
+        "min": 20,
+        "note": "Zuhause: Blüten mit Wasser aufkochen, über Nacht ziehen lassen. Morgen mit Zucker und Zitrone einkochen."
+      }
+    ],
+    "twist": "Ein Wunsch darf laut gesagt werden – der andere sorgt dafür, dass er wahr wird.",
+    "tip": "Der Sirup schmeckt wie Honig – aufs Brot oder ins Sprudelwasser."
+  },
+  {
+    "id": "erdbeeren-pfluecken",
+    "title": "Erdbeeren pflücken & Marmelade",
+    "emoji": "🍓",
+    "teaser": "Eine für den Korb, eine für den Mund.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 15,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "aktiv"
+    ],
+    "always": true,
+    "season": [
+      "06-01",
+      "07-15"
+    ],
+    "start": {
+      "tag": "10:00"
+    },
+    "ready": [
+      "Körbchen oder Schale",
+      "Sonnenhut",
+      "Gelierzucker und Gläser für zuhause"
+    ],
+    "steps": [
+      {
+        "t": "Pflücken",
+        "min": 45,
+        "note": "Auf dem Erdbeerfeld – wer hat den schöneren Korb?"
+      },
+      {
+        "t": "Kochen",
+        "min": 30,
+        "note": "Zuhause: Erdbeeren mit Gelierzucker 4 Minuten sprudelnd kochen, heiß in Gläser."
+      },
+      {
+        "t": "Etiketten",
+        "min": 15,
+        "note": "Jedes Glas bekommt einen Namen und das Datum."
+      }
+    ],
+    "twist": "Jeder pflückt heimlich die schönste Erdbeere für den anderen – Übergabe mit Augen zu.",
+    "tip": "Ein Glas Marmelade ist ein schönes Mitbringsel.",
+    "noalc": "Erdbeeren mit Sprudel und Minze statt Bowle."
+  },
+  {
+    "id": "sommer-cocktailkarte",
+    "title": "Sommer-Cocktailabend",
+    "emoji": "🍹",
+    "teaser": "Eure eigene Barkarte – ausgedruckt, mit Namen und Preisen in Küssen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true,
+    "season": [
+      "06-01",
+      "08-31"
+    ],
+    "start": {
+      "abend": "19:00"
+    },
+    "shop": [
+      "Limetten, Minze, Wassermelone",
+      "Säfte: Maracuja, Ananas, Cranberry",
+      "Soda, Tonic, Sirup",
+      "Viel Eis",
+      "Optional: Rum oder Gin"
+    ],
+    "steps": [
+      {
+        "t": "Barkarte",
+        "min": 20,
+        "note": "Zusammen eine Karte mit fünf Drinks gestalten und ausdrucken – mit Namen wie „Sonnenbrand“ oder „Unser erster Urlaub“."
+      },
+      {
+        "t": "Happy Hour",
+        "min": 40,
+        "note": "Abwechselnd Barkeeper und Gast. Bestellt wird von der Karte."
+      },
+      {
+        "t": "Signature-Drink",
+        "min": 30,
+        "note": "Gemeinsam ein Drink, der nur euch gehört."
+      }
+    ],
+    "twist": "Die „Preise“ auf der Karte sind keine Euro, sondern Aufgaben: ein Kompliment, ein Tanz, ein Kuss.",
+    "tip": "Die Karte aufheben – nächsten Sommer kommen neue Drinks dazu.",
+    "noalc": "Alle Drinks gehen als Mocktail – Alkohol nur, wer mag."
+  },
+  {
+    "id": "burger-duell",
+    "title": "Burger-Duell am Grill",
+    "emoji": "🍔",
+    "teaser": "Zwei Grillmeister, zwei Burger, eine Jury.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 0,
+    "cost": 20,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "lustig"
+    ],
+    "always": true,
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "space": "balkon",
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "Burgerbrötchen",
+      "Patties (Rind, Halloumi oder vegetarisch)",
+      "Toppings: Käse, Salat, Tomate, Zwiebeln, Gurken, Speck",
+      "Zutaten für je eine eigene Soße"
+    ],
+    "ready": [
+      "Grill (vorher klären, ob auf dem Balkon erlaubt)"
+    ],
+    "steps": [
+      {
+        "t": "Soßen",
+        "min": 20,
+        "note": "Jeder macht heimlich eine Burgersoße."
+      },
+      {
+        "t": "Grillen",
+        "min": 30,
+        "note": "Patties grillen, Brötchen rösten."
+      },
+      {
+        "t": "Bauen",
+        "min": 10,
+        "note": "Jeder baut einen Burger für den anderen."
+      },
+      {
+        "t": "Jury",
+        "min": 30,
+        "note": "Geschmack, Optik, Saftigkeit – je 1–5 Punkte."
+      }
+    ],
+    "twist": "Jeder Burger braucht einen Namen und eine 20-Sekunden-Werbung.",
+    "tip": "Das Siegerrezept fürs nächste Grillfest mit Freunden.",
+    "noalc": "Limonade oder alkoholfreies Bier."
+  },
+  {
+    "id": "eis-labor",
+    "title": "Eis-Labor",
+    "emoji": "🍨",
+    "teaser": "Wer erfindet die verrückteste Sorte?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "06-01",
+      "08-31"
+    ],
+    "start": {
+      "tag": "14:00",
+      "abend": "18:00"
+    },
+    "shop": [
+      "400 ml Sahne",
+      "1 Dose gezuckerte Kondensmilch",
+      "Zutaten für zwei Sorten (z. B. Basilikum, Honig, Brezel, Mango, Chili)"
+    ],
+    "steps": [
+      {
+        "t": "Grundmasse",
+        "min": 15,
+        "note": "Sahne steif schlagen, Kondensmilch unterheben – ganz ohne Eismaschine."
+      },
+      {
+        "t": "Sorten",
+        "min": 15,
+        "note": "Masse teilen, jeder rührt heimlich seine Sorte unter."
+      },
+      {
+        "t": "Frieren",
+        "min": 30,
+        "note": "Mindestens 4 Stunden ins Gefrierfach – heute vorbereiten, morgen probieren (oder schon am Vormittag starten)."
+      }
+    ],
+    "twist": "Blind-Verkostung: Jeder muss die Zutaten in der Sorte des anderen erraten.",
+    "tip": "Die Gewinnersorte bekommt einen Platz im Rezeptbuch."
+  },
+  {
+    "id": "limo-labor",
+    "title": "Limonaden-Labor",
+    "emoji": "🍋",
+    "teaser": "Zitronen, Kräuter, Sprudel – eure Sommer-Limo.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "kulinarisch"
+    ],
+    "always": true,
+    "season": [
+      "06-01",
+      "08-31"
+    ],
+    "start": {
+      "tag": "15:00",
+      "abend": "18:00"
+    },
+    "shop": [
+      "Zitronen, Limetten",
+      "Ingwer, Minze, Basilikum, Rosmarin",
+      "Zucker oder Honig",
+      "Sprudelwasser, Eis"
+    ],
+    "steps": [
+      {
+        "t": "Sirup",
+        "min": 20,
+        "note": "Zuckersirup kochen (1:1), Kräuter darin ziehen lassen."
+      },
+      {
+        "t": "Mischen",
+        "min": 20,
+        "note": "Jeder mischt eine Limo für den anderen."
+      },
+      {
+        "t": "Verkosten",
+        "min": 20,
+        "note": "Auf dem Balkon oder am offenen Fenster."
+      }
+    ],
+    "twist": "Jede Limo bekommt ein Etikett mit Fantasie-Marke und Werbespruch.",
+    "tip": "Sirup hält im Kühlschrank eine Woche."
+  },
+  {
+    "id": "kirschen",
+    "title": "Kirschkern-Weitspucken",
+    "emoji": "🍒",
+    "teaser": "Ein Kilo Kirschen, eine Wiese – und kein Benehmen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 8,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "aktiv"
+    ],
+    "always": true,
+    "season": [
+      "06-15",
+      "07-31"
+    ],
+    "start": {
+      "tag": "15:00"
+    },
+    "shop": [
+      "1 kg Kirschen"
+    ],
+    "ready": [
+      "Maßband oder Schnur",
+      "Decke"
+    ],
+    "steps": [
+      {
+        "t": "Picknick",
+        "min": 20,
+        "note": "Kirschen essen, Kerne aufheben."
+      },
+      {
+        "t": "Wettbewerb",
+        "min": 20,
+        "note": "Weitspucken – jeder fünf Versuche. Weiteste Weite zählt."
+      },
+      {
+        "t": "Siegerehrung",
+        "min": 20,
+        "note": "Mit Kirschen-Ohrringen als Krone."
+      }
+    ],
+    "twist": "Ein Spuck-Versuch mit verbundenen Augen – der andere gibt die Richtung an.",
+    "tip": "Die Restkirschen werden zu Kirschmichel oder Clafoutis."
+  },
+  {
+    "id": "balkon-kino",
+    "title": "Open-Air-Kino auf dem Balkon",
+    "emoji": "🎬",
+    "teaser": "Beamer, Bettlaken, laue Sommernacht.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "06-01",
+      "08-31"
+    ],
+    "afterSunset": 30,
+    "space": "balkon",
+    "start": {
+      "abend": "21:30"
+    },
+    "ready": [
+      "Beamer (ausleihen) oder Laptop",
+      "Bettlaken als Leinwand",
+      "Decken, Kissen, Mückenspray",
+      "Popcorn"
+    ],
+    "steps": [
+      {
+        "t": "Kino bauen",
+        "min": 20,
+        "note": "Laken aufhängen, Beamer ausrichten, Kissenlager bauen."
+      },
+      {
+        "t": "Film",
+        "min": 100,
+        "note": "Sobald es dunkel ist. Ein Sommerfilm passt perfekt."
+      }
+    ],
+    "twist": "Eintrittskarten basteln – mit Sitzplatz und „Sternenhimmel inklusive“.",
+    "tip": "Ladet die Nachbarn nicht ein – oder doch?"
+  },
+  {
+    "id": "wassermelone",
+    "title": "Wassermelonen-Abend",
+    "emoji": "🍉",
+    "teaser": "Eine ganze Melone – drei Arten, sie zu essen.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 6,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true,
+    "season": [
+      "07-01",
+      "08-31"
+    ],
+    "start": {
+      "tag": "16:00",
+      "abend": "18:30"
+    },
+    "shop": [
+      "Eine Wassermelone",
+      "Feta, Minze, Limette"
+    ],
+    "steps": [
+      {
+        "t": "Anschneiden",
+        "min": 10,
+        "note": "Feierlich – wer schneidet gerader?"
+      },
+      {
+        "t": "Drei Varianten",
+        "min": 30,
+        "note": "Pur, als Salat mit Feta und Minze, als Slushie (gefroren und püriert)."
+      },
+      {
+        "t": "Kerne-Spiel",
+        "min": 20,
+        "note": "Wer spuckt die Kerne am weitesten?"
+      }
+    ],
+    "twist": "Eine Melonenhälfte wird zur Schale geschnitzt – mit Gesicht.",
+    "tip": "Gefrorene Melonenwürfel als Eiswürfel für Limonade."
+  },
+  {
+    "id": "gazpacho-tapas",
+    "title": "Gazpacho & Tapas bei Hitze",
+    "emoji": "🍅",
+    "teaser": "Kalte Suppe, kleine Teller, warme Nacht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "07-01",
+      "08-31"
+    ],
+    "start": {
+      "abend": "19:00"
+    },
+    "shop": [
+      "Reife Tomaten, Gurke, Paprika, Knoblauch",
+      "Weißbrot, Olivenöl, Sherry-Essig",
+      "Für Tapas: Oliven, Manchego, Serrano oder Paprika-Mandeln"
+    ],
+    "steps": [
+      {
+        "t": "Gazpacho",
+        "min": 20,
+        "note": "Gemüse grob schneiden, mit Brot, Öl, Essig pürieren, kalt stellen."
+      },
+      {
+        "t": "Tapas",
+        "min": 25,
+        "note": "Kleine Schälchen: Oliven, Käse, Pan con Tomate."
+      },
+      {
+        "t": "Abendessen",
+        "min": 45,
+        "note": "Draußen oder am offenen Fenster, spanische Musik."
+      }
+    ],
+    "twist": "Jeder bringt einen „Mystery-Tapa“ auf den Tisch.",
+    "tip": "Gazpacho hält zwei Tage – Mittagessen für morgen.",
+    "noalc": "Tinto de Verano ohne Alkohol: Traubensaft mit Zitronenlimo."
+  },
+  {
+    "id": "sonnenwende",
+    "title": "Längster Tag des Jahres",
+    "emoji": "🌞",
+    "teaser": "Zur Sommersonnenwende den Abend so lang wie möglich genießen.",
+    "place": "draußen",
+    "outdoor": "hell",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "always": true,
+    "season": [
+      "06-18",
+      "06-24"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "ready": [
+      "Decke",
+      "Ein kleines Picknick",
+      "Datewell zeigt die Uhrzeit des Sonnenuntergangs"
+    ],
+    "steps": [
+      {
+        "t": "Platz",
+        "min": 20,
+        "note": "Ein Ort mit Blick nach Nordwesten."
+      },
+      {
+        "t": "Sonnenuntergang",
+        "min": 40,
+        "note": "Picknick, still schauen – um 21:15 Uhr ist es noch hell."
+      },
+      {
+        "t": "Dämmerung",
+        "min": 30,
+        "note": "Bleibt, bis es ganz dunkel ist – im Juni dauert das."
+      }
+    ],
+    "twist": "Jeder schreibt einen Wunsch für das zweite Halbjahr auf – gelesen wird an Silvester.",
+    "tip": "Zur Wintersonnenwende am 21.12. wiederholen."
+  },
+  {
+    "id": "stockbrot",
+    "title": "Lagerfeuer & Stockbrot",
+    "emoji": "🔥",
+    "teaser": "Teig um den Stock, Funken in den Himmel.",
+    "place": "draußen",
+    "outdoor": "dunkel",
+    "reach": 1,
+    "cost": 5,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "abenteuerlich"
+    ],
+    "always": true,
+    "season": [
+      "05-15",
+      "09-15"
+    ],
+    "out": "kurz",
+    "start": {
+      "abend": "19:30"
+    },
+    "shop": [
+      "500 g Mehl, Trockenhefe, Salz, Öl",
+      "Optional: Würstchen oder Marshmallows"
+    ],
+    "ready": [
+      "Eine erlaubte Feuerstelle (Grillplatz, eigener Garten)",
+      "Lange Stöcke",
+      "Wasser zum Löschen"
+    ],
+    "steps": [
+      {
+        "t": "Teig",
+        "min": 15,
+        "note": "Zuhause vorbereiten: Mehl, Hefe, 300 ml Wasser, Salz, Öl."
+      },
+      {
+        "t": "Feuer",
+        "min": 20,
+        "note": "Nur an erlaubten Stellen. Feuer klein halten."
+      },
+      {
+        "t": "Stockbrot",
+        "min": 40,
+        "note": "Teig um den Stock wickeln, über der Glut drehen."
+      },
+      {
+        "t": "Funken",
+        "min": 15,
+        "note": "Ins Feuer schauen, Geschichten erzählen."
+      }
+    ],
+    "twist": "Jeder formt sein Stockbrot zu einer Figur – wer erkennt sie?",
+    "tip": "Feuer immer vollständig löschen."
+  },
+  {
+    "id": "apfelkuchen",
+    "title": "Apfelkuchen oder Apfelchips",
+    "emoji": "🍎",
+    "teaser": "Die Wohnung riecht nach Zimt – der Herbst ist da.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "09-01",
+      "10-31"
+    ],
+    "start": {
+      "tag": "14:00",
+      "abend": "18:00"
+    },
+    "shop": [
+      "1,5 kg Äpfel",
+      "Mehl, Butter, Zucker, Eier",
+      "Zimt, Rosinen, Mandeln"
+    ],
+    "steps": [
+      {
+        "t": "Teig",
+        "min": 20,
+        "note": "Mürbeteig kneten, kühlen."
+      },
+      {
+        "t": "Äpfel",
+        "min": 20,
+        "note": "Schälen, schneiden. Ein paar Äpfel in hauchdünne Scheiben für Chips."
+      },
+      {
+        "t": "Backen",
+        "min": 50,
+        "note": "Kuchen 180 °C, 45 Minuten. Chips bei 100 °C mit Zimt trocknen (ca. 2 Std.)."
+      },
+      {
+        "t": "Kaffeetafel",
+        "min": 30,
+        "note": "Warmer Kuchen mit Sahne."
+      }
+    ],
+    "twist": "Wer die längste zusammenhängende Apfelschale schält, darf sich das größte Stück nehmen.",
+    "tip": "Apfelchips in einem Glas – Snack für die Woche."
+  },
+  {
+    "id": "leseabend-regen",
+    "title": "Leseabend bei Regen",
+    "emoji": "📖",
+    "teaser": "Regen ans Fenster, Tee in der Kanne, Buch in der Hand.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "entspannt",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "09-15",
+      "11-30"
+    ],
+    "needs": [
+      "regen"
+    ],
+    "start": {
+      "abend": "19:00",
+      "tag": "15:00"
+    },
+    "ready": [
+      "Zwei Bücher",
+      "Eine große Kanne Tee",
+      "Kerzen, Decken"
+    ],
+    "steps": [
+      {
+        "t": "Leseecke",
+        "min": 10,
+        "note": "Sofa ans Fenster, Kerzen an, Tee kochen."
+      },
+      {
+        "t": "Lesen",
+        "min": 60,
+        "note": "Jeder sein Buch – wenn einer einen schönen Satz findet, liest er ihn vor."
+      },
+      {
+        "t": "Teepause",
+        "min": 20,
+        "note": "Was liest du gerade – und warum?"
+      }
+    ],
+    "twist": "Jeder darf einmal ein Kapitel aus dem Buch des anderen lesen – und raten, wie es weitergeht.",
+    "tip": "Datewell schlägt die Idee nur bei Regen vor."
+  },
+  {
+    "id": "zwetschgendatschi",
+    "title": "Zwetschgendatschi",
+    "emoji": "🟣",
+    "teaser": "Blechkuchen wie bei Oma – mit Sahne.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 10,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "08-15",
+      "09-30"
+    ],
+    "start": {
+      "tag": "14:00",
+      "abend": "17:00"
+    },
+    "shop": [
+      "1,5 kg Zwetschgen",
+      "Mehl, Hefe, Milch, Butter, Zucker",
+      "Zimt, Sahne"
+    ],
+    "steps": [
+      {
+        "t": "Hefeteig",
+        "min": 20,
+        "note": "Teig kneten, gehen lassen."
+      },
+      {
+        "t": "Zwetschgen",
+        "min": 30,
+        "note": "Entsteinen, vierteln – dicht an dicht auf den Teig."
+      },
+      {
+        "t": "Backen",
+        "min": 30,
+        "note": "180 °C ca. 30 Minuten, mit Zimtzucker bestreuen."
+      },
+      {
+        "t": "Kaffeetafel",
+        "min": 40,
+        "note": "Warm mit Sahne. Frage: Welcher Kuchen erinnert dich an deine Kindheit?"
+      }
+    ],
+    "twist": "Wer beim Entsteinen die meisten Zwetschgen schafft, wählt den Film danach.",
+    "tip": "Ein Blech reicht für Nachbarn und Kollegen mit."
+  },
+  {
+    "id": "maronen",
+    "title": "Maronen rösten",
+    "emoji": "🌰",
+    "teaser": "Heiße Maronen aus dem Ofen – wie auf dem Markt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 6,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "gemütlich",
+      "kulinarisch"
+    ],
+    "always": true,
+    "season": [
+      "10-15",
+      "12-15"
+    ],
+    "start": {
+      "abend": "18:30",
+      "tag": "15:00"
+    },
+    "shop": [
+      "500 g Maronen",
+      "Optional: Butter und Salz"
+    ],
+    "steps": [
+      {
+        "t": "Einschneiden",
+        "min": 15,
+        "note": "Jede Marone über Kreuz einschneiden – Vorsicht, rutschig!"
+      },
+      {
+        "t": "Rösten",
+        "min": 25,
+        "note": "200 °C ca. 20–25 Minuten, eine Schale Wasser in den Ofen."
+      },
+      {
+        "t": "Schälen & essen",
+        "min": 20,
+        "note": "In ein Tuch wickeln, kurz ruhen, dann heiß schälen."
+      }
+    ],
+    "twist": "Die schönste Marone wird nicht gegessen, sondern als Glücksbringer in die Jackentasche gesteckt.",
+    "tip": "Übrige Maronen in einer Suppe verarbeiten."
+  },
+  {
+    "id": "zwiebelkuchen",
+    "title": "Zwiebelkuchen & Federweißer",
+    "emoji": "🧅",
+    "teaser": "Herbstklassiker mit neuem Wein – oder Traubensaft.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 12,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "gemütlich"
+    ],
+    "always": true,
+    "season": [
+      "09-01",
+      "10-31"
+    ],
+    "start": {
+      "abend": "18:00"
+    },
+    "shop": [
+      "1 kg Zwiebeln",
+      "Mehl, Hefe",
+      "Schmand, Eier, Speck oder Räuchertofu",
+      "Federweißer oder roter Traubensaft"
+    ],
+    "steps": [
+      {
+        "t": "Teig",
+        "min": 20,
+        "note": "Hefeteig kneten, gehen lassen."
+      },
+      {
+        "t": "Zwiebeln",
+        "min": 25,
+        "note": "In Ringe schneiden, weich dünsten – Tränen sind erlaubt."
+      },
+      {
+        "t": "Backen",
+        "min": 35,
+        "note": "Belegen, Schmand-Ei-Guss darüber, 200 °C 30 Minuten."
+      },
+      {
+        "t": "Essen",
+        "min": 40,
+        "note": "Warm mit Federweißer."
+      }
+    ],
+    "twist": "Wer beim Zwiebelschneiden nicht weint, darf sich das größte Stück nehmen.",
+    "tip": "Federweißer gibt es nur ein paar Wochen – im Kalender notieren.",
+    "noalc": "Roter Traubensaft oder „Neuer Süßer“ ohne Alkohol."
+  },
+  {
+    "id": "halloween-dinner",
+    "title": "Grusel-Dinner",
+    "emoji": "🎃",
+    "teaser": "Kürbissuppe aus dem Kessel, Mumien-Würstchen und ein Gruselfilm.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "lustig",
+      "kulinarisch"
+    ],
+    "always": true,
+    "season": [
+      "10-25",
+      "10-31"
+    ],
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "Hokkaido-Kürbis, Ingwer, Kokosmilch",
+      "Würstchen und Blätterteig (Mumien)",
+      "Rote Lebensmittelfarbe, Gummiwürmer"
+    ],
+    "steps": [
+      {
+        "t": "Deko",
+        "min": 15,
+        "note": "Kerzen, Spinnweben aus Watte, Kürbisgesichter."
+      },
+      {
+        "t": "Kochen",
+        "min": 40,
+        "note": "Kürbissuppe, Würstchen in Blätterteig-Streifen wickeln, Augen aus Senf."
+      },
+      {
+        "t": "Dinner",
+        "min": 35,
+        "note": "Wer traut sich, mit verbundenen Augen in eine „Monsterschüssel“ (geschälte Trauben, kalte Nudeln) zu greifen?"
+      }
+    ],
+    "twist": "Jeder erzählt beim Dessert eine erfundene Gruselgeschichte über einen Ort in eurer Nachbarschaft.",
+    "tip": "Danach: Gruselfilm mit Gruselfaktor-Skala."
+  },
+  {
+    "id": "herbstdeko",
+    "title": "Herbstdeko aus Fundstücken",
+    "emoji": "🍂",
+    "teaser": "Kastanien, Blätter, Zweige – vom Spaziergang direkt auf den Tisch.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 0,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "kreativ",
+      "entspannt"
+    ],
+    "always": true,
+    "season": [
+      "09-15",
+      "11-15"
+    ],
+    "out": "kurz",
+    "start": {
+      "tag": "14:00"
+    },
+    "ready": [
+      "Korb oder Beutel",
+      "Heißkleber, Draht, Schnur"
+    ],
+    "steps": [
+      {
+        "t": "Sammeln",
+        "min": 45,
+        "note": "Spaziergang: Kastanien, bunte Blätter, Zapfen, Zweige."
+      },
+      {
+        "t": "Basteln",
+        "min": 40,
+        "note": "Zuhause: Kranz, Mobile oder Tischdeko."
+      },
+      {
+        "t": "Präsentieren",
+        "min": 5,
+        "note": "Fotografieren, Platz in der Wohnung finden."
+      }
+    ],
+    "twist": "Jeder versteckt in der Deko einen Fundgegenstand, der nicht vom Spaziergang stammt.",
+    "tip": "Blätter zwischen Zeitungspapier pressen – sie halten den ganzen Winter."
+  },
+  {
+    "id": "pilzrisotto",
+    "title": "Pilzrisotto vom Markt",
+    "emoji": "🍄",
+    "teaser": "Langsam rühren, viel reden – Risotto braucht Zeit.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "kulinarisch",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "09-01",
+      "10-31"
+    ],
+    "start": {
+      "abend": "18:30"
+    },
+    "shop": [
+      "Frische Pilze vom Markt (Steinpilze, Pfifferlinge oder Champignons)",
+      "Risottoreis",
+      "Gemüsebrühe, Zwiebel, Parmesan, Butter",
+      "Etwas Weißwein oder Zitrone"
+    ],
+    "steps": [
+      {
+        "t": "Vorbereiten",
+        "min": 15,
+        "note": "Pilze putzen (nicht waschen, nur abbürsten), Zwiebel würfeln."
+      },
+      {
+        "t": "Risotto",
+        "min": 30,
+        "note": "Reis glasig anschwitzen, mit Wein oder Brühe ablöschen, Kelle für Kelle Brühe einrühren. Abwechselnd rühren."
+      },
+      {
+        "t": "Pilze & Essen",
+        "min": 45,
+        "note": "Pilze scharf anbraten, unterheben, Parmesan und Butter. Sofort essen."
+      }
+    ],
+    "twist": "Wer beim Rühren dran ist, erzählt eine Geschichte – wenn die Kelle wechselt, erzählt der andere weiter.",
+    "tip": "Reste werden morgen zu Arancini (Reisbällchen).",
+    "noalc": "Mit Brühe und einem Spritzer Zitrone statt Wein ablöschen."
+  },
+  {
+    "id": "laternen",
+    "title": "Laternen basteln & Laternenspaziergang",
+    "emoji": "🏮",
+    "teaser": "Wie früher zu St. Martin – nur mit euch zwei.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 1,
+    "cost": 8,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "11-01",
+      "11-15"
+    ],
+    "out": "kurz",
+    "start": {
+      "abend": "17:00"
+    },
+    "shop": [
+      "Zwei Käseschachteln oder Gläser",
+      "Transparentpapier, Kleber",
+      "LED-Lichter, Laternenstab"
+    ],
+    "steps": [
+      {
+        "t": "Basteln",
+        "min": 40,
+        "note": "Jeder bastelt eine Laterne mit einem Motiv für den anderen."
+      },
+      {
+        "t": "Laternenspaziergang",
+        "min": 30,
+        "note": "Im Dunkeln eine Runde – wer kennt noch ein Laternenlied?"
+      },
+      {
+        "t": "Aufwärmen",
+        "min": 20,
+        "note": "Kakao zuhause."
+      }
+    ],
+    "twist": "Auf jeder Laterne steht ein geheimes Wort – erst im Licht sichtbar.",
+    "tip": "Die Laternen ans Fenster hängen."
+  },
+  {
+    "id": "kastanienmaennchen",
+    "title": "Kastanienmännchen-Werkstatt",
+    "emoji": "🌰",
+    "teaser": "Kastanien, Streichhölzer – und eine ganze Familie.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "lustig",
+      "kreativ"
+    ],
+    "always": true,
+    "season": [
+      "09-15",
+      "10-31"
+    ],
+    "start": {
+      "tag": "15:00",
+      "abend": "18:00"
+    },
+    "ready": [
+      "Kastanien und Eicheln vom Spaziergang",
+      "Zahnstocher oder Streichhölzer",
+      "Handbohrer oder Ahle"
+    ],
+    "steps": [
+      {
+        "t": "Bohren",
+        "min": 15,
+        "note": "Löcher vorbohren – ein Erwachsener-Job."
+      },
+      {
+        "t": "Bauen",
+        "min": 35,
+        "note": "Jeder baut eine Figur, die den anderen darstellt."
+      },
+      {
+        "t": "Ausstellung",
+        "min": 10,
+        "note": "Fotostory mit den Figuren."
+      }
+    ],
+    "twist": "Ihr baut zusätzlich ein Kastanienpaar – euch beide – und stellt es ins Regal.",
+    "tip": "Die Figuren halten bis Weihnachten."
+  },
+  {
+    "id": "extra-stunde",
+    "title": "Die geschenkte Stunde",
+    "emoji": "🕰️",
+    "teaser": "Zeitumstellung: Was macht ihr mit der Stunde, die es eigentlich nicht gibt?",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 0,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "always": true,
+    "season": [
+      "10-24",
+      "10-31"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "ready": [
+      "Eine Idee für 60 Minuten, die nur euch gehört"
+    ],
+    "steps": [
+      {
+        "t": "Planen",
+        "min": 15,
+        "note": "Jeder schlägt drei Dinge vor, die er in einer geschenkten Stunde machen würde."
+      },
+      {
+        "t": "Die Stunde",
+        "min": 60,
+        "note": "Das Beste aus beiden Listen – ohne Handy, ohne Uhr."
+      },
+      {
+        "t": "Fazit",
+        "min": 15,
+        "note": "Was würdest du jede Woche gerne eine Stunde machen?"
+      }
+    ],
+    "twist": "Jeder darf eine Minute der Stunde ganz für sich bestimmen – ohne Erklärung.",
+    "tip": "Die Zeitumstellung ist am letzten Oktober-Wochenende."
+  },
+  {
+    "id": "nikolaus-stiefel",
+    "title": "Nikolaus-Stiefel füllen",
+    "emoji": "👢",
+    "teaser": "Ein Stiefel, viele Kleinigkeiten – und eine Botschaft vom Nikolaus.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 15,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "lustig"
+    ],
+    "always": true,
+    "season": [
+      "12-01",
+      "12-05"
+    ],
+    "start": {
+      "abend": "20:00"
+    },
+    "shop": [
+      "Mandarinen, Nüsse, Schokolade",
+      "Eine Kleinigkeit, die zum anderen passt"
+    ],
+    "steps": [
+      {
+        "t": "Füllen",
+        "min": 20,
+        "note": "Jeder füllt heimlich den Stiefel des anderen – getrennte Räume."
+      },
+      {
+        "t": "Brief vom Nikolaus",
+        "min": 20,
+        "note": "Jeder schreibt dem anderen einen Brief „vom Nikolaus“: was er dieses Jahr gut gemacht hat – und ein kleines Laster."
+      },
+      {
+        "t": "Rausstellen",
+        "min": 5,
+        "note": "Stiefel vor die Tür, morgen früh gemeinsam schauen."
+      }
+    ],
+    "twist": "Der Brief ist mit verstellter Handschrift geschrieben.",
+    "tip": "Am 6. Dezember morgens gemeinsam auspacken."
+  },
+  {
+    "id": "lebkuchen-backen",
+    "title": "Lebkuchen backen",
+    "emoji": "🥨",
+    "teaser": "Honig, Gewürze, ein Duft, der bleibt.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 12,
+    "times": [
+      "abend",
+      "tag"
+    ],
+    "moods": [
+      "kulinarisch",
+      "kreativ"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "18:00",
+      "tag": "15:00"
+    },
+    "shop": [
+      "Honig, Zucker, Butter",
+      "Mehl, Natron, Lebkuchengewürz",
+      "Zuckerguss, Mandeln"
+    ],
+    "steps": [
+      {
+        "t": "Teig",
+        "min": 25,
+        "note": "Honig, Zucker, Butter erwärmen, abkühlen, mit Mehl, Gewürz, Natron und Ei verkneten."
+      },
+      {
+        "t": "Ausstechen",
+        "min": 25,
+        "note": "Herzen, Sterne, Figuren."
+      },
+      {
+        "t": "Backen",
+        "min": 15,
+        "note": "180 °C ca. 10–12 Minuten."
+      },
+      {
+        "t": "Verzieren",
+        "min": 25,
+        "note": "Jeder verziert ein großes Herz für den anderen – mit Botschaft."
+      }
+    ],
+    "twist": "Auf ein Herz schreibt jeder einen Kosenamen, den der andere noch nie gehört hat.",
+    "tip": "Lebkuchen werden nach ein paar Tagen in der Dose weicher."
+  },
+  {
+    "id": "eierpunsch-maerchen",
+    "title": "Eierpunsch & Märchen",
+    "emoji": "📚",
+    "teaser": "Ein warmer Becher, ein Märchen für Erwachsene, Kerzenlicht.",
+    "place": "drinnen",
+    "reach": 0,
+    "cost": 8,
+    "times": [
+      "abend"
+    ],
+    "moods": [
+      "romantisch",
+      "gemütlich"
+    ],
+    "always": true,
+    "seasonKey": "advent",
+    "start": {
+      "abend": "20:00"
+    },
+    "shop": [
+      "Milch, Eigelb, Zucker, Vanille",
+      "Optional: Weißwein oder Eierlikör"
+    ],
+    "ready": [
+      "Ein Märchenbuch (z. B. Andersen oder Grimm)",
+      "Kerzen, Decke"
+    ],
+    "steps": [
+      {
+        "t": "Punsch",
+        "min": 15,
+        "note": "Milch, Eigelb, Zucker und Vanille unter Rühren erhitzen – nicht kochen."
+      },
+      {
+        "t": "Märchen",
+        "min": 30,
+        "note": "Abwechselnd vorlesen – mit verstellten Stimmen."
+      },
+      {
+        "t": "Neues Ende",
+        "min": 15,
+        "note": "Jeder erfindet ein neues Ende für das Märchen."
+      }
+    ],
+    "twist": "Einer liest – und darf ein Wort heimlich durch euren Namen ersetzen.",
+    "tip": "Jeden Adventssonntag ein Märchen.",
+    "noalc": "Eierpunsch geht auch ohne Wein – mit Vanille und Zimt."
+  },
+  {
+    "id": "christbaum-schlagen",
+    "title": "Christbaum selbst schlagen",
+    "emoji": "🪓",
+    "teaser": "Raus in die Kultur, den schönsten Baum aussuchen, Punsch am Feuer.",
+    "place": "draußen",
+    "outdoor": "kalt",
+    "reach": 2,
+    "cost": 40,
+    "times": [
+      "tag"
+    ],
+    "moods": [
+      "abenteuerlich",
+      "romantisch"
+    ],
+    "always": true,
+    "season": [
+      "12-08",
+      "12-23"
+    ],
+    "start": {
+      "tag": "11:00"
+    },
+    "ready": [
+      "Säge (oft vor Ort)",
+      "Spanngurte fürs Auto",
+      "Handschuhe, feste Schuhe"
+    ],
+    "steps": [
+      {
+        "t": "Anfahrt",
+        "min": 30,
+        "note": "Zu einer Christbaumkultur in der Nähe."
+      },
+      {
+        "t": "Aussuchen",
+        "min": 40,
+        "note": "Jeder hat ein Vetorecht. Nicht zu groß für die Wohnung!"
+      },
+      {
+        "t": "Schlagen",
+        "min": 20,
+        "note": "Abwechselnd sägen – Foto vom Moment, in dem er fällt."
+      },
+      {
+        "t": "Punsch",
+        "min": 30,
+        "note": "Viele Höfe haben Feuer und Punsch."
+      }
+    ],
+    "twist": "Jeder wählt heimlich einen „Plan-B-Baum“ – zeigt ihn aber erst, wenn ihr euch nicht einigen könnt.",
+    "tip": "Den Baum zuhause gleich mit „Baum schmücken mit Geschichten“ verbinden.",
+    "noalc": "Kinderpunsch am Feuer."
   }
 ]
