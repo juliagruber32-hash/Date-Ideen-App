@@ -2041,23 +2041,12 @@
     "steps": [
       {
         "t": "Weihnachtsmarkt",
-        "min": 90,
-        "q": "Weihnachtsmarkt",
-        "note": "Handschuhe einpacken"
-      },
-      {
-        "t": "Glühwein & Punsch",
-        "min": 30,
-        "q": "Weihnachtsmarkt",
-        "food": true,
-        "note": "Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft."
-      },
-      {
-        "t": "Gebrannte Mandeln für den Heimweg",
-        "min": 15
+        "min": 120,
+        "q": "Weihnachtsmarkt"
       }
     ],
-    "outdoor": "kalt"
+    "outdoor": "kalt",
+    "tip": "Glühwein oder Kinderpunsch an einem der Stände – und gebrannte Mandeln für den Heimweg, falls noch ein Stand offen hat."
   },
   {
     "id": "salsa",

@@ -933,7 +933,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v84';
+const APP_VERSION = 'v85';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5396,7 +5396,7 @@ function timeline(plan, extra = () => '') {
             ${extra(i)}
           </div>
         </li>`).join('')}
-      <li class="end"><time>${plan.end}</time><div class="tl-body"><span class="muted">Ende</span></div></li>
+      <li class="end"><time>${plan.end}</time><div class="tl-body"><span class="muted">${plan.steps.at(-1)?.title === 'Heimweg' ? 'Zuhause' : 'Ende'}</span></div></li>
     </ol>
     ${plan.steps.some((s) => s.place) ? osmCredit() : ''}`;
 }
@@ -5594,6 +5594,18 @@ function timedSteps(steps, draft, from, home = false) {
     map.push(i);
     if (p?.lat != null) prev = p;
   });
+  // Letzte Station: der Heimweg – das Ende im Ablauf ist dann die Ankunft zuhause
+  if (!home && from?.lat != null && prev?.lat != null && prev !== from) {
+    const km = distanceKm(prev, from);
+    if (km > 0.3) {
+      const opts = travelEstimates(km);
+      const t = opts.find((o) => o.mode === (km < 1.5 ? 'walking' : 'driving')) ?? opts[0];
+      const min = round5(t.min);
+      out.push({ t: 'Heimweg', min, travel: true, homeway: true, note: `${fmtKm(km)} · ca. ${fmtMin(t.min)} ${t.mode === 'walking' ? 'zu Fuß' : 'mit dem Auto'}`, from: { lat: prev.lat, lon: prev.lon }, to: { lat: from.lat, lon: from.lon }, mode: t.mode });
+      map.push(-1);
+      travel += min;
+    }
+  }
   if (draft.duration) {
     const base = out.filter((x) => !x.travel).reduce((a, x) => a + x.min, 0);
     const factor = Math.min(3, Math.max(0.5, (draft.duration - travel) / Math.max(base, 1)));
@@ -5669,6 +5681,24 @@ RENDER.plan = (ideaId) => {
   // Pflicht-Prüfung: Jede Station ist zur geplanten Zeit geöffnet (bis 30 Min. nach dem Ende)
   const status = plan.steps.map((st) => (st.place && !timed.steps[plan.steps.indexOf(st)]?.travel ? stationOpen(placeIndex.get(timed.steps[plan.steps.indexOf(st)].place?.id) ?? st.place, plan.date, st.time, st.min) : undefined));
   const closedAt = plan.steps.map((st, k) => (status[k] === false ? st : null)).filter(Boolean);
+  // Plan B: draußen → eine Idee für drinnen mit ähnlicher Stimmung; Ort geschlossen → der nächste passende Ort
+  let planB = '';
+  if (idea.place === 'draußen') {
+    // Ähnliche Idee für drinnen: gleiche Hauptstimmung, passende Tageszeit, nicht teurer, ohne Vorbereitung
+    const fit = (x) => (x.moods?.[0] === idea.moods?.[0] ? 3 : 0) + ((x.moods ?? []).some((m) => (idea.moods ?? []).includes(m)) ? 1 : 0) + (x.times.includes(ctx.daytime) ? 2 : -5) + ((x.cost ?? 0) <= (idea.cost ?? 0) + 10 ? 1 : -2);
+    const indoor = allIdeas().filter((x) => x.place === 'drinnen' && x.reach === 0 && x.always && !x.audience && !x.space && !x.prep && fit(x) >= 4)
+      .sort((x, y) => fit(y) - fit(x));
+    const top = indoor.slice(0, 5);
+    const pick = top[Math.abs([...idea.id].reduce((a, c) => a + c.charCodeAt(0), 0)) % Math.max(top.length, 1)];
+    if (pick) planB = `Falls das Wetter nicht mitspielt: <button type="button" class="linkish" data-planb="${esc(pick.id)}">${esc(pick.title)}</button> – ${esc(pick.teaser)}`;
+  } else {
+    const k = timed.steps.findIndex((x) => !x.travel && x.place?.id && (draft.near?.[timed.map[timed.steps.indexOf(x)]] ?? []).length > 1);
+    if (k >= 0) {
+      const i = timed.map[k];
+      const alt = draft.near[i].find((p) => p.id !== draft.picks[i] && p.open !== false);
+      if (alt) planB = `Falls ${esc(timed.steps[k].place.name)} unerwartet zu hat: <strong>${esc(alt.name)}</strong> (${esc(fmtKm(alt.distFromPrev ?? alt.km))}).`;
+    }
+  }
   // Kino: Uhrzeit nach dem echten Programm – das Paar wählt den Film selbst
   const cineK = timed.steps.findIndex((x, k) => !x.travel && (stepCats[timed.map[k]] === 'cinema' || x.place?.category === 'cinema' || x.cat === 'cinema'));
   const cinePlace = cineK >= 0 ? placeIndex.get(timed.steps[cineK].place?.id) ?? timed.steps[cineK].place : null;
@@ -5810,14 +5840,15 @@ RENDER.plan = (ideaId) => {
       <ul class="needs">${idea.shop.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
     </section>` : ''}
     ${idea.tip ? `<p class="hint">${icon('sparkle')} Tipp: ${esc(idea.tip)}</p>` : ''}
+    ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
     ${idea.prep ? `<p class="hint">${icon('cart')} Vorbereitung: ${esc(idea.prep === true ? 'Material vorher besorgen.' : idea.prep)}</p>` : ''}
     ${plan.todos.length ? `<p class="hint">${icon('bell')} Vorher erledigen: ${plan.todos.map(esc).join(', ')}</p>` : ''}
 
     ${fromPoll ? '' : `
     <section class="panel form">
-      <label class="switch"${lockAttr()} data-pair-lock-text="Überraschungen plant ihr füreinander – das geht, sobald ihr verbunden seid.">
-        <input type="checkbox" id="p-surprise" ${draft.surprise && !pairLocked() ? 'checked' : ''}>
-        <span><strong>Als Überraschung</strong><br><small class="muted">${esc(nameOf(partner))} sieht nur Datum, Uhrzeit und deinen Hinweis.</small></span>
+      <label class="toggle-row"${lockAttr()} data-pair-lock-text="Überraschungen plant ihr füreinander – das geht, sobald ihr verbunden seid.">
+        <span class="grow"><span>Als Überraschung</span><small>${esc(nameOf(partner))} sieht nur Datum, Uhrzeit und deinen Hinweis.</small></span>
+        <input type="checkbox" role="switch" class="ios-switch" id="p-surprise" ${draft.surprise && !pairLocked() ? 'checked' : ''}>
       </label>
       <div class="field" id="hint-field" ${draft.surprise ? '' : 'hidden'}>
         <label class="label" for="p-hint">Hinweis für ${esc(nameOf(partner))}</label>
@@ -5836,6 +5867,10 @@ RENDER.plan = (ideaId) => {
     draft.start = e.target.value;
     draft.timeNote = '';
     render();
+  });
+  on('[data-planb]', 'click', (_, el) => {
+    const alt = ideaById(el.dataset.planb);
+    if (alt) planIdeaNow(alt, el);
   });
   // Verschieben statt streichen: anderer Zeitpunkt, zu dem der Ort geöffnet hat
   on('[data-shift]', 'click', (_, el) => {
