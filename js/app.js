@@ -931,7 +931,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v81';
+const APP_VERSION = 'v82';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1119,7 +1119,9 @@ onAreaChange((a, finished) => {
   const el = document.getElementById('area-progress');
   const pr = areaProgress();
   if (!finished && el && pr) el.textContent = `Datewell erkundet eure Umgebung … (${pr.done}/${pr.total})`;
-  if (finished) {
+  // Wichtige Ortsarten sind da (aus dem Katalog), der Rest läuft still weiter: Anzeige gleich aktualisieren
+  const quietNow = !finished && !pr && el;
+  if (finished || quietNow) {
     discover.feed = null;
     discover.gen = null;
     discover.near = null;

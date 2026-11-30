@@ -2,16 +2,18 @@
 // Thermen …) und bildet daraus die Dates. Das Ergebnis wird 7 Tage auf dem Gerät gemerkt.
 
 import { CATEGORIES, isXmasSeason, placesServer, searchMixed } from './places.js';
+import { catalogHas, catalogIndex } from './catalog.js';
 
-const STORE = 'datewell.area.v2'; // v2: alte, womöglich leer gespeicherte Umgebungen verwerfen
+const STORE = 'datewell.area.v3'; // v3: Umgebungen aus der Zeit vor dem Orte-Katalog (teils falsch zugeordnet) verwerfen
 const TTL = 7 * 24 * 3600 * 1000;
 let area = null; // { key, at, radiusKm, center, cats: { id: [orte] }, done: bool }
 let scanning = null;
+let failedAt = 0; // letzter Fehlschlag der Live-Suche – nicht sofort erneut versuchen
 let fetching = null; // gerade laufende Abfrage der gemeinsamen Umgebung
 const listeners = new Set();
 
 const keyOf = (center, radiusKm) => `${center.lat.toFixed(2)}|${center.lon.toFixed(2)}|${radiusKm}`;
-const serverKey = (key) => `v2|${key}`;
+const serverKey = (key) => `v3|${key}`;
 // Eine Umgebung ohne (fast) einen einzigen Ort ist fast immer ein Ausfall des Kartendienstes, keine echte Leere
 const placeCount = (a) => Object.values(a?.cats ?? {}).reduce((n, l) => n + (l?.length ?? 0), 0);
 const plausible = (a) => placeCount(a) >= 3;
@@ -63,7 +65,8 @@ export function onAreaChange(fn) {
   return () => listeners.delete(fn);
 }
 
-export const areaProgress = () => (scanning ? { ...scanning } : null);
+// Fortschritt nur zeigen, solange die wichtigen Ortsarten fehlen (der Rest läuft still im Hintergrund)
+export const areaProgress = () => (scanning && !scanning.quiet ? { ...scanning } : null);
 
 /** Umgebung im Hintergrund erkunden (falls noch nicht geschehen). Gibt die Umgebung zurück. */
 export async function ensureArea(center, radiusKm, iso) {
@@ -72,6 +75,7 @@ export async function ensureArea(center, radiusKm, iso) {
   if (have?.done) return have;
   const key = keyOf(center, radiusKm);
   if (scanning?.key === key) return scanning.promise;
+  if (have && Date.now() - failedAt < 5 * 60 * 1000) return have; // gerade erst gescheitert
   const order = scanOrder(iso);
   // Hat schon jemand diese Gegend erkundet? Dann vom Server holen (für alle Konten gemeinsam)
   if (!have) {
@@ -92,21 +96,33 @@ export async function ensureArea(center, radiusKm, iso) {
     }
   }
   area = have ?? { key, at: Date.now(), radiusKm, center: { lat: center.lat, lon: center.lon }, cats: {}, done: false };
-  const todo = order.filter((id) => !(id in area.cats));
+  let todo = order.filter((id) => !(id in area.cats));
   scanning = { key, done: order.length - todo.length, total: order.length };
+  // Mit Orte-Katalog: alle Arten aus dem Katalog in einem Schritt (Bruchteile einer Sekunde),
+  // danach die wenigen, die nur am Namen erkennbar sind, still im Hintergrund
+  const hasCatalog = !!(await catalogIndex());
+  const fromCatalog = hasCatalog ? todo.filter(catalogHas) : [];
+  // Fehlen nur noch Arten, die der Katalog nicht kennt: still im Hintergrund suchen
+  if (hasCatalog && !fromCatalog.length) scanning.quiet = true;
+  const batches = fromCatalog.length ? [fromCatalog] : [];
+  todo = todo.filter((id) => !fromCatalog.includes(id));
+  for (let i = 0; i < todo.length; i += 3) batches.push(todo.slice(i, i + 3));
   scanning.promise = (async () => {
     // In kleinen Gruppen suchen, damit Pläne (höhere Priorität) zwischendurch drankommen
-    for (let i = 0; i < todo.length; i += 3) {
-      const batch = todo.slice(i, i + 3);
+    for (const batch of batches) {
       let groups = {};
       try {
         groups = await searchMixed(batch, center, radiusKm * 1000, 0, { fast: true });
       } catch {
         groups = null; // Kartendienst gerade nicht erreichbar – später erneut versuchen
       }
-      if (!groups) break;
+      if (!groups) {
+        failedAt = Date.now();
+        break;
+      }
       for (const id of batch) area.cats[id] = (groups[id] ?? []).map(slim);
       scanning.done += batch.length;
+      if (batch === fromCatalog) scanning.quiet = true;
       save();
       listeners.forEach((fn) => fn(area, false));
     }
