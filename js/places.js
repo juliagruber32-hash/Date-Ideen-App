@@ -475,7 +475,7 @@ export function toPlace(el, cat, center) {
  * Kein Date-Ort: Vereinsheime, Clubhäuser, Kantinen, Flugplätze, Tankstellen, Raststätten,
  * Orte nur für Mitglieder. (Wird später um Rückmeldungen „Kein Date-Ort“ ergänzt.)
  */
-const NOT_DATE_NAME = /vereins(heim|gaststätte|lokal|haus)|club(haus|heim)|clubhouse|sportheim|sportgaststätte|schützen(heim|haus)|feuerwehr|kantine|mensa|cafeteria|betriebsrestaurant|flugplatz|fliegerclub|flugsport|segelflug|luftsport|tankstelle|raststätte|rasthof|autohof|truck ?stop|kleingarten|gartenverein|kegelverein|spielothek|spielhalle|spielcasino ?merkur|merkur spielothek|wettbüro|wettannahme|sportwetten/i;
+const NOT_DATE_NAME = /vereins(heim|gaststätte|lokal|haus)|club(haus|heim)|clubhouse|sportheim|sportgaststätte|schützen(heim|haus)|feuerwehr|kantine|mensa|cafeteria|betriebsrestaurant|flugplatz|fliegerclub|flugsport|segelflug|luftsport|tankstelle|raststätte|rasthof|autohof|truck ?stop|kleingarten|gartenverein|kegelverein|spielothek|spielhalle|spielcasino ?merkur|merkur spielothek|wettbüro|wettannahme|sportwetten|\babt\.|abteilung|stockschützen|schützenverein|^(tsv|sv|fc|tus|sc|sg|dsv|vfb|vfl)\b/i;
 export function notDateSpot(t) {
   if (NOT_DATE_NAME.test(t.name ?? '')) return true;
   if (['private', 'members', 'no', 'customers'].includes(t.access)) return true;
@@ -560,7 +560,18 @@ function rangesOf(spec) {
   }
   return ranges;
 }
-export function parseHours(oh) {
+const MON_IDX = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+/** Gilt eine Regel mit Monatsangabe („Apr-Oct …“, „Nov-Mar …“, „Dec …“) in diesem Monat? null = keine Monatsangabe. */
+function monthRule(rule, date) {
+  const m = rule.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s*-\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))?(?::)?\s+(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b|\d{1,2}:\d{2}|off\b|closed\b)(.*)$/);
+  if (!m) return null;
+  if (!date) return { applies: false, rest: m[3] };
+  const cur = date.getMonth() + 1;
+  const a = MON_IDX[m[1]];
+  const b = m[2] ? MON_IDX[m[2]] : a;
+  return { applies: a <= b ? cur >= a && cur <= b : cur >= a || cur <= b, rest: m[3] };
+}
+export function parseHours(oh, date = null) {
   if (!oh) return null;
   // Häufige Schreibvarianten vereinheitlichen (deutsche Tageskürzel, Leerzeichen nach Kommas, „Uhr“)
   const s = oh.trim()
@@ -582,7 +593,11 @@ export function parseHours(oh) {
   for (let { text: rule, add } of rules) {
     rule = rule.trim();
     if (!rule) continue;
-    if (/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4})\b/.test(rule)) continue; // einzelne Datums-Ausnahme
+    const season = monthRule(rule, date);
+    if (season) {
+      if (!season.applies) continue; // andere Jahreszeit
+      rule = season.rest; // Regel dieser Jahreszeit
+    } else if (/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4})\b/.test(rule)) continue; // einzelne Datums-Ausnahme
     const phOnly = rule.match(/^PH\s+(.*)$/);
     if (phOnly) {
       ph = rangesOf(phOnly[1].trim());
@@ -632,7 +647,7 @@ function rangesOn(week, date) {
 
 /** Geöffnet zu einem Zeitpunkt? true/false, null = unbekannt. */
 export function isOpenAt(oh, date) {
-  const week = parseHours(oh);
+  const week = parseHours(oh, date);
   if (!week) return null;
   const min = date.getHours() * 60 + date.getMinutes();
   const prevDay = new Date(date);
@@ -649,7 +664,7 @@ export function isOpenAt(oh, date) {
  * true (sicher), false (zwischendurch geschlossen), null (Öffnungszeiten unbekannt).
  */
 export function openFor(oh, start, minutes, buffer = 30) {
-  if (!parseHours(oh)) return null;
+  if (!parseHours(oh, start)) return null;
   const end = minutes + buffer - 1;
   for (let m = 0; m <= end; m = m + 15 > end && m < end ? end : m + 15) {
     if (isOpenAt(oh, new Date(start.getTime() + m * 60000)) === false) return false;
@@ -660,7 +675,7 @@ export function openFor(oh, start, minutes, buffer = 30) {
 
 /** Öffnungszeiten an einem Wochentag als Text („10:00–18:00“ oder „geschlossen“). */
 export function hoursOn(oh, date) {
-  const week = parseHours(oh);
+  const week = parseHours(oh, date);
   if (!week) return null;
   const r = rangesOn(week, date);
   if (r == null) return null;

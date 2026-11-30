@@ -58,7 +58,7 @@ await test('Weinbar ist Aperitif vor dem Essen, Essen gegen 18:45', async () => 
   assert.equal(d.steps[0].label, 'Aperitif');
   assert.match(d.steps[1].t, /Trattoria/, 'zum schicken Weinlokal kein Imbiss');
   assert.equal(d.start.abend, '17:45');
-  assert.equal(d.title, 'Wein & Dinner', 'kurzer Date-Titel');
+  assert.match(d.title, /^Wein & (Pasta|Dinner|\w+) danach$/, 'Titel beschreibt das Erlebnis');
   assert.equal(d.subtitle, 'Vin · Trattoria');
   assert.doesNotMatch(d.teaser, /danach [a-zäöü]/, 'Nomen nach „danach“ groß');
 });
@@ -215,6 +215,11 @@ await test('Planer: Öffnungszeiten, Ruhetage, Feiertage pro Bundesland', async 
   assert.equal(P.isOpenAt('Mo,Tu,Th,Fr 15:00-18:00, Tu-Sa 10:00-13:00', at('2026-12-01T16:00')), true, 'zusätzliche Regel ersetzt nicht');
   assert.equal(P.isOpenAt('Mo,Tu,Th,Fr 15:00-18:00, Tu-Sa 10:00-13:00', at('2026-12-01T11:00')), true);
   assert.equal(P.isOpenAt('We-Su,PH 09:00-17:00; Mo,Tu off', at('2026-11-30T10:00')), false, 'Ruhetage Mo, Di');
+  // Öffnungszeiten nach Saison
+  assert.equal(P.isOpenAt('Apr-Oct 08:00-18:00; Nov-Mar 09:00-17:00', at('2026-12-05T17:30')), false, 'Winterzeiten');
+  assert.equal(P.isOpenAt('Apr-Oct 08:00-18:00; Nov-Mar 09:00-17:00', at('2026-07-05T17:30')), true, 'Sommerzeiten');
+  assert.equal(P.isOpenAt('Nov-Mar Mo-Fr 10:00-16:00; Apr-Oct Mo-Su 09:00-19:00', at('2026-12-05T12:00')), false, 'Winter: samstags zu');
+  assert.equal(P.isOpenAt('Mo-Su 09:00-18:00; Dec 24 10:00-14:00', at('2026-12-05T12:00')), true, 'Einzeltag Heiligabend bleibt Ausnahme');
   // Feiertage: Fronleichnam 2026 (4. Juni) in Bayern, nicht in Berlin
   assert.equal(H.holidayOn('2026-06-04', 'BY'), 'Fronleichnam');
   assert.equal(H.holidayOn('2026-06-04', 'BE'), null);

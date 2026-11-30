@@ -3,6 +3,7 @@
 
 import { categoryById, CATEGORIES, distanceKm, fmtKm, isXmasSeason, openFor, searchMixed, travelEstimates, fmtMin, xmasOpenOn } from './places.js';
 import { addMinutes } from './util.js';
+import { foodWord, formatOf } from './formats.js';
 import { catBias, visitedRecently } from './taste.js';
 
 // Was passt danach? [Kategorie, Bezeichnung der Station, Minuten]
@@ -59,7 +60,7 @@ export function shortLabel(p, daytime = 'abend') {
 }
 
 // Ein Ort allein: „Abend im Theaterstadl“ statt nur „Vorstellung“
-const SOLO = { theatre: 'Theaterabend', cinema: 'Kinoabend', livemusic: 'Konzertabend', spa: 'Wellness-Tag', museum: 'Museumsbesuch', escape: 'Escape Room', bowling: 'Bowling-Abend', icerink: 'Eislaufen', xmas: 'Weihnachtsmarkt', wine: 'Weinabend', cocktail: 'Cocktailabend', restaurant: 'Abendessen' };
+const SOLO = { zoo: 'Tierpark-Besuch', park: 'Spaziergang im Park', viewpoint: 'Aussicht genießen', lake: 'Am See', theatre: 'Theaterabend', cinema: 'Kinoabend', livemusic: 'Konzertabend', spa: 'Wellness-Tag', museum: 'Museumsbesuch', escape: 'Escape Room', bowling: 'Bowling-Abend', icerink: 'Eislaufen', xmas: 'Weihnachtsmarkt', wine: 'Weinabend', cocktail: 'Cocktailabend', restaurant: 'Abendessen' };
 const IM = /^(theater|stadttheater|volkstheater|theaterstadl|stadl|kino|kabarett|varieté|variete|lustspielhaus|schauspielhaus|kulturzentrum|jazzclub|club|keller)/i;
 export function soloTitle(main) {
   const name = String(main.name ?? '').trim();
@@ -116,12 +117,17 @@ export function buildGeneratedIdea(main, follow, pairing, { start, date, earlies
   const gap = follow ? distanceKm(main, follow) : 0;
   const mainStep = { t: `${mainLabel}: ${main.name}`, label: mainLabel, cat: main.category, min: mainMin, place: placeRef(main), food: !!cat.food || withFood };
   const steps = [mainStep];
-  if (follow && pairing) {
+  if (follow?.walk && pairing) {
+    steps.push({ t: pairing[1], label: pairing[1], cat: 'walk', min: pairing[2], note: 'Rund ums Restaurant – durch die beleuchteten Straßen.' });
+  } else if (follow && pairing) {
     const fcat = categoryById(follow.category);
     const fStep = { t: `${pairing[1]}: ${follow.name}`, label: pairing[1], cat: follow.category, min: pairing[2], place: placeRef(follow), food: !!fcat.food, note: gap > 0.05 ? `${fmtKm(gap)} entfernt` : 'gleich nebenan' };
     if (before) steps.unshift(fStep);
     else steps.push(fStep);
   }
+  // Wo Alkohol vorkommt, immer eine Alternative nennen
+  const NOALC = { wine: 'Ohne Alkohol: Traubensaft, Schorle oder alkoholfreier Wein.', bar: 'Ohne Alkohol: Limo, Schorle oder Mocktail.', cocktail: 'Ohne Alkohol: Jede Bar mixt auch Mocktails.', xmas: 'Ohne Alkohol: Kinderpunsch oder heißer Apfelsaft.', beergarden: 'Ohne Alkohol: alkoholfreies Bier, Radler oder Schorle.', brewery: 'Ohne Alkohol: alkoholfreies Bier, Radler oder Schorle.' };
+  for (const st of steps) if (NOALC[st.cat]) st.note = [st.note, NOALC[st.cat]].filter(Boolean).join(' · ');
   // Startzeit so wählen, dass ein Abendessen zwischen 18 und 20 Uhr beginnt
   let st = start;
   const total = steps.reduce((a, x) => a + x.min, 0);
@@ -134,16 +140,25 @@ export function buildGeneratedIdea(main, follow, pairing, { start, date, earlies
   }
   if (earliest && st && st < earliest) st = earliest;
   const amount = main.price?.amount;
-  const cost = Math.round((amount != null ? amount * 2 : cat.cost) + (follow ? Math.min(categoryById(follow.category).cost, 60) : 0));
+  const cost = Math.round((amount != null ? amount * 2 : cat.cost) + (follow && !follow.walk ? Math.min(categoryById(follow.category).cost, 60) : 0));
   const dt = cat.times.includes('abend') && !cat.times.includes('tag') ? 'abend' : st && st >= '17:00' ? 'abend' : 'tag';
   const first = before ? follow : main;
   const second = before ? main : follow;
+  const isFood = (p) => ['restaurant', 'finedining'].includes(p?.category);
+  const drinkWord = (p) => (MUSIC.some(([re]) => re.test(p?.name ?? '')) ? shortLabel(p, dt) : ({ bar: 'Drinks', wine: 'Wein', cocktail: 'Cocktails', cafe: /kakao|schokolade/i.test(pairing?.[1] ?? '') ? 'Kakao' : 'Kaffee', xmas: 'Punsch', icecream: 'Eis', beergarden: 'Biergarten' })[p?.category] ?? shortLabel(p, dt));
+  const title = !follow ? (withFood ? 'Weinabend' : soloTitle(main))
+    : follow.walk ? `${foodWord(main)} & Spaziergang`
+    : isFood(follow) ? `${shortLabel(main, dt)} & ${foodWord(follow)} ${before ? 'davor' : 'danach'}`
+      : isFood(main) ? `${foodWord(main)} & ${drinkWord(follow)} ${before ? 'davor' : 'danach'}`
+        : `${shortLabel(first, dt)} & ${drinkWord(second)}`;
   return {
     id: `gen-${main.id}${follow ? `-${follow.id}` : ''}`,
-    title: follow ? `${shortLabel(first, dt)} & ${shortLabel(second, dt)}` : withFood ? 'Weinabend' : soloTitle(main),
-    subtitle: follow ? `${first.name} · ${second.name}` : main.name,
+    title,
+    format: formatOf(main.category)?.name ?? '',
+    subtitle: follow && !follow.walk ? `${first.name} · ${second.name}` : main.name,
     emoji: cat.emoji,
     teaser: withFood ? 'Wein und kleine Gerichte an einem Ort – ganz entspannt.'
+      : follow?.walk ? `${mainLabel}, danach ein Spaziergang durch die beleuchteten Straßen.`
       : follow ? (before ? `${pairing[1].replace(/ vorher$/, '')}, danach ${mainLabel}` : `${mainLabel}, danach ${pairing[1].replace(/ danach$/, '')}`) + (gap < 0.6 ? ' – gleich nebenan' : ` – ${fmtKm(gap)} entfernt`)
         : cat.label,
     place: cat.place,
@@ -171,14 +186,20 @@ export function buildGeneratedIdea(main, follow, pairing, { start, date, earlies
 export async function generateLocalDates(opts) {
   const { center, radiusKm = 15, daytime = 'abend', date, moods = [], weather, place = null, onlyCategory = null, count = 4, mainList = null, budget = Infinity, prio = 0 } = opts;
   const cold = isWinter(date) || month(date) === 11; // Biergärten & Co. haben im Winter meist zu
+  // Spaziergang nach dem Essen nur, wenn es trocken und nicht eisig ist
+  const walkOk = daytime === 'abend' && !(weather?.known && (weather.wet || (weather.temp ?? 10) < 0));
   const pairOf = (catId) => {
-    const list = (PAIRINGS[catId] ?? [['cafe', 'Kaffee danach', 45, 'danach'], ['restaurant', 'Essen danach', 75, 'danach']]).filter((x) => !cold || !['beergarden', 'park', 'icecream'].includes(x[0]));
+    const base = formatOf(catId)?.then ?? PAIRINGS[catId] ?? [['cafe', 'Kaffee danach', 45, 'danach'], ['restaurant', 'Essen danach', 75, 'danach']];
+    const list = base
+      .filter((x) => !cold || !['beergarden', 'park', 'icecream'].includes(x[0]))
+      .filter((x) => x[0] !== 'walk' || walkOk)
+      .filter((x) => x[0] !== 'xmas' || isXmasSeason(date));
     // Im Winter statt Biergarten & Eis: aufwärmen
     return list.length ? list : [['cafe', 'Aufwärmen im Café', 45, 'danach'], ['restaurant', 'Essen danach', 75, 'danach']];
   };
   const mains = mainList ? ['suche'] : onlyCategory ? [onlyCategory] : mainCategories({ moods, daytime, date, weather, place, budget }).slice(0, 5);
   const followSrc = mainList ? [...new Set(mainList.map((p) => p.category))] : mains;
-  const follows = [...new Set(followSrc.flatMap((id) => pairOf(id).map((p) => p[0])))].filter((id) => id !== 'xmas' || isXmasSeason(date));
+  const follows = [...new Set(followSrc.flatMap((id) => pairOf(id).map((p) => p[0])))].filter((id) => id !== 'walk' && (id !== 'xmas' || isXmasSeason(date)));
   const need = [...new Set([...(mainList ? [] : mains), ...follows])];
   // Bereits erkundete Umgebung nutzen, sonst suchen
   const groups = opts.groups && need.every((id) => id in opts.groups) ? opts.groups : await searchMixed(need, center, radiusKm * 1000, prio);
@@ -217,6 +238,12 @@ export async function generateLocalDates(opts) {
       if (used.has(main.id)) continue;
       let startTime = startOf(main.category);
       const mainMin = MAIN_MIN[main.category] ?? 90;
+      // Budget: das Hauptprogramm allein darf das Budget nicht sprengen
+      const mainCost0 = main.price?.amount != null ? main.price.amount * 2 : categoryById(main.category)?.cost ?? 0;
+      if (mainCost0 > budget * 1.2) continue;
+      // Anfahrt von zuhause: der Ort muss ab der Ankunft geöffnet haben
+      const way = main.km > 0.3 ? Math.max(5, Math.round(((travelEstimates(main.km).find((o) => o.mode === (main.km < 1.5 ? 'walking' : 'driving')) ?? travelEstimates(main.km)[0]).min) / 5) * 5) : 0;
+      const arrive = (t) => addMinutes(t, way);
       // Heute schon zu spät? Später anfangen – oder am nächsten Tag
       let day = date;
       const early = earliest(day);
@@ -225,8 +252,8 @@ export async function generateLocalDates(opts) {
         else day = nextDay(day);
       }
       // Hat der Ort an dem Tag (zur Zeit) zu, den nächsten passenden Tag nehmen
-      for (let k = 0; k < 7 && openWindow(main, day, startTime, mainMin) === false; k++) day = nextDay(day);
-      const mainOpen = openWindow(main, day, startTime, mainMin);
+      for (let k = 0; k < 7 && openWindow(main, day, arrive(startTime), mainMin) === false; k++) day = nextDay(day);
+      const mainOpen = openWindow(main, day, arrive(startTime), mainMin);
       if (mainOpen === false) continue; // eine Woche lang nichts – nicht vorschlagen
       // Passenden zweiten Ort möglichst nah am Hauptort suchen
       let best = null;
@@ -240,8 +267,15 @@ export async function generateLocalDates(opts) {
       }
       const chic = CHIC.has(main.category);
       for (const pairing of pairOf(main.category)) {
-        if (mainCost + Math.min(categoryById(pairing[0])?.cost ?? 0, 40) > budget * 1.2) continue; // zu teuer
-        const followTime = pairing[3] === 'vorher' ? addMinutes(startTime, -pairing[2]) : addMinutes(startTime, mainMin);
+        if (pairing[0] !== 'walk' && mainCost + Math.min(categoryById(pairing[0])?.cost ?? 0, 60) > budget * 1.2) continue; // zu teuer (wie die Kosten im Plan gerechnet)
+        const followTime = pairing[3] === 'vorher' ? addMinutes(arrive(startTime), -pairing[2]) : addMinutes(arrive(startTime), mainMin);
+        if (pairing[0] === 'walk') {
+          // Dinner & Spaziergang: jedes zweite Restaurant-Date, damit es abwechslungsreich bleibt
+          if (out.filter((x) => x.steps.some((st) => st.cat === 'walk')).length * 2 <= out.filter((x) => ['restaurant', 'finedining'].includes(x.steps.find((st) => st.place)?.cat)).length) {
+            best = { f: { walk: true, id: 'walk', category: 'walk', name: '', lat: main.lat, lon: main.lon }, d: 0, sure: true, score: -0.5, pairing };
+          }
+          continue;
+        }
         const cands = (groups[pairing[0]] ?? [])
           .filter((f) => f.id !== main.id && !used.has(f.id) && openWindow(f, day, followTime, pairing[2]) !== false)
           // Zum schicken Weinlokal passt kein Imbiss oder Asia-Wok
@@ -253,7 +287,7 @@ export async function generateLocalDates(opts) {
       }
       if (best && best.d > 3) best = null; // zu weit auseinander
       used.add(main.id);
-      if (best) used.add(best.f.id);
+      if (best && !best.f.walk) used.add(best.f.id);
       const idea = buildGeneratedIdea(main, best?.f ?? null, best?.pairing ?? null, { date: day, start: startTime, earliest: earliest(day) });
       // Feste Uhrzeit nur, wenn alle Stationen sicher geöffnet sind – sonst „Idee zum Selbstplanen“
       idea.hoursSure = mainOpen === true && (!best || best.sure);

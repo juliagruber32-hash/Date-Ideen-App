@@ -933,7 +933,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v85';
+const APP_VERSION = 'v86';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3036,7 +3036,10 @@ function renderForYou(head) {
 
   // Ein gemeinsamer Bereich: Dates aus echten Orten in der Nähe und passende Ideen, abwechselnd
   const heroes = [];
-  const gq = [...(d.gen ?? [])];
+  // Zwei Arten: fertige Pläne (alle Zeiten sicher) und Ideen zum Selbstplanen (Zeiten unsicher)
+  const genSure = (d.gen ?? []).filter((g) => g.hoursSure !== false || g.program);
+  const genOpen = (d.gen ?? []).filter((g) => g.hoursSure === false && !g.program);
+  const gq = [...genSure];
   const fq = [...(d.feed ?? [])];
   while (gq.length || fq.length) {
     if (gq.length) heroes.push(gq.shift());
@@ -3080,6 +3083,12 @@ function renderForYou(head) {
         : heroes.length ? `<div class="hero-row">${heroes.map(heroCard).join('')}</div>${genBusy ? '<p class="muted small"><span class="spinner tiny"></span> Stelle zusätzlich Dates aus euren Orten zusammen …</p>' : ''}`
           : '<p class="muted">Gerade passt nichts – lockert die Filter oben.</p>'}
       ${d.genError ? `<p class="muted small">Die Kartendaten sind gerade nicht erreichbar. <button type="button" class="linkish small" id="gen-retry">Nochmal versuchen</button></p>` : ''}
+    </section>
+    ${genOpen.length ? `
+    <section class="stack">
+      ${secHead('Zum Selbstplanen')}
+      <p class="muted small">Schöne Orte in eurer Nähe – ohne sichere Öffnungszeiten. Bitte vorher kurz prüfen.</p>
+      <div class="mini-row">${genOpen.map(miniCard).join('')}</div>` : '<section hidden>'}
     </section>
 
     ${f.radiusKm !== 0 ? areaTiles() : ''}
@@ -5651,7 +5660,7 @@ RENDER.plan = (ideaId) => {
   }
   const baseSteps = effectiveSteps(idea, draft, ctx);
   // Dates zuhause: nur kurze Besorgungen in der Nähe (z. B. Bäcker), keine Ausflüge
-  const stepCats = baseSteps.map((s) => (idea.reach === 0 && !s.near ? null : s.cat ?? catForStep(s, ctx.date)));
+  const stepCats = baseSteps.map((s) => (s.cat === 'walk' || (idea.reach === 0 && !s.near) ? null : s.cat ?? catForStep(s, ctx.date)));
   const center = discoverCenter();
   const wantsPlaces = stepCats.some(Boolean) && ctx.reach !== 0 && !store.inArtifact();
   const nearKey = `${stepCats.join('|')}|${ctx.date}|${draft.start}`;
