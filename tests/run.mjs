@@ -210,6 +210,11 @@ await test('Planer: Öffnungszeiten, Ruhetage, Feiertage pro Bundesland', async 
   assert.equal(P.openFor('', at('2026-11-30T19:45'), 120), null, 'unbekannt');
   assert.equal(P.isOpenAt('Mo-Fr 12:00-20:30; Sa, So 11:00-20:30', at('2026-11-29T12:00')), true, 'deutsche Tageskürzel');
   assert.equal(P.isOpenAt('Mo-Sa 10:00-21:00; Su 10:00-20:00; Dec 24 10:00-14:00', at('2026-11-30T18:00')), true, 'Datums-Ausnahmen werden übersprungen');
+  assert.equal(P.isOpenAt('Mo-Sa 14:00-22:00, Su 12:00-22:00', at('2026-11-29T13:00')), true, 'Komma-Regeln: Sonntag ab 12');
+  assert.equal(P.isOpenAt('Mo-Sa 14:00-22:00, Su 12:00-22:00', at('2026-11-30T13:00')), false, 'Komma-Regeln: Montag erst ab 14');
+  assert.equal(P.isOpenAt('Mo,Tu,Th,Fr 15:00-18:00, Tu-Sa 10:00-13:00', at('2026-12-01T16:00')), true, 'zusätzliche Regel ersetzt nicht');
+  assert.equal(P.isOpenAt('Mo,Tu,Th,Fr 15:00-18:00, Tu-Sa 10:00-13:00', at('2026-12-01T11:00')), true);
+  assert.equal(P.isOpenAt('We-Su,PH 09:00-17:00; Mo,Tu off', at('2026-11-30T10:00')), false, 'Ruhetage Mo, Di');
   // Feiertage: Fronleichnam 2026 (4. Juni) in Bayern, nicht in Berlin
   assert.equal(H.holidayOn('2026-06-04', 'BY'), 'Fronleichnam');
   assert.equal(H.holidayOn('2026-06-04', 'BE'), null);
@@ -237,6 +242,21 @@ await test('Planer: Weihnachtsmärkte nur im Zeitraum, Ausschlussliste', async (
   assert.equal(P.notDateSpot({ name: 'Bar', club: 'sport' }), true, 'Vereinsbar');
   assert.equal(P.notDateSpot({ name: 'Bergcafe' }), false);
   assert.equal(P.notDateSpot({ name: 'Weinbar Vin Hommage' }), false);
+});
+
+await test('Orte-Katalog: Einordnung und Kacheln wie in der App', async () => {
+  const B = await import(pathToFileURL(join(root, 'tools/katalog/build.mjs')).href);
+  const f = (tags, type = 'node', geom = { type: 'Point', coordinates: [11.99, 48.41] }) => ({ type: 'Feature', geometry: geom, properties: { '@type': type, '@id': 42, ...tags } });
+  const cafe = B.recordOf(f({ amenity: 'cafe', name: 'Cafe Härtl', opening_hours: 'We-Su 09:00-17:00; Mo,Tu off', phone: '123' }));
+  assert.equal(cafe.row[3], 'cafe');
+  assert.equal(cafe.key, B.tileKey(48.41, 11.99));
+  assert.equal(cafe.row[4].phone, undefined, 'nur benötigte Merkmale');
+  assert.equal(B.recordOf(f({ amenity: 'bar', name: 'Fliegerclub Moosburg' })), null, 'Ausschlussliste');
+  assert.equal(B.recordOf(f({ amenity: 'restaurant' })), null, 'ohne Namen');
+  assert.equal(B.recordOf(f({ amenity: 'marketplace', name: 'Wochenmarkt' })).row[3], 'market', 'kein Weihnachtsmarkt');
+  const area = B.recordOf(f({ leisure: 'ice_rink', name: 'Eisstadion' }, 'way', { type: 'Polygon', coordinates: [[[12, 48], [12.002, 48], [12.002, 48.002], [12, 48]]] }));
+  assert.equal(area.row[0], 'way42');
+  assert.ok(Math.abs(area.row[1] - 48.0005) < 0.001, 'Mittelpunkt einer Fläche');
 });
 
 await test('Rechtliche Seiten sind vorhanden', async () => {

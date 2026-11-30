@@ -1,0 +1,95 @@
+# Veröffentlicht die App mit dem Orte-Katalog (date-taugliche Orte aus OpenStreetMap, Deutschland).
+# - bei jeder Änderung am Code: App neu veröffentlichen, Katalog der Woche aus dem Zwischenspeicher
+# - jeden Sonntag nachts: Katalog frisch aus den aktuellen OpenStreetMap-Daten bauen
+# - jederzeit von Hand: Actions → „Veröffentlichen“ → „Run workflow“
+# Voraussetzung (einmalig): Settings → Pages → Source: „GitHub Actions“.
+# Kosten: keine (öffentliches Repository). Daten: © OpenStreetMap-Mitwirkende, ODbL.
+name: Veröffentlichen
+on:
+  push:
+    branches: [main, claude/new-session-8eur1k]
+  schedule:
+    - cron: '17 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      neu:
+        description: 'Katalog auf jeden Fall neu bauen'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Kalenderwoche
+        id: woche
+        run: echo "woche=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Katalog der Woche aus dem Zwischenspeicher
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: katalog
+          key: katalog-de-${{ steps.woche.outputs.woche }}
+          restore-keys: |
+            katalog-de-${{ steps.woche.outputs.woche }}-
+            katalog-de-
+
+      - name: Katalog bauen (OpenStreetMap Deutschland)
+        id: bau
+        # Neu bauen, wenn es für diese Woche noch keinen Katalog gibt (sonst den gespeicherten nehmen)
+        if: ${{ !startsWith(steps.cache.outputs.cache-matched-key, format('katalog-de-{0}-', steps.woche.outputs.woche)) || github.event_name == 'schedule' || inputs.neu }}
+        continue-on-error: true
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -sSfL --retry 3 -o de.osm.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf
+          node tools/katalog/filter.mjs > filter.txt
+          osmium tags-filter de.osm.pbf $(cat filter.txt) -o orte.osm.pbf --overwrite
+          rm de.osm.pbf
+          osmium export orte.osm.pbf -f geojsonseq -a type,id -o orte.geojsonseq --overwrite
+          rm -rf katalog-neu && node tools/katalog/build.mjs orte.geojsonseq katalog-neu de
+          rm -rf katalog && mv katalog-neu katalog
+
+      - name: Neuen Katalog merken
+        if: steps.bau.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: katalog
+          key: katalog-de-${{ steps.woche.outputs.woche }}-${{ github.run_id }}
+
+      - name: Webseite zusammenstellen
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude 'tests' --exclude 'supabase' --exclude '_site' --exclude 'katalog' --exclude '*.pbf' --exclude '*.geojsonseq' --exclude 'filter.txt' ./ _site/
+          if [ -f katalog/index.json ]; then cp -r katalog _site/katalog; else echo "Kein Katalog – die App sucht Orte live."; fi
+          du -sh _site _site/katalog 2>/dev/null || true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

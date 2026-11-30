@@ -931,7 +931,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v80';
+const APP_VERSION = 'v81';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1411,7 +1411,7 @@ function renderPlaces(head) {
           : !center ? '<div class="empty"><p>Wähle oben euren Standort, dann zeigt Datewell Orte in der Nähe.</p></div>'
             : d.results ? (list.length ? `<div class="idea-rows">${list.map(placeRow).join('')}</div>` : `<div class="empty"><p>${d.openNow ? 'Gerade hat nichts davon geöffnet.' : 'Nichts gefunden.'} Vergrößere den Umkreis oder ändere die Filter.</p></div>`)
               : ''}
-      ${list.length ? '<p class="muted small center">Orte: OpenStreetMap. Tippe auf einen Ort für Anfahrt, Reservierung und Bewertungen.</p>' : ''}
+      ${list.length ? `<p class="muted small center">Tippe auf einen Ort für Anfahrt, Reservierung und Bewertungen.</p>${osmCredit('Orte')}` : ''}
     </section>`;
 
   const load = async () => {
@@ -1642,7 +1642,7 @@ function drawPlacesMap(list, center, { view = null, onMove = null } = {}) {
     } else {
       placesMapEl = slot;
       placesMap = Lf.map(slot, { zoomControl: true, scrollWheelZoom: false });
-      Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(placesMap);
+      Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: MAP_ATTR }).addTo(placesMap);
       placesLayer = Lf.layerGroup().addTo(placesMap);
       const here = slot.querySelector('.map-here');
       if (here) Lf.DomEvent.disableClickPropagation(here);
@@ -1882,7 +1882,8 @@ RENDER.ort = (id) => {
     <div class="actions">
       <button class="btn primary big" id="o-plan">${icon('sparkle')}Als Date planen</button>
       <button class="btn" id="o-save">${icon('heart')}${isFav(`ort-${p.id}`) ? 'Favorit ✓' : 'Als Favorit speichern'}</button>
-    </div>`;
+    </div>
+    ${osmCredit()}`;
 
   bindBack();
   $('#o-plan').addEventListener('click', (e) => planIdeaNow(ideaFromPlace(p), e.currentTarget));
@@ -3093,7 +3094,8 @@ function renderForYou(head) {
     <section class="stack">
       ${secHead('Beliebt bei anderen Paaren', '<button type="button" class="linkish small" data-dtab="community">Alle</button>')}
       <div class="mini-row">${topCommunity.map((r) => miniCard(communityIdea(r))).join('')}</div>
-    </section>` : ''}`;
+    </section>` : ''}
+    ${(d.gen ?? []).length || (d.events ?? []).length || getArea(discoverCenter() ?? { lat: 0, lon: 0 }, feedRadiusKm()) ? osmCredit('Orte in eurer Nähe') : ''}`;
 
   bindDiscoverTabs();
   on('[data-area-cat]', 'click', (_, el) => {
@@ -5371,6 +5373,11 @@ RENDER.suggest = () => {
 
 /* ================================================================ 3. Plan */
 
+/** Quellenangabe für Ortsdaten (OpenStreetMap, ODbL) – überall dort, wo Orte aus dem Katalog erscheinen. */
+const OSM_COPY = 'https://www.openstreetmap.org/copyright';
+const osmCredit = (pre = 'Ortsdaten') => `<p class="osm-credit">${pre}: <a href="${OSM_COPY}" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a></p>`;
+const MAP_ATTR = `<a href="${OSM_COPY}" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende</a>`;
+
 function timeline(plan, extra = () => '') {
   return `
     <ol class="timeline">
@@ -5386,7 +5393,8 @@ function timeline(plan, extra = () => '') {
           </div>
         </li>`).join('')}
       <li class="end"><time>${plan.end}</time><div class="tl-body"><span class="muted">Ende</span></div></li>
-    </ol>`;
+    </ol>
+    ${plan.steps.some((s) => s.place) ? osmCredit() : ''}`;
 }
 
 function planHead(plan, eyebrow = '') {
@@ -5444,7 +5452,7 @@ function drawPlanMap(plan) {
     if (!document.body.contains(el)) return;
     planMap?.remove();
     planMap = Lf.map(el, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: !Lf.Browser.mobile, tap: false });
-    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(planMap);
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: MAP_ATTR }).addTo(planMap);
     const pts = uniq.map((p) => [p.lat, p.lon]);
     uniq.forEach((p, i) => {
       Lf.marker([p.lat, p.lon], { icon: Lf.divIcon({ className: 'map-pin', html: `<span>${i + 1}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }), title: p.name }).addTo(planMap);

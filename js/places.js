@@ -1,4 +1,5 @@
 import { holidayOn } from './holidays.js';
+import { catalogByName, catalogHas, catalogSearch } from './catalog.js';
 // Standort (GPS), Ortsname und Orte in der Nähe über OpenStreetMap (Overpass API, kostenlos, ohne Schlüssel).
 
 /** GPS-Position des Handys. Wirft mit verständlicher Meldung. */
@@ -386,6 +387,14 @@ export async function searchNotable(categoryId, center, radius) {
 export async function searchNearby(categoryId, center, radius, cuisineId = '') {
   const key = `${categoryId}|${cuisineId}|${center.lat.toFixed(3)}|${center.lon.toFixed(3)}|${radius}`;
   if (memo.has(key)) return memo.get(key);
+  if (catalogHas(categoryId)) {
+    const g = await catalogSearch([categoryId], center, radius, { limit: 30, extra: cuisineId ? cuisineFilters(cuisineId) : null }).catch(() => null);
+    if (g) {
+      await addWikidataImages(g[categoryId].slice(0, 10));
+      memo.set(key, g[categoryId]);
+      return g[categoryId];
+    }
+  }
   let places = [];
   try {
     for (const r of radiusLadder(radius)) {
@@ -419,7 +428,7 @@ async function searchOnce(categoryId, center, radius, cuisineId) {
   return places;
 }
 
-function toPlace(el, cat, center) {
+export function toPlace(el, cat, center) {
   const raw = el.tags ?? {};
   // Weihnachtsmärkte haben eigene Angaben (christmas:name, christmas:opening_hours …)
   const t = cat.id === 'xmas'
@@ -466,7 +475,7 @@ function toPlace(el, cat, center) {
  * Kein Date-Ort: Vereinsheime, Clubhäuser, Kantinen, Flugplätze, Tankstellen, Raststätten,
  * Orte nur für Mitglieder. (Wird später um Rückmeldungen „Kein Date-Ort“ ergänzt.)
  */
-const NOT_DATE_NAME = /vereins(heim|gaststätte|lokal|haus)|club(haus|heim)|clubhouse|sportheim|sportgaststätte|schützen(heim|haus)|feuerwehr|kantine|mensa|cafeteria|betriebsrestaurant|flugplatz|fliegerclub|flugsport|segelflug|luftsport|tankstelle|raststätte|rasthof|autohof|truck ?stop|kleingarten|gartenverein|kegelverein/i;
+const NOT_DATE_NAME = /vereins(heim|gaststätte|lokal|haus)|club(haus|heim)|clubhouse|sportheim|sportgaststätte|schützen(heim|haus)|feuerwehr|kantine|mensa|cafeteria|betriebsrestaurant|flugplatz|fliegerclub|flugsport|segelflug|luftsport|tankstelle|raststätte|rasthof|autohof|truck ?stop|kleingarten|gartenverein|kegelverein|spielothek|spielhalle|spielcasino ?merkur|merkur spielothek|wettbüro|wettannahme|sportwetten/i;
 export function notDateSpot(t) {
   if (NOT_DATE_NAME.test(t.name ?? '')) return true;
   if (['private', 'members', 'no', 'customers'].includes(t.access)) return true;
@@ -556,7 +565,10 @@ export function parseHours(oh) {
   // Häufige Schreibvarianten vereinheitlichen (deutsche Tageskürzel, Leerzeichen nach Kommas, „Uhr“)
   const s = oh.trim()
     .replace(/\bDi\b/g, 'Tu').replace(/\bMi\b/g, 'We').replace(/\bDo\b/g, 'Th').replace(/\bSo\b/g, 'Su')
-    .replace(/\s*Uhr\b/gi, '').replace(/,\s+(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, ',');
+    .replace(/\s*Uhr\b/gi, '')
+    // „Mo-Sa 14:00-22:00, Su 12:00-22:00“: Komma nach einer Uhrzeit beginnt eine zusätzliche Regel (Zeichen \u0001)
+    .replace(/(?<=\d)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, '\u0001')
+    .replace(/,\s+(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, ',');
   const week = Array.from({ length: 7 }, () => null);
   if (s === '24/7') {
     const all = week.map(() => [[0, 1440]]);
@@ -565,7 +577,9 @@ export function parseHours(oh) {
   }
   let ph = null;
   let any = false;
-  for (let rule of s.split(';')) {
+  // Mit „;“ getrennte Regeln ersetzen die Zeiten der genannten Tage, mit „,“ angehängte ergänzen sie
+  const rules = s.split(';').flatMap((r) => r.split('\u0001').map((x, k) => ({ text: x, add: k > 0 })));
+  for (let { text: rule, add } of rules) {
     rule = rule.trim();
     if (!rule) continue;
     if (/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4})\b/.test(rule)) continue; // einzelne Datums-Ausnahme
@@ -582,8 +596,8 @@ export function parseHours(oh) {
     const days = list.replace(/(^|,)PH(?=,|$)/g, '').replace(/^,|,$/g, '');
     const ranges = rangesOf(m[2].trim());
     if (ranges === null) return null;
-    (days ? expandDays(days) : [0, 1, 2, 3, 4, 5, 6]).forEach((d) => (week[d] = ranges));
-    if (withPh) ph = ranges;
+    (days ? expandDays(days) : [0, 1, 2, 3, 4, 5, 6]).forEach((d) => (week[d] = add && week[d] ? [...week[d], ...ranges] : ranges));
+    if (withPh) ph = add && ph ? [...ph, ...ranges] : ranges;
     any = true;
   }
   if (!any) return null;
@@ -724,20 +738,42 @@ export const appleMapsLink = (p, mode = 'd') => `https://maps.apple.com/?daddr=$
 
 /* ------------------------------------------------------------ Gemischte Suche für „Für euch“ */
 
-const FILTER_RE = /\["([^"]+)"(?:(=|~)"([^"]+)")?\]/g;
-function matchesFilter(tags, filter) {
-  for (const [, key, op, val] of filter.matchAll(FILTER_RE)) {
+// Overpass-Filter wie ["amenity"="cafe"], ["sport"~"climbing|bouldering"] oder ["name"~"Weihnachts",i]
+export const FILTER_RE = /\["([^"]+)"(?:(=|~)"([^"]+)"(,i)?)?\]/g;
+export function matchesFilter(tags, filter) {
+  for (const [, key, op, val, ci] of filter.matchAll(FILTER_RE)) {
     const v = tags[key];
     if (v == null) return false;
     if (op === '=' && v !== val) return false;
-    if (op === '~' && !new RegExp(val).test(v)) return false;
+    if (op === '~' && !new RegExp(val, ci ? 'i' : '').test(v)) return false;
   }
   return true;
 }
+/** Alle Kategorien, zu denen ein Ort mit diesen Merkmalen passt. */
+export const categoriesOf = (tags) => CATEGORIES.filter((c) => c.filters.some((f) => matchesFilter(tags, f))).map((c) => c.id);
 
-/** Mehrere Kategorien in einer Abfrage. Gibt Orte gruppiert nach Kategorie zurück. */
-export async function searchMixed(catIds, center, radius, prio = 0, { fast = false, onPartial = null } = {}) {
+/**
+ * Mehrere Kategorien auf einmal. Gibt Orte gruppiert nach Kategorie zurück.
+ * Zuerst aus dem Orte-Katalog (schnell, ohne Kartendienste); was der Katalog nicht kennt, live.
+ */
+export async function searchMixed(catIds, center, radius, prio = 0, opts = {}) {
   const key = `mix|${catIds.join(',')}|${center.lat.toFixed(3)}|${center.lon.toFixed(3)}|${radius}`;
+  if (memo.has(key)) return memo.get(key);
+  const fromCatalog = catIds.filter(catalogHas);
+  const cat = fromCatalog.length ? await catalogSearch(fromCatalog, center, radius).catch(() => null) : null;
+  if (cat) {
+    const rest = catIds.filter((id) => !catalogHas(id));
+    const live = rest.length ? await searchMixedLive(rest, center, radius, prio, opts).catch(() => ({})) : {};
+    const groups = { ...live, ...cat };
+    await addWikidataImages(Object.values(cat).flatMap((l) => l.slice(0, 8)));
+    memo.set(key, groups);
+    return groups;
+  }
+  return searchMixedLive(catIds, center, radius, prio, opts);
+}
+
+async function searchMixedLive(catIds, center, radius, prio = 0, { fast = false, onPartial = null } = {}) {
+  const key = `live|${catIds.join(',')}|${center.lat.toFixed(3)}|${center.lon.toFixed(3)}|${radius}`;
   if (memo.has(key)) return memo.get(key);
   const count = (g) => Object.values(g).reduce((a, x) => a + x.length, 0);
   const viaOverpass = overpassGroups(catIds, center, radius, prio);
@@ -805,6 +841,13 @@ export async function searchByName(term, center, radius) {
   if (clean.length < 3) return [];
   const key = `name|${clean.toLowerCase()}|${center.lat.toFixed(3)}|${center.lon.toFixed(3)}|${radius}`;
   if (memo.has(key)) return memo.get(key);
+  // Zuerst im Orte-Katalog; findet er nichts (z. B. Ortsart nur live suchbar), live weitersuchen
+  const fromCatalog = await catalogByName(clean, center, Math.min(radius, 60000)).catch(() => null);
+  if (fromCatalog?.length) {
+    await addWikidataImages(fromCatalog.slice(0, 10));
+    memo.set(key, fromCatalog);
+    return fromCatalog;
+  }
   let places = [];
   for (const r of radiusLadder(Math.min(radius, 60000))) {
     const parts = ['amenity', 'leisure', 'tourism', 'shop'].map((k) => `nwr["name"~"${clean}",i]["${k}"];`).join('');

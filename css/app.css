@@ -1605,3 +1605,6 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 .warn-text.small { display: flex; gap: 6px; align-items: flex-start; }
 .cine-box .row { margin-top: 4px; }
 .tl-pending .timeline time { opacity: .35; }
+/* Quellenangabe OpenStreetMap (ODbL) */
+.osm-credit { font-size: .72rem; color: var(--muted); text-align: center; margin: 6px 0 0; }
+.osm-credit a { color: inherit; }
