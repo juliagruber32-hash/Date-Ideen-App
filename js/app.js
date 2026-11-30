@@ -7,7 +7,8 @@ import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaD
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
-import { setPlacesProxy } from './places.js';
+import { openFor, setHolidayRegion, setPlacesProxy, xmasOpenOn } from './places.js';
+import { holidayOn, stateFromText } from './holidays.js';
 import { generateLocalDates, travelLine } from './generate.js';
 import { eventsAvailable, eventWhen, fetchEvents, ideaFromEvent, setEventsProxy } from './events.js';
 import { allowedImage, findImage, imageCredit, topicFor } from './images.js';
@@ -139,6 +140,7 @@ setTimeout(() => {
 
 function render(scrollTop = false) {
   if (current.name !== 'ort') gInfo.clear();
+  setHolidayRegion(stateFromText(`${S().settings.geo?.sub ?? ''} ${S().settings.geo?.name ?? ''}`));
   if (booting && bootDone()) booting = false;
   if (booting && !OPEN_ROUTES.has(current.name) && !auth.needed) {
     // Keine gespeicherte Anmeldung → gleich im Bordeaux des Intros, damit nichts hell aufblitzt
@@ -929,7 +931,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v78';
+const APP_VERSION = 'v79';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2757,7 +2759,7 @@ function feedCard(i) {
       ${thumb(img, i.emoji ?? '💡', 'sq big', job, i)}
       <div class="grow">
         <div class="row between top"><h3>${esc(i.title)}</h3>${favBtn(i)}</div>
-        <p class="muted small">${fmtEuro(i.cost ?? 0)} · ${fmtDuration(feedFilter.duration && i.reach !== 0 ? feedFilter.duration : ideaDuration(i))} · ${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}${i.rating?.count ? ` · ★ ${String(i.rating.avg).replace('.', ',')}` : ''}</p>
+        <p class="muted small">${fmtEuro(i.cost ?? 0)} · ${fmtDuration(ideaTotalMin(i))} · ${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}${i.rating?.count ? ` · ★ ${String(i.rating.avg).replace('.', ',')}` : ''}</p>
         <p class="teaser">${esc(i.teaser ?? '')}</p>
         ${genExtras(i)}
         <button class="btn sm primary" data-feed-plan="${esc(i.id)}">${icon('sparkle')}Planen</button>
@@ -2833,7 +2835,9 @@ function ideaMeta(i) {
     i.eventWhenText,
     i.km != null ? `${fmtKm(i.km)}${t ? ` · ${fmtMin(t.min)}` : ''}` : '',
     fmtEuro(i.cost ?? 0),
-    i.event ? '' : fmtDuration(feedFilter.duration && i.reach !== 0 ? feedFilter.duration : ideaDuration(i)),
+    i.event ? '' : fmtDuration(ideaTotalMin(i)),
+    i.generated && i.hoursSure === false && !i.program ? 'Zeiten bitte prüfen' : '',
+    i.program ? 'Uhrzeit nach Kinoprogramm' : '',
     r ? `★ ${r.avg}` : i.rating?.count ? `★ ${String(i.rating.avg).replace('.', ',')}` : '',
   ].filter(Boolean);
 }
@@ -2842,13 +2846,14 @@ const shownWhy = new Set();
 /** Große Fotokarte zum Durchwischen. */
 function heroCard(i) {
   favRegistry.set(i.id, i);
-  const tag = i.event ? 'Veranstaltung' : i.generated ? 'In eurer Nähe' : '';
+  const nearMin = i.travel?.find((x) => x.mode === (i.km < 1.5 ? 'walking' : 'driving'))?.min ?? Infinity;
+  const tag = i.event ? 'Veranstaltung' : i.generated && i.km != null && (i.km <= 5 || nearMin <= 10) ? 'In eurer Nähe' : '';
   // Begründung – jede höchstens einmal, damit nicht überall dasselbe steht
   let why = learnScore(i, { date: feedDate(), weather: discover.feedWeather }).reason;
   if (!why || shownWhy.has(why)) {
     const prefMoods = preferredMoods();
-    const m = (i.moods ?? []).find((x) => prefMoods.includes(x));
-    why = m ? `Passt zu eurer Vorliebe: ${moodLabel(m)}` : '';
+    const m = i.moods?.[0];
+    why = m && prefMoods.includes(m) ? `Passt zu eurer Vorliebe: ${moodLabel(m)}` : '';
     if (shownWhy.has(why)) why = '';
   }
   if (why) shownWhy.add(why);
@@ -3199,7 +3204,7 @@ function renderSaved(head) {
           ${ideaThumb(idea, 'sq big')}
           <div class="grow">
             <div class="row between top"><h3>${esc(idea.title)}</h3>${favBtn(idea)}</div>
-            <p class="muted small">${fmtEuro(idea.cost ?? 0)} · ${fmtDuration(ideaDuration(idea))} · gemerkt von ${f.by === myRole() ? 'dir' : esc(nameOf(f.by))}</p>
+            <p class="muted small">${fmtEuro(idea.cost ?? 0)} · ${fmtDuration(ideaTotalMin(idea))} · gemerkt von ${f.by === myRole() ? 'dir' : esc(nameOf(f.by))}</p>
             ${gone(idea) ? '<span class="tag">Nicht mehr verfügbar</span>' : `<button class="btn sm primary" data-feed-plan="${esc(idea.id)}">${icon('sparkle')}Planen</button>`}
           </div>
         </article>`).join('') : `<p class="muted">Tippe bei einer Idee, einem Ort oder einer Community-Idee auf ${icon('heart', 'inline')}, um sie für später zu speichern. Favoriten kommen auch bei Vorschlägen bevorzugt vor.</p>`}
@@ -3209,7 +3214,7 @@ function renderSaved(head) {
       ${custom.length ? `<div class="list-card">${custom.map((i) => `
         <div class="date-item static">
           ${ideaThumb(i, 'sq')}
-          <span class="grow"><strong>${esc(i.title)}</strong><small class="muted">${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'} · ${fmtEuro(i.cost)} · ${fmtDuration(ideaDuration(i))}${(i.moods ?? []).length ? ` · ${i.moods.map(moodLabel).join(', ')}` : ''}</small></span>
+          <span class="grow"><strong>${esc(i.title)}</strong><small class="muted">${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'} · ${fmtEuro(i.cost)} · ${fmtDuration(ideaTotalMin(i))}${(i.moods ?? []).length ? ` · ${i.moods.map(moodLabel).join(', ')}` : ''}</small></span>
           <button class="icon-btn small" data-feed-plan="${i.id}" aria-label="Planen">${icon('sparkle')}</button>
           ${community.api ? (i.communityId ? `<button class="btn sm ghost" data-unshare-idea="${i.id}">Nicht mehr teilen</button>` : `<button class="icon-btn small" data-share-idea="${i.id}" aria-label="Mit der Community teilen">${icon('share')}</button>`) : ''}
           <button class="icon-btn small" data-del-idea="${i.id}" aria-label="Löschen">${icon('trash')}</button>
@@ -3384,7 +3389,7 @@ function recommendationsHTML() {
           <button class="reco ${over(idea) ? 'is-special' : ''}" data-reco="${idea.id}">
             <span class="reco-media">${ideaThumb(idea, 'wide reco-img')}${over(idea) ? '<span class="reco-badge">Etwas Besonderes</span>' : ''}</span>
             <strong class="reco-title">${esc(idea.title)}</strong>
-            <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaDuration(idea))}</small>
+            <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaTotalMin(idea))}</small>
             ${over(idea) ? `<span class="mood-tag special">über eurem Budget</span>` : warm ? `<span class="mood-tag warm">${icon('snow')}Warm anziehen</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
           </button>`).join('')}
       </div>
@@ -4147,7 +4152,7 @@ function tonightCard(i, k) {
         ${i.eventWhenText ? `<span class="tn-when">${esc(i.eventWhenText)}</span>` : ''}
         <h3>${esc(i.title)}</h3>
         <p>${esc(i.teaser)}</p>
-        <p class="tn-facts">${fmtEuro(i.cost ?? 0)} · ${fmtDuration(ideaDuration(i))} · ${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}</p>
+        <p class="tn-facts">${fmtEuro(i.cost ?? 0)} · ${fmtDuration(ideaTotalMin(i))} · ${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}</p>
       </div>
       <span class="tn-stamp yes" aria-hidden="true">Gemerkt</span>
       <span class="tn-stamp no" aria-hidden="true">Nächste</span>
@@ -5323,7 +5328,7 @@ function ideaCard(i, extra = '') {
       <dl class="facts">
         <div><dt>${icon(i.place === 'drinnen' ? 'home' : 'sun')}</dt><dd>${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}</dd></div>
         <div><dt>${icon('euro')}</dt><dd>${fmtEuro(i.cost)}</dd></div>
-        <div><dt>${icon('clock')}</dt><dd>${fmtDuration(ideaDuration(i))}</dd></div>
+        <div><dt>${icon('clock')}</dt><dd>${fmtDuration(ideaTotalMin(i))}</dd></div>
         ${i.special ? `<div class="special"><dt>${icon('star')}</dt><dd>Besonders</dd></div>` : ''}
       </dl>
       <p class="flow">${i.steps.map((s) => esc(s.t)).join('<span aria-hidden="true"> → </span>')}</p>
@@ -5496,6 +5501,52 @@ function effectiveSteps(idea, draft, ctx) {
   return steps;
 }
 
+/** Minuten für den Weg von a nach b (wie im Ablauf: kurze Strecken zählen nicht). */
+function wayMin(a, b, fromHome = false) {
+  if (a?.lat == null || b?.lat == null) return 0;
+  const km = distanceKm(a, b);
+  if (km <= (fromHome ? 0.3 : 0.15)) return 0;
+  const opts = travelEstimates(km);
+  return round5((opts.find((o) => o.mode === (km < 1.5 ? 'walking' : 'driving')) ?? opts[0]).min);
+}
+
+/**
+ * Hat ein Ort für diese Station sicher geöffnet – von Beginn bis 30 Min. nach dem Ende?
+ * true / false / null (unbekannt). Weihnachtsmärkte zusätzlich nur innerhalb ihres Zeitraums.
+ */
+function stationOpen(p, iso, time, min) {
+  if (!p || !time) return null;
+  const when = new Date(`${iso}T${time}:00`);
+  const h = openFor(p.hours, when, min);
+  if (p.category !== 'xmas' && !p.season) return h;
+  const season = xmasOpenOn(p, iso);
+  if (season === false || h === false) return false;
+  return season === true ? h : null;
+}
+
+/** Früheste Startzeit für heute (mindestens 45 Min. ab jetzt, auf 15 Min. gerundet) – sonst null. */
+function earliestStart(iso) {
+  if (iso !== isoDate(today())) return null;
+  const n = new Date(Date.now() + 45 * 60000);
+  if (isoDate(n) !== iso) return '24:00'; // heute geht nichts mehr
+  const m = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 15) * 15;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Dauer einer Idee wie im späteren Ablauf: gewünschte Dauer bzw. Stationen plus Wege (bei Ideen mit festen Orten).
+ * Karte, Detailseite und Ablauf zeigen damit dieselbe Zahl.
+ */
+function ideaTotalMin(i) {
+  if (!i?.steps) return 0;
+  if (feedFilter.duration && i.reach !== 0) return feedFilter.duration;
+  const c = discoverCenter();
+  if (c && i.reach !== 0 && i.steps.some((x) => x.place?.lat != null)) {
+    return timedSteps(i.steps.map((x) => ({ ...x })), {}, c, false).steps.reduce((a, x) => a + x.min, 0);
+  }
+  return ideaDuration(i);
+}
+
 /** Wege zwischen den Orten einfügen und die Zeit auf die gewünschte Dauer verteilen. */
 function timedSteps(steps, draft, from, home = false) {
   const out = [];
@@ -5560,12 +5611,26 @@ RENDER.plan = (ideaId) => {
   const partner = other(role);
   const fromPoll = !!session.pollId;
   const draft = (drafts[ideaId] ??= { start: defaultStart(idea, ctx.daytime), surprise: !fromPoll, hint: '', picks: {}, near: null, openAlt: null, duration: idea.reach === 0 ? null : feedFilter.duration, variant: 0 });
+  // „Heute“ nur mit Startzeiten mindestens 45 Min. in der Zukunft – sonst später oder am nächsten Tag
+  const minStart = earliestStart(ctx.date);
+  if (minStart && draft.start < minStart) {
+    const latest = ctx.daytime === 'tag' ? '16:30' : '21:30';
+    if (minStart <= latest) {
+      draft.start = minStart;
+      draft.timeNote = `Heute geht es frühestens um ${minStart} los – die Startzeit ist angepasst.`;
+    } else {
+      ctx.date = isoDate(addDays(today(), 1));
+      draft.start = defaultStart(idea, ctx.daytime);
+      draft.near = null;
+      draft.timeNote = 'Für heute ist es schon zu spät – wir planen für morgen.';
+    }
+  }
   const baseSteps = effectiveSteps(idea, draft, ctx);
   // Dates zuhause: nur kurze Besorgungen in der Nähe (z. B. Bäcker), keine Ausflüge
   const stepCats = baseSteps.map((s) => (idea.reach === 0 && !s.near ? null : s.cat ?? catForStep(s, ctx.date)));
   const center = discoverCenter();
   const wantsPlaces = stepCats.some(Boolean) && ctx.reach !== 0 && !store.inArtifact();
-  const nearKey = stepCats.join('|');
+  const nearKey = `${stepCats.join('|')}|${ctx.date}|${draft.start}`;
   if (draft.nearKey !== nearKey) {
     draft.near = null;
     draft.nearKey = nearKey;
@@ -5589,7 +5654,69 @@ RENDER.plan = (ideaId) => {
     if (names.length) plan.subtitle = names.join(' · '); // kurzer Titel bleibt, Orte stehen darunter
   }
   plan.cost = (idea.cost ?? 0) + baseSteps.filter((x) => x.ext).reduce((a, x) => a + (x.cost ?? 0), 0);
+  // Pflicht-Prüfung: Jede Station ist zur geplanten Zeit geöffnet (bis 30 Min. nach dem Ende)
+  const status = plan.steps.map((st) => (st.place && !timed.steps[plan.steps.indexOf(st)]?.travel ? stationOpen(placeIndex.get(timed.steps[plan.steps.indexOf(st)].place?.id) ?? st.place, plan.date, st.time, st.min) : undefined));
+  const closedAt = plan.steps.map((st, k) => (status[k] === false ? st : null)).filter(Boolean);
+  // Kino: Uhrzeit nach dem echten Programm – das Paar wählt den Film selbst
+  const cineK = timed.steps.findIndex((x, k) => !x.travel && (stepCats[timed.map[k]] === 'cinema' || x.place?.category === 'cinema' || x.cat === 'cinema'));
+  const cinePlace = cineK >= 0 ? placeIndex.get(timed.steps[cineK].place?.id) ?? timed.steps[cineK].place : null;
+  const programUrl = cinePlace ? cinePlace.website || `https://www.google.com/search?q=${encodeURIComponent(`Kinoprogramm ${cinePlace.name} ${cinePlace.city ?? ''}`.trim())}` : null;
+  // Station ohne geöffneten Ort (z. B. Eisstadion montags nur nachmittags, kein Weihnachtsmarkt bekannt)
+  const firstCatIdx = stepCats.findIndex(Boolean);
+  const missing = draft.near && !draft.nearLoading ? timed.steps.map((x, k) => {
+    const i = timed.map[k];
+    if (x.travel || i < 0 || !stepCats[i] || x.place) return null;
+    const closed = draft.closedNear?.[i];
+    const xmas = stepCats[i] === 'xmas' && /weihnachtsmarkt|christkindl/i.test(x.t ?? '');
+    if (!closed && i !== firstCatIdx && !xmas) return null; // Nebenstation: Link zu Google Maps genügt
+    return { k, i, closed, xmas };
+  }).filter(Boolean) : [];
+  // Nächste passende Zeit: an diesem Tag zur Öffnung, sonst am nächsten Tag mit Öffnungszeiten
+  const shiftFor = (m) => {
+    if (!m.closed) return null;
+    // Zeit bis zu dieser Station plus Weg dorthin (der Ort fehlt im Ablauf ja noch)
+    const from = timed.steps.slice(0, m.k).reverse().find((x) => x.place?.lat != null)?.place ?? (ctx.reach !== 0 ? center : null);
+    const km = from ? distanceKm(from, m.closed) : 0;
+    const way = km > 0.3 ? round5((travelEstimates(km).find((o) => o.mode === (km < 1.5 ? 'walking' : 'driving')) ?? travelEstimates(km)[0]).min) : 0;
+    const offset = (Number(plan.steps[m.k].time.slice(0, 2)) * 60 + Number(plan.steps[m.k].time.slice(3, 5))) - (Number(plan.start.slice(0, 2)) * 60 + Number(plan.start.slice(3, 5))) + way;
+    for (let d = 0; d < 7; d++) {
+      const day = addDays(parseISO(plan.date), d);
+      const txt = hoursOn(m.closed.hours, day);
+      const first = txt && txt.match(/(\d{2}):(\d{2})/);
+      if (!first) continue;
+      const startMin = Number(first[1]) * 60 + Number(first[2]) - offset;
+      const st = `${String(Math.floor(((startMin % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((startMin % 60) + 60) % 60).padStart(2, '0')}`;
+      const iso = isoDate(day);
+      const minOk = earliestStart(iso);
+      if (minOk && st < minOk) continue;
+      if (stationOpen(m.closed, iso, `${first[1]}:${first[2]}`, plan.steps[m.k].min) === false) continue;
+      return { iso, start: st, hours: txt, day };
+    }
+    return null;
+  };
+  const holiday = holidayOn(plan.date, stateFromText(`${S().settings.geo?.sub ?? ''}`));
+  const blockers = [
+    ...closedAt.map((st) => `${st.place.name} hat ab ${st.time} Uhr nicht durchgehend geöffnet.`),
+    ...(cineK >= 0 && !draft.filmTime ? ['Wählt zuerst euren Film und die Uhrzeit aus dem Kinoprogramm.'] : []),
+    ...missing.map((m) => (m.closed && xmasOpenOn(m.closed, plan.date) === false ? `${m.closed.name} hat am ${fmtDate(plan.date, { day: 'numeric', month: 'numeric' })} nicht mehr geöffnet (${fmtDate(m.closed.season.from, { day: 'numeric', month: 'numeric' })}–${fmtDate(m.closed.season.to, { day: 'numeric', month: 'numeric' })}).`
+      : m.closed ? `${m.closed.name} hat ${fmtDate(plan.date, { weekday: 'long' }).toLowerCase()}s um ${plan.steps[m.k].time} Uhr geschlossen${hoursOn(m.closed.hours, parseISO(plan.date)) && hoursOn(m.closed.hours, parseISO(plan.date)) !== 'geschlossen' ? ` (geöffnet ${hoursOn(m.closed.hours, parseISO(plan.date))})` : ''}.`
+      : m.xmas ? 'Hier ist kein Weihnachtsmarkt bekannt, der an diesem Tag sicher geöffnet hat.' : 'Für diese Station haben wir keinen passenden Ort gefunden.')),
+  ];
   const stepExtra = (k) => {
+    const flag = status[k] === false ? `<p class="warn-text small">${icon('alert')}Zu dieser Zeit nicht durchgehend geöffnet${(draft.near?.[timed.map[k]] ?? []).length > 1 ? ' – tauscht den Ort oder ändert die Uhrzeit.' : ' – ändert die Uhrzeit.'}</p>`
+      : status[k] === null && timed.steps[k].place ? `<p class="muted small">${icon('clock')}Öffnungszeiten bitte vorher prüfen.</p>` : '';
+    const miss = missing.find((m) => m.k === k);
+    if (miss?.closed && xmasOpenOn(miss.closed, plan.date) === false) {
+      return `<p class="warn-text small">${icon('alert')}${esc(miss.closed.name)} ist vorbei (${fmtDate(miss.closed.season.from, { day: 'numeric', month: 'numeric' })}–${fmtDate(miss.closed.season.to, { day: 'numeric', month: 'numeric' })}).</p>`;
+    }
+    if (miss?.closed) {
+      const sh = shiftFor(miss);
+      return `<p class="warn-text small">${icon('alert')}${esc(miss.closed.name)}: ${esc(fmtDate(plan.date, { weekday: 'long' }))} ${hoursOn(miss.closed.hours, parseISO(plan.date)) === 'geschlossen' || !hoursOn(miss.closed.hours, parseISO(plan.date)) ? 'geschlossen' : `nur ${esc(hoursOn(miss.closed.hours, parseISO(plan.date)))}`}.</p>
+        ${sh ? `<button type="button" class="btn sm soft" data-shift="${sh.iso}|${sh.start}">${icon('clock')}${sh.iso === plan.date ? `Lieber um ${sh.start} Uhr?` : `Lieber ${esc(relDay(sh.iso) || fmtDate(sh.iso, { weekday: 'long' }))} um ${sh.start} Uhr?`}</button>` : ''}`;
+    }
+    return flag + stepExtraInner(k);
+  };
+  const stepExtraInner = (k) => {
     const i = timed.map[k];
     if (i === -1) {
       const t = timed.steps[k];
@@ -5630,10 +5757,19 @@ RENDER.plan = (ideaId) => {
     ${topbar({ title: '', back: fromPoll ? ['poll', session.pollId, 'Abstimmung'] : session.backTo ?? ['suggest', '', 'Vorschläge'] })}
     ${planHead(plan)}
     ${conflictsHTML(plan.date)}
+    ${draft.timeNote ? `<div class="banner neutral-row">${icon('clock')}<span>${esc(draft.timeNote)}</span></div>` : ''}
+    ${holiday ? `<div class="banner neutral-row">${icon('calendar')}<span>${esc(holiday)}: Öffnungszeiten können abweichen.</span></div>` : ''}
+    ${cineK >= 0 ? `
+    <section class="panel stack cine-box">
+      <div class="panel-head">${icon('film')}<h2>Euer Film</h2></div>
+      <p class="muted small">Datewell kennt das Kinoprogramm noch nicht. Sucht euch einen Film aus – der Ablauf richtet sich dann nach der Uhrzeit.</p>
+      <a class="btn" href="${esc(programUrl ?? 'https://www.google.com/search?q=Kinoprogramm')}" target="_blank" rel="noopener">Programm ansehen${icon('external')}</a>
+      <div class="row between"><label for="p-film" class="label">Film beginnt um</label><input type="time" id="p-film" class="input narrow" value="${esc(draft.filmTime ?? '')}"></div>
+    </section>` : `
     <div class="panel row between slim">
       <label for="p-start" class="label">Startzeit</label>
-      <input type="time" id="p-start" class="input narrow" value="${plan.start}">
-    </div>
+      <input type="time" id="p-start" class="input narrow" value="${plan.start}"${minStart && minStart !== '24:00' ? ` min="${minStart}"` : ''}>
+    </div>`}
     ${idea.reach !== 0 ? `
     <div class="panel slim field">
       <span class="label">Wie lange soll das Date dauern?</span>
@@ -5654,7 +5790,8 @@ RENDER.plan = (ideaId) => {
       ${plan.recipe.url ? `<a class="link" href="${esc(plan.recipe.url)}" target="_blank" rel="noopener">${/youtube/.test(plan.recipe.url) ? `Anleitung: ${esc(plan.recipe.name)}` : /chefkoch/.test(plan.recipe.url) ? `Rezept: ${esc(plan.recipe.name)}` : 'Mehr dazu'}${icon('external')}</a>` : ''}
     </section>` : ''}
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
-    ${timeline(plan, stepExtra)}
+    ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
+    <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
     ${plan.todos.length ? `<p class="hint">${icon('bell')} Vorher erledigen: ${plan.todos.map(esc).join(', ')}</p>` : ''}
 
     ${fromPoll ? '' : `
@@ -5670,13 +5807,35 @@ RENDER.plan = (ideaId) => {
     </section>`}
 
     <div class="sticky-actions">
-      <button class="btn primary big" id="p-save">${icon('calendar')}Date eintragen</button>
+      ${blockers.length ? `<p class="plan-block small">${icon('alert')}${esc(blockers[0])}</p>` : ''}
+      <button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${icon('calendar')}Date eintragen</button>
     </div>`;
 
   bindBack();
-  $('#p-start').addEventListener('change', (e) => {
+  $('#p-start')?.addEventListener('change', (e) => {
     if (!e.target.value) return;
     draft.start = e.target.value;
+    draft.timeNote = '';
+    render();
+  });
+  // Verschieben statt streichen: anderer Zeitpunkt, zu dem der Ort geöffnet hat
+  on('[data-shift]', 'click', (_, el) => {
+    const [iso, st] = el.dataset.shift.split('|');
+    ctx.date = iso;
+    draft.start = st;
+    draft.timeNote = '';
+    render();
+  });
+  // Kino: Ablauf so legen, dass ihr pünktlich zum Film da seid
+  $('#p-film')?.addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (!v) return;
+    const toMin = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+    const offset = (toMin(plan.steps[cineK].time) - toMin(plan.start) + 1440) % 1440;
+    const m = (toMin(v) - offset + 1440) % 1440;
+    draft.filmTime = v;
+    draft.start = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    draft.timeNote = '';
     render();
   });
   on('[data-near-retry]', 'click', () => {
@@ -5699,6 +5858,7 @@ RENDER.plan = (ideaId) => {
   });
   on('[data-pick-step]', 'click', (_, el) => {
     draft.picks[Number(el.dataset.pickStep)] = el.dataset.pickPlace;
+    (draft.userPick ??= {})[Number(el.dataset.pickStep)] = true; // selbst gewählt: bleibt auch bei neuer Uhrzeit
     draft.openAlt = null;
     render();
   });
@@ -5747,6 +5907,14 @@ RENDER.plan = (ideaId) => {
  *  zur geplanten Zeit geöffnet, möglichst nah – ab der zweiten Station nah an der vorherigen. */
 async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
   draft.nearLoading = true;
+  // Spätestens nach 45 s aufhören zu suchen (kein Dauer-Ladekreisel)
+  const guard = setTimeout(() => {
+    if (!draft.nearLoading) return;
+    draft.nearLoading = false;
+    draft.near ??= {};
+    draft.nearError = true;
+    if (current.name === 'plan') render();
+  }, 45000);
   const ids = [...new Set(stepCats.filter(Boolean))];
   try {
     const radius = (ctx.radiusKm || reachToKm(ctx.reach) || 15) * 1000;
@@ -5795,6 +5963,8 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
       });
     }
     draft.near = {};
+    // Neue Zeit oder neuer Tag: automatisch gewählte Orte neu wählen (selbst gewählte bleiben)
+    for (const i of Object.keys(draft.picks)) if (!draft.userPick?.[i] && !steps[i]?.place?.id) delete draft.picks[i];
     const used = new Set();
     let prev = center;
     let t = draft.start;
@@ -5802,7 +5972,6 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
       const s = steps[i];
       const cat = stepCats[i];
       if (cat) {
-        const when = new Date(`${ctx.date}T${t}:00`);
         // Folgestation: direkt rund um den vorherigen Ort suchen (z. B. Essen in Dorfen nach dem Escape Room in Dorfen)
         if (prev !== center && !s.place?.id) {
           const near = (groups[cat] ?? []).filter((p) => distanceKm(prev, p) <= 2);
@@ -5831,9 +6000,13 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
         // Nach einem schicken Ort (Weinbar, Cocktailbar, Theater …) kein Imbiss oder Asia-Wok
         const prevChic = ['wine', 'cocktail', 'finedining', 'theatre', 'rooftop', 'livemusic', 'spa'].includes(prev?.category);
         const styleOk = (p) => !prevChic || !['restaurant', 'finedining', 'burger'].includes(realCat[i] ?? cat) || !isCasualFood(p);
-        const list = pool
+        const scored = pool
           .filter((p) => !used.has(p.id) && (maxKm == null || p.km <= maxKm) && styleOk(p))
-          .map((p) => ({ ...p, distFromPrev: distanceKm(prev, p), open: isOpenAt(p.hours, when) }))
+          .map((p) => ({ ...p, distFromPrev: distanceKm(prev, p), open: stationOpen(p, ctx.date, addMinutes(t, wayMin(prev, p, prev === center)), s.min) }));
+        // Nächster Ort, der nur zu dieser Zeit zu hat – für den Hinweis „Lieber zu einer anderen Zeit?“
+        (draft.closedNear ??= {})[i] = scored.filter((p) => p.open === false).sort((a, b) => a.distFromPrev - b.distFromPrev)[0] ?? null;
+        if (draft.closedNear[i]) placeIndex.set(draft.closedNear[i].id, draft.closedNear[i]);
+        const list = scored
           .filter((p) => p.open !== false || p.id === draft.picks[i])
           // Hauptort: zuerst im gewählten Umkreis; bekannte Orte weiter weg kommen unten dazu
           .filter((p) => cat !== firstCat || !pool.some((q) => q.km * 1000 <= radius) || p.km * 1000 <= radius || p.id === draft.picks[i])
@@ -5847,7 +6020,7 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
           const inList = new Set(list.map((p) => p.id));
           const notable = pool.filter((p) => !inList.has(p.id) && !used.has(p.id) && fame(p) > 0.25)
             .sort((a, b) => fame(b) - fame(a)).slice(0, 5)
-            .map((p) => ({ ...p, distFromPrev: distanceKm(prev, p), open: isOpenAt(p.hours, when), notable: true }));
+            .map((p) => ({ ...p, distFromPrev: distanceKm(prev, p), open: stationOpen(p, ctx.date, addMinutes(t, wayMin(prev, p, prev === center)), s.min), notable: true }));
           list.push(...notable.filter((p) => p.open !== false).sort((a, b) => a.distFromPrev - b.distFromPrev));
         }
         // Gleiche Ortsart wie die Station davor (z. B. Lasertag & Arcade): denselben Ort nehmen
@@ -5857,7 +6030,9 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
         if (list[0]) {
           draft.picks[i] ??= list[0].id;
           used.add(draft.picks[i]);
-          prev = placeIndex.get(draft.picks[i]) ?? prev;
+          const picked = placeIndex.get(draft.picks[i]);
+          t = addMinutes(t, wayMin(prev, picked, prev === center));
+          prev = picked ?? prev;
         }
       }
       t = addMinutes(t, s.min);
@@ -5867,6 +6042,7 @@ async function loadStepPlaces(steps, draft, stepCats, center, ctx) {
     draft.near = {};
     draft.nearError = true;
   }
+  clearTimeout(guard);
   draft.nearLoading = false;
   if (current.name === 'plan') render();
 }

@@ -195,6 +195,50 @@ await test('Heute Abend: Sonnenuntergang, Draußen-Gruppen, spontan machbar', as
   for (const i of ideas.filter((x) => x.place === 'draußen')) assert.ok(['hell', 'dunkel', 'kalt'].includes(i.outdoor), `${i.id} hat eine Draußen-Gruppe`);
 });
 
+await test('Planer: Öffnungszeiten, Ruhetage, Feiertage pro Bundesland', async () => {
+  const P = await import(pathToFileURL(join(root, 'js/places.js')).href);
+  const H = await import(pathToFileURL(join(root, 'js/holidays.js')).href);
+  const at = (iso) => new Date(iso);
+  // Montag Ruhetag
+  assert.equal(P.isOpenAt('Tu-Su 11:00-22:00; Mo off', at('2026-11-30T19:00')), false, 'montags geschlossen');
+  assert.equal(P.isOpenAt('Mo-Fr 09:00-18:00', at('2026-11-28T12:00')), false, 'nicht genannter Tag = geschlossen');
+  // Ganzes Zeitfenster bis 30 Min. nach dem Ende
+  assert.equal(P.openFor('Mo 14:30-16:30; Tu-Su 10:00-22:00', at('2026-11-30T18:30'), 90), false, 'Eisstadion montags nur nachmittags');
+  assert.equal(P.openFor('Mo-Su 11:00-22:00', at('2026-11-30T19:45'), 120), false, 'schließt vor Ende + 30 Min.');
+  assert.equal(P.openFor('Mo-Su 11:00-23:00', at('2026-11-30T19:45'), 120), true);
+  assert.equal(P.openFor('Mo-Su 18:00-02:00', at('2026-11-30T22:45'), 120), true, 'über Mitternacht');
+  assert.equal(P.openFor('', at('2026-11-30T19:45'), 120), null, 'unbekannt');
+  assert.equal(P.isOpenAt('Mo-Fr 12:00-20:30; Sa, So 11:00-20:30', at('2026-11-29T12:00')), true, 'deutsche Tageskürzel');
+  assert.equal(P.isOpenAt('Mo-Sa 10:00-21:00; Su 10:00-20:00; Dec 24 10:00-14:00', at('2026-11-30T18:00')), true, 'Datums-Ausnahmen werden übersprungen');
+  // Feiertage: Fronleichnam 2026 (4. Juni) in Bayern, nicht in Berlin
+  assert.equal(H.holidayOn('2026-06-04', 'BY'), 'Fronleichnam');
+  assert.equal(H.holidayOn('2026-06-04', 'BE'), null);
+  assert.equal(H.holidayOn('2026-11-18', 'SN'), 'Buß- und Bettag');
+  assert.equal(H.holidayOn('2026-04-03'), 'Karfreitag');
+  assert.equal(H.stateFromText('Landkreis Erding, Bayern'), 'BY');
+  assert.equal(H.stateFromText('Sachsen-Anhalt'), 'ST');
+  P.setHolidayRegion('BY');
+  assert.equal(P.isOpenAt('Mo-Su 11:00-22:00; PH off', at('2026-06-04T19:00')), false, 'Feiertag in Bayern: geschlossen');
+  P.setHolidayRegion('BE');
+  assert.equal(P.isOpenAt('Mo-Su 11:00-22:00; PH off', at('2026-06-04T19:00')), true, 'in Berlin kein Feiertag');
+  P.setHolidayRegion(null);
+});
+
+await test('Planer: Weihnachtsmärkte nur im Zeitraum, Ausschlussliste', async () => {
+  const P = await import(pathToFileURL(join(root, 'js/places.js')).href);
+  const now = { season: P.xmasSeason('2026 Nov 20 - 2026 Dec 24') };
+  const old = { season: P.xmasSeason('27.11.2017 - 23.12.2017') };
+  assert.equal(P.xmasOpenOn(now, '2026-11-30'), true);
+  assert.equal(P.xmasOpenOn(now, '2026-12-27'), false, 'nach dem Ende');
+  assert.equal(P.xmasOpenOn(old, '2026-11-30'), null, 'alter Zeitraum = unbekannt');
+  assert.equal(P.xmasOpenOn({}, '2026-11-30'), null);
+  assert.deepEqual(P.xmasSeason('27.11.2017 - 23.12.2017'), { from: '2017-11-27', to: '2017-12-23' });
+  for (const n of ['Fliegerclub Moosburg', 'Vereinsheim FC Wartenberg', 'Clubhaus Tennis', 'Aral Tankstelle', 'Raststätte Holledau', 'Kantine Rathaus']) assert.equal(P.notDateSpot({ name: n }), true, n);
+  assert.equal(P.notDateSpot({ name: 'Bar', club: 'sport' }), true, 'Vereinsbar');
+  assert.equal(P.notDateSpot({ name: 'Bergcafe' }), false);
+  assert.equal(P.notDateSpot({ name: 'Weinbar Vin Hommage' }), false);
+});
+
 await test('Rechtliche Seiten sind vorhanden', async () => {
   const legal = await import(pathToFileURL(join(root, 'js/legal.js')).href);
   for (const f of [legal.impressumHTML, legal.datenschutzHTML, legal.agbHTML]) assert.ok(f().length > 500);

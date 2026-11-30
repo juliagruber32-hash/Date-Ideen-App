@@ -1,3 +1,4 @@
+import { holidayOn } from './holidays.js';
 // Standort (GPS), Ortsname und Orte in der Nähe über OpenStreetMap (Overpass API, kostenlos, ohne Schlüssel).
 
 /** GPS-Position des Handys. Wirft mit verständlicher Meldung. */
@@ -91,7 +92,7 @@ export const CATEGORIES = [
   { id: 'pottery', hidden: true, moods: [], label: 'Töpferkurse', emoji: '🏺', filters: ['["craft"="pottery"]', '["shop"="pottery"]', '["shop"]["name"~"Töpfer|Keramik",i]'], place: 'drinnen', times: ['tag', 'abend'], cost: 80, plan: [['Töpfern', 150]] },
   { id: 'ort', hidden: true, moods: [], label: 'Ort', emoji: '📍', filters: [], place: 'drinnen', times: ['tag', 'abend'], cost: 25, plan: [['Besuch', 90]] },
   { id: 'icerink', moods: ['aktiv','romantisch'], label: 'Eislaufen', emoji: '⛸️', filters: ['["leisure"="ice_rink"]', '["sport"~"ice_skating|ice_hockey|ice_stock"]["leisure"~"^(stadium|sports_centre|sports_hall|pitch|ice_rink)$"]', '["building"="ice_rink"]["name"]'], place: 'drinnen', times: ['tag', 'abend'], cost: 25, plan: [['Eislaufen', 90], ['Punsch', 30]] },
-  { id: 'xmas', seasonal: true, moods: ['romantisch', 'gemütlich'], label: 'Weihnachtsmärkte', emoji: '🎄', filters: ['["christmas:event"]', '["christmas:type"~"market"]', '["amenity"="marketplace"]["name"~"(Christkindl|Weihnachts|Advents)",i]'], place: 'draußen', times: ['abend', 'tag'], cost: 25, food: true, plan: [['Weihnachtsmarkt', 90], ['Glühwein & Punsch', 30]] },
+  { id: 'xmas', seasonal: true, moods: ['romantisch', 'gemütlich'], label: 'Weihnachtsmärkte', emoji: '🎄', filters: ['["xmas:feature"="market"]', '["christmas:event"]', '["amenity"="marketplace"]["name"~"(Christkindl|Weihnachts|Advents)",i]'], place: 'draußen', times: ['abend', 'tag'], cost: 25, food: true, plan: [['Weihnachtsmarkt', 90], ['Glühwein & Punsch', 30]] },
 ];
 export const categoryById = (id) => CATEGORIES.find((c) => c.id === id);
 /** Einfache, schnelle Küche (passt nicht zu einem schicken Abend). */
@@ -422,9 +423,10 @@ function toPlace(el, cat, center) {
   const raw = el.tags ?? {};
   // Weihnachtsmärkte haben eigene Angaben (christmas:name, christmas:opening_hours …)
   const t = cat.id === 'xmas'
-    ? { ...raw, name: raw['christmas:name'] || raw.name, opening_hours: raw['christmas:opening_hours'] || raw.opening_hours, website: raw['christmas:website'] || raw.website }
+    ? { ...raw, name: raw['xmas:name'] || raw['christmas:name'] || raw.name, opening_hours: raw['xmas:opening_hours'] || raw['christmas:opening_hours'] || '', website: raw['xmas:url'] || raw['christmas:website'] || raw.website }
     : raw;
   if (!t.name) return null;
+  if (notDateSpot(t)) return null;
   if (/^(mc ?donald'?s|burger king|kfc|subway|pizza hut|domino'?s|nordsee|kochlöffel)\b/i.test(t.name)) return null; // Fast-Food-Ketten sind kein Date-Ort
   // Angebote für Kinder sind kein Date-Ort (Kasperltheater, Spielplatz …)
   if (/kinder|kasperl|puppen(theater|bühne|spiel)|marionett|jugend(zentrum|treff|haus)|spielplatz|spielland|indoorspiel|krabbel|\bkita\b/i.test(`${t.name} ${t['theatre:genre'] ?? ''}`)) return null;
@@ -456,7 +458,46 @@ function toPlace(el, cat, center) {
     image: imageFromTags(t),
     wikidata: t.wikidata ?? '',
     wikipedia: t.wikipedia ?? '',
+    ...(cat.id === 'xmas' ? { season: xmasSeason(raw['xmas:day_date'] || raw['christmas:day_date'] || ''), where: raw['xmas:location'] ?? '' } : {}),
   };
+}
+
+/**
+ * Kein Date-Ort: Vereinsheime, Clubhäuser, Kantinen, Flugplätze, Tankstellen, Raststätten,
+ * Orte nur für Mitglieder. (Wird später um Rückmeldungen „Kein Date-Ort“ ergänzt.)
+ */
+const NOT_DATE_NAME = /vereins(heim|gaststätte|lokal|haus)|club(haus|heim)|clubhouse|sportheim|sportgaststätte|schützen(heim|haus)|feuerwehr|kantine|mensa|cafeteria|betriebsrestaurant|flugplatz|fliegerclub|flugsport|segelflug|luftsport|tankstelle|raststätte|rasthof|autohof|truck ?stop|kleingarten|gartenverein|kegelverein/i;
+export function notDateSpot(t) {
+  if (NOT_DATE_NAME.test(t.name ?? '')) return true;
+  if (['private', 'members', 'no', 'customers'].includes(t.access)) return true;
+  if (t.club || t.aeroway || t.amenity === 'fuel' || t.highway === 'services' || t.highway === 'rest_area') return true;
+  if (/^(sport|sports|community|club)$/i.test(t.operator_type ?? '')) return true;
+  return false;
+}
+
+/**
+ * Zeitraum eines Weihnachtsmarkts aus xmas:day_date („2026 Nov 20 - 2026 Dec 24“, „27.11.2017 - 23.12.2017“ …).
+ * { from, to } (ISO) oder null, wenn unbekannt bzw. nicht lesbar.
+ */
+const MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+export function xmasSeason(text) {
+  const s = String(text ?? '');
+  const p2 = (n) => String(n).padStart(2, '0');
+  let m = s.match(/(\d{4})\s+([A-Z][a-z]{2})\s+(\d{1,2})\s*-\s*(?:(\d{4})\s+)?([A-Z][a-z]{2})\s+(\d{1,2})/);
+  if (m && MON[m[2]] && MON[m[5]]) return { from: `${m[1]}-${p2(MON[m[2]])}-${p2(m[3])}`, to: `${m[4] ?? m[1]}-${p2(MON[m[5]])}-${p2(m[6])}` };
+  m = s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s*-\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (m) return { from: `${m[3]}-${p2(m[2])}-${p2(m[1])}`, to: `${m[6]}-${p2(m[5])}-${p2(m[4])}` };
+  m = s.match(/(\d{4})-(\d{2})-(\d{2})\s*-\s*(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return { from: `${m[1]}-${m[2]}-${m[3]}`, to: `${m[4]}-${m[5]}-${m[6]}` };
+  return null;
+}
+/** Hat der Markt an diesem Tag sicher geöffnet (Zeitraum bekannt und aktuell)? true / false / null (unbekannt). */
+export function xmasOpenOn(place, iso) {
+  const z = place?.season;
+  if (!z) return null;
+  if (iso >= z.from && iso <= z.to) return true;
+  // Zeitraum aus einem früheren Jahr: für dieses Jahr unbekannt
+  return z.to.slice(0, 4) === iso.slice(0, 4) || (iso.slice(5, 7) === '01' && z.to.slice(0, 4) === iso.slice(0, 4)) ? false : null;
 }
 
 const CUISINE = { italian: 'Italienisch', pizza: 'Pizza', german: 'Deutsch', regional: 'Regional', asian: 'Asiatisch', japanese: 'Japanisch', sushi: 'Sushi', chinese: 'Chinesisch', thai: 'Thailändisch', vietnamese: 'Vietnamesisch', indian: 'Indisch', greek: 'Griechisch', turkish: 'Türkisch', mexican: 'Mexikanisch', french: 'Französisch', spanish: 'Spanisch', burger: 'Burger', steak_house: 'Steakhaus', vegan: 'Vegan', vegetarian: 'Vegetarisch', coffee_shop: 'Kaffee', cake: 'Kuchen', ice_cream: 'Eis', bavarian: 'Bayerisch', austrian: 'Österreichisch', korean: 'Koreanisch', lebanese: 'Libanesisch' };
@@ -491,37 +532,63 @@ export function formatHours(oh) {
 }
 
 /**
- * Einfache Auswertung der häufigsten Formate („Tu-Su 10:00-18:00; Mo off“).
- * Gibt pro Wochentag Zeitspannen in Minuten zurück oder null, wenn das Format zu komplex ist.
+ * Auswertung der häufigsten Formate („Tu-Su 10:00-18:00; Mo off; PH off“).
+ * Gibt pro Wochentag Zeitspannen in Minuten zurück (week.ph: Feiertage) oder null, wenn das Format zu komplex ist.
+ * Tage ohne Regel gelten wie in OpenStreetMap als geschlossen. Einzelne Datums-Ausnahmen („Dec 24 10:00-14:00“) werden übersprungen.
  */
+const DAYS_RE = '(?:Mo|Tu|We|Th|Fr|Sa|Su)';
+const DAY_LIST_RE = new RegExp(`^((?:${DAYS_RE}(?:-${DAYS_RE})?)(?:,(?:${DAYS_RE}(?:-${DAYS_RE})?|PH))*)?\\s*(.*)$`);
+function rangesOf(spec) {
+  if (/^(off|closed|geschlossen)$/i.test(spec)) return [];
+  const ranges = [];
+  for (const r of spec.split(',')) {
+    const t = r.trim().match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/);
+    if (!t) return null;
+    const a = +t[1] * 60 + +t[2];
+    let b = +t[3] * 60 + +t[4];
+    if (b <= a) b += 1440; // über Mitternacht
+    ranges.push([a, b]);
+  }
+  return ranges;
+}
 export function parseHours(oh) {
   if (!oh) return null;
-  const s = oh.trim();
+  // Häufige Schreibvarianten vereinheitlichen (deutsche Tageskürzel, Leerzeichen nach Kommas, „Uhr“)
+  const s = oh.trim()
+    .replace(/\bDi\b/g, 'Tu').replace(/\bMi\b/g, 'We').replace(/\bDo\b/g, 'Th').replace(/\bSo\b/g, 'Su')
+    .replace(/\s*Uhr\b/gi, '').replace(/,\s+(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, ',');
   const week = Array.from({ length: 7 }, () => null);
-  if (s === '24/7') return week.map(() => [[0, 1440]]);
+  if (s === '24/7') {
+    const all = week.map(() => [[0, 1440]]);
+    all.ph = [[0, 1440]];
+    return all;
+  }
+  let ph = null;
+  let any = false;
   for (let rule of s.split(';')) {
     rule = rule.trim();
     if (!rule) continue;
-    if (/^PH\b/.test(rule)) continue; // Feiertage ignorieren
-    const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*(?:,PH)?)?\s*(.*)$/);
-    if (!m) return null;
-    const days = m[1] ? expandDays(m[1].replace(/,PH$/, '')) : [0, 1, 2, 3, 4, 5, 6];
-    const spec = m[2].trim();
-    if (spec === 'off' || spec === 'closed') {
-      days.forEach((d) => (week[d] = []));
+    if (/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4})\b/.test(rule)) continue; // einzelne Datums-Ausnahme
+    const phOnly = rule.match(/^PH\s+(.*)$/);
+    if (phOnly) {
+      ph = rangesOf(phOnly[1].trim());
+      if (ph === null) return null;
       continue;
     }
-    const ranges = [];
-    for (const r of spec.split(',')) {
-      const t = r.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})\+?$/);
-      if (!t) return null;
-      const a = +t[1] * 60 + +t[2];
-      let b = +t[3] * 60 + +t[4];
-      if (b <= a) b += 1440; // über Mitternacht
-      ranges.push([a, b]);
-    }
-    days.forEach((d) => (week[d] = ranges));
+    const m = rule.match(DAY_LIST_RE);
+    if (!m) return null;
+    const list = m[1] ?? '';
+    const withPh = /(^|,)PH$/.test(list) || /,PH,/.test(list);
+    const days = list.replace(/(^|,)PH(?=,|$)/g, '').replace(/^,|,$/g, '');
+    const ranges = rangesOf(m[2].trim());
+    if (ranges === null) return null;
+    (days ? expandDays(days) : [0, 1, 2, 3, 4, 5, 6]).forEach((d) => (week[d] = ranges));
+    if (withPh) ph = ranges;
+    any = true;
   }
+  if (!any) return null;
+  for (let d = 0; d < 7; d++) if (week[d] === null) week[d] = [];
+  week.ph = ph;
   return week;
 }
 
@@ -539,26 +606,50 @@ function expandDays(spec) {
   return [...out];
 }
 
+// Bundesland für Feiertage (setzt die App nach dem Standort)
+let holidayRegion = null;
+export const setHolidayRegion = (state) => (holidayRegion = state || null);
+
+/** Zeitspannen an einem Tag – an Feiertagen die Feiertagszeiten (falls angegeben). */
+function rangesOn(week, date) {
+  if (week.ph && holidayOn(date, holidayRegion)) return week.ph;
+  return week[date.getDay()];
+}
+
 /** Geöffnet zu einem Zeitpunkt? true/false, null = unbekannt. */
 export function isOpenAt(oh, date) {
   const week = parseHours(oh);
   if (!week) return null;
-  const day = date.getDay();
   const min = date.getHours() * 60 + date.getMinutes();
-  const today = week[day];
-  const prev = week[(day + 6) % 7];
-  if (today === null && prev === null) return null;
+  const prevDay = new Date(date);
+  prevDay.setDate(prevDay.getDate() - 1);
+  const today = rangesOn(week, date);
+  const prev = rangesOn(week, prevDay);
   if (today?.some(([a, b]) => min >= a && min < b)) return true;
   if (prev?.some(([, b]) => b > 1440 && min < b - 1440)) return true;
-  return today === null ? null : false;
+  return false;
+}
+
+/**
+ * Ist der Ort das ganze Zeitfenster über geöffnet – bis mindestens `buffer` Minuten nach dem Ende?
+ * true (sicher), false (zwischendurch geschlossen), null (Öffnungszeiten unbekannt).
+ */
+export function openFor(oh, start, minutes, buffer = 30) {
+  if (!parseHours(oh)) return null;
+  const end = minutes + buffer - 1;
+  for (let m = 0; m <= end; m = m + 15 > end && m < end ? end : m + 15) {
+    if (isOpenAt(oh, new Date(start.getTime() + m * 60000)) === false) return false;
+    if (m === end) break;
+  }
+  return true;
 }
 
 /** Öffnungszeiten an einem Wochentag als Text („10:00–18:00“ oder „geschlossen“). */
 export function hoursOn(oh, date) {
   const week = parseHours(oh);
   if (!week) return null;
-  const r = week[date.getDay()];
-  if (r === null) return null;
+  const r = rangesOn(week, date);
+  if (r == null) return null;
   if (!r.length) return 'geschlossen';
   if (r.length === 1 && r[0][0] === 0 && r[0][1] >= 1440) return 'rund um die Uhr';
   const f = (m) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

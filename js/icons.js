@@ -1,6 +1,7 @@
 // Linien-Icons (24er Raster, feine Linien). Farbe folgt `currentColor`.
 
 const P = {
+  alert: '<path d="M12 4.5 2.8 19.5h18.4L12 4.5Z"/><path d="M12 10v4.2M12 16.9v.1"/>',
   rings: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
   heart: '<path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10Z"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',

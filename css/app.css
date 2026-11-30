@@ -1599,3 +1599,9 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 .g-logo { font-family: Roboto, Arial, sans-serif; font-weight: 500; font-size: .82rem; color: #5e5e5e; letter-spacing: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .g-logo { color: #fff; } }
 :root[data-theme="dark"] .g-logo { color: #fff; }
+/* Planer: Pflicht-Prüfungen */
+.plan-block { display: flex; gap: 6px; align-items: flex-start; color: var(--warn, #9a4a1f); margin: 0 0 8px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.06); position: relative; z-index: 2; }
+.plan-block .ico, .warn-text .ico { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.warn-text.small { display: flex; gap: 6px; align-items: flex-start; }
+.cine-box .row { margin-top: 4px; }
+.tl-pending .timeline time { opacity: .35; }

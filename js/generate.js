@@ -1,7 +1,7 @@
 // Dates aus echten Orten in der Nähe zusammenstellen: Hauptort + passender zweiter Ort gleich daneben.
 // Berücksichtigt Vorlieben, Wetter, Tageszeit, Jahreszeit und Öffnungszeiten.
 
-import { categoryById, CATEGORIES, distanceKm, fmtKm, isOpenAt, isXmasSeason, searchMixed, travelEstimates, fmtMin } from './places.js';
+import { categoryById, CATEGORIES, distanceKm, fmtKm, isXmasSeason, openFor, searchMixed, travelEstimates, fmtMin, xmasOpenOn } from './places.js';
 import { addMinutes } from './util.js';
 import { catBias, visitedRecently } from './taste.js';
 
@@ -102,7 +102,7 @@ const servesFood = (p) => p.servesFood || (p.category === 'wine' && !!p.cuisine)
 const placeRef = (p) => ({ id: p.id, wikipedia: p.wikipedia, name: p.name, street: p.street, city: p.city, lat: p.lat, lon: p.lon, website: p.website, hours: p.hours, price: p.price, image: p.image, category: p.category });
 
 /** Ein Date aus Hauptort + zweitem Ort bauen (vorher oder danach), mit stimmigen Uhrzeiten. */
-export function buildGeneratedIdea(main, follow, pairing, { start, date }) {
+export function buildGeneratedIdea(main, follow, pairing, { start, date, earliest = null }) {
   const cat = categoryById(main.category);
   const before = pairing?.[3] === 'vorher';
   const dinnerAfter = pairing && !before && ['restaurant', 'finedining'].includes(follow?.category);
@@ -132,6 +132,7 @@ export function buildGeneratedIdea(main, follow, pairing, { start, date }) {
     const m = Math.max(16 * 60 + 30, Math.min(19 * 60 + 30, target - offset));
     st = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   }
+  if (earliest && st && st < earliest) st = earliest;
   const amount = main.price?.amount;
   const cost = Math.round((amount != null ? amount * 2 : cat.cost) + (follow ? Math.min(categoryById(follow.category).cost, 60) : 0));
   const dt = cat.times.includes('abend') && !cat.times.includes('tag') ? 'abend' : st && st >= '17:00' ? 'abend' : 'tag';
@@ -185,23 +186,48 @@ export async function generateLocalDates(opts) {
     const t = categoryById(catId)?.times ?? [daytime];
     return (t.includes(daytime) ? daytime : t[0]) === 'abend' ? '18:30' : '14:00';
   };
+  // Heute: frühestens 45 Min. ab jetzt (auf 15 Min. gerundet)
+  const earliest = (iso) => {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (iso !== today) return null;
+    const m = Math.ceil((now.getHours() * 60 + now.getMinutes() + 45) / 15) * 15;
+    return m >= 1440 ? '24:00' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  };
+  const nextDay = (iso) => {
+    const nx = new Date(`${iso}T12:00:00`);
+    nx.setDate(nx.getDate() + 1);
+    return `${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, '0')}-${String(nx.getDate()).padStart(2, '0')}`;
+  };
+  // Hat der Ort im ganzen Zeitfenster geöffnet? Weihnachtsmärkte zusätzlich nur in ihrem Zeitraum
+  const openWindow = (p, iso, time, min) => {
+    const h = openFor(p.hours, new Date(`${iso}T${time}:00`), min);
+    if (p.category !== 'xmas') return h;
+    const z = xmasOpenOn(p, iso);
+    return z === false || h === false ? false : z === true ? h : null;
+  };
   const used = new Set();
   const out = [];
   for (const id of mains) {
     const many = !!(onlyCategory || mainList);
     const all = mainList ?? groups[id] ?? [];
-    const openNow = all.filter((p) => !visitedRecently(p.name) && isOpenAt(p.hours, new Date(`${date}T${startOf(p.category)}:00`)) !== false);
+    const openNow = all.filter((p) => !visitedRecently(p.name) && openWindow(p, date, startOf(p.category), MAIN_MIN[p.category] ?? 90) !== false);
     const list = (many && !openNow.length ? all : openNow).slice(0, many ? 10 : 2);
     for (const main of list) {
       if (used.has(main.id)) continue;
-      const startTime = startOf(main.category);
-      // Hat der Ort an dem Tag zu, den nächsten offenen Tag nehmen
+      let startTime = startOf(main.category);
+      const mainMin = MAIN_MIN[main.category] ?? 90;
+      // Heute schon zu spät? Später anfangen – oder am nächsten Tag
       let day = date;
-      for (let k = 0; k < 7 && isOpenAt(main.hours, new Date(`${day}T${startTime}:00`)) === false; k++) {
-        const nx = new Date(`${day}T12:00:00`);
-        nx.setDate(nx.getDate() + 1);
-        day = `${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, '0')}-${String(nx.getDate()).padStart(2, '0')}`;
+      const early = earliest(day);
+      if (early && startTime < early) {
+        if (early <= (startTime >= '17:00' ? '21:30' : '16:30')) startTime = early;
+        else day = nextDay(day);
       }
+      // Hat der Ort an dem Tag (zur Zeit) zu, den nächsten passenden Tag nehmen
+      for (let k = 0; k < 7 && openWindow(main, day, startTime, mainMin) === false; k++) day = nextDay(day);
+      const mainOpen = openWindow(main, day, startTime, mainMin);
+      if (mainOpen === false) continue; // eine Woche lang nichts – nicht vorschlagen
       // Passenden zweiten Ort möglichst nah am Hauptort suchen
       let best = null;
       const mainCost = main.price?.amount != null ? main.price.amount * 2 : categoryById(main.category)?.cost ?? 0;
@@ -215,19 +241,24 @@ export async function generateLocalDates(opts) {
       const chic = CHIC.has(main.category);
       for (const pairing of pairOf(main.category)) {
         if (mainCost + Math.min(categoryById(pairing[0])?.cost ?? 0, 40) > budget * 1.2) continue; // zu teuer
-        const followAt = new Date(`${day}T${pairing[3] === 'vorher' ? startTime : addMinutes(startTime, MAIN_MIN[main.category] ?? 90)}:00`);
+        const followTime = pairing[3] === 'vorher' ? addMinutes(startTime, -pairing[2]) : addMinutes(startTime, mainMin);
         const cands = (groups[pairing[0]] ?? [])
-          .filter((f) => f.id !== main.id && !used.has(f.id) && isOpenAt(f.hours, followAt) !== false)
+          .filter((f) => f.id !== main.id && !used.has(f.id) && openWindow(f, day, followTime, pairing[2]) !== false)
           // Zum schicken Weinlokal passt kein Imbiss oder Asia-Wok
           .filter((f) => !chic || !['restaurant', 'finedining'].includes(f.category) || !casual(f))
-          .map((f) => ({ f, d: distanceKm(main, f), score: distanceKm(main, f) - (chic && stylish(f) ? 0.8 : 0) }))
+          // Sicher geöffnete Orte bekommen 1 km Vorsprung
+          .map((f) => ({ f, d: distanceKm(main, f), sure: openWindow(f, day, followTime, pairing[2]) === true, score: distanceKm(main, f) - (chic && stylish(f) ? 0.8 : 0) - (openWindow(f, day, followTime, pairing[2]) === true ? 1 : 0) }))
           .sort((a, b) => a.score - b.score);
         if (cands[0] && (!best || cands[0].score < best.score)) best = { ...cands[0], pairing };
       }
       if (best && best.d > 3) best = null; // zu weit auseinander
       used.add(main.id);
       if (best) used.add(best.f.id);
-      out.push(buildGeneratedIdea(main, best?.f ?? null, best?.pairing ?? null, { date: day, start: startTime }));
+      const idea = buildGeneratedIdea(main, best?.f ?? null, best?.pairing ?? null, { date: day, start: startTime, earliest: earliest(day) });
+      // Feste Uhrzeit nur, wenn alle Stationen sicher geöffnet sind – sonst „Idee zum Selbstplanen“
+      idea.hoursSure = mainOpen === true && (!best || best.sure);
+      if (main.category === 'cinema') idea.program = true; // Uhrzeit nach dem Kinoprogramm
+      out.push(idea);
       if (!many && out.length >= count) return out;
     }
   }
