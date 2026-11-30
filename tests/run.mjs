@@ -271,7 +271,7 @@ await test('Ideen, die immer gehen: Merkmale und Alkohol-Alternativen', async ()
     assert.ok(i.title && i.teaser && i.steps?.length && i.times?.length, `${i.id} vollständig`);
     for (const m of i.moods ?? []) assert.ok(MOODS.has(m), `${i.id}: Stimmung ${m}`);
     // Wo Alkohol vorkommt, steht immer eine Alternative dabei
-    const txt = [i.title, i.teaser, ...i.steps.map((s) => `${s.t} ${s.note ?? ''}`)].join(' ');
+    const txt = [i.title, i.teaser, i.tip ?? '', ...i.steps.map((s) => `${s.t} ${s.note ?? ''}`)].join(' ');
     if (/\bWein\b|Glühwein|\bBier\b|Biergarten|Cocktail|\bSekt\b|Punsch|Aperitivo|Aperitif|\bDrinks?\b|anstoßen|Brauerei/i.test(txt)) {
       assert.ok(/alkoholfrei|ohne Alkohol|Kinderpunsch|Mocktail|oder Tee|Traubensaft|Säften/i.test(txt), `${i.id}: Alternative ohne Alkohol`);
     }
