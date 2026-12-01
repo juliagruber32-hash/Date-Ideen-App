@@ -3,20 +3,23 @@
 //
 // 1) action 'preview': Link beim Teilen prüfen und eine Vorschau holen.
 //    Nur https, keine gekürzten Links, Weiterleitungen werden aufgelöst (Ziel-Domain wird angezeigt),
-//    Werbe-/Affiliate-Parameter werden entfernt, optional Prüfung mit Google Safe Browsing.
+//    Werbe-/Affiliate-Parameter werden entfernt, Prüfung mit der Google Web Risk API (für kommerzielle Apps).
 //    Gibt { url, domain, title, image, safe } oder { error } zurück.
 // 2) action 'cron': monatlicher Link-Check aller Community-Links (Status „broken“ → für andere ausgeblendet,
 //    das teilende Paar sieht einen Hinweis). Aufruf nur mit dem cron-Geheimnis (siehe community2.sql).
 //
 // Geheimnisse (Supabase → Edge Functions → Secrets):
-//   SAFE_BROWSING_KEY – Google-Safe-Browsing-Schlüssel (optional; ohne ihn entfällt nur diese Prüfung)
+//   WEB_RISK_KEY        – API-Schlüssel für die Google Web Risk API (Lookup API, uris.search).
+//                         Die Safe-Browsing-API ist nur für nicht-kommerzielle Nutzung erlaubt – deshalb Web Risk.
+//   LINK_CHECK_REQUIRED – „1“: ohne funktionierende Web-Risk-Prüfung werden keine Links angenommen (vor dem Launch setzen).
 // SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase automatisch bereit.
 // Hält sich an robots.txt (Regeln für alle Programme).
 
 const env = (k, d = '') => (globalThis.Deno?.env.get(k) ?? d);
 const SUPABASE_URL = env('SUPABASE_URL');
 const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
-const SAFE_KEY = env('SAFE_BROWSING_KEY');
+const RISK_KEY = env('WEB_RISK_KEY');
+const REQUIRED = env('LINK_CHECK_REQUIRED') === '1';
 const UA = 'Mozilla/5.0 (compatible; Datewell-Linkvorschau/1.0)';
 
 const CORS = {
@@ -80,20 +83,18 @@ async function follow(u) {
   throw new Error('Der Link leitet zu oft weiter.');
 }
 
-async function safeBrowsing(url) {
-  if (!SAFE_KEY) return null; // nicht eingerichtet
-  const res = await fetch(`https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${SAFE_KEY}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      client: { clientId: 'datewell', clientVersion: '1.0' },
-      threatInfo: { threatTypes: ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE', 'POTENTIALLY_HARMFUL_APPLICATION'], platformTypes: ['ANY_PLATFORM'], threatEntryTypes: ['URL'], threatEntries: [{ url }] },
-    }),
-    signal: AbortSignal.timeout(6000),
-  }).catch(() => null);
-  if (!res?.ok) return null;
+/** Web Risk (Lookup API): true = unbedenklich, false = gefährlich, null = nicht geprüft. */
+async function webRisk(url) {
+  if (!RISK_KEY) {
+    if (REQUIRED) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
+    return null;
+  }
+  const qs = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE'].map((t) => `threatTypes=${t}`).join('&');
+  const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${qs}&uri=${encodeURIComponent(url)}&key=${RISK_KEY}`, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+  // Schlüssel eingerichtet, aber Prüfung nicht möglich: lieber ablehnen als ungeprüft durchlassen
+  if (!res?.ok) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
   const data = await res.json().catch(() => ({}));
-  return !data.matches?.length;
+  return !data.threat;
 }
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).trim();
@@ -113,7 +114,7 @@ export function metaFrom(html, base) {
 async function preview(raw) {
   const first = cleanUrl(raw);
   const { url, res, blocked } = await follow(first);
-  const safe = await safeBrowsing(url.href);
+  const safe = await webRisk(url.href);
   if (safe === false) throw new Error('Dieser Link kann nicht geteilt werden.');
   const out = { url: url.href, domain: url.hostname.replace(/^www\./, ''), title: '', image: '', safe };
   if (blocked || !res) return out; // robots.txt: keine Vorschau, Titel tippt man selbst
@@ -154,12 +155,14 @@ async function cron() {
       let status = 'ok';
       try {
         const u = cleanUrl(l.url);
+        // Links können später gefährlich werden – dann für alle ausblenden
+        if (RISK_KEY && (await webRisk(u.href).catch(() => true)) === false) throw Object.assign(new Error('unsafe'), { unsafe: true });
         const { res, blocked } = await follow(u);
         if (blocked) status = 'unchecked';
         else if (res.status === 404 || res.status === 410) status = 'broken';
         else if (res.status >= 500) status = l.status === 'broken' ? 'broken' : 'ok'; // vorübergehend
-      } catch {
-        status = 'broken';
+      } catch (e) {
+        status = e?.unsafe ? 'unsafe' : 'broken';
       }
       if (status === 'broken') broken++;
       checked++;

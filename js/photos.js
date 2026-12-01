@@ -1,7 +1,7 @@
 // Fotos zu Dates: verkleinern, speichern (Supabase oder nur auf diesem Gerät) und anzeigen.
 
 /** Bild auf max. Kantenlänge verkleinern und als JPEG zurückgeben (spart Speicher und Datenvolumen). */
-export async function resizeImage(file, max = 1600, quality = 0.82) {
+export async function resizeImage(file, max = 1600, quality = 0.82, type = 'image/jpeg') {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -20,7 +20,9 @@ export async function resizeImage(file, max = 1600, quality = 0.82) {
   canvas.width = Math.round(w * scale);
   canvas.height = Math.round(h * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+  let blob = await new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+  // Ältere Browser können kein WebP erzeugen und liefern dann PNG – dann JPEG nehmen
+  if (blob && blob.type !== type && type !== 'image/jpeg') blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
   if (!blob) throw new Error('Bild konnte nicht verarbeitet werden.');
   return { blob, width: canvas.width, height: canvas.height };
 }

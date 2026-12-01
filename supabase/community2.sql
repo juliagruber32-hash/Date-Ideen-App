@@ -211,7 +211,7 @@ create view public.community_feed with (security_invoker = true) as
          case when public.same_couple(i.author) then i.idea else
            jsonb_set(i.idea, '{links}', coalesce((
              select jsonb_agg(l) from jsonb_array_elements(coalesce(i.idea->'links', '[]'::jsonb)) l
-              where coalesce(l->>'review', 'ok') = 'ok' and not coalesce((l->>'hidden')::boolean, false) and coalesce(l->>'status', 'ok') <> 'broken'), '[]'::jsonb))
+              where coalesce(l->>'review', 'ok') = 'ok' and not coalesce((l->>'hidden')::boolean, false) and coalesce(l->>'status', 'ok') not in ('broken', 'unsafe')), '[]'::jsonb))
          end as idea,
          i.city, i.lat, i.lon, i.moods, i.cost, i.place, i.uses, i.created_at, i.display_name, i.curated,
          public.same_couple(i.author) as mine,
@@ -374,6 +374,56 @@ grant execute on function public.report_item(uuid, text, text, text, text) to au
 grant execute on function public.moderate_item(uuid, text, text, text, text) to authenticated;
 grant execute on function public.set_curated(uuid, boolean) to authenticated;
 revoke execute on function public.needs_link_review(uuid) from public, anon, authenticated;
+
+-- ------------------------------------------------------------ Meldungen begrenzen
+-- Höchstens 10 Meldungen pro Konto in 24 Stunden. Dasselbe Konto zählt pro Inhalt nur einmal
+-- (eindeutiger Index community_reports_once2 oben) – auch beim automatischen Ausblenden nach 3 Meldungen.
+create or replace function public.limit_reports() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from community_reports where user_id = new.user_id and created_at > now() - interval '24 hours') >= 10 then
+    raise exception 'Du hast heute schon 10 Meldungen geschickt – danke! Weitere Meldungen gehen morgen wieder.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists limit_reports on public.community_reports;
+create trigger limit_reports before insert on public.community_reports for each row execute function public.limit_reports();
+
+-- ------------------------------------------------------------ Titelbilder für Ideen und Sammlungen
+-- Schlüssel: Ideen-ID (z. B. „pasta-abend“) oder „coll:<Sammlung>“ (z. B. „coll:advent“).
+-- Lesen dürfen alle, schreiben nur die Moderation (Rolle in der Datenbank, Row Level Security).
+create table if not exists public.idea_images (
+  key text primary key check (char_length(key) <= 80),
+  url text not null check (url ~ '^https://'),
+  credit text not null check (char_length(credit) between 2 and 120),       -- Quelle/Fotograf
+  license text not null check (char_length(license) between 2 and 60),      -- z. B. „Eigenes Foto“, „Unsplash-Lizenz“, „CC0“
+  source text check (source is null or source ~ '^https://'),               -- Link zur Bildquelle (optional)
+  path text,                                                                -- Datei im Speicher idea-images
+  updated_by uuid default auth.uid(),
+  updated_at timestamptz not null default now()
+);
+alter table public.idea_images enable row level security;
+drop policy if exists "titelbilder lesen" on public.idea_images;
+create policy "titelbilder lesen" on public.idea_images for select using (true);
+drop policy if exists "titelbilder schreiben" on public.idea_images;
+create policy "titelbilder schreiben" on public.idea_images for all to authenticated using (public.is_moderator()) with check (public.is_moderator());
+grant select on public.idea_images to anon, authenticated;
+grant insert, update, delete on public.idea_images to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('idea-images', 'idea-images', true, 4194304, array['image/jpeg', 'image/webp'])
+on conflict (id) do nothing;
+drop policy if exists "titelbilder hochladen" on storage.objects;
+create policy "titelbilder hochladen" on storage.objects for insert to authenticated
+  with check (bucket_id = 'idea-images' and public.is_moderator());
+drop policy if exists "titelbilder ersetzen" on storage.objects;
+create policy "titelbilder ersetzen" on storage.objects for update to authenticated
+  using (bucket_id = 'idea-images' and public.is_moderator());
+drop policy if exists "titelbilder löschen" on storage.objects;
+create policy "titelbilder löschen" on storage.objects for delete to authenticated
+  using (bucket_id = 'idea-images' and public.is_moderator());
+drop policy if exists "titelbilder lesen" on storage.objects;
+create policy "titelbilder lesen" on storage.objects for select
+  using (bucket_id = 'idea-images');
 
 -- ------------------------------------------------------------ Monatlicher Link-Check (Server-Funktion „links“, am 1. um 5:23 Uhr)
 -- Braucht pg_cron/pg_net und das cron-Geheimnis aus notify.sql.

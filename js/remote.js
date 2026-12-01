@@ -588,6 +588,28 @@ function communityApi(client, uid) {
     async reportSeen(id) {
       await client.rpc('report_seen', { r: id });
     },
+    /** Titelbilder (lesen alle, schreiben nur die Moderation – geprüft in der Datenbank). */
+    async coverImages() {
+      const { data, error } = await client.from('idea_images').select('key,url,credit,license,source');
+      return error ? null : data;
+    },
+    async uploadCover(key, blob, meta) {
+      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+      const path = `${key.replace(/[^a-z0-9:-]/gi, '-').replace(':', '_')}/${Date.now().toString(36)}.${ext}`;
+      const up = await client.storage.from('idea-images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+      if (up.error) throw new Error(/row-level|policy|unauthor/i.test(up.error.message) ? 'Nur die Moderation darf Titelbilder hochladen.' : up.error.message);
+      const url = client.storage.from('idea-images').getPublicUrl(path).data.publicUrl;
+      const old = (await client.from('idea_images').select('path').eq('key', key).maybeSingle()).data?.path;
+      const { error } = await client.from('idea_images').upsert({ key, url, path, credit: meta.credit, license: meta.license, source: meta.source, updated_at: new Date().toISOString() });
+      fail(error);
+      if (old && old !== path) await client.storage.from('idea-images').remove([old]).catch(() => {});
+    },
+    async removeCover(key) {
+      const old = (await client.from('idea_images').select('path').eq('key', key).maybeSingle()).data?.path;
+      const { error } = await client.from('idea_images').delete().eq('key', key);
+      fail(error);
+      if (old) await client.storage.from('idea-images').remove([old]).catch(() => {});
+    },
     async isModerator() {
       const { data, error } = await client.rpc('is_moderator');
       return !error && data === true;

@@ -215,8 +215,10 @@ function dueRaw({ docs, now, secrets = {}, wx = {}, invites = [], adopted = null
   }
   // Paarname für die Community: Partner um Zustimmung bitten
   // Geteilte Dates wurden übernommen – gesammelt, höchstens einmal pro Woche (montags ab 10 Uhr), an beide
-  if (adopted?.count > 0 && new Date(`${now.date}T12:00:00Z`).getUTCDay() === 1 && nowMin >= 10 * 60) {
-    const text = adopted.titles.length === 1 ? `Euer „${adopted.titles[0]}“ wurde ${adopted.count}× übernommen ♥` : `Eure geteilten Dates wurden diese Woche ${adopted.count}× übernommen ♥`;
+  if ((adopted?.count > 0 || adopted?.broken > 0) && new Date(`${now.date}T12:00:00Z`).getUTCDay() === 1 && nowMin >= 10 * 60) {
+    const links = adopted.broken ? `${adopted.broken === 1 ? '1 Link funktioniert' : `${adopted.broken} Links funktionieren`} nicht mehr` : '';
+    const used = !adopted.count ? '' : adopted.titles.length === 1 ? `Euer „${adopted.titles[0]}“ wurde ${adopted.count}× übernommen ♥` : `Eure geteilten Dates wurden diese Woche ${adopted.count}× übernommen ♥`;
+    const text = used && links ? `${used} – und ${links}.` : used || `In euren geteilten Dates ${links} – ersetzen?`;
     for (const r of ['a', 'b']) push(`adopted:${now.date}:${r}`, r, 'Datewell Community', text, '#entdecken/community');
   }
   // Zustimmung zum Teilen bzw. zu öffentlichen Fotos
@@ -259,9 +261,10 @@ async function adoptedThisWeek(coupleId) {
   if (!ideas?.length) return null;
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const uses = await rest(`community_uses?idea_id=in.(${ideas.map((i) => q(i.id)).join(',')})&at=gte.${q(since)}&select=idea_id`);
-  if (!uses?.length) return { count: 0, titles: [] };
+  const broken = ideas.reduce((a, i) => a + (i.idea?.links ?? []).filter((l) => l?.status === 'broken').length, 0);
+  if (!uses?.length) return { count: 0, titles: [], broken };
   const ids = [...new Set(uses.map((u) => u.idea_id))];
-  return { count: uses.length, titles: ideas.filter((i) => ids.includes(i.id)).map((i) => i.idea?.title ?? 'Date') };
+  return { count: uses.length, titles: ideas.filter((i) => ids.includes(i.id)).map((i) => i.idea?.title ?? 'Date'), broken };
 }
 
 async function processCouple(coupleId) {

@@ -215,12 +215,51 @@ Einrichten:
    `insert into public.community_moderators (user_id) select id from auth.users where email = 'deine@adresse.de';`
 3. Wichtig: Meldungen wirklich zeitnah prüfen (Apple erwartet eine Reaktion innerhalb von 24 Stunden).
    Die Kontakt-E-Mail im Impressum ist zugleich die Kontaktstelle nach dem Digital Services Act.
-4. **Community-Ausbau 2** – danach [`supabase/community2.sql`](supabase/community2.sql) im SQL Editor ausführen:
-   Zustimmung beider Partner, Melden von Fotos/Links/Rezepten, Link-Freigabe für neue Konten,
-   „Nachgemacht“ mit Tipp-Chips, „Wollen wir auch!“ und der monatliche Link-Check.
-5. Server-Funktion **links** anlegen (Edge Functions → Deploy new function → Name `links`,
-   Inhalt von [`supabase/functions/links/index.ts`](supabase/functions/links/index.ts)), ebenso die neue Fassung von **notify**.
-   Optional unter Secrets `SAFE_BROWSING_KEY` (Google Safe Browsing) eintragen – ohne ihn entfällt nur diese Prüfung.
+4. **Community-Ausbau 2** – Schritt für Schritt (siehe unten „Community-Ausbau 2 einrichten“).
+
+### Community-Ausbau 2 einrichten
+
+**Muss ich vorher etwas sichern?** Nicht zwingend. [`supabase/community2.sql`](supabase/community2.sql) löscht keine
+Einträge und ändert keine vorhandenen Inhalte: Sie legt neue Spalten (mit Standardwerten), Tabellen, Funktionen und Regeln an
+und ersetzt die Übersicht `community_feed` sowie die Moderations-Funktionen durch neue Fassungen. Die Datei läuft auch
+mehrfach ohne Schaden. Wer ganz sicher gehen will: Supabase → **Table Editor** → Tabelle `community_ideas` →
+**Export** → **Export table as CSV** (dasselbe für `community_ratings` und `community_reports`).
+
+**Schritt 1 – Datenbank**
+1. Supabase → dein Projekt → links **SQL Editor** → **New query**.
+2. Den kompletten Inhalt von [`supabase/community2.sql`](supabase/community2.sql) einfügen → **Run**.
+   Erwartet: „Success. No rows returned“.
+3. Euch beide als Moderation eintragen (neue Abfrage, beide E-Mail-Adressen einsetzen) → **Run**:
+   `insert into public.community_moderators (user_id) select id from auth.users where email in ('erste@adresse.de', 'zweite@adresse.de') on conflict do nothing;`
+   Nur diese Konten können die Moderation öffnen, melden bearbeiten und Titelbilder hochladen – das prüft die Datenbank
+   bei jedem Aufruf (Tabelle `community_moderators`, Row Level Security). Niemand kann sich selbst eintragen.
+
+**Schritt 2a – Server-Funktion „links“ neu anlegen**
+1. Supabase → links **Edge Functions** → oben rechts **Deploy a new function** → **Via Editor**.
+2. Oben links den Namen `index.ts` stehen lassen, den Funktionsnamen auf **`links`** setzen.
+3. Den Beispielcode komplett löschen und den Inhalt von
+   [`supabase/functions/links/index.ts`](supabase/functions/links/index.ts) einfügen → **Deploy function**.
+4. In der Funktion `links` → Reiter **Details** → **Enforce JWT verification** ausschalten → **Save changes**.
+   (Die Funktion prüft die Anmeldung selbst; der monatliche Link-Check meldet sich mit dem cron-Geheimnis.)
+
+**Schritt 2b – „notify“ neu hochladen**
+1. **Edge Functions** → Funktion **notify** anklicken → Reiter **Code**.
+2. Den Inhalt komplett durch [`supabase/functions/notify/index.ts`](supabase/functions/notify/index.ts) ersetzen
+   → **Deploy updates**. (Enforce JWT verification bleibt aus, wie bisher.)
+
+*Alternativ per Terminal* (Supabase CLI, im Projektordner):
+`npx supabase login` → `npx supabase functions deploy links --project-ref ybkrnoigcnprymhuylrz --no-verify-jwt`
+und `npx supabase functions deploy notify --project-ref ybkrnoigcnprymhuylrz --no-verify-jwt`.
+
+**Schritt 3 – Link-Prüfung mit Google Web Risk** (vor dem Launch Pflicht)
+Die Safe-Browsing-API ist nur für nicht-kommerzielle Nutzung erlaubt; für eine App, die Geld verdient, ist die
+**Web Risk API** vorgesehen. Kosten (Lookup API): die ersten 100.000 Prüfungen im Monat kostenlos, danach 0,50 $ je 1.000.
+Pro geteiltem Link fällt eine Prüfung an, dazu eine pro Link beim monatlichen Check.
+1. Google Cloud Console (gleiches Projekt wie für Kalender/Places) → **APIs & Dienste → Bibliothek** → „Web Risk API“ → **Aktivieren**
+   (braucht ein Abrechnungskonto; Budget-Warnung wie unten anlegen).
+2. **APIs & Dienste → Anmeldedaten → Anmeldedaten erstellen → API-Schlüssel** → einschränken auf **Web Risk API**.
+3. Supabase → **Edge Functions → Secrets** → `WEB_RISK_KEY` = Schlüssel → **Save**.
+4. Vor dem Launch zusätzlich `LINK_CHECK_REQUIRED` = `1` setzen: Dann werden ohne funktionierende Prüfung gar keine Links angenommen.
 
 ## Veröffentlichen – kostenlos
 
@@ -257,6 +296,14 @@ Ohne eigenen Versand schickt Supabase nur wenige E-Mails pro Stunde – bei mehr
   7 Tagen pausiert – im Dashboard mit einem Klick fortsetzbar.
 - GitHub Pages: kostenlos für öffentliche Projekte. Im Projekt liegen keine Geheimnisse (der Supabase-Schlüssel in `config.js` ist öffentlich gedacht).
 - OpenStreetMap-Dienste sind für kleine Apps frei nutzbar; Datewell fragt sie sparsam an und merkt sich Ergebnisse auf dem Server.
+
+**Launch-Liste Community (vor dem Start erledigen)**
+- [ ] `community2.sql` ausgeführt, beide Moderations-Konten eingetragen, Funktionen `links` und `notify` neu
+- [ ] Web Risk eingerichtet (`WEB_RISK_KEY`) und `LINK_CHECK_REQUIRED` = `1`
+- [ ] Nutzungsbedingungen mit Regeln für Inhalte (Fotos, Links, eigene Rezepte, was gemeldet und entfernt wird)
+- [ ] Datenschutzerklärung aktualisiert: öffentliche Fotos, Meldungen, Zustimmung des Partners, Link-Prüfung über Google Web Risk
+- [ ] Melde-Verfahren rechtlich prüfen lassen (Digital Services Act: Meldewege, Begründung, Einspruch, Fristen)
+- [ ] Titelbilder: Quelle und Lizenz bei jedem Bild eingetragen
 
 **6. Vor dem Start testen**
 - [ ] Zwei neue Testkonten anlegen, verbinden (Einladungslink), Namen eintragen, abmelden, auf einem anderen Gerät anmelden: alles muss da sein.

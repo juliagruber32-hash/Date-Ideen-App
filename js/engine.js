@@ -26,7 +26,9 @@ export async function loadIdeas() {
       .map((e) => (typeof e === 'string' ? { r: e } : e))
       .map((e) => {
         const r = lib[e.r];
-        return r?.url && !HIDDEN_RECIPE.has(r.status) ? { ...r, key: e.r, label: e.label ?? '', choose: e.choose ?? '', optional: !!e.optional } : null;
+        if (!r?.url || HIDDEN_RECIPE.has(r.status)) return null;
+        const v = r.veganRecipe ? lib[r.veganRecipe] : null;
+        return { ...r, key: e.r, label: e.label ?? '', choose: e.choose ?? '', optional: !!e.optional, ...(v?.url && !HIDDEN_RECIPE.has(v.status) ? { veganLink: { name: v.name, url: v.url, source: v.source ?? '' } } : {}) };
       })
       .filter(Boolean);
     for (const idea of list) {
@@ -458,8 +460,9 @@ export function stepLinks(step, idea, opts) {
   return links;
 }
 
-export function ingredientsFor(recipe, vegan) {
-  return (recipe?.ingredients ?? []).map((x) => (typeof x === 'string' ? x : vegan ? x.vegan : x.std));
+/** Zutaten genau wie im Rezept – vegane Varianten werden nie selbst abgeleitet (dafür veganNote/veganRecipe). */
+export function ingredientsFor(recipe) {
+  return (recipe?.ingredients ?? []).map((x) => (typeof x === 'string' ? x : x?.std ?? '')).filter(Boolean);
 }
 
 /** Fertiger Plan, wie er gespeichert und angezeigt wird. */
@@ -498,7 +501,7 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     end: t,
     steps,
     // Mehrere Rezepte möglich (Teig + Belag, „sucht euch eins aus“, optional)
-    ...(idea.recipes?.length ? { recipes: idea.recipes.map((r) => ({ name: r.name, url: r.url ?? '', source: r.source ?? '', servings: r.servings ?? '', scaled: r.scaled !== false, label: r.label ?? '', choose: r.choose ?? '', optional: !!r.optional, note: r.note ?? '', ingredients: ingredientsFor(r, settings.vegan) })) } : {}),
+    ...(idea.recipes?.length ? { recipes: idea.recipes.map((r) => ({ name: r.name, url: r.url ?? '', source: r.source ?? '', servings: r.servings ?? '', scaled: r.scaled !== false, label: r.label ?? '', choose: r.choose ?? '', optional: !!r.optional, note: r.note ?? '', ingredients: ingredientsFor(r), ...(r.vegan ? { vegan: true } : {}), ...(r.veganNote ? { veganNote: r.veganNote } : {}), ...(r.veganLink ? { veganLink: r.veganLink } : {}) })) } : {}),
     todos: idea.steps.filter((s) => s.todo).map((s) => s.todo),
     weather: weather?.known ? { icon: weather.icon, label: weather.label, temp: weather.temp } : null,
   };

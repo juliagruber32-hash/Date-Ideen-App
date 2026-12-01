@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -1152,6 +1152,7 @@ async function doConnectRemote(cfg, announce) {
     auth.needed = false;
     store.attach(db, uid, { backend: 'supabase' });
     community.api = api;
+    loadCoverImages();
     photos.setRemote(photosApi);
     enableServerPlaces(cfg);
     loadInvite();
@@ -1174,7 +1175,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v122';
+const APP_VERSION = 'v123';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1611,9 +1612,15 @@ RENDER.entdecken = () => {
 const TONE_OF = { utensils: 'rose', glass: 'plum', cup: 'clay', film: 'ink', frame: 'sand', music: 'plum', mask: 'ink', game: 'olive', leaf: 'sage', mountain: 'olive', moon: 'ink', snow: 'ink', tree: 'sage', home: 'clay', heart: 'rose', book: 'sand', walk: 'sage' };
 const phTone = (emoji) => TONE_OF[glyphName(emoji ?? '💡')] ?? 'sand';
 const fe2Ph = (emoji, cls = '') => `<div class="fe2-ph ${cls}" data-tone="${phTone(emoji)}" aria-hidden="true">${glyph(emoji ?? '💡')}</div>`;
+const creditTag = (c) => (c?.credit ? `<small class="img-credit-tag">Foto: ${esc(c.credit)}${c.license ? ` · ${esc(c.license)}` : ''}</small>` : '');
 const fe2Img = (i, cls = '') => {
   const src = ideaImg(i);
-  return allowedImage(src) ? `<div class="fe2-img ${cls}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></div>` : fe2Ph(i.emoji, cls);
+  const cov = ideaCover(i);
+  return allowedImage(src) ? `<div class="fe2-img ${cls}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async">${cov?.url === src ? creditTag(cov) : ''}</div>` : fe2Ph(i.emoji, cls);
+};
+const collCover = (c, cls) => {
+  const cov = coverFor(`coll:${c.key}`);
+  return cov?.url ? `<div class="fe2-img ${cls}"><img src="${esc(cov.url)}" alt="" loading="lazy" decoding="async">${creditTag(cov)}</div>` : fe2Ph(c.emoji, cls);
 };
 
 /** Sammlungen – saisonal und nach Wetter sortiert. */
@@ -1716,7 +1723,7 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
       ${secHead('Sammlungen', '<button type="button" class="linkish small" data-coll="alle">Alle</button>')}
       <div class="fe2-colls">${colls.map((c) => `
         <button type="button" class="fe2-coll" data-coll="${c.key}">
-          ${fe2Ph(c.emoji, 'tile')}
+          ${collCover(c, 'tile')}
           <span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span>
         </button>`).join('')}</div>
     </section>` : ''}
@@ -1771,12 +1778,12 @@ RENDER.sammlung = (key) => {
   const one = all.find((c) => c.key === key);
   root.innerHTML = one ? `
     ${topbar({ title: '', back: ['entdecken', '', 'Entdecken'] })}
-    <div class="fe2-coll-head">${fe2Ph(one.emoji, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} Ideen</p></div></div>
+    <div class="fe2-coll-head">${collCover(one, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} Ideen</p></div></div>
     <div class="stack">${one.list.slice(0, 60).map(ideaRow).join('')}</div>`
     : `
     ${topbar({ title: 'Sammlungen', back: ['entdecken', '', 'Entdecken'] })}
     <div class="fe2-colls all">${all.map((c) => `
-      <button type="button" class="fe2-coll" data-coll="${c.key}">${fe2Ph(c.emoji, 'tile')}<span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span></button>`).join('')}</div>`;
+      <button type="button" class="fe2-coll" data-coll="${c.key}">${collCover(c, 'tile')}<span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span></button>`).join('')}</div>`;
   bindBack();
   on('[data-coll]', 'click', (_, el) => go('sammlung', el.dataset.coll));
   on('[data-open-idea]', 'click', (e, el) => {
@@ -2924,7 +2931,7 @@ const firstName = (role) => (S().settings[role === 'b' ? 'nameB' : 'nameA'] ?? '
 /** Unter welchem Namen erscheinen meine geteilten Dates? null = ohne Namen. */
 const coupleNames = () => [firstName('a'), firstName('b')].filter(Boolean).join(' & ');
 function displayNameFor(role = myRole()) {
-  const mode = commPrefs(role).mode ?? 'namen';
+  const mode = commPrefs(role).mode ?? 'anonym';
   if (mode === 'anonym') return null;
   if (mode === 'namen') return (partnerJoined() ? coupleNames() : firstName(role)) || null;
   if (mode === 'fantasie' && commPrefs(role).alias) return commPrefs(role).alias;
@@ -3062,7 +3069,7 @@ RENDER.moderation = () => {
   const label = (v) => REPORT_REASONS.find(([k]) => k === v)?.[1] ?? v ?? '–';
   root.innerHTML = `
     ${topbar({ title: 'Moderation', sub: 'Gemeldete Inhalte und Einsprüche. Bitte zeitnah entscheiden (Ziel: innerhalb von 24 Stunden).', back: ['start', '', 'Start'] })}
-    ${community.api ? `<button type="button" class="btn" data-go="schnell">${icon('plus')}Date direkt eintragen (Start der Community)</button>` : ''}
+    ${community.api ? `<div class="row gap wrap"><button type="button" class="btn" data-go="schnell">${icon('plus')}Date direkt eintragen</button><button type="button" class="btn" data-go="titelbilder">${icon('camera')}Titelbilder</button></div>` : ''}
     ${!community.api ? '<p class="muted">Nur mit Konto verfügbar.</p>'
       : m.loading ? '<div class="loading"><span class="spinner"></span>Lade Meldungen …</div>'
         : m.error ? `<p class="warn-text">${esc(m.error)}</p>`
@@ -3128,9 +3135,87 @@ RENDER.moderation = () => {
   });
 };
 
+/* --- Titelbilder für Ideen und Sammlungen (nur Moderation) -------------------- */
+
+const IMAGE_LICENSES = ['Eigenes Foto', 'Unsplash-Lizenz', 'CC0', 'CC BY 4.0', 'CC BY-SA 4.0'];
+RENDER.titelbilder = () => {
+  if (session.isMod !== true) {
+    root.innerHTML = `${topbar({ title: 'Titelbilder', back: ['moderation', '', 'Moderation'] })}<div class="empty"><span class="spinner"></span></div>`;
+    bindBack();
+    if (session.isMod == null && community.api) {
+      session.isMod = 'check';
+      community.api.isModerator().then((ok) => {
+        session.isMod = ok;
+        if (current.name === 'titelbilder') ok ? render() : go('start', null, { replace: true });
+      });
+    } else if (session.isMod === false || !community.api) go('start', null, { replace: true });
+    return;
+  }
+  const targets = [...COLLECTIONS.map((c) => [`coll:${c.key}`, `Sammlung: ${c.title}`]), ...allIdeas().filter((i) => !i.generated && !i.custom).map((i) => [i.id, i.title])];
+  const have = Object.entries(coverImages);
+  root.innerHTML = `
+    ${topbar({ title: 'Titelbilder', sub: 'Bild hochladen und einer Idee oder Sammlung zuordnen. Warm, ruhig, ohne erkennbare fremde Personen – Lizenz bitte immer angeben.', back: ['moderation', '', 'Moderation'] })}
+    <form class="panel form" id="ti-form" novalidate>
+      <div class="field"><label class="label" for="ti-key">Für</label><input class="input" id="ti-key" list="ti-keys" placeholder="Idee oder Sammlung suchen" autocomplete="off">
+        <datalist id="ti-keys">${targets.map(([k, l]) => `<option value="${esc(l)}" data-k="${esc(k)}"></option>`).join('')}</datalist></div>
+      <div class="field"><label class="label" for="ti-file">Bild</label><input class="input" id="ti-file" type="file" accept="image/*"></div>
+      <div class="field"><label class="label" for="ti-credit">Quelle / Fotograf</label><input class="input" id="ti-credit" maxlength="120" placeholder="z. B. Julia oder Anna Muster / Unsplash"></div>
+      <div class="field"><label class="label" for="ti-license">Lizenz</label><select class="input" id="ti-license">${IMAGE_LICENSES.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div>
+      <div class="field"><label class="label" for="ti-source">Link zur Bildquelle <small class="muted">(optional)</small></label><input class="input" id="ti-source" type="url" placeholder="https://unsplash.com/photos/…"></div>
+      <button class="btn primary big" type="submit">${icon('camera')}Hochladen</button>
+    </form>
+    ${have.length ? `<section class="stack"><h2 class="section-title">Vorhanden (${have.length})</h2>${have.map(([k, c]) => `
+      <div class="ti-row"><img src="${esc(c.url)}" alt="" loading="lazy"><div class="grow"><strong>${esc(targets.find(([t]) => t === k)?.[1] ?? k)}</strong><br><small class="muted">${esc(c.credit)} · ${esc(c.license)}</small></div><button type="button" class="icon-btn small" data-ti-del="${esc(k)}" aria-label="Entfernen">${icon('trash')}</button></div>`).join('')}</section>` : ''}`;
+  bindBack();
+  $('#ti-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const label = $('#ti-key').value.trim();
+    const key = targets.find(([k, l]) => l === label || k === label)?.[0];
+    const file = $('#ti-file').files[0];
+    const credit = $('#ti-credit').value.trim();
+    const source = $('#ti-source').value.trim();
+    if (!key) return toast('Bitte eine Idee oder Sammlung aus der Liste wählen');
+    if (!file) return toast('Bitte ein Bild wählen');
+    if (credit.length < 2) return toast('Bitte Quelle oder Fotograf angeben');
+    if (source && !/^https:\/\//.test(source)) return toast('Der Quell-Link muss mit https:// beginnen');
+    await withBusy(e.submitter ?? $('#ti-form button[type=submit]'), async () => {
+      try {
+        const { blob } = await photos.resizeImage(file, 1600, 0.82, 'image/webp');
+        await community.api.uploadCover(key, blob, { credit, license: $('#ti-license').value, source: source || null });
+        await loadCoverImages();
+        toast('Titelbild gespeichert');
+        render();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  });
+  on('[data-ti-del]', 'click', (_, el) => withBusy(el, async () => {
+    try {
+      await community.api.removeCover(el.dataset.tiDel);
+      await loadCoverImages();
+      render();
+    } catch (err) {
+      toast(err.message);
+    }
+  }));
+};
+
 /* --- Schnell eintragen: eigene Dates direkt in die Community (vor dem Start) --- */
 
 RENDER.schnell = () => {
+  if (session.isMod !== true) {
+    root.innerHTML = `${topbar({ title: 'Date direkt eintragen', back: ['moderation', '', 'Moderation'] })}<div class="empty"><span class="spinner"></span></div>`;
+    bindBack();
+    if (session.isMod == null && community.api) {
+      session.isMod = 'check';
+      community.api.isModerator().then((ok) => {
+        session.isMod = ok;
+        if (current.name === 'schnell') ok ? render() : go('start', null, { replace: true });
+      });
+    } else if (session.isMod === false || !community.api) go('start', null, { replace: true });
+    return;
+  }
   const links = session.quickLinks ??= [];
   const moods = session.quickMoods ??= new Set();
   root.innerHTML = `
@@ -3237,7 +3322,7 @@ RENDER.teilen = (param) => {
   const draft = { moods: new Set(pub.moods) };
   const prefs = commPrefs();
   const firstTime = !prefs.rulesAt;
-  const mode = session.shareMode ?? (['namen', 'anonym'].includes(prefs.mode) ? prefs.mode : 'namen');
+  const mode = session.shareMode ?? 'anonym'; // Standard: ohne Namen – Vornamen nur, wenn man es aktiv wählt
   const shownAs = displayNameFor();
   const shareDate = kind === 'date' ? S().dates.find((x) => x.id === id) : null;
   const shareablePhotos = shareDate && photos.canShare() ? photoList(shareDate).filter((ph) => !ph.local) : [];
@@ -3753,7 +3838,29 @@ function ideaJobFor(i) {
   const t = topicFor(i);
   return mp ? { place: mp, topic: t } : t ? { topic: t } : null;
 }
-const ideaImg = (i) => i.photos?.[0] || i.image || i.steps?.find((s) => s.place?.image)?.place.image;
+/** Titelbilder aus der Moderation (Tabelle idea_images) – Schlüssel Ideen-ID oder „coll:<Sammlung>“ */
+const coverImages = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('datewell.covers') || '{}');
+  } catch {
+    return {};
+  }
+})();
+const coverFor = (key) => coverImages[key] ?? null;
+async function loadCoverImages() {
+  if (!community.api?.coverImages) return;
+  const rows = await community.api.coverImages().catch(() => null);
+  if (!rows) return;
+  for (const k of Object.keys(coverImages)) delete coverImages[k];
+  for (const r of rows) coverImages[r.key] = { url: r.url, credit: r.credit, license: r.license, source: r.source ?? '' };
+  try {
+    localStorage.setItem('datewell.covers', JSON.stringify(coverImages));
+  } catch {
+    /* egal */
+  }
+}
+const ideaCover = (i) => (i.cover_image ? { url: i.cover_image, credit: i.image_credit ?? '', license: i.image_license ?? '' } : coverFor(i.id));
+const ideaImg = (i) => i.photos?.[0] || ideaCover(i)?.url || i.image || i.steps?.find((s) => s.place?.image)?.place.image;
 const hasPhoto = (i) => !!allowedImage(ideaImg(i));
 
 /** Was gerade zur Jahreszeit passt – solange ihr noch nichts bewertet habt. */
@@ -3793,7 +3900,7 @@ const recipeIngredients = (list) => list.filter((r) => !r.choose && !r.optional)
 /** Ein Rezept-Link mit Quelle; Mengenhinweis nur, wenn die Zutaten eingetragen sind. */
 const recipeLine = (r) => {
   const amount = !r.ingredients?.length ? '' : r.scaled === false ? ` · Originalmenge${r.servings ? ` (${r.servings})` : ''}` : ' · für 2 Personen';
-  return `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}${r.label ? `${esc(r.label)}: ` : 'Rezept: '}${esc(r.name)}${icon('external')}</a><small class="muted"> ${r.source ? `von ${esc(r.source)}` : ''}${amount}</small>${r.note ? `<small class="recipe-note">${esc(r.note)}</small>` : ''}</p>`;
+  return `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}${r.label && r.label !== r.name ? `${esc(r.label)}: ` : 'Rezept: '}${esc(r.name)}${icon('external')}</a><small class="muted"> ${r.source ? `von ${esc(r.source)}` : ''}${amount}${r.vegan ? ' · vegan' : ''}</small>${r.note ? `<small class="recipe-note">${esc(r.note)}</small>` : ''}${r.veganNote ? `<small class="recipe-note">Vegan laut Rezept: ${esc(r.veganNote)}</small>` : ''}${r.veganLink?.url ? `<small class="recipe-note">Vegan: <a class="link" href="${esc(r.veganLink.url)}" target="_blank" rel="noopener">${esc(r.veganLink.name)}</a>${r.veganLink.source ? ` von ${esc(r.veganLink.source)}` : ''}</small>` : ''}</p>`;
 };
 /** Alle Rezepte – Gruppen zum Aussuchen mit Überschrift. */
 function recipesHTML(list) {
@@ -3826,6 +3933,7 @@ function ideaPrepHTML(idea, date, recipes = [], shopList = null) {
     <section class="panel prep-box">
       <div class="panel-head">${icon('cart')}<h2>Vorbereitung</h2>${idea.cost ? `<span class="prep-cost">${esc(fmtEuro(idea.cost))}</span>` : ''}</div>
       ${recipesHTML(recipes)}
+      ${recipes.length && recipes.filter((r) => !r.optional && !r.choose).every((r) => r.vegan) ? '<p class="prep-tag">Vegan möglich</p>' : ''}
       ${buy.length ? `<p class="prep-tag">Braucht Einkauf</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${buy.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
       ${basics.length ? `<p class="label">Habt ihr sicher zuhause</p><ul class="needs basics">${basics.map((x) => li(x, 'check')).join('')}</ul>` : ''}
       ${ready.length ? `${shop.length ? '<p class="label">Außerdem bereitlegen</p>' : ''}<ul class="needs">${ready.map((x) => li(x, 'check')).join('')}</ul>` : ''}

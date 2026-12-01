@@ -46,7 +46,10 @@
       "Sprudel oder Sekt",
       "Servietten"
     ],
-    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt."
+    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenuntergang",
@@ -89,7 +92,10 @@
     ],
     "twist": "Jeder tippt die Minute, in der die Sonne ganz verschwindet – wer näher dran ist, darf sich etwas wünschen.",
     "tip": "Kommt zu einer anderen Jahreszeit zurück – die Sonne geht woanders unter.",
-    "family": "sonnenuntergang"
+    "family": "sonnenuntergang",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schwarzlicht-minigolf",
@@ -130,7 +136,10 @@
       "Helle oder weiße Kleidung leuchtet im Schwarzlicht"
     ],
     "twist": "Wer ein Hole-in-One schafft, darf das Dessert für beide auswählen.",
-    "tip": "Fotos im Schwarzlicht sehen fantastisch aus – Blitz aus!"
+    "tip": "Fotos im Schwarzlicht sehen fantastisch aus – Blitz aus!",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "minigolf-eis",
@@ -166,7 +175,10 @@
       "Kleingeld für Schläger und Eis"
     ],
     "twist": "Auf einer Bahn spielt ihr gemeinsam mit einem Schläger – einer zielt, einer schlägt.",
-    "tip": "Die Minigolf-Scorekarte kommt ins Fotobuch."
+    "tip": "Die Minigolf-Scorekarte kommt ins Fotobuch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pasta-abend",
@@ -255,7 +267,10 @@
     ],
     "twist": "Ein paar Nudeln werden zu Buchstaben geschnitten – jeder versteckt eine Botschaft auf dem Teller des anderen.",
     "tip": "Übrige Nudeln auf einem Tuch trocknen – hält eine Woche.",
-    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt."
+    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "spieleabend",
@@ -335,7 +350,10 @@
       "Gemüsesticks",
       "Dip",
       "Schokolade"
-    ]
+    ],
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kino-drink",
@@ -376,7 +394,10 @@
     ],
     "twist": "Vor dem Film tippt jeder, wie der Film ausgeht – wer näher dran ist, zahlt nicht.",
     "tip": "Führt eine Liste eurer Kinofilme – mit Sternen.",
-    "noalc": "In der Bar gibt es immer Mocktails oder Schorle."
+    "noalc": "In der Bar gibt es immer Mocktails oder Schorle.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "museum-cafe",
@@ -412,7 +433,10 @@
       "Öffnungszeiten und Eintritt prüfen (oft am ersten Sonntag im Monat günstiger)"
     ],
     "twist": "Jeder kauft im Museumsshop eine Postkarte für den anderen und schreibt sie im Café.",
-    "tip": "Viele Museen haben Abendöffnungen – ein schönes Date nach der Arbeit."
+    "tip": "Viele Museen haben Abendöffnungen – ein schönes Date nach der Arbeit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "escape-room",
@@ -453,7 +477,10 @@
       "Raum vorher buchen"
     ],
     "twist": "Jeder schreibt vor dem Start auf, wie viele Minuten ihr brauchen werdet – wer näher dran ist, bekommt die Pommes.",
-    "tip": "Viele Anbieter haben mehrere Räume – nächstes Mal ein anderes Genre."
+    "tip": "Viele Anbieter haben mehrere Räume – nächstes Mal ein anderes Genre.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bowling",
@@ -491,7 +518,10 @@
       "Socken!"
     ],
     "twist": "Im dritten Spiel wird mit der „falschen“ Hand gespielt.",
-    "tip": "Schreibt den Highscore auf – nächstes Mal wird er geknackt."
+    "tip": "Schreibt den Highscore auf – nächstes Mal wird er geknackt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bouldern",
@@ -529,7 +559,10 @@
       "Schuhe und Kreide leiht die Halle"
     ],
     "twist": "Jeder sucht eine Route für den anderen aus – und feuert ihn bis oben an.",
-    "tip": "Viele Hallen haben Paar- oder Feierabendtarife."
+    "tip": "Viele Hallen haben Paar- oder Feierabendtarife.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wanderung-einkehr",
@@ -578,7 +611,10 @@
     ],
     "twist": "Jeder trägt eine Überraschung für die Gipfelrast im Rucksack.",
     "tip": "Sammelt eure Wanderungen auf einer Karte.",
-    "noalc": "Radler alkoholfrei, Apfelschorle oder Buttermilch in der Hütte."
+    "noalc": "Radler alkoholfrei, Apfelschorle oder Buttermilch in der Hütte.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "radtour-see",
@@ -631,7 +667,10 @@
       "Gurke",
       "Äpfel",
       "Wasserflaschen"
-    ]
+    ],
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "heimkino",
@@ -716,7 +755,10 @@
       "Salz oder Zucker",
       "Limo oder Wein"
     ],
-    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt."
+    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pizza-backen",
@@ -791,7 +833,10 @@
     "twist": "Eine Zutat muss von der Pizza des anderen „geklaut“ werden – mit Begründung.",
     "tip": "Teig lässt sich auch einfrieren.",
     "noalc": "Als Aperitif: Bitter Lemon mit Orange oder alkoholfreier Aperitivo.",
-    "family": "pizza"
+    "family": "pizza",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schoko-tasting",
@@ -855,7 +900,10 @@
     ],
     "twist": "Eine Sorte ist zweimal dabei – wer erkennt das Duplikat?",
     "tip": "Die Lieblingssorte kommt in die Vorratsschublade.",
-    "family": "blind-verkostung"
+    "family": "blind-verkostung",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kochkurs",
@@ -888,7 +936,10 @@
       "Kurs vorher buchen"
     ],
     "twist": "Jeder schreibt sich einen Trick vom Koch auf – und überrascht den anderen damit zuhause.",
-    "tip": "Kocht ein Gericht aus dem Kurs nach – das nächste Date."
+    "tip": "Kocht ein Gericht aus dem Kurs nach – das nächste Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "restaurant-hopping",
@@ -934,7 +985,10 @@
       "Für den Hauptgang einen Tisch reservieren"
     ],
     "twist": "Bei jedem Gang bestellt einer für den anderen – ohne zu fragen.",
-    "tip": "Nächstes Mal ein anderes Viertel."
+    "tip": "Nächstes Mal ein anderes Viertel.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "flohmarkt-fruehstueck",
@@ -975,7 +1029,10 @@
       "Stoffbeutel"
     ],
     "twist": "Das Geschenk muss eine Geschichte haben – der Schenkende erfindet sie.",
-    "tip": "Flohmärkte haben meist feste Termine – im Kalender notieren."
+    "tip": "Flohmärkte haben meist feste Termine – im Kalender notieren.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "brunch",
@@ -1015,7 +1072,10 @@
       "Tisch reservieren (am Wochenende wichtig)"
     ],
     "twist": "Jeder stellt dem anderen einen „Teller des Tages“ zusammen.",
-    "tip": "Ein Brunch-Café pro Monat ausprobieren."
+    "tip": "Ein Brunch-Café pro Monat ausprobieren.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "toepferkurs",
@@ -1049,7 +1109,10 @@
       "Kleidung, die schmutzig werden darf"
     ],
     "twist": "In den Boden der Tasse ritzt jeder heimlich eine Botschaft.",
-    "tip": "Die Abholung ist gleich das nächste Date."
+    "tip": "Die Abholung ist gleich das nächste Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "paint-sip",
@@ -1148,7 +1211,10 @@
     ],
     "twist": "Am Ende signiert jeder das Bild des anderen mit einem Künstlernamen.",
     "tip": "Die Bilder kommen nebeneinander an die Wand.",
-    "noalc": "Schorle oder alkoholfreier Wein zum Malen."
+    "noalc": "Schorle oder alkoholfreier Wein zum Malen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "therme",
@@ -1186,7 +1252,10 @@
       "Badesachen, Bademantel, Handtücher, Flip-Flops"
     ],
     "twist": "Jeder darf eine Stunde lang bestimmen, was ihr macht – ohne Widerspruch.",
-    "tip": "Unter der Woche ist es leerer und oft günstiger."
+    "tip": "Unter der Woche ist es leerer und oft günstiger.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "touri-tag",
@@ -1224,7 +1293,10 @@
       "Free Walking Tour vorher finden (Trinkgeld einplanen)"
     ],
     "twist": "Jeder kauft das kitschigste Souvenir für den anderen – maximal 5 €.",
-    "tip": "Die Postkarte kommt ins Fotobuch."
+    "tip": "Die Postkarte kommt ins Fotobuch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "foto-challenge",
@@ -1258,7 +1330,10 @@
       "Liste mit zehn Begriffen (z. B. „Liebe“, „Rot“, „Zeit“, „Ruhe“)"
     ],
     "twist": "Ein Begriff ist „Du“ – jeder muss den anderen fotografieren, ohne dass er es merkt.",
-    "tip": "Die Siegerfotos als kleine Ausstellung zuhause."
+    "tip": "Die Siegerfotos als kleine Ausstellung zuhause.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tropenhaus",
@@ -1295,7 +1370,10 @@
       "Jacke zum Ausziehen"
     ],
     "twist": "Jeder erfindet zu einer seltsamen Pflanze eine Legende.",
-    "tip": "Im Winter besonders schön – Wärme tanken."
+    "tip": "Im Winter besonders schön – Wärme tanken.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "live-musik",
@@ -1328,7 +1406,10 @@
       "Programm vorher prüfen"
     ],
     "twist": "Bei einer Open Stage: Wer traut sich, sich für das nächste Mal einzutragen?",
-    "tip": "Folgt der Band – nächstes Konzert im Kalender."
+    "tip": "Folgt der Band – nächstes Konzert im Kalender.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "theater-comedy",
@@ -1370,7 +1451,10 @@
     ],
     "twist": "Jeder erzählt danach den Witz des Abends nach – wer ihn besser erzählt, gewinnt.",
     "tip": "Impro-Theater ist jedes Mal anders – gerne wiederholen.",
-    "noalc": "Mocktail oder Schorle in der Bar."
+    "noalc": "Mocktail oder Schorle in der Bar.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "karaoke",
@@ -1403,7 +1487,10 @@
       "Kabine vorher reservieren"
     ],
     "twist": "Jeder wählt ein Lied für den anderen – ohne Vetorecht.",
-    "tip": "Aufnehmen und zum Jahrestag anhören."
+    "tip": "Aufnehmen und zum Jahrestag anhören.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tretboot",
@@ -1440,7 +1527,10 @@
       "Sonnencreme, Wasser"
     ],
     "twist": "In der Mitte des Sees erzählt jeder ein Geheimnis – das auf dem See bleibt.",
-    "tip": "Bei Sonnenuntergang besonders schön."
+    "tip": "Bei Sonnenuntergang besonders schön.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "rooftop",
@@ -1477,7 +1567,10 @@
     ],
     "twist": "Ihr sucht vom Dach aus ein Ziel für das nächste Date.",
     "tip": "Sonnenuntergangszeit in Datewell prüfen.",
-    "noalc": "Mocktails oder alkoholfreier Spritz."
+    "noalc": "Mocktails oder alkoholfreier Spritz.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eislaufen",
@@ -1515,7 +1608,10 @@
     ],
     "twist": "Eine Pirouette-Challenge – Video zum Beweis.",
     "tip": "Abendöffnungen mit Musik sind am schönsten.",
-    "noalc": "Kinderpunsch statt Glühwein."
+    "noalc": "Kinderpunsch statt Glühwein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "zoo",
@@ -1556,7 +1652,10 @@
     ],
     "twist": "Jeder findet das Tier, das dem anderen am ähnlichsten ist – mit Begründung.",
     "tip": "Jahreskarten lohnen sich ab dem dritten Besuch.",
-    "noalc": "Apfelschorle oder Limonade."
+    "noalc": "Apfelschorle oder Limonade.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fotoalbum",
@@ -1618,7 +1717,10 @@
       "Album oder Heft, Kleber, Stifte"
     ],
     "twist": "Eine Seite bleibt leer – für ein Foto, das ihr beim nächsten Date macht.",
-    "tip": "Ein Album pro Jahr."
+    "tip": "Ein Album pro Jahr.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fruehstueck-bett",
@@ -1696,7 +1798,10 @@
       "Orangen zum Pressen",
       "Kaffee",
       "Joghurt"
-    ]
+    ],
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fondue",
@@ -1763,7 +1868,10 @@
     ],
     "twist": "Wer ein Stück verliert, muss zusätzlich eine Frage ehrlich beantworten.",
     "tip": "Die Kruste am Boden ist das Beste – teilen!",
-    "noalc": "Käse mit Apfelsaft statt Wein schmelzen, dazu Tee."
+    "noalc": "Käse mit Apfelsaft statt Wein schmelzen, dazu Tee.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "spa-zuhause",
@@ -1837,7 +1945,10 @@
       "Kräutertee"
     ],
     "twist": "Jeder macht dem anderen einen Spa-Gutschein für eine weitere Behandlung.",
-    "tip": "Einmal im Monat – ein Wellness-Abend."
+    "tip": "Einmal im Monat – ein Wellness-Abend.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "buchhandlung",
@@ -1873,7 +1984,10 @@
       "Budget: ca. 20 € pro Buch"
     ],
     "twist": "In das Buch schreibt jeder eine Widmung auf die erste Seite.",
-    "tip": "Besprecht die Bücher, wenn ihr sie durch habt – ein eigener Buchclub."
+    "tip": "Besprecht die Bücher, wenn ihr sie durch habt – ein eigener Buchclub.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "arcade",
@@ -1918,7 +2032,10 @@
       "Lasertag vorher buchen"
     ],
     "twist": "Wer beim Lasertag öfter getroffen wird, bezahlt die Automaten.",
-    "tip": "Euer Highscore-Kürzel auf dem Automaten verewigen."
+    "tip": "Euer Highscore-Kürzel auf dem Automaten verewigen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sushi-rollen",
@@ -1992,7 +2109,10 @@
       "Bambusmatte (oder Frischhaltefolie und Handtuch)"
     ],
     "twist": "Eine Rolle enthält eine geheime Zutat (Mango, Frischkäse, Chili) – wer findet sie?",
-    "tip": "Reis-Rest wird morgen zur Bowl."
+    "tip": "Reis-Rest wird morgen zur Bowl.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "nachtspaziergang",
@@ -2026,7 +2146,10 @@
       "Fragen im Kopf"
     ],
     "twist": "Ein Satz pro Person, der heute Nacht zum ersten Mal laut ausgesprochen wird.",
-    "tip": "Ein warmes Getränk unterwegs macht es gemütlicher."
+    "tip": "Ein warmes Getränk unterwegs macht es gemütlicher.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "candle-light",
@@ -2070,7 +2193,10 @@
     ],
     "twist": "Bittet den Kellner heimlich, das Dessert mit einer Botschaft zu servieren.",
     "tip": "Für Jahrestage aufheben.",
-    "noalc": "Alkoholfreier Aperitif und Weinbegleitung ohne Alkohol – viele Restaurants bieten das an."
+    "noalc": "Alkoholfreier Aperitif und Weinbegleitung ohne Alkohol – viele Restaurants bieten das an.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "ueberraschungs-ausflug",
@@ -2121,7 +2247,10 @@
       "Hinweis für den anderen: Schuhe, Jacke, Uhrzeit"
     ],
     "twist": "Unterwegs bekommt der Ahnungslose drei Umschläge mit Hinweisen – erst beim letzten wird das Ziel klar.",
-    "tip": "Nächstes Mal plant der andere."
+    "tip": "Nächstes Mal plant der andere.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wellness-tag",
@@ -2164,7 +2293,10 @@
       "Paarmassage vorher buchen"
     ],
     "twist": "Jeder schreibt im Ruheraum drei Dinge auf, die er am anderen schätzt – überreicht beim Essen.",
-    "tip": "Gutscheine dafür sind ein schönes Geschenk."
+    "tip": "Gutscheine dafür sind ein schönes Geschenk.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "erstes-date",
@@ -2199,7 +2331,10 @@
       "Ein Brief an den anderen"
     ],
     "twist": "Ihr stellt ein Foto vom ersten Date nach.",
-    "tip": "Jedes Jahr am Jahrestag."
+    "tip": "Jedes Jahr am Jahrestag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weihnachtsmarkt",
@@ -2240,7 +2375,10 @@
       "Bargeld"
     ],
     "twist": "Jeder kauft dem anderen eine Kleinigkeit unter 5 €, die nach Weihnachten aussieht.",
-    "noalc": "Kinderpunsch oder heißer Apfelsaft."
+    "noalc": "Kinderpunsch oder heißer Apfelsaft.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "salsa",
@@ -2284,7 +2422,10 @@
     ],
     "twist": "Ihr lernt zuhause eine Extra-Figur aus einem Video – und überrascht damit beim nächsten Mal.",
     "tip": "Viele Tanzschulen bieten Salsa-Partys an.",
-    "noalc": "Mocktails oder Limonade in der Bar."
+    "noalc": "Mocktails oder Limonade in der Bar.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "planetarium",
@@ -2328,7 +2469,10 @@
       "Vorstellung vorher buchen"
     ],
     "twist": "Jeder merkt sich ein Sternbild aus der Vorstellung – und sucht es beim Heimweg am echten Himmel.",
-    "tip": "In einer klaren Nacht draußen weitergucken."
+    "tip": "In einer klaren Nacht draußen weitergucken.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "paarmassage",
@@ -2367,7 +2511,10 @@
       "Termin vorher buchen"
     ],
     "twist": "Jeder merkt sich einen Griff und probiert ihn später zuhause am anderen aus.",
-    "tip": "Ein schönes Geschenk zum Jahrestag."
+    "tip": "Ein schönes Geschenk zum Jahrestag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "brauerei",
@@ -2405,7 +2552,10 @@
     ],
     "twist": "Blind-Verkostung von drei Sorten – wer erkennt mehr?",
     "tip": "Brauerei-Feste sind ein schönes nächstes Date.",
-    "noalc": "Viele Brauereien haben alkoholfreies Bier, Radler oder eigene Limonade."
+    "noalc": "Viele Brauereien haben alkoholfreies Bier, Radler oder eigene Limonade.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schloss",
@@ -2444,7 +2594,10 @@
       "Öffnungszeiten prüfen"
     ],
     "twist": "Ihr spielt eine Szene als Graf und Gräfin nach – mit Foto.",
-    "tip": "Im Frühling blühen die Schlossgärten am schönsten."
+    "tip": "Im Frühling blühen die Schlossgärten am schönsten.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wochenmarkt",
@@ -2485,7 +2638,10 @@
       "Bargeld"
     ],
     "twist": "Jeder kauft eine Zutat, die der andere nicht kennt – daraus wird das Abendessen.",
-    "tip": "Markttag im Kalender notieren."
+    "tip": "Markttag im Kalender notieren.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gokart",
@@ -2525,7 +2681,10 @@
       "Bahn vorher buchen"
     ],
     "twist": "Im zweiten Lauf startet der Sieger des ersten von hinten.",
-    "tip": "Revanche in einem Monat."
+    "tip": "Revanche in einem Monat.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "billard",
@@ -2561,7 +2720,10 @@
     ],
     "twist": "Jede versenkte Kugel darf der Schütze mit einer Frage an den anderen „bezahlen“.",
     "tip": "Ein Abend pro Monat – irgendwann seid ihr gut.",
-    "noalc": "Mocktails – jede Bar kann sie mixen."
+    "noalc": "Mocktails – jede Bar kann sie mixen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kletterwald",
@@ -2605,7 +2767,10 @@
     ],
     "twist": "Auf der schwierigsten Plattform ein Selfie – Beweis!",
     "tip": "Nächstes Mal ein schwierigerer Parcours.",
-    "noalc": "Radler alkoholfrei oder Schorle."
+    "noalc": "Radler alkoholfrei oder Schorle.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weinprobe",
@@ -2646,7 +2811,10 @@
     ],
     "twist": "Jeder beschreibt einen Wein so, als wäre er ein Mensch – der andere rät, welcher.",
     "tip": "Eine Flasche für den Jahrestag kaufen.",
-    "noalc": "Viele Weinbars bieten Traubensaft-Verkostungen oder alkoholfreie Weine an."
+    "noalc": "Viele Weinbars bieten Traubensaft-Verkostungen oder alkoholfreie Weine an.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "cocktailabend",
@@ -2680,7 +2848,10 @@
     "twist": "Bestellt einen Drink, den es nicht auf der Karte gibt – beschreibt nur den Geschmack.",
     "tip": "Den Lieblingsdrink zuhause nachmixen.",
     "noalc": "Jede Bar mixt auch Mocktails.",
-    "family": "cocktails"
+    "family": "cocktails",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "jazzabend",
@@ -2721,7 +2892,10 @@
     ],
     "twist": "Jeder wählt ein Instrument, dem er den ganzen Abend besonders zuhört – danach berichten.",
     "tip": "Viele Clubs haben Jam Sessions unter der Woche.",
-    "noalc": "Schorle oder alkoholfreier Wein."
+    "noalc": "Schorle oder alkoholfreier Wein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kabarett",
@@ -2763,7 +2937,10 @@
     ],
     "twist": "Jeder erzählt den besten Witz nach – wer ihn besser erzählt, gewinnt.",
     "tip": "Kleinkunstbühnen haben oft günstige Karten.",
-    "noalc": "Traubensaft oder Schorle statt Wein."
+    "noalc": "Traubensaft oder Schorle statt Wein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "saunaabend",
@@ -2799,7 +2976,10 @@
       "Bademantel, Handtücher, Flip-Flops"
     ],
     "twist": "Im Ruheraum schreibt jeder dem anderen eine Nachricht ins Handy – gelesen wird erst draußen.",
-    "tip": "Abends ist es oft ruhiger."
+    "tip": "Abends ist es oft ruhiger.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dinner-kino",
@@ -2839,7 +3019,10 @@
       "Kinotickets vorher reservieren"
     ],
     "twist": "Jeder bestellt im Restaurant für den anderen.",
-    "tip": "Nach dem Film noch ein Spaziergang."
+    "tip": "Nach dem Film noch ein Spaziergang.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sushi-abend",
@@ -2879,7 +3062,10 @@
     ],
     "twist": "Mit Stäbchen füttern – wer zuerst etwas fallen lässt, zahlt den Drink.",
     "tip": "Sushi selbst rollen ist ein schönes Zuhause-Date.",
-    "noalc": "Grüner Tee oder ein Mocktail."
+    "noalc": "Grüner Tee oder ein Mocktail.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "italienisch",
@@ -2919,7 +3105,10 @@
     ],
     "twist": "Ihr sprecht beim Bestellen nur Italienisch – so gut es geht.",
     "tip": "Nächstes Mal Pasta selbst machen.",
-    "noalc": "Alkoholfreier Aperitivo (z. B. Bitter-Soda) und Traubensaft zur Pasta."
+    "noalc": "Alkoholfreier Aperitivo (z. B. Bitter-Soda) und Traubensaft zur Pasta.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tapas-wein",
@@ -2954,7 +3143,10 @@
     ],
     "twist": "Jeder bestellt einen Teller, den der andere sicher nicht mag – und probiert trotzdem.",
     "tip": "Lieblings-Tapas zuhause nachkochen.",
-    "noalc": "Traubensaft oder alkoholfreier Wein."
+    "noalc": "Traubensaft oder alkoholfreier Wein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "nachtwaechter",
@@ -2997,7 +3189,10 @@
     ],
     "twist": "Jeder merkt sich die schaurigste Geschichte und erzählt sie zuhause im Dunkeln nach.",
     "tip": "Viele Städte haben auch Kostüm- oder Krimiführungen.",
-    "noalc": "Kinderpunsch oder Tee."
+    "noalc": "Kinderpunsch oder Tee.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenaufgang",
@@ -3040,7 +3235,10 @@
       "Datewell zeigt die Uhrzeit des Sonnenaufgangs"
     ],
     "twist": "Jeder bringt ein Lied mit, das genau zum ersten Sonnenstrahl laufen soll.",
-    "tip": "Im Sommer früh, im Winter bequem – Sonnenaufgang um 8 Uhr."
+    "tip": "Im Sommer früh, im Winter bequem – Sonnenaufgang um 8 Uhr.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "galerie-hopping",
@@ -3080,7 +3278,10 @@
     ],
     "twist": "Jeder gibt einem Werk einen eigenen Titel – der Galerist darf raten.",
     "tip": "Vernissagen sind kostenlos – oft mit Getränk.",
-    "noalc": "Schorle oder alkoholfreier Wein."
+    "noalc": "Schorle oder alkoholfreier Wein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "konzertabend",
@@ -3122,7 +3323,10 @@
       "Tickets vorher kaufen"
     ],
     "twist": "Jeder tippt die Zugabe – wer richtig liegt, darf das nächste Konzert aussuchen.",
-    "tip": "Die Setlist fotografieren."
+    "tip": "Die Setlist fotografieren.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eisstock",
@@ -3167,7 +3371,10 @@
     ],
     "twist": "Der Verlierer jeder Runde muss beim nächsten Schuss eine Drehung vor dem Wurf machen.",
     "tip": "Mit Freunden als Doppel-Date noch lustiger.",
-    "noalc": "Kinderpunsch statt Glühwein."
+    "noalc": "Kinderpunsch statt Glühwein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "raclette",
@@ -3228,7 +3435,10 @@
       }
     ],
     "twist": "Unter jedes Pfännchen kommt ein gefalteter Zettel mit einer Frage („Was war dein peinlichstes Date vor mir?“). Wer sein Pfännchen leer isst, muss sie beantworten.",
-    "tip": "Reste werden morgen zum Kartoffel-Käse-Omelett."
+    "tip": "Reste werden morgen zum Kartoffel-Käse-Omelett.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "cocktails-zuhause",
@@ -3274,7 +3484,10 @@
     "twist": "Ein Drink wird „blind“ bestellt: nur eine Erinnerung als Bestellung („der Abend am See“).",
     "tip": "Euer Signature-Drink für Gäste.",
     "noalc": "Alle Drinks gehen auch als Mocktail.",
-    "family": "cocktails"
+    "family": "cocktails",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "therme-dinner",
@@ -3315,7 +3528,10 @@
       "Tisch fürs Abendessen reservieren"
     ],
     "twist": "Im Ruheraum plant jeder heimlich eine kleine Überraschung fürs Dinner.",
-    "tip": "Für besondere Anlässe aufheben."
+    "tip": "Für besondere Anlässe aufheben.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pubquiz",
@@ -3346,7 +3562,10 @@
       "Termin prüfen, oft rechtzeitig anmelden"
     ],
     "twist": "Ihr wettet vorher auf euren Platz – wer näher dran ist, bekommt die letzten Pommes.",
-    "tip": "Jede Woche wiederkommen – irgendwann gewinnt ihr."
+    "tip": "Jede Woche wiederkommen – irgendwann gewinnt ihr.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eislaufen-fondue",
@@ -3388,7 +3607,10 @@
       "Tisch im Fondue-Restaurant reservieren"
     ],
     "twist": "Eine gemeinsame Pirouette – Video ist Pflicht.",
-    "tip": "Fondue gibt es meist nur im Winter."
+    "tip": "Fondue gibt es meist nur im Winter.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weihnachtsmarkt-hopping",
@@ -3431,7 +3653,10 @@
     ],
     "twist": "Ihr vergebt Sterne für Punsch, Stimmung und gebrannte Mandeln – der Gewinnermarkt wird eure Tradition.",
     "tip": "Jedes Jahr einen neuen Markt testen.",
-    "noalc": "Kinderpunsch an jedem Stand."
+    "noalc": "Kinderpunsch an jedem Stand.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "picknick-see",
@@ -3474,7 +3699,10 @@
     ],
     "twist": "Jeder bringt ein Buch mit und liest dem anderen eine Seite vor.",
     "tip": "Früh da sein – an heißen Tagen ist es voll.",
-    "minTemp": 22
+    "minTemp": 22,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "winterspaziergang",
@@ -3525,7 +3753,10 @@
     ],
     "twist": "Wer zuerst kalte Hände hat, darf sie in die Jackentasche des anderen stecken.",
     "tip": "Bei Schnee doppelt schön.",
-    "noalc": "Kinderpunsch oder heißer Apfelsaft."
+    "noalc": "Kinderpunsch oder heißer Apfelsaft.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kochduell",
@@ -3570,7 +3801,10 @@
       }
     ],
     "twist": "Jeder darf einmal „Joker“ rufen und dem anderen für zwei Minuten eine Zutat aus dem Vorratsschrank aufzwingen.",
-    "tip": "Notiert die Siegerkombination – vielleicht wird sie euer neues Lieblingsgericht."
+    "tip": "Notiert die Siegerkombination – vielleicht wird sie euer neues Lieblingsgericht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wohnzimmer-picknick",
@@ -3617,7 +3851,10 @@
       }
     ],
     "twist": "Jeder schmuggelt eine Überraschung in den Korb, die der andere blind ertasten und erraten muss.",
-    "tip": "Plant gleich das erste echte Picknick draußen – Datewell schlägt es vor, sobald das Wetter passt."
+    "tip": "Plant gleich das erste echte Picknick draußen – Datewell schlägt es vor, sobald das Wetter passt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "laender-abend",
@@ -3665,7 +3902,10 @@
       }
     ],
     "twist": "Wer im Lauf des Abends ein Wort in der Landessprache aufschnappt und richtig benutzt, bekommt einen Punkt. Wer mehr hat, wählt das nächste Land.",
-    "tip": "Sammelt die Länder auf einer Karte an der Wand – eure Weltreise vom Sofa aus."
+    "tip": "Sammelt die Länder auf einer Karte an der Wand – eure Weltreise vom Sofa aus.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fragen-abend",
@@ -3711,7 +3951,10 @@
       }
     ],
     "twist": "Jeder darf eine Frage zurückgeben – aber nur, wenn er dafür eine selbst erfundene Frage stellt, die noch tiefer geht.",
-    "tip": "Schreibt die schönste Antwort des Abends auf einen Zettel und hängt sie an den Kühlschrank."
+    "tip": "Schreibt die schönste Antwort des Abends auf einen Zettel und hängt sie an den Kühlschrank.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "playlist",
@@ -3752,7 +3995,10 @@
       }
     ],
     "twist": "Jeder versteckt ein elftes Lied in der Playlist, ohne es zu verraten. Der andere findet es irgendwann beim Hören.",
-    "tip": "Jedes Jahr am Jahrestag kommen zwei neue Lieder dazu."
+    "tip": "Jedes Jahr am Jahrestag kommen zwei neue Lieder dazu.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "puzzle-podcast",
@@ -3795,7 +4041,10 @@
       }
     ],
     "twist": "Ein Puzzleteil wird vorher heimlich versteckt. Wer es am Ende hat, setzt es ein – und darf sich etwas wünschen.",
-    "tip": "Lasst das halbfertige Puzzle liegen – der nächste ruhige Abend ist schon geplant."
+    "tip": "Lasst das halbfertige Puzzle liegen – der nächste ruhige Abend ist schon geplant.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "waffel-abend",
@@ -3840,7 +4089,10 @@
       }
     ],
     "twist": "Eine Waffel muss eine komplett absurde Kombination sein – gewählt vom anderen.",
-    "tip": "Restteig hält bis zum Frühstück."
+    "tip": "Restteig hält bis zum Frühstück.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tanzstunde-zuhause",
@@ -3886,7 +4138,10 @@
       }
     ],
     "twist": "Beim Auftritt filmt das Handy mit – angeschaut wird das Video erst in einem Jahr.",
-    "tip": "Wenn es Spaß gemacht hat: Ein Schnupperkurs in einer Tanzschule ist ein schönes nächstes Date."
+    "tip": "Wenn es Spaß gemacht hat: Ein Schnupperkurs in einer Tanzschule ist ein schönes nächstes Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "traumreise",
@@ -3931,7 +4186,10 @@
       }
     ],
     "twist": "Jeder darf ein Detail in die Reise schmuggeln, das nur ihm wichtig ist – der andere muss mitmachen.",
-    "tip": "Legt ein „Irgendwann“-Konto an: jeden Monat ein kleiner Betrag für die Traumreise."
+    "tip": "Legt ein „Irgendwann“-Konto an: jeden Monat ein kleiner Betrag für die Traumreise.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kindheitsfilm",
@@ -3982,7 +4240,10 @@
       }
     ],
     "twist": "Die Kissenburg ist Pflicht – gebaut wird, bevor der erste Film startet.",
-    "tip": "Legt eine Liste „Filme aus unserer Kindheit“ an – sie reicht für viele Abende."
+    "tip": "Legt eine Liste „Filme aus unserer Kindheit“ an – sie reicht für viele Abende.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "ramen",
@@ -4036,7 +4297,10 @@
       }
     ],
     "twist": "Stäbchen-Pflicht: Wer zur Gabel greift, erzählt eine peinliche Geschichte.",
-    "tip": "Kocht die doppelte Menge Brühe und friert sie ein."
+    "tip": "Kocht die doppelte Menge Brühe und friert sie ein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "raetselbox",
@@ -4078,7 +4342,10 @@
       }
     ],
     "twist": "Wer zuerst nach einem Tipp fragen will, muss dafür ein Kompliment machen.",
-    "tip": "Die meisten Spiele kann man nur einmal spielen – tauscht es mit befreundeten Paaren."
+    "tip": "Die meisten Spiele kann man nur einmal spielen – tauscht es mit befreundeten Paaren.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fondue-schoko",
@@ -4120,7 +4387,10 @@
       }
     ],
     "twist": "Jeder stellt dem anderen eine „Mystery-Gabel“ zusammen: Kombinationen mit Augen zu.",
-    "tip": "Reste der Schokolade über Eis gießen – Frühstück für morgen ist es eher nicht."
+    "tip": "Reste der Schokolade über Eis gießen – Frühstück für morgen ist es eher nicht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "blind-kochen",
@@ -4169,7 +4439,10 @@
     ],
     "twist": "Bei einer Probe sagt man vorher etwas Falsches an („Das ist Mango …“). Wer sich nicht täuschen lässt, bekommt doppelte Punkte.",
     "tip": "Wiederholt es mit Schokolade oder Chips – eine neue Kategorie pro Abend.",
-    "family": "blind-verkostung"
+    "family": "blind-verkostung",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fruehstueck-abend",
@@ -4220,7 +4493,10 @@
       }
     ],
     "twist": "In einem Pancake steckt eine Überraschung (ein Stück Schokolade oder Banane). Wer ihn erwischt, darf morgen ausschlafen.",
-    "tip": "Wiederholt es als Sonntags-Brunch – mit einem Gericht, das keiner von euch kennt."
+    "tip": "Wiederholt es als Sonntags-Brunch – mit einem Gericht, das keiner von euch kennt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kartenhaus",
@@ -4260,7 +4536,10 @@
       }
     ],
     "twist": "Eine Minute vor Schluss darf jeder einmal kräftig in Richtung des gegnerischen Hauses pusten – aus mindestens einem Meter Abstand.",
-    "tip": "Der Rekord kommt auf einen Zettel – nächstes Mal wird er geknackt."
+    "tip": "Der Rekord kommt auf einen Zettel – nächstes Mal wird er geknackt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wohnzimmer-kino-doppel",
@@ -4305,7 +4584,10 @@
       }
     ],
     "twist": "Jeder schreibt vor Film eins einen Satz auf, den der andere während seines Films sagen wird. Wer richtig liegt, gewinnt.",
-    "tip": "Führt eine Liste „Filme, die der andere mir gezeigt hat“."
+    "tip": "Führt eine Liste „Filme, die der andere mir gezeigt hat“.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pizza-resteessen",
@@ -4352,7 +4634,10 @@
     ],
     "twist": "Jeder muss eine Zutat verwenden, die der andere aussucht – egal, wie seltsam.",
     "tip": "Die beste Kombination kommt ins Rezeptbuch.",
-    "family": "pizza"
+    "family": "pizza",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gedichte",
@@ -4393,7 +4678,10 @@
       }
     ],
     "twist": "Das eigene Gedicht muss drei Wörter enthalten, die der andere vorher bestimmt.",
-    "tip": "Schreibt das eigene Gedicht sauber ab und versteckt es in seiner Jackentasche."
+    "tip": "Schreibt das eigene Gedicht sauber ab und versteckt es in seiner Jackentasche.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "suppe-brot",
@@ -4442,7 +4730,10 @@
     "prep": "Brotteig am Vortag nach Rezept ansetzen – er muss lange gehen.",
     "ready": [
       "Am Vortag den Brotteig nach Rezept ansetzen"
-    ]
+    ],
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "hoerspiel",
@@ -4483,7 +4774,10 @@
       }
     ],
     "twist": "Bei jeder Szene mit Gewitter oder Tür-Knarren gibt es eine Kuschel-Pflicht.",
-    "tip": "Wählt beim nächsten Mal eine Fortsetzungsreihe – für mehrere Abende."
+    "tip": "Wählt beim nächsten Mal eine Fortsetzungsreihe – für mehrere Abende.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "quiz-uebereinander",
@@ -4528,7 +4822,10 @@
       }
     ],
     "twist": "Eine Frage darf eine Fangfrage sein – mit einer Antwort, die der andere unmöglich wissen kann. Wer sie trotzdem errät, bekommt drei Punkte.",
-    "tip": "Hebt die Fragen auf und spielt in einem Jahr noch einmal – wer hat dazugelernt?"
+    "tip": "Hebt die Fragen auf und spielt in einem Jahr noch einmal – wer hat dazugelernt?",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dessert-duell",
@@ -4567,7 +4864,10 @@
       }
     ],
     "twist": "Jedes Dessert muss eine Zutat enthalten, die an ein gemeinsames Erlebnis erinnert. Der andere muss sie finden.",
-    "tip": "Das Siegerdessert kommt beim nächsten Besuch von Freunden auf den Tisch."
+    "tip": "Das Siegerdessert kommt beim nächsten Besuch von Freunden auf den Tisch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tee-zeremonie",
@@ -4618,7 +4918,10 @@
     ],
     "twist": "Ein Tee ist zweimal dabei. Wer den Doppelgänger entlarvt, gewinnt.",
     "tip": "Füllt eure Hausmischung in ein Glas mit Etikett – nächstes Mal kommt eine zweite dazu.",
-    "family": "blind-verkostung"
+    "family": "blind-verkostung",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fotos-sortieren",
@@ -4660,7 +4963,10 @@
       }
     ],
     "twist": "Ein Foto muss ein „Pannenfoto“ sein – verwackelt, peinlich, aber mit der besten Geschichte.",
-    "tip": "Wechselt die Ausstellung jedes Vierteljahr."
+    "tip": "Wechselt die Ausstellung jedes Vierteljahr.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "karaoke-zuhause",
@@ -4699,7 +5005,10 @@
       }
     ],
     "twist": "Beim dritten Lied wählt der andere das Lied aus – ohne Widerspruchsrecht.",
-    "tip": "Wenn ihr Blut geleckt habt: Datewell findet Karaoke-Bars in eurer Nähe."
+    "tip": "Wenn ihr Blut geleckt habt: Datewell findet Karaoke-Bars in eurer Nähe.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dinner-in-weiss",
@@ -4743,7 +5052,10 @@
       }
     ],
     "twist": "Wer am Ende des Abends den ersten Fleck auf der weißen Kleidung hat, spült ab.",
-    "tip": "Macht daraus ein Ritual: einmal im Jahr, immer am selben Tag."
+    "tip": "Macht daraus ein Ritual: einmal im Jahr, immer am selben Tag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "cocktail-mocktail",
@@ -4789,7 +5101,10 @@
     "twist": "Der Gast bestellt nur mit einer Stimmung („etwas für einen Sonntagmorgen am Meer“) – der Barkeeper muss liefern.",
     "tip": "Eure Lieblingskreation kommt auf die Hauskarte für Besuch.",
     "noalc": "Alles alkoholfrei. Wer möchte, gibt einen Schuss Rum oder Gin dazu.",
-    "family": "cocktails"
+    "family": "cocktails",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bauen-lego",
@@ -4831,7 +5146,10 @@
       }
     ],
     "twist": "Jeder baut heimlich ein Extra-Teil ein, das nicht in der Anleitung steht. Wer findet das des anderen?",
-    "tip": "Stellt das Modell gut sichtbar auf – das Erinnerungsstück zum Abend."
+    "tip": "Stellt das Modell gut sichtbar auf – das Erinnerungsstück zum Abend.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "brettspiel-neu",
@@ -4876,7 +5194,10 @@
       }
     ],
     "twist": "Der Verlierer der Probepartie darf in der echten Partie eine eigene Hausregel einführen.",
-    "tip": "Notiert, wer wie oft gewinnt – eine Jahresstatistik macht jedes Spiel spannender."
+    "tip": "Notiert, wer wie oft gewinnt – eine Jahresstatistik macht jedes Spiel spannender.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "zeitkapsel",
@@ -4926,7 +5247,10 @@
       }
     ],
     "twist": "Jeder legt heimlich einen versiegelten Umschlag dazu, den nur der andere öffnen darf.",
-    "tip": "Tragt das Öffnungsdatum gleich in den Kalender ein."
+    "tip": "Tragt das Öffnungsdatum gleich in den Kalender ein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "handmassage",
@@ -4973,7 +5297,10 @@
       }
     ],
     "twist": "Der Massierte darf drei Wünsche äußern („fester“, „langsamer“, „nur die linke Hand“) – mehr nicht.",
-    "tip": "Fünf Minuten Handmassage gehen auch an einem ganz normalen Abend vor dem Fernseher."
+    "tip": "Fünf Minuten Handmassage gehen auch an einem ganz normalen Abend vor dem Fernseher.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sushi-alternative-bowls",
@@ -5015,7 +5342,10 @@
       }
     ],
     "twist": "Jeder versteckt eine Zutat unter dem Reis, die der andere erst beim Essen findet.",
-    "tip": "Die Reste ergeben eine Lunchbox für morgen."
+    "tip": "Die Reste ergeben eine Lunchbox für morgen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fernsehserie-pilot",
@@ -5055,7 +5385,10 @@
       }
     ],
     "twist": "Vor jeder Folge tippt jeder, wer zuerst stirbt, sich verliebt oder etwas Dummes tut.",
-    "tip": "Die Gewinnerserie wird eure Serie für die nächsten Wochen."
+    "tip": "Die Gewinnerserie wird eure Serie für die nächsten Wochen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "stromausfall",
@@ -5101,7 +5434,10 @@
       }
     ],
     "twist": "Wer zuerst zum Handy greift, muss das Frühstück machen.",
-    "tip": "Macht es einmal im Monat – ein „analoger Abend“ als festes Ritual."
+    "tip": "Macht es einmal im Monat – ein „analoger Abend“ als festes Ritual.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "rezept-oma",
@@ -5143,7 +5479,10 @@
       }
     ],
     "twist": "Schickt der Person, von der das Rezept stammt, ein Foto des Ergebnisses – und wartet auf ihr Urteil.",
-    "tip": "Nächstes Mal ist das Rezept aus der anderen Familie dran."
+    "tip": "Nächstes Mal ist das Rezept aus der anderen Familie dran.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schachduell",
@@ -5183,7 +5522,10 @@
       }
     ],
     "twist": "Der Verlierer jeder Partie darf beim nächsten Spiel einen Bauern des Gegners vorher vom Brett nehmen.",
-    "tip": "Der Sieger wählt den Film – oder das nächste Date."
+    "tip": "Der Sieger wählt den Film – oder das nächste Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kuscheldecke-sterne",
@@ -5225,7 +5567,10 @@
       }
     ],
     "twist": "Jeder verrät dem anderen einen Wunsch, den er noch nie laut ausgesprochen hat.",
-    "tip": "In einer klaren Neumondnacht geht es nach draußen – Datewell schlägt „Euer eigenes Sternbild“ vor."
+    "tip": "In einer klaren Neumondnacht geht es nach draußen – Datewell schlägt „Euer eigenes Sternbild“ vor.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pancake-turm",
@@ -5270,7 +5615,10 @@
       }
     ],
     "twist": "Der Turm des Verlierers wird vom Gewinner mit einer Zutat seiner Wahl „gekrönt“.",
-    "tip": "Restteig im Kühlschrank hält bis morgen früh."
+    "tip": "Restteig im Kühlschrank hält bis morgen früh.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "ueberraschungs-menue",
@@ -5312,7 +5660,10 @@
       }
     ],
     "twist": "Ein Gang ist eine Hommage an ein gemeinsames Erlebnis (das Essen vom ersten Date, aus dem Urlaub …). Der Gast muss den Zusammenhang erraten.",
-    "tip": "Nächstes Mal wird getauscht."
+    "tip": "Nächstes Mal wird getauscht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "spiele-von-frueher",
@@ -5351,7 +5702,10 @@
       }
     ],
     "twist": "Wer verliert, erzählt ein Spiel aus seiner Kindheit, das der andere nicht kennt – und ihr spielt es zum Schluss.",
-    "tip": "Hebt die Zettel auf – in einem Jahr sind die Antworten lustiger als jedes Foto."
+    "tip": "Hebt die Zettel auf – in einem Jahr sind die Antworten lustiger als jedes Foto.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wein-alternativ-tasting",
@@ -5397,7 +5751,10 @@
     "twist": "Einer der drei ist ein Schummel-Glas (Traubensaft unter Weinen, Wein unter Säften). Wer es entlarvt, gewinnt.",
     "tip": "Der Lieblingsflasche ein Etikett mit dem Datum geben – und beim Jahrestag wieder kaufen.",
     "noalc": "Mit Säften und Schorlen ganz ohne Alkohol – genauso spannend.",
-    "family": "blind-verkostung"
+    "family": "blind-verkostung",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dokumentation",
@@ -5437,7 +5794,10 @@
       }
     ],
     "twist": "Jeder muss dem anderen am Ende drei Quizfragen zur Doku stellen.",
-    "tip": "Wenn das Thema gezündet hat: Ein passendes Museum ist das perfekte nächste Date."
+    "tip": "Wenn das Thema gezündet hat: Ein passendes Museum ist das perfekte nächste Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "backen-plaetzchen",
@@ -5484,7 +5844,10 @@
     ],
     "twist": "Jeder schreibt mit Zuckerschrift eine geheime Botschaft auf einen Keks und versteckt ihn in der Dose.",
     "tip": "Eine kleine Tüte Kekse für die Nachbarn – kleine Geste, große Wirkung.",
-    "notIn": "advent"
+    "notIn": "advent",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "lichterspaziergang",
@@ -5530,7 +5893,10 @@
     ],
     "twist": "Lichter-Bingo: Rentier, Schlitten, Stern im Fenster, blinkender Weihnachtsmann – wer zuerst eine Reihe hat, gewinnt.",
     "tip": "Fotografiert euer Lieblingshaus – nächstes Jahr schaut ihr, ob es noch mehr Lichter hat.",
-    "noalc": "Kakao oder Kinderpunsch in der Thermoskanne."
+    "noalc": "Kakao oder Kinderpunsch in der Thermoskanne.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "geocaching",
@@ -5577,7 +5943,10 @@
       }
     ],
     "twist": "Ihr legt einen eigenen Tauschgegenstand mit einer kleinen Botschaft in den letzten Cache – für das nächste Paar, das ihn findet.",
-    "tip": "Versteckt irgendwann einen eigenen Cache an einem Ort, der euch etwas bedeutet."
+    "tip": "Versteckt irgendwann einen eigenen Cache an einem Ort, der euch etwas bedeutet.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bruecken",
@@ -5619,7 +5988,10 @@
       }
     ],
     "twist": "Auf einer Brücke werft ihr gleichzeitig ein Blatt ins Wasser und lauft auf die andere Seite – wessen Blatt kommt zuerst?",
-    "tip": "Zählt eure Brücken – irgendwann habt ihr alle der Stadt."
+    "tip": "Zählt eure Brücken – irgendwann habt ihr alle der Stadt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schnee-date",
@@ -5680,7 +6052,10 @@
       }
     ],
     "twist": "Schneeballschlacht mit einer Regel: Wer trifft, muss den anderen danach aufwärmen.",
-    "tip": "Bleibt auf geräumten Wegen – im Dunkeln ist es glatt."
+    "tip": "Bleibt auf geräumten Wegen – im Dunkeln ist es glatt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "mondschein",
@@ -5727,7 +6102,10 @@
       }
     ],
     "twist": "Fünf Minuten lang ohne zu sprechen gehen und nur auf Geräusche achten – danach sagt jeder, was er gehört hat.",
-    "tip": "Datewell schlägt die Idee nur um Vollmond herum vor – nächster Termin im Kalender."
+    "tip": "Datewell schlägt die Idee nur um Vollmond herum vor – nächster Termin im Kalender.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bank-hopping",
@@ -5768,7 +6146,10 @@
       }
     ],
     "twist": "Ihr gebt jeder Bank einen Namen und tragt sie in eine private Karte ein.",
-    "tip": "Kommt zu „eurer“ Bank zurück – zum Jahrestag."
+    "tip": "Kommt zu „eurer“ Bank zurück – zum Jahrestag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "hofladen-radrunde",
@@ -5816,7 +6197,10 @@
       }
     ],
     "twist": "Jeder kauft im Hofladen heimlich ein Produkt für den anderen.",
-    "tip": "Notiert den Hofladen – für den nächsten Wochenendeinkauf."
+    "tip": "Notiert den Hofladen – für den nächsten Wochenendeinkauf.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "drachen",
@@ -5862,7 +6246,10 @@
       }
     ],
     "twist": "Schreibt einen Wunsch auf einen kleinen Zettel und klebt ihn auf den Drachen – er fliegt mit hoch.",
-    "tip": "Nächstes Mal den Drachen selbst bauen."
+    "tip": "Nächstes Mal den Drachen selbst bauen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "laub-spaziergang",
@@ -5907,7 +6294,10 @@
       }
     ],
     "twist": "Jeder sucht das schönste Blatt für den anderen – zuhause wird es gepresst.",
-    "tip": "Aus Kastanien und Blättern wird zuhause eine Herbstdeko."
+    "tip": "Aus Kastanien und Blättern wird zuhause eine Herbstdeko.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "lieblingsorte",
@@ -5952,7 +6342,10 @@
       }
     ],
     "twist": "Am letzten Ort hat einer vorher heimlich etwas hinterlegt (einen Zettel, eine Kleinigkeit).",
-    "tip": "Fotografiert jeden Ort – eure Karte der Erinnerungen."
+    "tip": "Fotografiert jeden Ort – eure Karte der Erinnerungen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenuntergang-feld",
@@ -5999,7 +6392,10 @@
     ],
     "twist": "Jeder versucht, den Moment vorherzusagen, in dem die Sonne ganz verschwindet – auf die Minute.",
     "tip": "Kommt zur gleichen Stelle zu einer anderen Jahreszeit zurück.",
-    "family": "sonnenuntergang"
+    "family": "sonnenuntergang",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wolken",
@@ -6039,7 +6435,10 @@
       }
     ],
     "twist": "Jeder beschreibt eine Wolke so, dass der andere sie finden muss – ohne zu zeigen.",
-    "tip": "Wolkenarten nachlesen – Cumulus, Cirrus – beim nächsten Mal seid ihr Experten."
+    "tip": "Wolkenarten nachlesen – Cumulus, Cirrus – beim nächsten Mal seid ihr Experten.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fotowalk-blau",
@@ -6081,7 +6480,10 @@
       }
     ],
     "twist": "Jeder macht ein Porträt vom anderen im blauen Licht – das wird das neue Kontaktbild.",
-    "tip": "Druckt das beste Foto aus."
+    "tip": "Druckt das beste Foto aus.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "picknick-fensterbank-balkon",
@@ -6131,7 +6533,10 @@
     ],
     "twist": "Jeder bringt ein Getränk für den anderen mit – erraten, was drin ist.",
     "tip": "Lasst die Lichterkette draußen – dann geht es spontan.",
-    "minTemp": 20
+    "minTemp": 20,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "waldbaden",
@@ -6172,7 +6577,10 @@
       }
     ],
     "twist": "Jeder bringt dem anderen eine „Waldgabe“ mit – etwas, das er unterwegs gefunden hat.",
-    "tip": "Einmal im Monat – der Wald verändert sich mit jeder Jahreszeit."
+    "tip": "Einmal im Monat – der Wald verändert sich mit jeder Jahreszeit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "stadt-unbekannt",
@@ -6214,7 +6622,10 @@
       }
     ],
     "twist": "Jeder sucht ein Haus aus, in dem er gerne wohnen würde – und erfindet die Geschichte der Menschen, die dort leben.",
-    "tip": "Markiert die neuen Straßen auf einer Karte – wie viel von eurer Stadt kennt ihr wirklich?"
+    "tip": "Markiert die neuen Straßen auf einer Karte – wie viel von eurer Stadt kennt ihr wirklich?",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sternschnuppen",
@@ -6267,7 +6678,10 @@
     ],
     "twist": "Wer zuerst zehn Sternschnuppen gezählt hat, darf einen Wunsch laut sagen – der andere muss ihn erfüllen.",
     "tip": "Um den 12. August ist der Höhepunkt – Datewell erinnert euch.",
-    "minTemp": 20
+    "minTemp": 20,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "herbststurm",
@@ -6312,7 +6726,10 @@
       }
     ],
     "twist": "Jeder erfindet eine kurze Gruselgeschichte über eine Gestalt im Nebel – erzählt im Flüsterton.",
-    "tip": "Nebelfotos sind magisch – nehmt die Kamera mit."
+    "tip": "Nebelfotos sind magisch – nehmt die Kamera mit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kirschbluete",
@@ -6356,7 +6773,10 @@
       }
     ],
     "twist": "Fangt ein fallendes Blütenblatt – wer eins fängt, darf sich etwas wünschen.",
-    "tip": "Notiert Ort und Datum – nächstes Jahr kommt ihr wieder."
+    "tip": "Notiert Ort und Datum – nächstes Jahr kommt ihr wieder.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weg-ohne-ziel",
@@ -6396,7 +6816,10 @@
       }
     ],
     "twist": "Am Zielort fragt jeder einen Einheimischen nach seinem Lieblingsort – und ihr geht hin.",
-    "tip": "Führt eine Liste der zufälligen Orte – irgendwann ist sie lang."
+    "tip": "Führt eine Liste der zufälligen Orte – irgendwann ist sie lang.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pilze-beeren",
@@ -6443,7 +6866,10 @@
     ],
     "twist": "Jeder darf drei Beeren aus dem Korb des anderen naschen – aber nur mit dessen Erlaubnis.",
     "tip": "Aus vielen Beeren wird Marmelade – mit Datum aufs Glas.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schlittenfahren",
@@ -6488,7 +6914,10 @@
       }
     ],
     "twist": "Wer bei einer Fahrt umkippt, muss den Schlitten das nächste Mal allein hochziehen.",
-    "tip": "Nach dem Rodeln: heißes Bad oder Fondue zuhause."
+    "tip": "Nach dem Rodeln: heißes Bad oder Fondue zuhause.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eisblumen",
@@ -6533,7 +6962,10 @@
       }
     ],
     "twist": "Jeder darf einmal auf eine gefrorene Pfütze treten – wer das schönere Knack-Geräusch macht, gewinnt.",
-    "tip": "Die schönsten Frostfotos als Hintergrund für den Winter."
+    "tip": "Die schönsten Frostfotos als Hintergrund für den Winter.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dorfrunde",
@@ -6571,7 +7003,10 @@
       }
     ],
     "twist": "Jeder sucht unterwegs ein Detail, das dem anderen noch nie aufgefallen ist.",
-    "tip": "Wiederholt es mit einer anderen Route."
+    "tip": "Wiederholt es mit einer anderen Route.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "vogelstimmen",
@@ -6620,7 +7055,10 @@
       }
     ],
     "twist": "Jeder versucht, einen Vogel nachzupfeifen – der andere muss raten, welcher es ist.",
-    "tip": "Notiert die Arten – im Frühling wird die Liste jede Woche länger."
+    "tip": "Notiert die Arten – im Frühling wird die Liste jede Woche länger.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "regenspaziergang",
@@ -6661,7 +7099,10 @@
       }
     ],
     "twist": "Ein Kuss im Regen ist Pflicht – wie im Film.",
-    "tip": "Datewell schlägt die Idee nur bei Regen vor."
+    "tip": "Datewell schlägt die Idee nur bei Regen vor.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "aussicht-morgen",
@@ -6701,7 +7142,10 @@
       }
     ],
     "twist": "Jeder sucht in der Aussicht einen Ort, an dem er schon einmal war, und erzählt, was dort passiert ist.",
-    "tip": "Wiederholt es zu jeder Jahreszeit."
+    "tip": "Wiederholt es zu jeder Jahreszeit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "flusssteine",
@@ -6740,7 +7184,10 @@
       }
     ],
     "twist": "Ein Stein wird vorher mit einem Wort beschrieben (Stift) und behalten – euer Glücksstein.",
-    "tip": "Der Rekord wird nächstes Mal gebrochen."
+    "tip": "Der Rekord wird nächstes Mal gebrochen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fahrrad-nacht",
@@ -6786,7 +7233,10 @@
       }
     ],
     "twist": "Jeder wählt einen Ort, an dem der andere „blind“ (mit Ansage) hingeführt wird.",
-    "tip": "Im Sommer mit Eis zum Abschluss."
+    "tip": "Im Sommer mit Eis zum Abschluss.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kunst-im-freien",
@@ -6827,7 +7277,10 @@
       }
     ],
     "twist": "Jeder erfindet zu einem Werk eine völlig falsche Erklärung – der andere muss raten, welche falsch ist.",
-    "tip": "Die Stadt hat sicher eine Führung zu Street Art – ein Date für später."
+    "tip": "Die Stadt hat sicher eine Führung zu Street Art – ein Date für später.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "friedhof-geschichte",
@@ -6868,7 +7321,10 @@
       }
     ],
     "twist": "Jeder erfindet eine Gedenktafel für euch beide – was würde draufstehen?",
-    "tip": "Eine Stadtführung mit Nachtwächter ist das nächste Date."
+    "tip": "Eine Stadtführung mit Nachtwächter ist das nächste Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "joggen",
@@ -6909,7 +7365,10 @@
       }
     ],
     "twist": "In der letzten Minute ein Sprint bis zur nächsten Laterne – der Sieger wählt das Frühstück.",
-    "tip": "Lauft die Runde jede Woche und notiert die Zeit."
+    "tip": "Lauft die Runde jede Woche und notiert die Zeit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "workout-park",
@@ -6950,7 +7409,10 @@
       }
     ],
     "twist": "Partnerübung zum Schluss: Rücken an Rücken hinsetzen und wieder aufstehen – ohne Hände.",
-    "tip": "Drei Mal pro Woche – macht euch einen gemeinsamen Plan."
+    "tip": "Drei Mal pro Woche – macht euch einen gemeinsamen Plan.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "federball",
@@ -6995,7 +7457,10 @@
       }
     ],
     "twist": "Wer einen Punkt macht, darf dem anderen eine Bedingung für den nächsten Ballwechsel auferlegen (nur Rückhand, auf einem Bein).",
-    "tip": "Der Rekord wird beim nächsten Mal gebrochen."
+    "tip": "Der Rekord wird beim nächsten Mal gebrochen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "frisbee",
@@ -7041,7 +7506,10 @@
       }
     ],
     "twist": "Jeder Fang im Sprung bringt einen Bonuspunkt – und die Freiheit, das Eis danach auszusuchen.",
-    "tip": "Viele Parks haben Disc-Golf-Anlagen – das nächste Level."
+    "tip": "Viele Parks haben Disc-Golf-Anlagen – das nächste Level.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tischtennis-park",
@@ -7086,7 +7554,10 @@
       }
     ],
     "twist": "Der Verlierer jedes Satzes muss beim nächsten Satz mit der falschen Hand spielen.",
-    "tip": "Wer verliert, gibt das Eis aus."
+    "tip": "Wer verliert, gibt das Eis aus.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "treppenlauf",
@@ -7128,7 +7599,10 @@
       }
     ],
     "twist": "Auf der obersten Stufe macht jeder ein Siegerfoto – Pose wählt der andere.",
-    "tip": "Versucht es in einem Monat noch einmal."
+    "tip": "Versucht es in einem Monat noch einmal.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "inliner",
@@ -7174,7 +7648,10 @@
       }
     ],
     "twist": "Wer zuerst „Stopp“ ruft, muss den anderen auf einen Kaffee einladen.",
-    "tip": "Ihr habt keine Inliner? Viele Sportläden verleihen."
+    "tip": "Ihr habt keine Inliner? Viele Sportläden verleihen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wanderung-kurz",
@@ -7220,7 +7697,10 @@
       }
     ],
     "twist": "Ab der Hälfte darf keiner mehr über die Arbeit reden – wer es tut, kocht.",
-    "tip": "Plant zwei Feierabendrunden pro Woche fest ein."
+    "tip": "Plant zwei Feierabendrunden pro Woche fest ein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "yoga-park",
@@ -7266,7 +7746,10 @@
     ],
     "twist": "Eine Partner-Pose zum Schluss – Foto für euch.",
     "tip": "Viele Städte bieten im Sommer kostenloses Yoga im Park.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fussball-1gg1",
@@ -7308,7 +7791,10 @@
       }
     ],
     "twist": "Vor jedem Schuss sagt der Schütze die Ecke an – trifft er trotzdem, zählt es doppelt.",
-    "tip": "Revanche nächste Woche."
+    "tip": "Revanche nächste Woche.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schwimmen-see",
@@ -7358,7 +7844,10 @@
     ],
     "twist": "Wer zuerst bis zum Hals im Wasser ist, darf sich das Frühstück aussuchen.",
     "tip": "An einer offiziellen Badestelle schwimmen – sicherer.",
-    "minTemp": 24
+    "minTemp": 24,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "radtour-sonnenaufgang",
@@ -7410,7 +7899,10 @@
     ],
     "twist": "Jeder sagt beim ersten Sonnenstrahl ein Wort, das den Tag beschreiben soll.",
     "tip": "Danach: großes Frühstück.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "slackline",
@@ -7450,7 +7942,10 @@
       }
     ],
     "twist": "Rückwärts balancieren, während der andere ein Lied singt.",
-    "tip": "Wer Spaß hat: Slackline kaufen und im Park aufspannen."
+    "tip": "Wer Spaß hat: Slackline kaufen und im Park aufspannen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "workout-zuhause",
@@ -7493,7 +7988,10 @@
       }
     ],
     "twist": "Für jede Übung, die einer nicht schafft, denkt sich der andere eine Mini-Belohnung oder -Strafe aus (Kompliment, Liegestütz, Rückenkraulen).",
-    "tip": "Schafft ihr es drei Mal in einer Woche? Dann gibt es ein Sport-Date draußen."
+    "tip": "Schafft ihr es drei Mal in einer Woche? Dann gibt es ein Sport-Date draußen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schneeschuh",
@@ -7539,7 +8037,10 @@
       }
     ],
     "twist": "Jeder schreibt in den Schnee eine Nachricht für den anderen – Foto, bevor sie schmilzt.",
-    "tip": "Bei viel Schnee: Schneeschuhe leihen."
+    "tip": "Bei viel Schnee: Schneeschuhe leihen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "brief-zukunft",
@@ -7584,7 +8085,10 @@
       }
     ],
     "twist": "Jeder versteckt eine Wette im Brief: „Ich wette, bis dahin haben wir …“ Wer gewinnt, darf sich ein Date wünschen.",
-    "tip": "Zwischen den Jahren besonders schön – öffnen dann am 1. Dezember des nächsten Jahres."
+    "tip": "Zwischen den Jahren besonders schön – öffnen dann am 1. Dezember des nächsten Jahres.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "portraet",
@@ -7625,7 +8129,10 @@
       }
     ],
     "twist": "Jeder zeichnet ein winziges Detail ins Porträt, das der andere nicht sehen kann – etwas, das man nur weiß, wenn man ihn liebt.",
-    "tip": "Wiederholt es jedes Jahr – eine Porträtserie über die Jahre."
+    "tip": "Wiederholt es jedes Jahr – eine Porträtserie über die Jahre.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "geschichte-zu-zweit",
@@ -7666,7 +8173,10 @@
       }
     ],
     "twist": "Jeder hat eine geheime Mission: ein bestimmtes Wort unterbringen, das der andere bestimmt hat. Wer es schafft, ohne dass es auffällt, gewinnt.",
-    "tip": "Setzt die Geschichte beim nächsten Mal fort – Kapitel für Kapitel."
+    "tip": "Setzt die Geschichte beim nächsten Mal fort – Kapitel für Kapitel.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bucket-list",
@@ -7707,7 +8217,10 @@
       }
     ],
     "twist": "Jeder darf einen Punkt auf die Liste schreiben, den der andere erst sieht, wenn er erledigt wird.",
-    "tip": "Hängt die Liste auf und hakt ab – jedes Häkchen ein kleines Fest."
+    "tip": "Hängt die Liste auf und hakt ab – jedes Häkchen ein kleines Fest.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kerzen-giessen",
@@ -7755,7 +8268,10 @@
       }
     ],
     "twist": "Jeder gießt eine Kerze für den anderen und versteckt eine Kleinigkeit (Perle, Zettel in Folie) im unteren Drittel – man findet sie erst nach vielen Abenden.",
-    "tip": "Die Kerzen ein paar Tage aushärten lassen, dann brennen sie länger."
+    "tip": "Die Kerzen ein paar Tage aushärten lassen, dann brennen sie länger.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kraeuter-fensterbank",
@@ -7802,7 +8318,10 @@
       }
     ],
     "twist": "Wer seine Pflanze länger am Leben hält, bekommt vom anderen ein Essen gekocht – mit eben diesem Kraut.",
-    "tip": "Erntet das erste Basilikum für eine Pasta – das nächste Date steht schon fest."
+    "tip": "Erntet das erste Basilikum für eine Pasta – das nächste Date steht schon fest.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "ja-abend",
@@ -7842,7 +8361,10 @@
       }
     ],
     "twist": "Der andere hat einen einzigen Joker: Er darf einen Vorschlag gegen einen eigenen tauschen – muss dann aber den Joker-Vorschlag des Planers beim nächsten Ja-Abend akzeptieren.",
-    "tip": "Nächstes Mal wird getauscht."
+    "tip": "Nächstes Mal wird getauscht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "collage",
@@ -7884,7 +8406,10 @@
       }
     ],
     "twist": "Jeder klebt einen Schnipsel, der eine geheime Botschaft für den anderen ist. Er wird erst nächstes Jahr erklärt.",
-    "tip": "Hängt die Collage auf – und schaut in sechs Monaten, was schon eingetreten ist."
+    "tip": "Hängt die Collage auf – und schaut in sechs Monaten, was schon eingetreten ist.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fotobuch-handy",
@@ -7925,7 +8450,10 @@
       }
     ],
     "twist": "In jedem Foto versteckt sich ein Gegenstand, der in keine Szene passt. Wer findet sie alle?",
-    "tip": "Druckt die Story aus – sie gehört ins Fotobuch."
+    "tip": "Druckt die Story aus – sie gehört ins Fotobuch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "song-schreiben",
@@ -7966,7 +8494,10 @@
       }
     ],
     "twist": "Jeder darf eine Zeile heimlich ändern, bevor aufgenommen wird. Der andere merkt es erst beim Singen.",
-    "tip": "Spielt den Song bei eurer nächsten Feier vor – oder nur euch, am Jahrestag."
+    "tip": "Spielt den Song bei eurer nächsten Feier vor – oder nur euch, am Jahrestag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "upcycling",
@@ -8013,7 +8544,10 @@
       }
     ],
     "twist": "Jeder malt unbemerkt ein winziges Symbol an eine Stelle, die man nur findet, wenn man sucht.",
-    "tip": "Macht ein Vorher-Nachher-Foto."
+    "tip": "Macht ein Vorher-Nachher-Foto.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pflanzen-tausch",
@@ -8054,7 +8588,10 @@
       }
     ],
     "twist": "Einen Ableger verschenkt ihr gemeinsam – an jemanden, der eine kleine Freude verdient.",
-    "tip": "Sobald Wurzeln da sind: in Erde setzen – ein Date für in drei Wochen."
+    "tip": "Sobald Wurzeln da sind: in Erde setzen – ein Date für in drei Wochen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "comic-tag",
@@ -8093,7 +8630,10 @@
       }
     ],
     "twist": "Im letzten Kästchen zeichnet jeder, was er sich für morgen wünscht – und der andere versucht, es wahr zu machen.",
-    "tip": "Wiederholt es am Ende jedes Urlaubs."
+    "tip": "Wiederholt es am Ende jedes Urlaubs.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kurzfilm",
@@ -8135,7 +8675,10 @@
       }
     ],
     "twist": "Ein Satz muss im Film vorkommen, den der andere vorher heimlich bestimmt.",
-    "tip": "Schickt den Film einem befreundeten Paar – mit der Herausforderung, einen eigenen zu drehen."
+    "tip": "Schickt den Film einem befreundeten Paar – mit der Herausforderung, einen eigenen zu drehen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "stoff-beutel",
@@ -8177,7 +8720,10 @@
       }
     ],
     "twist": "Auf der Innenseite steht eine Botschaft, die man erst beim Auspacken des Einkaufs findet.",
-    "tip": "Der Beutel geht mit auf den nächsten Markt-Bummel."
+    "tip": "Der Beutel geht mit auf den nächsten Markt-Bummel.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "origami",
@@ -8217,7 +8763,10 @@
       }
     ],
     "twist": "Nach japanischer Legende bringen 1000 Kraniche einen Wunsch in Erfüllung. Startet heute euer Glas – jeder Origami-Abend bringt neue dazu.",
-    "tip": "Hängt die Kraniche an eine Schnur ans Fenster."
+    "tip": "Hängt die Kraniche an eine Schnur ans Fenster.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "liebesbrief",
@@ -8256,7 +8805,10 @@
       }
     ],
     "twist": "Einen zweiten Brief versteckt jeder irgendwo in der Wohnung – gefunden wird er irgendwann.",
-    "tip": "Bewahrt die Briefe in einer Schachtel auf. Jedes Jahr kommt einer dazu."
+    "tip": "Bewahrt die Briefe in einer Schachtel auf. Jedes Jahr kommt einer dazu.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eigenes-spiel",
@@ -8297,7 +8849,10 @@
       }
     ],
     "twist": "Eine Ereigniskarte schreibt jeder heimlich – mit einer Erinnerung, die der andere vergessen hat.",
-    "tip": "Erweitert das Spiel jedes Jahr um neue Felder."
+    "tip": "Erweitert das Spiel jedes Jahr um neue Felder.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "steine-bemalen",
@@ -8332,7 +8887,10 @@
       }
     ],
     "twist": "Jeder bemalt einen Stein mit einer Botschaft für den anderen und versteckt ihn auf dem nächsten Spaziergang.",
-    "tip": "Die anderen Steine legt ihr unterwegs für Fremde aus."
+    "tip": "Die anderen Steine legt ihr unterwegs für Fremde aus.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wunschglas",
@@ -8372,7 +8930,10 @@
       }
     ],
     "twist": "Ein Zettel im Glas ist ein „goldener Wunsch“ – der darf etwas Größeres sein.",
-    "tip": "Stellt das Glas sichtbar hin, damit es nicht in Vergessenheit gerät."
+    "tip": "Stellt das Glas sichtbar hin, damit es nicht in Vergessenheit gerät.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "rezeptbuch",
@@ -8423,7 +8984,10 @@
       }
     ],
     "twist": "Jeder erfindet heimlich ein Rezept für den anderen – mit Fantasienamen – und klebt es versiegelt hinten ins Buch. Geöffnet wird es beim nächsten Kochabend.",
-    "tip": "Jedes Mal, wenn ihr etwas Neues kocht, kommt eine Seite dazu. In ein paar Jahren erzählt das Buch mehr als jedes Fotoalbum."
+    "tip": "Jedes Mal, wenn ihr etwas Neues kocht, kommt eine Seite dazu. In ein paar Jahren erzählt das Buch mehr als jedes Fotoalbum.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kreide",
@@ -8467,7 +9031,10 @@
       }
     ],
     "twist": "Malt ein Himmel-und-Hölle-Feld dazu – und spielt es.",
-    "tip": "Kinder aus der Nachbarschaft freuen sich am nächsten Tag."
+    "tip": "Kinder aus der Nachbarschaft freuen sich am nächsten Tag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fotoautomat-zuhause",
@@ -8508,7 +9075,10 @@
       }
     ],
     "twist": "Bei jeder Serie flüstert einer dem anderen kurz vor dem Auslöser etwas ins Ohr – die Reaktion ist das Foto.",
-    "tip": "Druckt den Streifen und steckt ihn ins Portemonnaie."
+    "tip": "Druckt den Streifen und steckt ihn ins Portemonnaie.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weihnachtskarten",
@@ -8560,7 +9130,10 @@
       }
     ],
     "twist": "Jeder schreibt dem anderen heimlich eine eigene Karte – sie kommt ein paar Tage später mit der Post.",
-    "tip": "Karten bis 18.12. einwerfen, dann kommen sie pünktlich an. Vorher fotografieren – das ist eure Weihnachts-Chronik."
+    "tip": "Karten bis 18.12. einwerfen, dann kommen sie pünktlich an. Vorher fotografieren – das ist eure Weihnachts-Chronik.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gemeinsam-lesen",
@@ -8602,7 +9175,10 @@
       }
     ],
     "twist": "Jeder markiert einen Satz im eigenen Buch, der ihn an den anderen erinnert – der andere bekommt das Buch danach.",
-    "tip": "Tauscht die Bücher beim nächsten Mal."
+    "tip": "Tauscht die Bücher beim nächsten Mal.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "vorlesen",
@@ -8642,7 +9218,10 @@
       }
     ],
     "twist": "Der Vorleser darf einen Satz frei erfinden und einschmuggeln. Der Zuhörer muss ihn finden.",
-    "tip": "Nächstes Mal liest der andere – ein Lesezeichen mit euren Initialen hält die Stelle."
+    "tip": "Nächstes Mal liest der andere – ein Lesezeichen mit euren Initialen hält die Stelle.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "yoga-zuhause",
@@ -8683,7 +9262,10 @@
       }
     ],
     "twist": "Bei jeder Übung, die nicht klappt, wird ein „Erfolgsfoto“ für Instagram gestellt – und nie gepostet.",
-    "tip": "Einmal pro Woche zehn Minuten – das bleibt hängen."
+    "tip": "Einmal pro Woche zehn Minuten – das bleibt hängen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "meditation",
@@ -8723,7 +9305,10 @@
       }
     ],
     "twist": "Zum Abschluss eine Minute lang nur in die Augen schauen – ohne zu lachen. Wer lacht, verliert.",
-    "tip": "Fünf Minuten zusammen still sein geht auch am Morgen vor der Arbeit."
+    "tip": "Fünf Minuten zusammen still sein geht auch am Morgen vor der Arbeit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenaufgang-balkon",
@@ -8768,7 +9353,10 @@
       }
     ],
     "twist": "Jeder sagt zum ersten Sonnenstrahl einen Satz, wie der Tag heute für den anderen werden soll.",
-    "tip": "Datewell zeigt euch die Uhrzeit des Sonnenaufgangs."
+    "tip": "Datewell zeigt euch die Uhrzeit des Sonnenaufgangs.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "baden-musik",
@@ -8810,7 +9398,10 @@
       }
     ],
     "twist": "Jeder bringt ein Lied mit, das er dem anderen noch nie gezeigt hat.",
-    "tip": "Badesalz selbst machen (Meersalz, Natron, ein paar Tropfen Öl) – Rezept bei „Geschenke im Glas“."
+    "tip": "Badesalz selbst machen (Meersalz, Natron, ein paar Tropfen Öl) – Rezept bei „Geschenke im Glas“.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "atemuebung",
@@ -8844,7 +9435,10 @@
       }
     ],
     "twist": "Ihr dürft euch während des Schweigens mit Handzeichen auf Dinge aufmerksam machen – aber nur dreimal.",
-    "tip": "Einmal pro Woche – das Gespräch danach wird jedes Mal tiefer."
+    "tip": "Einmal pro Woche – das Gespräch danach wird jedes Mal tiefer.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "massage-lernen",
@@ -8890,7 +9484,10 @@
       }
     ],
     "twist": "Der Massierte darf einen „Spezialwunsch“ äußern, der nicht im Video vorkam.",
-    "tip": "Notiert die Lieblingsgriffe – für stressige Abende."
+    "tip": "Notiert die Lieblingsgriffe – für stressige Abende.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tagebuch",
@@ -8924,7 +9521,10 @@
       }
     ],
     "twist": "Der elfte Punkt bleibt geheim – er steht auf einem Zettel, den der andere in seiner Jackentasche findet.",
-    "tip": "Einmal im Monat drei Punkte – das macht etwas mit einer Beziehung."
+    "tip": "Einmal im Monat drei Punkte – das macht etwas mit einer Beziehung.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "haengematte",
@@ -8970,7 +9570,10 @@
     ],
     "twist": "Wer zuerst einschläft, verpasst – der andere darf am Ende eine falsche Zusammenfassung erzählen.",
     "tip": "Das Hörbuch zu Ende hören – nächste Woche.",
-    "minTemp": 20
+    "minTemp": 20,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "regen-lauschen",
@@ -9013,7 +9616,10 @@
       }
     ],
     "twist": "Jeder erzählt eine Erinnerung, in der Regen die Hauptrolle spielt.",
-    "tip": "Wenn es nicht zu kalt ist: Datewell schlägt bei Regen auch einen Regenspaziergang vor."
+    "tip": "Wenn es nicht zu kalt ist: Datewell schlägt bei Regen auch einen Regenspaziergang vor.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "handy-detox",
@@ -9063,7 +9669,10 @@
       }
     ],
     "twist": "Jeder schreibt auf Papier eine Nachricht an den anderen – die er „statt Handy“ den Tag über verschickt (einfach hinlegen).",
-    "tip": "Ein Detox-Sonntag pro Monat – ein schönes Ritual."
+    "tip": "Ein Detox-Sonntag pro Monat – ein schönes Ritual.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonntag-langsam",
@@ -9103,7 +9712,10 @@
     "ready": [
       "Am Vortag einkaufen: Frühstück: frische Brötchen, Eier, Obst, etwas Besonderes"
     ],
-    "days": "wochenende"
+    "days": "wochenende",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-kerzen",
@@ -9150,7 +9762,10 @@
       }
     ],
     "twist": "Wer beim Essen als Erster über die Kinder spricht, übernimmt die nächste Nachtschicht.",
-    "tip": "Macht es zum festen Termin – einmal pro Woche, wenn die Kinder schlafen."
+    "tip": "Macht es zum festen Termin – einmal pro Woche, wenn die Kinder schlafen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-erinnerungen",
@@ -9195,7 +9810,10 @@
     ],
     "twist": "Stellt ein Foto von damals nach – gleiche Pose, gleicher Gesichtsausdruck.",
     "tip": "Plant das „Wieder machen“ gleich als nächstes Date.",
-    "noalc": "Tee oder alkoholfreier Wein."
+    "noalc": "Tee oder alkoholfreier Wein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-spiel",
@@ -9233,7 +9851,10 @@
       }
     ],
     "twist": "Wer gewinnt, wird am nächsten Morgen nicht als Erster geweckt.",
-    "tip": "Wechselt euch mit der Spielauswahl ab."
+    "tip": "Wechselt euch mit der Spielauswahl ab.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-kino",
@@ -9272,7 +9893,10 @@
       }
     ],
     "twist": "Jeder darf einmal „Pause“ rufen und eine Szene nachspielen.",
-    "tip": "Führt eine Liste: Filme, die ihr seit den Kindern verpasst habt."
+    "tip": "Führt eine Liste: Filme, die ihr seit den Kindern verpasst habt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-fragen",
@@ -9315,7 +9939,10 @@
       }
     ],
     "twist": "Das Geld im Glas wird beim nächsten Date ohne Kinder ausgegeben.",
-    "tip": "Wiederholt es einmal im Monat."
+    "tip": "Wiederholt es einmal im Monat.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-dessert",
@@ -9354,7 +9981,10 @@
       }
     ],
     "twist": "Jeder darf einmal „Kinderregel“ rufen – dann muss der andere etwas tun, was er den Kindern sonst sagt (Zähne putzen, aufräumen, „noch fünf Minuten“).",
-    "tip": "Bewahrt euch einen Dessert-Abend im Monat auf."
+    "tip": "Bewahrt euch einen Dessert-Abend im Monat auf.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-massage",
@@ -9398,7 +10028,10 @@
       }
     ],
     "twist": "Wer zuerst einschläft, darf morgen ausschlafen.",
-    "tip": "Zwei Minuten Nackenmassage am Abend – auch im Alltag machbar."
+    "tip": "Zwei Minuten Nackenmassage am Abend – auch im Alltag machbar.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-balkon",
@@ -9442,7 +10075,10 @@
     "twist": "Jeder bringt eine Kleinigkeit mit nach draußen, die den anderen überrascht (Schokolade, ein Brief, ein Lied).",
     "tip": "Lichterkette dauerhaft am Balkon lassen – dann ist es jedes Mal schnell gemütlich.",
     "noalc": "Tee oder alkoholfreier Wein statt Wein.",
-    "outdoor": "dunkel"
+    "outdoor": "dunkel",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-kochen",
@@ -9485,7 +10121,10 @@
       }
     ],
     "twist": "Ein Gericht aus eurer Zeit vor den Kindern – gekocht wie damals.",
-    "tip": "Einmal pro Monat „langsam kochen“ – und die Kinder dürfen beim nächsten Mal helfen."
+    "tip": "Einmal pro Monat „langsam kochen“ – und die Kinder dürfen beim nächsten Mal helfen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-zukunft",
@@ -9530,7 +10169,10 @@
     ],
     "twist": "Jeder schreibt einen Brief an das Paar, das ihr in 20 Jahren seid.",
     "tip": "Bewahrt die Liste auf – sie wird mit jedem Jahr wertvoller.",
-    "noalc": "Tee oder alkoholfreier Wein."
+    "noalc": "Tee oder alkoholfreier Wein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-musik",
@@ -9574,7 +10216,10 @@
       }
     ],
     "twist": "Jeder versteckt ein Lied, das der andere vergessen hat – wer erkennt es zuerst?",
-    "tip": "Speichert die Playlist – für lange Autofahrten ohne Kinder."
+    "tip": "Speichert die Playlist – für lange Autofahrten ohne Kinder.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-bad",
@@ -9616,7 +10261,10 @@
       }
     ],
     "twist": "Jeder erzählt dem anderen einen Traum, den er seit den Kindern auf Eis gelegt hat.",
-    "tip": "Kerzen bereitstellen, dann geht es beim nächsten Mal schneller."
+    "tip": "Kerzen bereitstellen, dann geht es beim nächsten Mal schneller.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eltern-fruehstueck",
@@ -9655,7 +10303,10 @@
       }
     ],
     "twist": "Jeder legt dem anderen einen Zettel mit einem Kompliment unter die Tasse.",
-    "tip": "Einmal pro Woche – der beste Start in den Tag."
+    "tip": "Einmal pro Woche – der beste Start in den Tag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-dinner",
@@ -9702,7 +10353,10 @@
       }
     ],
     "twist": "Jeder versteckt eine Extra-Zutat, die der andere nicht hat – und beschreibt nur, wie sie schmeckt.",
-    "tip": "Das nächste Mal kocht ihr das Gericht zusammen in einer Küche."
+    "tip": "Das nächste Mal kocht ihr das Gericht zusammen in einer Küche.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-film",
@@ -9747,7 +10401,10 @@
       }
     ],
     "twist": "Jeder darf einmal „Pause“ rufen und eine Szene nachspielen – vor der Kamera.",
-    "tip": "Führt eine gemeinsame Liste mit Filmen für die nächsten Abende."
+    "tip": "Führt eine gemeinsame Liste mit Filmen für die nächsten Abende.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-spiel",
@@ -9785,7 +10442,10 @@
       }
     ],
     "twist": "Wer verliert, schickt dem anderen in der nächsten Woche eine Postkarte.",
-    "tip": "Wechselt euch mit der Spielauswahl ab."
+    "tip": "Wechselt euch mit der Spielauswahl ab.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-brief",
@@ -9821,7 +10481,10 @@
       }
     ],
     "twist": "Beide Briefe enthalten dieselbe Kleinigkeit – abgesprochen ist aber nur die Kategorie („etwas Duftendes“).",
-    "tip": "Wenn beide Briefe angekommen sind: Gemeinsam am Telefon öffnen."
+    "tip": "Wenn beide Briefe angekommen sind: Gemeinsam am Telefon öffnen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-spaziergang",
@@ -9864,7 +10527,10 @@
     ],
     "twist": "Jeder bekommt eine Fotoaufgabe vom anderen: „etwas Rotes“, „das schönste Fenster“, „etwas, das nach dir aussieht“.",
     "tip": "Beim nächsten Wiedersehen lauft ihr die Runde des anderen gemeinsam.",
-    "outdoor": "kalt"
+    "outdoor": "kalt",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-paket",
@@ -9908,7 +10574,10 @@
       }
     ],
     "twist": "Ein Teil im Paket ist ein Rätsel – der andere muss erraten, an welchen gemeinsamen Moment es erinnert.",
-    "tip": "Das nächste Paket kommt in die andere Richtung."
+    "tip": "Das nächste Paket kommt in die andere Richtung.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-kochkurs",
@@ -9951,7 +10620,10 @@
       }
     ],
     "twist": "Der „Koch“ verheimlicht eine Zutat bis zum Schluss – der andere muss sie beim Probieren erraten.",
-    "tip": "Nächstes Mal wird getauscht."
+    "tip": "Nächstes Mal wird getauscht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-sterne",
@@ -9994,7 +10666,10 @@
     ],
     "twist": "Ihr sucht euch einen „gemeinsamen Stern“ aus – ab jetzt schaut jeder an schweren Tagen kurz nach ihm.",
     "tip": "Bei Vollmond wiederholen.",
-    "outdoor": "kalt"
+    "outdoor": "kalt",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-playlist",
@@ -10038,7 +10713,10 @@
       }
     ],
     "twist": "Ein Lied in jeder Playlist ist eine Botschaft – der Titel ergibt einen Satz an den anderen.",
-    "tip": "Die gemeinsame Liste wird zur Wiedersehens-Playlist für die Autofahrt."
+    "tip": "Die gemeinsame Liste wird zur Wiedersehens-Playlist für die Autofahrt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-wiedersehen",
@@ -10082,7 +10760,10 @@
       }
     ],
     "twist": "Jeder plant einen geheimen Programmpunkt, den der andere erst vor Ort erfährt.",
-    "tip": "Datewell zeigt euch den Countdown auf der Startseite."
+    "tip": "Datewell zeigt euch den Countdown auf der Startseite.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-quiz",
@@ -10126,7 +10807,10 @@
       }
     ],
     "twist": "Bei einer Frage antworten beide über sich selbst UND über den anderen – wie nah liegt ihr beieinander?",
-    "tip": "In einem halben Jahr mit denselben Fragen wiederholen."
+    "tip": "In einem halben Jahr mit denselben Fragen wiederholen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-lesen",
@@ -10165,7 +10849,10 @@
       }
     ],
     "twist": "Der Vorleser darf am Ende jedes Kapitels eine eigene Zeile über euch beide erfinden.",
-    "tip": "Ein Buch für die ganze Zeit bis zum Wiedersehen."
+    "tip": "Ein Buch für die ganze Zeit bis zum Wiedersehen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-wohnung",
@@ -10204,7 +10891,10 @@
       }
     ],
     "twist": "Der Gast sucht einen Platz aus, an dem beim nächsten Besuch ein Geschenk liegen soll.",
-    "tip": "Beim nächsten Mal ist die andere Wohnung dran."
+    "tip": "Beim nächsten Mal ist die andere Wohnung dran.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fern-malen",
@@ -10248,7 +10938,10 @@
       }
     ],
     "twist": "Das Vorlagenbild ist ein Foto von euch beiden – der Maler merkt es erst am Ende.",
-    "tip": "Schickt euch die Originale per Post."
+    "tip": "Schickt euch die Originale per Post.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "adventskalender",
@@ -10302,7 +10995,10 @@
       }
     ],
     "twist": "Ein Türchen bleibt leer. Dort hängt nur ein Zettel: „Heute bekommst du dein Geschenk persönlich.“ Was es ist, bleibt bis zu diesem Tag geheim.",
-    "tip": "Tragt die Gutscheine gleich in den Kalender ein, damit sie wirklich eingelöst werden."
+    "tip": "Tragt die Gutscheine gleich in den Kalender ein, damit sie wirklich eingelöst werden.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "lebkuchenhaus",
@@ -10367,7 +11063,10 @@
     ],
     "twist": "Jeder versteckt heimlich eine Kleinigkeit am Haus (eine Figur, ein Zettelchen). Der andere muss sie bis Weihnachten finden.",
     "tip": "Lasst das Haus bis Silvester stehen – und reißt es dann gemeinsam ab (essend).",
-    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt."
+    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "silvester-rueckblick",
@@ -10421,7 +11120,10 @@
     ],
     "twist": "Wer die meisten Awards gewinnt, bekommt eine Papierkrone – und trägt sie bis Neujahr bei jeder Mahlzeit.",
     "tip": "Euer Datewell-Jahresrückblick zeigt euch alle Dates des Jahres.",
-    "noalc": "Alkoholfreier Sekt oder Holunderblüten-Schorle."
+    "noalc": "Alkoholfreier Sekt oder Holunderblüten-Schorle.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fasching-kostuem",
@@ -10467,7 +11169,10 @@
     ],
     "twist": "Jeder baut dem anderen heimlich ein Accessoire, das zum Kostüm passt.",
     "tip": "Fotos gehören ins Jahresalbum.",
-    "seasonKey": "fasching"
+    "seasonKey": "fasching",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "ostereier",
@@ -10515,7 +11220,10 @@
     ],
     "twist": "Ein Ei enthält statt Dotter eine Botschaft – ausgeblasen, mit Zettel drin.",
     "tip": "Aus den Eiern wird morgen Eiersalat.",
-    "seasonKey": "ostern"
+    "seasonKey": "ostern",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fruehjahrsputz-tanz",
@@ -10564,7 +11272,10 @@
       }
     ],
     "twist": "Wer beim Ausmisten einen „Schatz“ findet (altes Foto, Brief, Erinnerungsstück), erzählt die Geschichte dazu.",
-    "tip": "Die Spenden-Kiste gleich am nächsten Tag wegbringen."
+    "tip": "Die Spenden-Kiste gleich am nächsten Tag wegbringen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "erdbeeren-zuhause",
@@ -10612,7 +11323,10 @@
     ],
     "twist": "Blindtest: Jeder bekommt drei Erdbeeren – eine davon mit „Spezialfüllung“ (Pfeffer, Basilikum).",
     "tip": "Wenn es Spaß gemacht hat: Erdbeeren selbst pflücken – Datewell zeigt Felder in eurer Nähe.",
-    "noalc": "Bowle mit Sprudel statt Sekt."
+    "noalc": "Bowle mit Sprudel statt Sekt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kuerbis-schnitzen",
@@ -10667,7 +11381,10 @@
       }
     ],
     "twist": "Kürbiskerne rösten (Salz, Paprika, 15 Min. bei 180 °C) – wer die meisten in den Mund wirft, gewinnt.",
-    "tip": "Die Kürbisse vor die Tür stellen – an Halloween freuen sich die Nachbarskinder."
+    "tip": "Die Kürbisse vor die Tür stellen – an Halloween freuen sich die Nachbarskinder.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gruselfilm",
@@ -10712,7 +11429,10 @@
       }
     ],
     "twist": "Einer der beiden darf in einer ruhigen Szene einmal „Buh!“ machen – aber nur einmal.",
-    "tip": "An Halloween mit Kürbis und Kürbissuppe kombinieren."
+    "tip": "An Halloween mit Kürbis und Kürbissuppe kombinieren.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "punsch-zuhause",
@@ -10761,7 +11481,10 @@
     ],
     "twist": "Jeder bekommt einen „geheimen Gewürz-Joker“ – eine Prise von etwas Unerwartetem für die Tasse des anderen.",
     "tip": "Das beste Punschrezept kommt ins Rezeptbuch.",
-    "noalc": "Mit Saft und Tee ganz ohne Alkohol – Kinderpunsch eben."
+    "noalc": "Mit Saft und Tee ganz ohne Alkohol – Kinderpunsch eben.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weihnachtsfilm",
@@ -10819,7 +11542,10 @@
       }
     ],
     "twist": "Weihnachtsfilm-Bingo: Schneefall, Kuss unterm Mistelzweig, jemand verpasst einen Flug – wer zuerst eine Reihe hat, gewinnt.",
-    "tip": "Führt eine Liste eurer Weihnachtsfilme – im nächsten Advent kommt der neue Liebling dazu."
+    "tip": "Führt eine Liste eurer Weihnachtsfilme – im nächsten Advent kommt der neue Liebling dazu.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sommer-nachtpicknick",
@@ -10872,7 +11598,10 @@
     ],
     "twist": "Jeder bringt ein Getränk und ein Essen mit, das nach einem Urlaubsland schmeckt – der andere rät, welches.",
     "tip": "Alles wieder mitnehmen – auch die Kerzen.",
-    "minTemp": 20
+    "minTemp": 20,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wasserschlacht",
@@ -10921,7 +11650,10 @@
     ],
     "twist": "Ein geheimes „Super-Weapon“ (Eimer) darf jeder genau einmal einsetzen.",
     "tip": "Danach: Eis.",
-    "minTemp": 24
+    "minTemp": 24,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "curry-abend",
@@ -10964,7 +11696,10 @@
       }
     ],
     "twist": "Jeder darf die Schärfe der Portion des anderen bestimmen – mit Chili-Flocken.",
-    "tip": "Curry schmeckt am nächsten Tag noch besser."
+    "tip": "Curry schmeckt am nächsten Tag noch besser.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tacos",
@@ -11008,7 +11743,10 @@
       }
     ],
     "twist": "„Taco-Roulette“: Einer der Tacos für den anderen ist extra scharf. Wer ihn erwischt, darf den nächsten Film wählen.",
-    "tip": "Reste werden morgen zur Burrito-Bowl."
+    "tip": "Reste werden morgen zur Burrito-Bowl.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dumplings",
@@ -11050,7 +11788,10 @@
       }
     ],
     "twist": "Eine Teigtasche bekommt eine Überraschungsfüllung (z. B. ein Stück Schokolade). Wer sie erwischt, darf sich etwas wünschen.",
-    "tip": "Rohe Teigtaschen einfrieren – Vorrat für schnelle Abende."
+    "tip": "Rohe Teigtaschen einfrieren – Vorrat für schnelle Abende.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "flammkuchen",
@@ -11093,7 +11834,10 @@
       }
     ],
     "twist": "Jeder belegt eine Ecke des Blechs mit einer Geheimkombination, die der andere probieren muss.",
-    "tip": "Mit Salat wird es ein ganzes Abendessen."
+    "tip": "Mit Salat wird es ein ganzes Abendessen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kaesebrett",
@@ -11137,7 +11881,10 @@
     ],
     "twist": "Blind-Kombination: Jeder füttert den anderen mit einer Kombination – der muss raten, was es ist.",
     "tip": "Der Lieblingskäse kommt auf die Einkaufsliste für den nächsten Wochenmarkt.",
-    "noalc": "Traubensaft oder alkoholfreier Wein passen genauso."
+    "noalc": "Traubensaft oder alkoholfreier Wein passen genauso.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "brunch-zuhause",
@@ -11177,7 +11924,10 @@
     "ready": [
       "Am Vortag einkaufen: Brötchen, Eier, Obst für Obstsalat, Aufstriche, Käse, Frischer Kaffee, Orangensaft"
     ],
-    "days": "wochenende"
+    "days": "wochenende",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "quizshow",
@@ -11216,7 +11966,10 @@
       }
     ],
     "twist": "Eine Frage pro Runde ist eine Schätzfrage über euch („Wie viele Tage kennen wir uns?“).",
-    "tip": "Der Verlierer macht morgen Frühstück."
+    "tip": "Der Verlierer macht morgen Frühstück.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schatzsuche-wohnung",
@@ -11256,7 +12009,10 @@
       }
     ],
     "twist": "Ein Hinweis ist eine Aufgabe („Singe unser Lied“), erst dann gibt es den nächsten.",
-    "tip": "Nächstes Mal wird getauscht."
+    "tip": "Nächstes Mal wird getauscht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "memoiren",
@@ -11296,7 +12052,10 @@
       }
     ],
     "twist": "Die letzte Frage ist immer: „Was soll ich dich in zehn Jahren fragen?“",
-    "tip": "Speichert die Aufnahmen gut – in zehn Jahren sind sie unbezahlbar."
+    "tip": "Speichert die Aufnahmen gut – in zehn Jahren sind sie unbezahlbar.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wohnung-umraeumen",
@@ -11335,7 +12094,10 @@
       }
     ],
     "twist": "Jeder darf ein Ding im Zimmer bestimmen, das der andere nicht verschieben darf.",
-    "tip": "Vorher-Nachher-Foto."
+    "tip": "Vorher-Nachher-Foto.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sprache-lernen",
@@ -11375,7 +12137,10 @@
       }
     ],
     "twist": "Jeder lernt heimlich einen elften Satz – und sagt ihn beim Essen.",
-    "tip": "Wenn es Spaß macht: Plant eine Reise dorthin."
+    "tip": "Wenn es Spaß macht: Plant eine Reise dorthin.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "konzert-wohnzimmer",
@@ -11416,7 +12181,10 @@
       }
     ],
     "twist": "Eintrittskarten gestalten – mit Sitzplatz und Konzertnamen.",
-    "tip": "Datewell zeigt euch echte Konzerte in eurer Nähe."
+    "tip": "Datewell zeigt euch echte Konzerte in eurer Nähe.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "museum-online",
@@ -11451,7 +12219,10 @@
       }
     ],
     "twist": "Stellt ein Gemälde nach – mit allem, was die Wohnung hergibt. Foto!",
-    "tip": "Das Museum im echten Leben besuchen – das nächste Date."
+    "tip": "Das Museum im echten Leben besuchen – das nächste Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "saisonal-kochen",
@@ -11495,7 +12266,10 @@
       }
     ],
     "twist": "Jeder darf eine Zutat „verbieten“ – sie darf heute nicht in den Topf.",
-    "tip": "Das Gericht kommt ins Rezeptbuch – mit Datum."
+    "tip": "Das Gericht kommt ins Rezeptbuch – mit Datum.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fotos-damals",
@@ -11534,7 +12308,10 @@
       }
     ],
     "twist": "Jeder zeigt ein Foto, auf dem er sich nicht erkennt – der andere muss ihn finden.",
-    "tip": "Die nachgestellten Fotos gehören ins Fotobuch."
+    "tip": "Die nachgestellten Fotos gehören ins Fotobuch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pizza-teig-gehen",
@@ -11581,7 +12358,10 @@
     "ready": [
       "Am Vortag den Teig nach Rezept ansetzen – er braucht 24 Stunden"
     ],
-    "family": "pizza"
+    "family": "pizza",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenaufgang-wiese",
@@ -11625,7 +12405,10 @@
     ],
     "twist": "Jeder findet ein Gras-Detail (Tautropfen, Spinnennetz) und zeigt es dem anderen.",
     "tip": "Nach einer klaren Nacht ist der Tau am schönsten.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "baum-finden",
@@ -11666,7 +12449,10 @@
       }
     ],
     "twist": "Jeder umarmt den Baum und erzählt ihm (laut!), wie ihr euch kennengelernt habt.",
-    "tip": "Besucht den Baum jedes Jahr am gleichen Tag – eine Fotoserie über die Jahre."
+    "tip": "Besucht den Baum jedes Jahr am gleichen Tag – eine Fotoserie über die Jahre.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wanderweg-neu",
@@ -11707,7 +12493,10 @@
       }
     ],
     "twist": "An jeder Weggabelung entscheidet abwechselnd einer, ohne Karte.",
-    "tip": "Markiert die Runde auf der Karte – eure Sammlung wächst."
+    "tip": "Markiert die Runde auf der Karte – eure Sammlung wächst.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenuntergang-bruecke",
@@ -11743,7 +12532,10 @@
     ],
     "twist": "Jeder macht ein Foto vom Sonnenuntergang und eins vom anderen im Abendlicht – welches ist schöner?",
     "tip": "Kommt im Winter zur selben Stelle – die Sonne geht ganz woanders unter.",
-    "family": "sonnenuntergang"
+    "family": "sonnenuntergang",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "stille-kirche",
@@ -11784,7 +12576,10 @@
       }
     ],
     "twist": "Jeder schreibt einen Wunsch in ein Fürbittbuch – ohne dem anderen zu verraten, was.",
-    "tip": "Viele Dorfkirchen sind tagsüber offen – mit Fahrrad lässt sich eine Runde verbinden."
+    "tip": "Viele Dorfkirchen sind tagsüber offen – mit Fahrrad lässt sich eine Runde verbinden.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "photo-alphabet",
@@ -11819,7 +12614,10 @@
       }
     ],
     "twist": "Ein Buchstabe muss aus euch selbst bestehen – Körperhaltung!",
-    "tip": "Ausdrucken und rahmen – ein schönes Geschenk."
+    "tip": "Ausdrucken und rahmen – ein schönes Geschenk.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sterne-app",
@@ -11876,7 +12674,10 @@
       }
     ],
     "twist": "Sternenpost: Jeder schreibt einen Wunsch auf einen Zettel und faltet ihn. Geöffnet wird er erst bei der nächsten Sternschnuppe, die ihr zusammen seht.",
-    "tip": "Um den 12. August sind die Perseiden-Sternschnuppen am stärksten – Datewell schlägt sie dann vor."
+    "tip": "Um den 12. August sind die Perseiden-Sternschnuppen am stärksten – Datewell schlägt sie dann vor.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wasserfall",
@@ -11924,7 +12725,10 @@
       }
     ],
     "twist": "Jeder sagt am Wasserfall etwas, das er loslassen möchte – das Wasser nimmt es mit.",
-    "tip": "Nächstes Mal: eine Klamm oder Schlucht."
+    "tip": "Nächstes Mal: eine Klamm oder Schlucht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "picknick-winter",
@@ -11970,7 +12774,10 @@
       }
     ],
     "twist": "Jeder bringt eine geheime Beilage mit (Croutons, Käse, Kräuter).",
-    "tip": "Am schönsten an einem klaren, kalten Tag."
+    "tip": "Am schönsten an einem klaren, kalten Tag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fruehling-markt-picknick",
@@ -12018,7 +12825,10 @@
       }
     ],
     "twist": "Ein „Frühlingsvorsatz“ für jeden – der andere passt auf, dass er umgesetzt wird.",
-    "tip": "Die Sommerpläne gleich als Dates eintragen."
+    "tip": "Die Sommerpläne gleich als Dates eintragen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "aquarell",
@@ -12061,7 +12871,10 @@
       }
     ],
     "twist": "Jeder malt ein winziges Detail in das Bild, das im Video nicht vorkommt – etwas, das zu euch gehört.",
-    "tip": "Rahmt das schönere Bild – oder beide."
+    "tip": "Rahmt das schönere Bild – oder beide.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "handlettering",
@@ -12101,7 +12914,10 @@
       }
     ],
     "twist": "Der Spruch wird ohne Absprache geschrieben – erst am Ende zeigen.",
-    "tip": "Den Spruch einrahmen oder als Karte verwenden."
+    "tip": "Den Spruch einrahmen oder als Karte verwenden.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "playlist-roadtrip",
@@ -12141,7 +12957,10 @@
       }
     ],
     "twist": "Ein Lied in der Playlist ist ein „Geheimtrack“ – der andere erfährt erst auf der Fahrt, warum er drin ist.",
-    "tip": "Den Ausflug gleich als Date eintragen."
+    "tip": "Den Ausflug gleich als Date eintragen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "stricken",
@@ -12182,7 +13001,10 @@
       }
     ],
     "twist": "Jeder strickt ein paar Reihen am Stück des anderen weiter – das Ergebnis ist ein Gemeinschaftswerk.",
-    "tip": "Mit etwas Übung wird daraus ein Schal – für den anderen."
+    "tip": "Mit etwas Übung wird daraus ein Schal – für den anderen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "dehnen-abend",
@@ -12217,7 +13039,10 @@
       }
     ],
     "twist": "Wer zuerst die Zehen erreicht, bestimmt den Film danach.",
-    "tip": "Zehn Minuten vor dem Schlafengehen – auch im Alltag."
+    "tip": "Zehn Minuten vor dem Schlafengehen – auch im Alltag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "lauf-challenge",
@@ -12253,7 +13078,10 @@
       }
     ],
     "twist": "Ihr schließt eine Wette ab: Wer schafft die 5 km zuerst am Stück?",
-    "tip": "Drei Mal pro Woche – in acht Wochen lauft ihr 5 km."
+    "tip": "Drei Mal pro Woche – in acht Wochen lauft ihr 5 km.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "seilspringen",
@@ -12294,7 +13122,10 @@
       }
     ],
     "twist": "Ein Abzählreim aus der Kindheit muss gesungen werden – wer ihn noch kann, gewinnt.",
-    "tip": "Fünf Minuten Seilspringen am Tag – ein gutes Ritual."
+    "tip": "Fünf Minuten Seilspringen am Tag – ein gutes Ritual.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tanzen-draussen",
@@ -12340,7 +13171,10 @@
     ],
     "twist": "Jeder wählt ein Lied, zu dem der andere tanzen muss – egal welches.",
     "tip": "Wenn Leute stehen bleiben: einfach weitertanzen.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gedanken-spaziergang",
@@ -12376,7 +13210,10 @@
       }
     ],
     "twist": "Jeder darf eine Frage stellen, die er sich bisher nicht getraut hat.",
-    "tip": "Notiert die schönsten Antworten."
+    "tip": "Notiert die schönsten Antworten.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sauna-zuhause-dampf",
@@ -12416,7 +13253,10 @@
       }
     ],
     "twist": "Wer am längsten kalt duscht, bestimmt den Abend danach.",
-    "tip": "Im Winter einmal pro Woche – gut gegen Erkältungen."
+    "tip": "Im Winter einmal pro Woche – gut gegen Erkältungen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "puzzle-zeitreise",
@@ -12457,7 +13297,10 @@
       }
     ],
     "twist": "An einer Stelle stellt ihr ein Foto von damals nach.",
-    "tip": "Wiederholt es am Jahrestag."
+    "tip": "Wiederholt es am Jahrestag.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kuschelwettbewerb-film",
@@ -12497,7 +13340,10 @@
       }
     ],
     "twist": "Jeder bekommt einen geheimen Satz, den er im Film unterbringen muss.",
-    "tip": "Aufnehmen – das Hörspiel ist danach Gold wert."
+    "tip": "Aufnehmen – das Hörspiel ist danach Gold wert.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "nachrichten-ohne",
@@ -12537,7 +13383,10 @@
       }
     ],
     "twist": "Eine gute Neuigkeit muss über den anderen sein – etwas, das er diese Woche gut gemacht hat.",
-    "tip": "Sammelt die Schlagzeilen – am Jahresende eure Chronik."
+    "tip": "Sammelt die Schlagzeilen – am Jahresende eure Chronik.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "zwei-gerichte-ein-preis",
@@ -12576,7 +13425,10 @@
       }
     ],
     "twist": "Jeder darf im Laden eine Zutat aussuchen, ohne dass der andere sie sieht – erst zuhause wird ausgepackt.",
-    "tip": "Das Gewinnergericht kommt als „Spar-Klassiker“ ins Rezeptbuch."
+    "tip": "Das Gewinnergericht kommt als „Spar-Klassiker“ ins Rezeptbuch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "vinyl",
@@ -12616,7 +13468,10 @@
       }
     ],
     "twist": "Jeder hat eine „peinliche Platte“ dabei, die er damals geliebt hat.",
-    "tip": "Ein Plattenladen-Bummel ist ein schönes nächstes Date."
+    "tip": "Ein Plattenladen-Bummel ist ein schönes nächstes Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gemuesebeet",
@@ -12667,7 +13522,10 @@
       }
     ],
     "twist": "Jeder pflanzt eine Überraschungspflanze, ohne zu verraten, welche. Erst beim Wachsen zeigt sich, was es ist.",
-    "tip": "Die erste Ernte wird ein gemeinsames Abendessen."
+    "tip": "Die erste Ernte wird ein gemeinsames Abendessen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "mitternachtssnack",
@@ -12709,7 +13567,10 @@
       }
     ],
     "twist": "Wer laut lacht, muss morgen die Krümel wegmachen.",
-    "tip": "Einen Wecker auf 23:55 stellen – Spontanität darf man planen."
+    "tip": "Einen Wecker auf 23:55 stellen – Spontanität darf man planen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "tagesausflug-ohne-plan",
@@ -12751,7 +13612,10 @@
       }
     ],
     "twist": "Am Zielort darf jeder einmal würfeln, ob ihr links oder rechts geht.",
-    "tip": "Notiert die Würfelorte – eine Karte der Zufälle."
+    "tip": "Notiert die Würfelorte – eine Karte der Zufälle.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "plaetzchen-duell",
@@ -12815,7 +13679,10 @@
     ],
     "twist": "Jeder backt heimlich ein Joker-Plätzchen mit geheimer Zutat (eine Prise Chili, Meersalz oder Kaffee). Wer die Zutat beim anderen errät, bekommt drei Extrapunkte.",
     "tip": "Füllt eine Dose für Nachbarn oder Großeltern – mit Etikett „Gewinner-Edition“.",
-    "noalc": "Der Punsch ist ohnehin alkoholfrei. Mit Schuss: 4 cl Rum pro Tasse."
+    "noalc": "Der Punsch ist ohnehin alkoholfrei. Mit Schuss: 4 cl Rum pro Tasse.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "geschenke-werkstatt",
@@ -12867,7 +13734,10 @@
     ],
     "twist": "Jeder verpackt zusätzlich ein Mini-Geschenk unter 2 € für den anderen – im hässlichsten Papier, das ihr habt. Es wird an Heiligabend als Erstes ausgepackt.",
     "tip": "Papierreste aufheben – daraus werden nächstes Jahr Adventskalender-Säckchen.",
-    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt."
+    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wichtel-date",
@@ -12915,13 +13785,16 @@
     ],
     "twist": "Zusätzlich kauft jeder etwas für 1 €, das so schlecht wie möglich zum anderen passt.",
     "tip": "Alle Wichtelgeschenke kommen in eine Kiste – nächsten Advent wird sie erweitert.",
-    "noalc": "Kinderpunsch statt Glühwein."
+    "noalc": "Kinderpunsch statt Glühwein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "geschenke-glas",
     "title": "Geschenke im Glas",
     "emoji": "🫙",
-    "teaser": "Selbstgemacht, hübsch verpackt – und die halbe Geschenkeliste ist erledigt.",
+    "teaser": "Gebrannte Mandeln, Bratapfelmarmelade und Badesalz – hübsch verpackt, und die halbe Geschenkeliste ist erledigt.",
     "place": "drinnen",
     "reach": 0,
     "cost": 25,
@@ -12940,20 +13813,18 @@
       "tag": "15:00"
     },
     "shop": [
-      "Schraubgläser und Flaschen",
-      "Mandeln",
-      "Zucker",
-      "Zimt, Vanillezucker",
+      "Schraubgläser",
+      "Zutaten für die gebrannten Mandeln (siehe Rezept)",
+      "Zutaten für die Bratapfelmarmelade (siehe Rezept)",
       "Grobes Meersalz, Natron",
       "Lavendelöl, getrocknete Blüten",
-      "Apfelsaft, Zimtstange",
       "Etiketten und Band"
     ],
     "steps": [
       {
         "t": "Gebrannte Mandeln",
         "min": 30,
-        "note": "Zucker, Wasser und Zimt aufkochen, Mandeln dazu und rühren, bis der Zucker erst trocken wird und dann glänzend karamellisiert. Auf Backpapier verteilen. Vorsicht, sehr heiß!"
+        "note": "Gebrannte Mandeln nach Rezept. Vorsicht, die Zuckermasse wird sehr heiß!"
       },
       {
         "t": "Badesalz",
@@ -12961,18 +13832,24 @@
         "note": "Meersalz, Natron, ein paar Tropfen Öl und Blüten mischen und in Gläser schichten."
       },
       {
-        "t": "Bratapfel-Sirup",
-        "min": 25,
-        "note": "Apfelsaft mit Zucker, Zimtstange und Vanillezucker köcheln lassen, bis er leicht sirupartig ist, heiß in saubere Flaschen füllen."
+        "t": "Bratapfelmarmelade",
+        "min": 40,
+        "note": "Bratapfelmarmelade nach Rezept kochen und in die ausgekochten Gläser füllen."
       },
       {
         "t": "Etiketten",
-        "min": 15,
+        "min": 30,
         "note": "Jeder erfindet Produktnamen: „Mandeln der Versöhnung“, „Badesalz für schwere Montage“ …"
       }
     ],
     "twist": "Jeder hält für ein Glas einen 30-Sekunden-Werbespot. Der andere entscheidet, ob er es „kaufen“ würde.",
-    "tip": "Haltbarkeit aufs Etikett schreiben: Sirup kühl 4 Wochen, Mandeln 2 Wochen."
+    "tip": "Haltbarkeit laut Rezept aufs Etikett schreiben.",
+    "ready": [
+      "Gläser vorher auskochen"
+    ],
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "drei-suppen",
@@ -13027,7 +13904,10 @@
       }
     ],
     "twist": "Eine Suppe enthält eine geheime Zutat (z. B. Erdnussbutter in der Karottensuppe). Wer sie errät, bestimmt das nächste Dessert.",
-    "tip": "Reste portionsweise einfrieren – euer Suppen-Vorrat für stressige Wochen."
+    "tip": "Reste portionsweise einfrieren – euer Suppen-Vorrat für stressige Wochen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "anti-valentin",
@@ -13077,7 +13957,10 @@
       }
     ],
     "twist": "Kitsch-Verbot mit Strafe: Wer „Schatz“ oder „Liebling“ sagt, muss für den Rest des Abends einen Herzchen-Sticker auf der Stirn tragen.",
-    "tip": "Hebt die Gedichte auf – nächstes Jahr werden sie feierlich vorgelesen."
+    "tip": "Hebt die Gedichte auf – nächstes Jahr werden sie feierlich vorgelesen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "baum-geschichten",
@@ -13134,7 +14017,10 @@
     ],
     "twist": "Ganz zum Schluss versteckt jeder eine kleine Figur oder Nuss im Baum. Wer die des anderen zuerst findet, darf an Heiligabend die erste Kerze anzünden.",
     "tip": "Die beschrifteten Kugeln kommen jedes Jahr wieder dran – und jedes Jahr kommen drei neue dazu.",
-    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt statt Glühwein."
+    "noalc": "Kinderpunsch oder heißer Apfelsaft mit Zimt statt Glühwein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "bratapfel-abend",
@@ -13185,7 +14071,10 @@
       }
     ],
     "twist": "Einer der vier Äpfel bekommt eine verrückte Füllung (Chili-Schokolade, Lebkuchen, Feigensenf). Wer ihn erwischt, darf den nächsten Film aussuchen.",
-    "tip": "Das Gewinnerrezept auf eine Karte schreiben – es gehört ins Rezeptbuch."
+    "tip": "Das Gewinnerrezept auf eine Karte schreiben – es gehört ins Rezeptbuch.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weihnachtsmenue-probe",
@@ -13236,7 +14125,10 @@
       }
     ],
     "twist": "Ein Gang wird blind serviert – der andere muss mit geschlossenen Augen raten, was er isst.",
-    "tip": "Schreibt den Ablaufplan auf und hängt ihn an Weihnachten an den Kühlschrank."
+    "tip": "Schreibt den Ablaufplan auf und hängt ihn an Weihnachten an den Kühlschrank.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fensterbilder",
@@ -13292,7 +14184,10 @@
     ],
     "twist": "Jeder versteckt in seiner Hälfte ein winziges Symbol, das nur ihr beide versteht.",
     "tip": "Im Januar wird aus der Weihnachtsgalerie mit ein paar Strichen eine Winterlandschaft.",
-    "noalc": "Kinderpunsch statt Glühwein."
+    "noalc": "Kinderpunsch statt Glühwein.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wunschzettel",
@@ -13342,7 +14237,10 @@
       }
     ],
     "twist": "Ein Wunsch auf jedem Zettel muss etwas sein, das kein Geld kostet – „einen Tag lang alles entscheiden“, „Pfannkuchen ans Bett“.",
-    "tip": "Hebt die Zettel auf – in ein paar Jahren sind sie unbezahlbar."
+    "tip": "Hebt die Zettel auf – in ein paar Jahren sind sie unbezahlbar.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gutes-tun",
@@ -13394,7 +14292,10 @@
       }
     ],
     "twist": "Jeder legt heimlich noch eine kleine persönliche Sache dazu (ein selbst gemaltes Bild, ein Lieblingsbuch) – und verrät dem anderen erst an Heiligabend, was es war.",
-    "tip": "Abgabeschluss prüfen – viele Aktionen sammeln nur bis Mitte oder Ende November. Macht daraus eine Tradition."
+    "tip": "Abgabeschluss prüfen – viele Aktionen sammeln nur bis Mitte oder Ende November. Macht daraus eine Tradition.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "schneekugel",
@@ -13448,7 +14349,10 @@
       }
     ],
     "twist": "In jede Kugel kommt ein winziges Detail, das an euer erstes Date erinnert.",
-    "tip": "Stellt die Kugeln jedes Jahr zum ersten Advent wieder auf."
+    "tip": "Stellt die Kugeln jedes Jahr zum ersten Advent wieder auf.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "weihnachtsball",
@@ -13500,7 +14404,10 @@
     ],
     "twist": "Bei einem Lied gilt Kostüm-Pflicht: In 2 Minuten zieht jeder an, was er im Schrank findet – Mütze, Schal, Lichterkette.",
     "tip": "Speichert die Playlist – nächstes Jahr wird sie um fünf Lieder erweitert.",
-    "noalc": "Kinderpunsch oder Holunderblüten-Schorle statt Sekt."
+    "noalc": "Kinderpunsch oder Holunderblüten-Schorle statt Sekt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "osternest-suche",
@@ -13551,7 +14458,10 @@
     ],
     "twist": "Das Nest enthält einen „Hinweis-Zettel“ – das eigentliche Geschenk liegt woanders.",
     "tip": "Mit gefärbten Eiern vom Färbe-Abend wird es perfekt.",
-    "seasonKey": "ostern"
+    "seasonKey": "ostern",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "spargel-abend",
@@ -13605,7 +14515,10 @@
       }
     ],
     "twist": "Jeder probiert eine Stange mit einer ungewöhnlichen Beilage (Erdbeeren, Pesto, Parmesan) – Urteil gemeinsam.",
-    "tip": "Schalen und Enden auskochen – daraus wird morgen Spargelsuppe."
+    "tip": "Schalen und Enden auskochen – daraus wird morgen Spargelsuppe.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "baerlauch-pesto",
@@ -13653,7 +14566,10 @@
       }
     ],
     "twist": "Wer das Pesto des anderen blind erkennt, bekommt das letzte Glas.",
-    "tip": "Pesto mit Öl bedeckt hält im Kühlschrank zwei Wochen."
+    "tip": "Pesto mit Öl bedeckt hält im Kühlschrank zwei Wochen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "fahrrad-fruehling",
@@ -13701,7 +14617,10 @@
       }
     ],
     "twist": "Jeder schmückt das Rad des anderen heimlich mit einer Kleinigkeit (Klingel, Blume, Aufkleber).",
-    "tip": "Plant gleich die erste längere Tour als Date."
+    "tip": "Plant gleich die erste längere Tour als Date.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "samenbomben",
@@ -13751,7 +14670,10 @@
       }
     ],
     "twist": "Jeder rollt eine „Herz-Bombe“ und wirft sie an einem Ort, der euch etwas bedeutet.",
-    "tip": "Im Sommer zurückkommen und schauen, was gewachsen ist."
+    "tip": "Im Sommer zurückkommen und schauen, was gewachsen ist.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "rhabarber",
@@ -13807,7 +14729,10 @@
       }
     ],
     "twist": "Wer beim Probieren des rohen Rhabarbers das Gesicht nicht verzieht, gewinnt.",
-    "tip": "Den Sirup in eine Flasche füllen – Rhabarberschorle für eine Woche."
+    "tip": "Den Sirup in eine Flasche füllen – Rhabarberschorle für eine Woche.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "blumenstrauss",
@@ -13855,7 +14780,10 @@
       }
     ],
     "twist": "Jede Blume im Strauß steht für etwas – der Beschenkte muss raten, wofür.",
-    "tip": "Ein Strauß pro Monat – die Wohnung blüht."
+    "tip": "Ein Strauß pro Monat – die Wohnung blüht.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "insektenhotel",
@@ -13904,7 +14832,10 @@
       }
     ],
     "twist": "Jeder darf ein „Zimmer“ im Hotel gestalten und benennen.",
-    "tip": "Ab April schauen, wer einzieht – ein Fotoalbum der Gäste."
+    "tip": "Ab April schauen, wer einzieht – ein Fotoalbum der Gäste.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kleidertausch",
@@ -13953,7 +14884,10 @@
       }
     ],
     "twist": "Ein Outfit muss beim nächsten Date getragen werden – egal wie mutig.",
-    "tip": "Die Spenden-Kiste gleich am nächsten Tag wegbringen."
+    "tip": "Die Spenden-Kiste gleich am nächsten Tag wegbringen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "loewenzahn",
@@ -14002,7 +14936,10 @@
       }
     ],
     "twist": "Ein Wunsch darf laut gesagt werden – der andere sorgt dafür, dass er wahr wird.",
-    "tip": "Der Sirup schmeckt wie Honig – aufs Brot oder ins Sprudelwasser."
+    "tip": "Der Sirup schmeckt wie Honig – aufs Brot oder ins Sprudelwasser.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "erdbeeren-pfluecken",
@@ -14052,7 +14989,10 @@
     ],
     "twist": "Jeder pflückt heimlich die schönste Erdbeere für den anderen – Übergabe mit Augen zu.",
     "tip": "Ein Glas Marmelade ist ein schönes Mitbringsel.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sommer-cocktailkarte",
@@ -14104,7 +15044,10 @@
     "twist": "Die „Preise“ auf der Karte sind keine Euro, sondern Aufgaben: ein Kompliment, ein Tanz, ein Kuss.",
     "tip": "Die Karte aufheben – nächsten Sommer kommen neue Drinks dazu.",
     "noalc": "Alle Drinks gehen als Mocktail – Alkohol nur, wer mag.",
-    "family": "cocktails"
+    "family": "cocktails",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "burger-duell",
@@ -14166,7 +15109,10 @@
     ],
     "twist": "Jeder Burger braucht einen Namen und eine 20-Sekunden-Werbung.",
     "tip": "Das Siegerrezept fürs nächste Grillfest mit Freunden.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eis-labor",
@@ -14228,7 +15174,10 @@
       "Am Vortag: Bananen in Scheiben schneiden und einfrieren",
       "Am Vortag: Vanilleeis nach Rezept zubereiten – jeder rührt heimlich eine eigene Zutat in seine Hälfte – und gefrieren lassen",
       "Mixer"
-    ]
+    ],
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "limo-labor",
@@ -14279,7 +15228,10 @@
       }
     ],
     "twist": "Jede Limo bekommt ein Etikett mit Fantasie-Marke und Werbespruch.",
-    "tip": "Sirup hält im Kühlschrank eine Woche."
+    "tip": "Sirup hält im Kühlschrank eine Woche.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kirschen",
@@ -14331,7 +15283,10 @@
     ],
     "twist": "Ein Spuck-Versuch mit verbundenen Augen – der andere gibt die Richtung an.",
     "tip": "Die Restkirschen werden zu Kirschmichel oder Clafoutis.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "balkon-kino",
@@ -14379,7 +15334,10 @@
     ],
     "twist": "Eintrittskarten basteln – mit Sitzplatz und „Sternenhimmel inklusive“.",
     "tip": "Ladet die Nachbarn nicht ein – oder doch?",
-    "minTemp": 20
+    "minTemp": 20,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "wassermelone",
@@ -14428,7 +15386,10 @@
       }
     ],
     "twist": "Eine Melonenhälfte wird zur Schale geschnitzt – mit Gesicht.",
-    "tip": "Gefrorene Melonenwürfel als Eiswürfel für Limonade."
+    "tip": "Gefrorene Melonenwürfel als Eiswürfel für Limonade.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "gazpacho-tapas",
@@ -14481,7 +15442,10 @@
       }
     ],
     "twist": "Jeder bringt einen „Mystery-Tapa“ auf den Tisch.",
-    "tip": "Gazpacho hält zwei Tage – Mittagessen für morgen."
+    "tip": "Gazpacho hält zwei Tage – Mittagessen für morgen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "sonnenwende",
@@ -14532,7 +15496,10 @@
     "twist": "Jeder schreibt einen Wunsch für das zweite Halbjahr auf – gelesen wird an Silvester.",
     "tip": "Zur Wintersonnenwende am 21.12. wiederholen.",
     "family": "sonnenuntergang",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "stockbrot",
@@ -14592,7 +15559,10 @@
     ],
     "twist": "Jeder formt sein Stockbrot zu einer Figur – wer erkennt sie?",
     "tip": "Feuer immer vollständig löschen.",
-    "minTemp": 16
+    "minTemp": 16,
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "apfelkuchen",
@@ -14647,7 +15617,10 @@
       }
     ],
     "twist": "Wer die längste zusammenhängende Apfelschale schält, darf sich das größte Stück nehmen.",
-    "tip": "Apfelchips in einem Glas – Snack für die Woche."
+    "tip": "Apfelchips in einem Glas – Snack für die Woche.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "leseabend-regen",
@@ -14700,7 +15673,10 @@
       }
     ],
     "twist": "Jeder darf einmal ein Kapitel aus dem Buch des anderen lesen – und raten, wie es weitergeht.",
-    "tip": "Datewell schlägt die Idee nur bei Regen vor."
+    "tip": "Datewell schlägt die Idee nur bei Regen vor.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "zwetschgendatschi",
@@ -14755,7 +15731,10 @@
       }
     ],
     "twist": "Wer beim Entsteinen die meisten Zwetschgen schafft, wählt den Film danach.",
-    "tip": "Ein Blech reicht für Nachbarn und Kollegen mit."
+    "tip": "Ein Blech reicht für Nachbarn und Kollegen mit.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "maronen",
@@ -14804,7 +15783,10 @@
       }
     ],
     "twist": "Die schönste Marone wird nicht gegessen, sondern als Glücksbringer in die Jackentasche gesteckt.",
-    "tip": "Übrige Maronen in einer Suppe verarbeiten."
+    "tip": "Übrige Maronen in einer Suppe verarbeiten.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "zwiebelkuchen",
@@ -14859,7 +15841,10 @@
     ],
     "twist": "Wer beim Zwiebelschneiden nicht weint, darf sich das größte Stück nehmen.",
     "tip": "Federweißer gibt es nur ein paar Wochen – im Kalender notieren.",
-    "noalc": "Roter Traubensaft oder „Neuer Süßer“ ohne Alkohol."
+    "noalc": "Roter Traubensaft oder „Neuer Süßer“ ohne Alkohol.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "halloween-dinner",
@@ -14907,7 +15892,10 @@
       }
     ],
     "twist": "Jeder erzählt beim Dessert eine erfundene Gruselgeschichte über einen Ort in eurer Nachbarschaft.",
-    "tip": "Danach: Gruselfilm mit Gruselfaktor-Skala."
+    "tip": "Danach: Gruselfilm mit Gruselfaktor-Skala.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "herbstdeko",
@@ -14956,7 +15944,10 @@
       }
     ],
     "twist": "Jeder versteckt in der Deko einen Fundgegenstand, der nicht vom Spaziergang stammt.",
-    "tip": "Blätter zwischen Zeitungspapier pressen – sie halten den ganzen Winter."
+    "tip": "Blätter zwischen Zeitungspapier pressen – sie halten den ganzen Winter.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "pilzrisotto",
@@ -15006,7 +15997,10 @@
     ],
     "twist": "Wer beim Rühren dran ist, erzählt eine Geschichte – wenn die Kelle wechselt, erzählt der andere weiter.",
     "tip": "Reste werden morgen zu Arancini (Reisbällchen).",
-    "noalc": "Mit Brühe und einem Spritzer Zitrone statt Wein ablöschen."
+    "noalc": "Mit Brühe und einem Spritzer Zitrone statt Wein ablöschen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "laternen",
@@ -15056,7 +16050,10 @@
       }
     ],
     "twist": "Auf jeder Laterne steht ein geheimes Wort – erst im Licht sichtbar.",
-    "tip": "Die Laternen ans Fenster hängen."
+    "tip": "Die Laternen ans Fenster hängen.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "kastanienmaennchen",
@@ -15106,7 +16103,10 @@
       }
     ],
     "twist": "Ihr baut zusätzlich ein Kastanienpaar – euch beide – und stellt es ins Regal.",
-    "tip": "Die Figuren halten bis Weihnachten."
+    "tip": "Die Figuren halten bis Weihnachten.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "extra-stunde",
@@ -15149,7 +16149,10 @@
     ],
     "twist": "Jeder darf eine Minute der Stunde ganz für sich bestimmen – ohne Erklärung.",
     "tip": "Die Zeitumstellung ist am letzten Oktober-Wochenende.",
-    "seasonKey": "zeitumstellung"
+    "seasonKey": "zeitumstellung",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "nikolaus-stiefel",
@@ -15196,7 +16199,10 @@
       }
     ],
     "twist": "Der Brief ist mit verstellter Handschrift geschrieben.",
-    "tip": "Am 6. Dezember morgens gemeinsam auspacken."
+    "tip": "Am 6. Dezember morgens gemeinsam auspacken.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "lebkuchen-backen",
@@ -15248,7 +16254,10 @@
       }
     ],
     "twist": "Auf ein Herz schreibt jeder einen Kosenamen, den der andere noch nie gehört hat.",
-    "tip": "Lebkuchen werden nach ein paar Tagen in der Dose weicher."
+    "tip": "Lebkuchen werden nach ein paar Tagen in der Dose weicher.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "eierpunsch-maerchen",
@@ -15297,7 +16306,10 @@
     ],
     "twist": "Einer liest – und darf ein Wort heimlich durch euren Namen ersetzen.",
     "tip": "Jeden Adventssonntag ein Märchen.",
-    "noalc": "Eierpunsch geht auch ohne Wein – mit Vanille und Zimt."
+    "noalc": "Eierpunsch geht auch ohne Wein – mit Vanille und Zimt.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   },
   {
     "id": "christbaum-schlagen",
@@ -15352,6 +16364,9 @@
     ],
     "twist": "Jeder wählt heimlich einen „Plan-B-Baum“ – zeigt ihn aber erst, wenn ihr euch nicht einigen könnt.",
     "tip": "Den Baum zuhause gleich mit „Baum schmücken mit Geschichten“ verbinden.",
-    "noalc": "Kinderpunsch am Feuer."
+    "noalc": "Kinderpunsch am Feuer.",
+    "cover_image": "",
+    "image_credit": "",
+    "image_license": ""
   }
 ]

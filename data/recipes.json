@@ -1,5 +1,5 @@
 {
-  "_info": "Echte Rezepte – jedes nur einmal unter „recipes“, verknüpft unter „ideas“ (Schlüssel = Ideen-ID, bei Varianten „id#Nummer“). Eintrag in „ideas“: Rezept-Schlüssel oder {r, label, choose (Gruppe: das Paar wählt eins), optional}. Rezept-Felder: name, url (direkter Link), source, servings (Original, z. B. „4 Personen“ oder „1 Blech“), scaled (false = Gebäck/Blechkuchen, Originalmenge; sonst auf 2 Personen umgerechnet), ingredients (leer = noch nicht geliefert, dann zeigt die Idee ihre Einkaufsliste ohne Mengen), note, checked, status (vom monatlichen Link-Check).",
+  "_info": "Echte Rezepte – jedes nur einmal unter „recipes“, verknüpft unter „ideas“ (Schlüssel = Ideen-ID, bei Varianten „id#Nummer“). Eintrag in „ideas“: Rezept-Schlüssel oder {r, label, choose (Gruppe: das Paar wählt eins), optional}. Rezept-Felder: name, url (direkter Link), source, servings (Original, z. B. „4 Personen“ oder „1 Blech“), scaled (false = Gebäck/Blechkuchen/Süßigkeiten, Originalmenge; sonst auf 2 Personen umgerechnet), ingredients (Text je Zutat; leer = noch nicht geliefert, dann zeigt die Idee ihre Einkaufsliste ohne Mengen), note, checked, status (vom monatlichen Link-Check). Vegan – nie selbst abgeleitet: vegan (true, wenn das Rezept ohnehin vegan ist → „vegan möglich“), veganNote (vegane Variante wörtlich aus dem Originalrezept, angezeigt als „Vegan laut Rezept: …“), veganRecipe (Schlüssel eines eigenen echten Rezepts für die vegane Version).",
   "recipes": {
     "muerbeteig-plaetzchen": {
       "name": "Mürbeteigplätzchen nach Omas Rezept",
@@ -368,6 +368,23 @@
       "servings": "",
       "scaled": true,
       "ingredients": []
+    },
+    "gebrannte-mandeln": {
+      "name": "Gebrannte Mandeln",
+      "url": "https://www.lecker.de/gebrannte-mandeln-82752.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "bratapfelmarmelade": {
+      "name": "Bratapfelmarmelade",
+      "url": "https://utopia.de/ratgeber/bratapfelmarmelade-ein-weihnachtliches-rezept/",
+      "source": "Utopia",
+      "servings": "4 Gläser",
+      "scaled": false,
+      "ingredients": [],
+      "note": "Gläser vorher auskochen."
     }
   },
   "ideas": {
@@ -563,6 +580,10 @@
         "r": "pilzrisotto",
         "choose": "Hauptgang – sucht euch einen aus"
       }
+    ],
+    "geschenke-glas": [
+      "gebrannte-mandeln",
+      "bratapfelmarmelade"
     ]
   }
 }

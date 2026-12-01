@@ -2197,3 +2197,10 @@ body.fe2 .section-title { font-size: .92rem; }
 body.fe2 .mini-card .ir-meta, body.fe2 .hc-meta { font-weight: 400; color: #6F6660; }
 body.fe2 .topbar.fe2-head { display: flex !important; flex-direction: row !important; align-items: flex-end; justify-content: space-between; text-align: left; }
 body.fe2 .topbar.fe2-head h1 { flex: 1; text-align: left; }
+
+/* Titelbilder: Quelle am Bild, Verwaltung in der Moderation */
+.fe2-img { position: relative; }
+.img-credit-tag { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 6px; background: rgb(42 36 34 / 45%); color: #F3EFE8; font-size: .62rem; line-height: 1.5; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe2-hero .img-credit-tag { bottom: auto; top: 10px; right: 56px; }
+.ti-row { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ti-row img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; }
