@@ -1552,7 +1552,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v132';
+const APP_VERSION = 'v133';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -10575,6 +10575,7 @@ RENDER.mehr = (section) => {
       srow('data-section="kalender"', 'calendar', 'Kalender', v.kalender),
       srow('data-section="mitteilungen"', 'bell', 'Mitteilungen', v.mitteilungen),
       ...(community.api ? [srow('data-section="community"', 'globe', 'Community', v.community)] : []),
+      toggle('id="set-fe2"', 'Vorschau neuer Funktionen', FE2, { sub: 'Neues, das noch nicht fertig ist – zum Ausprobieren. Gilt nur auf diesem Gerät.' }),
       ...(FE2 ? [toggle('id="set-wxfx"', 'Wetter-Effekte', L().wxFx !== false, { sub: 'Feiner Schnee auf der Startseite, wenn es bei euch gerade schneit.' })] : []),
     ])}
     ${sgroup('Datewell', [
@@ -10587,6 +10588,17 @@ RENDER.mehr = (section) => {
       srow('data-section="daten"', 'doc', 'Daten & Rechtliches'),
     ])}
     <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i><br><small>Version ${APP_RELEASE} (${APP_VERSION})</small></p>`;
+  $('#set-fe2').addEventListener('change', (e) => {
+    try {
+      localStorage.setItem('datewell.fe2', e.target.checked ? '1' : '0');
+    } catch { /* ohne Speicher keine Vorschau */ }
+    toast(e.target.checked ? 'Vorschau an' : 'Vorschau aus');
+    // neu laden – ohne ?ds2 in der Adresse, damit der Schalter gilt
+    setTimeout(() => {
+      history.replaceState(null, '', `${location.pathname}#mehr`);
+      location.reload();
+    }, 400);
+  });
   $('#set-wxfx')?.addEventListener('change', (e) => {
     L().wxFx = e.target.checked;
     store.saveLocal();
