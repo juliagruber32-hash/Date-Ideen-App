@@ -1993,3 +1993,16 @@ body.ds2 .reco-ico { background: var(--sand); }
 
 /* Suche: Lupe immer über dem gläsernen Eingabefeld (Safari legt Felder mit Glas-Effekt sonst darüber) */
 .search-bar > .ico, .search-bar .icon-btn { z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); color: var(--muted); }
+
+/* Start-Animation: Sobald sich die Ringe gefunden haben, wächst der Bordeaux-Kreis dahinter auf
+   und die Ringe werden hell – das fertige Logo wie oben auf der Startseite. Erst dann kommt der Name. */
+#splash .sp-disc { transform: scale(.5); will-change: transform, opacity; animation: sp-disc .45s cubic-bezier(.22,.8,.3,1) .6s forwards; }
+#splash .sp-ring .sp-light { animation: sp-light .3s ease .72s forwards; }
+#splash .logo { animation-delay: .9s; }
+#splash .sp-tag { animation-delay: 1.15s; }
+@keyframes sp-disc { to { opacity: 1; transform: scale(1); } }
+@keyframes sp-light { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #splash .sp-disc { animation: sp-light .3s ease forwards; transform: none; }
+  #splash .sp-ring .sp-light { animation: sp-light .3s ease forwards; }
+}

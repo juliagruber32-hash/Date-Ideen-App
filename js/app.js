@@ -136,12 +136,12 @@ let booting = true;
 const splash = document.getElementById('splash');
 const splashT0 = performance.now();
 let splashState = splash ? 'run' : 'done';
-if (splash) setTimeout(() => splashState === 'run' && splash.classList.add('sp-wait'), 1400);
+if (splash) setTimeout(() => splashState === 'run' && splash.classList.add('sp-wait'), 1700);
 function splashFinish() {
   if (splashState !== 'run') return;
   splashState = 'leaving';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wait = reduced ? 0 : Math.max(0, 900 - (performance.now() - splashT0));
+  const wait = reduced ? 0 : Math.max(0, 1250 - (performance.now() - splashT0));
   setTimeout(() => {
     const view = document.getElementById('view');
     const dur = reduced ? 300 : 450;
@@ -1163,7 +1163,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v113';
+const APP_VERSION = 'v114';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
