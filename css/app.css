@@ -1,7 +1,7 @@
 /* Datewell – Modern Burgundy Luxury. For the moments that matter.
    Layout: eine ruhige Spalte (max. 560px), viel Weißraum, dezente Rundungen, Line Icons.
    Farbe: Warm Cream als Grund, Espresso für Text, Deep Burgundy für Buttons/Logo/Akzente,
-   Taupe und Sage Grey für sekundäre Flächen. Typo: Cormorant Garamond (Logo, Überschriften), Italiana (Labels), DM Sans (Text). */
+   Taupe und Sage Grey für sekundäre Flächen. Typo: Cormorant Garamond (Logo, Überschriften, Labels), DM Sans (Text). */
 :root {
   --bg: #f3efe8;
   --surface: #fbf9f5;
@@ -1647,3 +1647,11 @@ button.tag { border: 0; font: inherit; font-size: 0.74rem; font-weight: 600; cur
 .fail-reasons .chip.small { padding: 4px 10px; font-size: .8rem; }
 /* Abschnitts-Überschriften („Für euch empfohlen“, „Bei euch in der Nähe“ …): Cormorant statt Italiana – besser lesbar */
 .section-title, .sgroup-title { font-family: var(--font-display); font-weight: 500; font-size: 0.98rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); opacity: 1; }
+/* Keine Italiana mehr: kleine Labels („Zeit zu zweit“, „Freitag, 19:00 Uhr“) in Cormorant – kräftiger, mit normalen Ziffern */
+:root { --font-label: "Cormorant Garamond", Georgia, serif; }
+.eyebrow, .kicker:not(.mc-status .kicker), .hc-tag, .swipe-label, .cover-tag + .eyebrow { font-family: var(--font-display); font-weight: 500; letter-spacing: 0.14em; font-variant-numeric: lining-nums; }
+.eyebrow { font-size: 0.95rem; color: var(--ink); }
+.dateday .eyebrow { color: #F3EFE8; opacity: .9; }
+.section-title, .sgroup-title { font-variant-numeric: lining-nums; }
+.mc-status { flex-wrap: wrap; row-gap: 6px; }
+.mc-status .kicker { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }

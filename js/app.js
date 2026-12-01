@@ -959,7 +959,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v103';
+const APP_VERSION = 'v104';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5214,7 +5214,7 @@ RENDER.start = () => {
         ${r.goal <= 4 && r.done ? `<span class="mc-dots" role="img" aria-label="${Math.min(r.thisMonth, r.goal)} von ${r.goal} Dates">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
         ${r.done ? `<span class="tag ok">${icon('heart')}Geschafft</span>`
           : r.awaiting.length ? `<button type="button" class="tag" data-open-date="${r.awaiting[0].id}">${icon('heart')}Wie war’s?</button>`
-            : r.planned.length ? `<span class="tag">${icon('calendar')}Geplant · ${esc(fmtDate(r.planned[0].date, { weekday: 'short', day: 'numeric', month: 'short' }).replace(', ', ' '))}</span>`
+            : r.planned.length ? `<span class="tag">${icon('calendar')}${esc(fmtDate(r.planned[0].date, { weekday: 'short', day: 'numeric', month: 'short' }).replace(', ', ' '))}</span>`
               : r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth ? '<span class="mc-open">Noch offen</span>' : ''}
       </div>
       ${!r.done && !r.planned.length && !r.awaiting.length && !r.thisMonth ? `<p class="mc-done">Noch kein Date im ${MONTHS[today().getMonth()]}.</p>` : ''}
