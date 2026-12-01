@@ -1535,7 +1535,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v128';
+const APP_VERSION = 'v129';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -8635,23 +8635,42 @@ RENDER.kalender = () => {
   for (let d = 1; d <= daysInMonth; d++) {
     const date = new Date(m.getFullYear(), m.getMonth(), d);
     const iso = isoDate(date);
-    const types = [...new Set(entriesFor(date).map((e) => DOT_OF[e.type] ?? 'event'))];
+    const list = entriesFor(date);
+    const types = [...new Set(list.map((e) => DOT_OF[e.type] ?? 'event'))];
+    const dd = list.find((e) => e.type === 'date');
+    const dObj = dd ? s.dates.find((x) => x.id === dd.date) : null;
     cells.push(`
-      <button class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === cal.sel ? 'sel' : ''} ${types.includes('date') ? 'has-date' : ''}" data-day="${iso}" aria-label="${fmtDate(iso)}">
+      <button class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === cal.sel ? 'sel' : ''} ${iso < todayIso ? 'past' : ''} ${types.includes('date') ? 'has-date' : ''}" data-day="${iso}" aria-label="${fmtDate(iso)}${dObj ? ` – ${esc(dateTitle(dObj))}` : ''}">
         <span class="num">${d}</span>
-        <span class="dots">${types.filter((t) => t !== 'date').slice(0, 3).map((t) => `<i class="dot ${t}"></i>`).join('')}</span>
+        ${dObj ? `<span class="cal-ico" aria-hidden="true">${glyph(dateEmoji(dObj))}</span>` : `<span class="dots">${types.filter((t) => t !== 'date').slice(0, 3).map((t) => `<i class="dot ${t}"></i>`).join('')}</span>`}
       </button>`);
   }
   const entries = entriesFor(parseISO(cal.sel));
+  // Als Nächstes: das nächste geplante Date
+  const nextD = s.dates.filter((d) => d.date >= todayIso && !d.failed && !dateIsOver(d)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
+  const inDays = nextD ? daysBetween(today(), parseISO(nextD.date)) : 0;
+  // Besondere Tage in diesem Monat
+  const specials = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(m.getFullYear(), m.getMonth(), d);
+    for (const sp of specialsOn(s.settings, date)) specials.push({ iso: isoDate(date), label: sp.label });
+  }
 
   root.innerHTML = `
     ${topbar({ title: 'Kalender' })}
-    ${gcalBar()}
+    ${nextD ? `
+    <button type="button" class="cal-next" data-open-date="${nextD.id}">
+      <span class="cal-next-ico" aria-hidden="true">${glyph(dateEmoji(nextD))}</span>
+      <span class="grow"><small>Als Nächstes · ${inDays === 0 ? 'heute' : inDays === 1 ? 'morgen' : `in ${inDays} Tagen`}</small><strong>${esc(dateTitle(nextD))}</strong><small>${fmtDate(nextD.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(nextD.start)} Uhr</small></span>
+      ${icon('right')}
+    </button>` : ''}
     <section class="panel cal">
       <div class="cal-nav">
-        <button class="icon-btn" id="prev" aria-label="Vorheriger Monat">${icon('left')}</button>
-        <div class="center"><strong>${MONTHS[m.getMonth()]} ${m.getFullYear()}</strong><br><small class="muted">${monthLine}</small></div>
-        <button class="icon-btn" id="next" aria-label="Nächster Monat">${icon('right')}</button>
+        <div class="cal-title"><strong>${MONTHS[m.getMonth()]} ${m.getFullYear()}</strong><small class="muted">${monthLine}</small></div>
+        <div class="cal-arrows">
+          <button class="icon-btn" id="prev" aria-label="Vorheriger Monat">${icon('left')}</button>
+          <button class="icon-btn" id="next" aria-label="Nächster Monat">${icon('right')}</button>
+        </div>
       </div>
       <div class="cal-grid head">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => `<span>${d}</span>`).join('')}</div>
       <div class="cal-grid">${cells.join('')}</div>
@@ -8659,6 +8678,7 @@ RENDER.kalender = () => {
         <span><i class="dot date"></i>Date</span><span><i class="dot pending"></i>Geplant</span>
         <span><i class="dot special"></i>Besonderer Tag</span><span><i class="dot event"></i>Termin</span>
       </div>
+      ${specials.length ? `<div class="cal-specials">${specials.slice(0, 6).map((x) => `<button type="button" class="cal-sp" data-day="${x.iso}"><b>${Number(x.iso.slice(8))}.</b> ${esc(x.label)}</button>`).join('')}</div>` : ''}
     </section>
 
     <section class="day" id="day">
@@ -8668,10 +8688,12 @@ RENDER.kalender = () => {
           <span class="time">${e.time || ''}</span>
           ${e.date || e.poll ? `<button class="grow entry-link" ${e.date ? `data-open-date="${e.date}"` : `data-open-poll="${e.poll}"`}>${esc(e.title)}${icon('right')}</button>` : `<span class="grow">${esc(e.title)}${e.who ? ` <small class="muted">· ${esc(e.who)}</small>` : ''}</span>`}
           ${e.type === 'event' ? `<button class="icon-btn small" data-del-event="${e.id}" aria-label="Termin löschen">${icon('x')}</button>` : ''}
-        </li>`).join('')}</ul>` : '<p class="muted">Noch nichts eingetragen.</p>'}
+        </li>`).join('')}</ul>` : `<p class="muted">${cal.sel >= todayIso ? 'Noch frei.' : 'Nichts eingetragen.'}</p>`}
       <div class="day-actions" ${cal.addOpen ? 'hidden' : ''}>
-        ${cal.sel >= todayIso ? `<button class="btn primary big" id="plan-here">${icon('sparkle')}Date planen</button>` : ''}
-        <button type="button" class="linkish center add-toggle" id="add-any" aria-expanded="false">${icon('plus')}Etwas eintragen</button>
+        <div class="day-btns">
+          ${cal.sel >= todayIso ? `<button class="btn primary" id="plan-here">${icon('sparkle')}Date planen</button>` : ''}
+          <button type="button" class="btn" id="add-any" aria-expanded="false">${icon('plus')}Eintragen</button>
+        </div>
         <div class="add-choice" id="add-choice" hidden>
           <button type="button" class="btn sm" id="ev-toggle">${icon('calendar')}Termin</button>
           ${cal.sel >= todayIso ? `<button type="button" class="btn sm" id="own-here">${icon('heart')}Eigenes Date</button>` : ''}
@@ -8695,9 +8717,11 @@ RENDER.kalender = () => {
         const theirs = !!dp.survey?.[other(myRole())];
         return `<div class="banner neutral-row">${icon('calendar')}<span class="grow"><strong>Welcher Tag passt euch?</strong><br><small class="muted">${mine && theirs ? 'Beide haben geantwortet – Ergebnis ansehen' : mine ? `Warte auf ${esc(nameOf(other(myRole())))}` : 'Deine Antwort fehlt noch'}</small></span><button class="btn sm ${mine && !theirs ? '' : 'primary'}" data-open-poll="${dp.id}">Öffnen</button></div>`;
       })()}
-      ${partnerJoined() ? `<button class="linkish center add-toggle" id="find-day"${lockAttr()} data-pair-lock-text="Ihr gebt beide an, wann ihr Zeit habt, und Datewell findet den passenden Tag.">${icon('vote')}Gemeinsamen Tag finden</button>` : ''}
-    </section>`;
+      ${partnerJoined() ? `<button class="linkish add-toggle" id="find-day"${lockAttr()} data-pair-lock-text="Ihr gebt beide an, wann ihr Zeit habt, und Datewell findet den passenden Tag.">${icon('vote')}Gemeinsamen Tag finden</button>` : ''}
+    </section>
+    <div class="cal-connect">${gcalBar()}</div>`;
 
+  on('.cal-next', 'click', (_, el) => go('date', el.dataset.openDate));
   bindGcalBar();
   $('#prev').addEventListener('click', () => {
     cal.month = new Date(m.getFullYear(), m.getMonth() - 1, 1);
