@@ -1645,3 +1645,5 @@ button.tag { border: 0; font: inherit; font-size: 0.74rem; font-weight: 600; cur
 .main-card .tag:not(.ok):not(.warn) { background: var(--accent-soft); color: var(--accent); }
 .fail-reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; }
 .fail-reasons .chip.small { padding: 4px 10px; font-size: .8rem; }
+/* Abschnitts-Überschriften („Für euch empfohlen“, „Bei euch in der Nähe“ …): Cormorant statt Italiana – besser lesbar */
+.section-title, .sgroup-title { font-family: var(--font-display); font-weight: 500; font-size: 0.98rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); opacity: 1; }
