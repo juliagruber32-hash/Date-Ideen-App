@@ -1552,7 +1552,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v133';
+const APP_VERSION = 'v134';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -9931,8 +9931,11 @@ const hm = (min) => `${String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).pad
 function own2Init(param) {
   if (own2.key === param && own2.d) return own2.d;
   const nowH = new Date().getHours();
-  const baseTime = nowH >= 18 ? hm(Math.ceil((new Date().getHours() * 60 + new Date().getMinutes() + 60) / 30) * 30) : '19:00';
-  let d = { title: '', emoji: '', emojiChosen: false, date: /^\d{4}-\d{2}-\d{2}$/.test(param ?? '') ? param : isoDate(today()), stations: [{ k: uid(), time: baseTime, title: '', place: null, note: '' }], end: '', cost: null, surprise: false, openWhen: '2h', hint: '', saveIdea: false, note: '', noteOpen: false, edit: null, base: null };
+  // Standard 19:00; ab 18 Uhr eine halbe Stunde nach jetzt, ab 20:30 lieber morgen um 19:00
+  const nowM = nowH * 60 + new Date().getMinutes();
+  const late = nowM >= 20 * 60 + 30;
+  const baseTime = !late && nowH >= 18 ? hm(Math.ceil((nowM + 30) / 30) * 30) : '19:00';
+  let d = { title: '', emoji: '', emojiChosen: false, date: /^\d{4}-\d{2}-\d{2}$/.test(param ?? '') ? param : isoDate(late ? addDays(today(), 1) : today()), stations: [{ k: uid(), time: baseTime, title: '', place: null, note: '' }], end: '', cost: null, surprise: false, openWhen: '2h', hint: '', saveIdea: false, note: '', noteOpen: false, edit: null, base: null };
   const fromPlan = (plan, extra = {}) => {
     const st = (plan.steps ?? []).filter((x) => !x.travel && !/^(anfahrt|weg zu|heimweg|rückfahrt)/i.test(x.title ?? ''));
     return {
@@ -10005,7 +10008,7 @@ function own2Timeline(d) {
       ${d.stations.map((x, i) => `
         ${i > 0 && own2Travel(d.stations[i - 1], x) ? `<li class="own2-way">${icon('route')}${esc(own2Travel(d.stations[i - 1], x))}</li>` : ''}
         <li class="own2-st" data-k="${x.k}">
-          <span class="own2-time">${esc(x.time)}</span>
+          <label class="own2-time tap">${esc(x.time)}<input type="time" data-o2-time="${x.k}" value="${esc(x.time)}" aria-label="Uhrzeit ${esc(x.title || 'Station')}"></label>
           <span class="own2-dot" aria-hidden="true"></span>
           <div class="own2-card-wrap">
             <button type="button" class="own2-card" data-o2-st="${x.k}">
@@ -10017,7 +10020,7 @@ function own2Timeline(d) {
           </div>
         </li>`).join('')}
       <li class="own2-add"><span class="own2-time"></span><span class="own2-dot ghost" aria-hidden="true"></span><button type="button" class="own2-card dashed" id="o2-add">${icon('plus')}Station hinzufügen</button></li>
-      <li class="own2-end"><span class="own2-time">${esc(end)}</span><span class="own2-dot end" aria-hidden="true"></span><button type="button" class="own2-endbtn" id="o2-end">Ende ca. ${esc(end)}</button></li>
+      <li class="own2-end"><label class="own2-time tap end">${esc(end)}<input type="time" id="o2-endtime" value="${esc(end)}" aria-label="Ende ca."></label><span class="own2-dot end" aria-hidden="true"></span><button type="button" class="own2-endbtn" id="o2-end">Ende ca. ${esc(end)}</button></li>
     </ol>`;
 }
 
@@ -10034,7 +10037,9 @@ function renderEigen2(param) {
     <header class="own2-head"><button type="button" class="icon-btn own2-x" id="o2-close" aria-label="Schließen">${icon('x')}</button><h1>${d.edit ? 'Date bearbeiten' : 'Eigenes Date'}</h1></header>
     <section class="own2-prev" id="o2-prev">${own2Preview(d)}</section>
     <input class="input own2-title" id="o2-title" maxlength="60" placeholder="z. B. Konzert und Dinner" value="${esc(d.title)}" aria-label="Was habt ihr vor?">
-    <section class="own2-sec"><h2 class="label">Wann</h2>${own2DateChips(d)}</section>
+    <section class="own2-sec"><h2 class="label">Wann</h2>${own2DateChips(d)}
+      <label class="own2-start">${icon('clock')}<span>Beginn</span><b>${esc(d.stations[0]?.time ?? '19:00')} Uhr</b><small>ändern</small><input type="time" id="o2-start" value="${esc(d.stations[0]?.time ?? '19:00')}" aria-label="Beginn"></label>
+    </section>
     <section class="own2-sec"><h2 class="label">Ablauf</h2>${own2Timeline(d)}</section>
     <section class="own2-sec"><h2 class="label">Kosten für euch beide</h2>
       <div class="chips">${costs.map(([v, l]) => `<button type="button" class="chip" data-o2-cost="${v}" aria-pressed="${d.cost === v}">${l}</button>`).join('')}<button type="button" class="chip" data-o2-cost="x" aria-pressed="${otherCost}">${otherCost ? fmtEuro(d.cost) : 'Anderer Betrag'}</button></div>
@@ -10126,6 +10131,27 @@ function bindEigen2(d, param) {
   });
   on('[data-o2-date]', 'click', (_, el) => {
     d.date = el.dataset.o2Date;
+    render();
+  });
+  // Uhrzeiten direkt antippen (iOS-Rad)
+  $('#o2-start').addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (!v || !d.stations[0]) return;
+    const delta = toMin(v) - toMin(d.stations[0].time);
+    d.stations.forEach((x) => (x.time = addMinutes(x.time, delta)));
+    if (d.end) d.end = addMinutes(d.end, delta);
+    render();
+  });
+  $$('[data-o2-time]').forEach((inp) => inp.addEventListener('change', () => {
+    const x = d.stations.find((y) => y.k === inp.dataset.o2Time);
+    if (!x || !inp.value) return;
+    x.time = inp.value;
+    d.stations.sort((a, b) => toMin(a.time) - toMin(b.time));
+    if (d.end && toMin(d.end) <= toMin(d.stations.at(-1).time)) d.end = '';
+    render();
+  }));
+  $('#o2-endtime').addEventListener('change', (e) => {
+    if (e.target.value) d.end = e.target.value;
     render();
   });
   $('#o2-date')?.addEventListener('change', (e) => {
