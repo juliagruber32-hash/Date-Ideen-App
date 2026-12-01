@@ -807,6 +807,7 @@ function showMoment(html, { ms = 1600, cls = '', onClose = null, keep = false } 
     setTimeout(() => el.remove(), 320);
     session.moment = null;
     onClose?.();
+    setTimeout(maybeMoments, 450); // nächster Moment (z. B. Match nach „Erlebt“)
   };
   el.addEventListener('click', (e) => {
     if (e.target.closest('[data-mo-keep]')) return;
@@ -824,13 +825,202 @@ function maybeMoments() {
   maybeErlebt() || maybeMatchMoment() || maybeMilestone();
 }
 
-// Weitere Momente (Date-Match, Meilensteine) folgen
-function maybeMatchMoment() {
-  return false;
+/* --- 2. Date-Match: einmal pro Match, auch wenn er entstanden ist, während man weg war --- */
+function allMatches() {
+  const out = [];
+  for (const p of S().polls.filter((x) => x.kind === 'swipe' && x.deck)) {
+    for (const id of matchState(p).matches) {
+      const idea = matchIdea(p, id);
+      if (idea) out.push({ key: `${p.id}:${id}`, idea });
+    }
+  }
+  return out;
 }
+function maybeMatchMoment() {
+  if (!partnerJoined()) return false;
+  const l = L();
+  const all = allMatches();
+  if (!Array.isArray(l.matchSeen)) {
+    l.matchSeen = all.map((m) => m.key); // ältere Matches nicht nachträglich feiern
+    store.saveLocal();
+    return false;
+  }
+  const m = all.find((x) => !l.matchSeen.includes(x.key));
+  if (!m) return false;
+  l.matchSeen = [...l.matchSeen, m.key].slice(-300);
+  store.saveLocal();
+  favRegistry.set(m.idea.id, m.idea);
+  const card = (cls) => `<span class="mm-card ${cls}"><span class="reco-ico" aria-hidden="true">${glyph(m.idea.emoji ?? '💞')}</span><strong>${esc(m.idea.title)}</strong></span>`;
+  const { close } = showMoment(`
+    <div class="mm-stage">${card('l')}${card('r')}</div>
+    <p class="mo-big mm-t">Ihr wollt beide:<br><em>${esc(m.idea.title)}</em></p>
+    <div class="row gap mm-btns" data-mo-keep><button type="button" class="btn primary" id="mm-plan">Jetzt planen</button><button type="button" class="btn" id="mm-later">Später</button></div>`, { cls: 'mo-match', keep: true });
+  $('#mm-plan')?.addEventListener('click', (e) => {
+    close();
+    planIdeaNow(m.idea, e.currentTarget);
+  });
+  $('#mm-later')?.addEventListener('click', close);
+  return true;
+}
+/* --- 10. Meilensteine: kleine Karte auf der Startseite (siehe milestoneCard) --- */
 function maybeMilestone() {
   return false;
 }
+const MILESTONES = [1, 10, 25, 50, 100];
+function currentMilestone() {
+  const done = doneDates();
+  const l = L();
+  const seen = l.milestonesSeen ?? [];
+  const n = done.length;
+  // Nur zeigen, wenn der Meilenstein frisch ist (in den letzten 14 Tagen erreicht)
+  const recent = isoDate(addDays(today(), -14));
+  const hit = [...MILESTONES].reverse().find((x) => n >= x && !seen.includes(`n${x}`) && done[x - 1]?.date >= recent);
+  // Nur den zuletzt erreichten zeigen, frühere still abhaken
+  if (hit) {
+    const first = done[0];
+    const firstPlan = first ? fullPlan(first) : null;
+    const hitDate = done[hit - 1];
+    return { key: `n${hit}`, older: MILESTONES.filter((x) => x < hit).map((x) => `n${x}`), text: hit === 1 ? `Euer erstes Date: „${dateTitle(hitDate)}“. Schön, dass ihr hier seid.` : `Euer ${hit}. Date. Das erste war „${firstPlan?.title ?? dateTitle(first)}“ im ${MONTHS[Number(first.date.slice(5, 7)) - 1]}.` };
+  }
+  const joined = S().settings.partnerJoinedAt;
+  if (typeof joined === 'number' && Date.now() - joined >= 365 * 86400000 && !seen.includes('jahr1')) return { key: 'jahr1', older: [], text: `Ein Jahr Datewell zu zweit – ${plural(n, 'Date', 'Dates')} erlebt.` };
+  return null;
+}
+function milestoneCard() {
+  if (!FE2 || !myRole()) return '';
+  const m = currentMilestone();
+  if (!m) return '';
+  return `
+    <article class="ms-card" data-ms="${m.key}" data-ms-old="${m.older.join(',')}">
+      ${ringsSVG()}
+      <p class="grow">${esc(m.text)}</p>
+      <button type="button" class="icon-btn small" data-ms-close aria-label="Ausblenden">${icon('x')}</button>
+    </article>`;
+}
+function bindMilestone() {
+  const el = $('.ms-card');
+  if (!el) return;
+  const done = () => {
+    L().milestonesSeen = [...new Set([...(L().milestonesSeen ?? []), el.dataset.ms, ...el.dataset.msOld.split(',').filter(Boolean)])];
+    // Für den Jahresrückblick merken, wann der Meilenstein erreicht war
+    L().milestoneLog = { ...(L().milestoneLog ?? {}), [el.dataset.ms]: isoDate(today()) };
+    store.saveLocal();
+    el.classList.add('gone');
+    setTimeout(() => el.remove(), 300);
+  };
+  el.querySelector('[data-ms-close]').addEventListener('click', done);
+  // Wegwischen
+  let x0 = null;
+  el.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (x0 == null) return;
+    const dx = e.touches[0].clientX - x0;
+    el.style.transform = `translateX(${dx}px)`;
+    el.style.opacity = String(Math.max(0, 1 - Math.abs(dx) / 220));
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    const dx = (e.changedTouches[0]?.clientX ?? x0) - x0;
+    x0 = null;
+    if (Math.abs(dx) > 90) done();
+    else {
+      el.style.transform = '';
+      el.style.opacity = '';
+    }
+  });
+}
+
+/* --- 5. „Lasst den Zufall entscheiden“ --- */
+function openShuffle(pool, { title = 'Lasst den Zufall entscheiden' } = {}) {
+  const f = { heute: false, zuhause: false, billig: false };
+  let rounds = 0;
+  const fit = (i) => (!f.zuhause || i.reach === 0) && (!f.billig || (i.cost ?? 0) <= 20)
+    && (!isSeasonal(i) || ideaInSeason(i, isoDate(today())))
+    && (!f.heute || weatherFit(i, { date: isoDate(today()), weather: discover.feedWeather ?? { known: false } }));
+  const draw = (el) => {
+    const list = pool.filter(fit);
+    const stage = el.querySelector('.sh-stage');
+    const msg = el.querySelector('.sh-msg');
+    if (!list.length) {
+      stage.innerHTML = '';
+      msg.textContent = 'Dafür passt gerade nichts – lockert die Auswahl.';
+      return;
+    }
+    const pick = list[Math.floor(Math.random() * list.length)];
+    favRegistry.set(pick.id, pick);
+    const fan = [...list].sort(() => Math.random() - 0.5).slice(0, 4).filter((x) => x.id !== pick.id).slice(0, 3);
+    stage.innerHTML = [...fan, pick].map((i, k, arr) => `<span class="sh-card ${k === arr.length - 1 ? 'top' : ''}" style="--k:${k};--n:${arr.length}"><span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span><strong>${esc(i.title)}</strong><small>${esc([fmtEuro(i.cost ?? 0), fmtDuration(ideaTotalMin(i))].join(' · '))}</small></span>`).join('');
+    stage.classList.remove('go');
+    void stage.offsetWidth;
+    stage.classList.add('go');
+    msg.textContent = rounds >= 3 ? 'Na gut – dann die hier? ;)' : '';
+    el.querySelector('#sh-plan').dataset.id = pick.id;
+    el.querySelector('#sh-again').disabled = rounds >= 3;
+  };
+  openSheet(title, `
+    <div class="chips sh-filter">${[['heute', 'Heute'], ['zuhause', 'Zuhause'], ['billig', 'Unter 20 €']].map(([k, l]) => `<button type="button" class="chip" data-shf="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
+    <div class="sh-stage ${calmMotion() ? 'calm' : ''}" aria-live="polite"></div>
+    <p class="muted small center sh-msg"></p>
+    <div class="row gap"><button type="button" class="btn primary grow" id="sh-plan">Planen</button><button type="button" class="btn grow" id="sh-again">Nochmal mischen</button></div>`, (sh) => {
+    sh.querySelectorAll('[data-shf]').forEach((b) => b.addEventListener('click', () => {
+      f[b.dataset.shf] = !f[b.dataset.shf];
+      b.setAttribute('aria-pressed', String(f[b.dataset.shf]));
+      draw(sh);
+    }));
+    sh.querySelector('#sh-again').addEventListener('click', () => {
+      rounds++;
+      draw(sh);
+    });
+    sh.querySelector('#sh-plan').addEventListener('click', (e) => {
+      const idea = favRegistry.get(e.currentTarget.dataset.id) ?? ideaById(e.currentTarget.dataset.id);
+      closeSheet();
+      if (idea) planIdeaNow(idea, e.currentTarget);
+    });
+    draw(sh);
+  });
+}
+
+/* --- 3. „It's date o'clock“: Uhr in der Karte des heutigen Dates --- */
+function oclockHTML(d) {
+  const [h, m] = String(d.start || '19:00').split(':').map(Number);
+  const start = new Date(`${d.date}T00:00:00`);
+  start.setHours(h, m);
+  const from = Math.max(new Date(`${d.date}T00:00:00`).getTime(), d.createdAt && d.createdAt < start.getTime() ? d.createdAt : 0);
+  const now = Date.now();
+  const due = now >= start.getTime();
+  const p = due ? 1 : Math.max(0, Math.min(1, (now - from) / Math.max(1, start.getTime() - from)));
+  const C = 2 * Math.PI * 21;
+  const min = Math.max(0, Math.ceil((start.getTime() - now) / 60000));
+  const played = !!L().oclock?.[d.id];
+  const play = due && !played && now - start.getTime() < 2 * 3600 * 1000;
+  return `
+    <div class="oc ${due ? 'due' : ''} ${play ? 'play' : ''}" data-oclock="${d.id}" data-start="${start.getTime()}" data-from="${from}">
+      <svg class="oc-clock" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="oc-track" cx="24" cy="24" r="21"/>
+        <circle class="oc-ring" cx="24" cy="24" r="21" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - p)).toFixed(1)}"/>
+        <g class="oc-hands"><line x1="24" y1="24" x2="24" y2="13"/><line x1="24" y1="24" x2="31" y2="24"/></g>
+      </svg>
+      <span class="oc-text">${due ? '<em>It’s date o’clock</em>' : `Noch ${min >= 60 ? `${Math.floor(min / 60)} Std. ${min % 60} Min.` : `${min} Min.`}`}</span>
+    </div>`;
+}
+function tickOclock() {
+  const el = $('[data-oclock]');
+  if (!el) return;
+  const id = el.dataset.oclock;
+  if (el.classList.contains('play')) {
+    L().oclock = { ...(L().oclock ?? {}), [id]: Date.now() };
+    store.saveLocal();
+  }
+  const start = Number(el.dataset.start);
+  if (!el.classList.contains('due') && Date.now() >= start) return render(); // jetzt ist es so weit
+  const from = Number(el.dataset.from);
+  const C = 2 * Math.PI * 21;
+  const p = Math.max(0, Math.min(1, (Date.now() - from) / Math.max(1, start - from)));
+  el.querySelector('.oc-ring')?.style.setProperty('stroke-dashoffset', (C * (1 - p)).toFixed(1));
+  const min = Math.max(0, Math.ceil((start - Date.now()) / 60000));
+  const t = el.querySelector('.oc-text');
+  if (t && !el.classList.contains('due')) t.textContent = `Noch ${min >= 60 ? `${Math.floor(min / 60)} Std. ${min % 60} Min.` : `${min} Min.`}`;
+}
+if (FE2) setInterval(() => current.name === 'start' && tickOclock(), 30_000);
 
 /* --- 1. „Erlebt“-Moment --- */
 const doneDates = () => S().dates.filter((d) => dateState(d) === 'done' && !d.failed && !isHiddenFromMe(d)).sort((a, b) => (a.date + (a.start ?? '')).localeCompare(b.date + (b.start ?? '')));
@@ -1345,7 +1535,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v126';
+const APP_VERSION = 'v127';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1926,6 +2116,33 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
 }
 
 function bindForYou2(heroes) {
+  // „Andere Idee“ lange drücken: der Zufall entscheidet
+  const nx = $('#fe2-next');
+  if (nx) {
+    let t = null;
+    const startPress = () => (t = setTimeout(() => {
+      t = 'fired';
+      nx.dataset.longpress = '1';
+      openShuffle(heroes.filter((i) => !i.event));
+    }, 550));
+    const endPress = (e) => {
+      if (t === 'fired') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else clearTimeout(t);
+      t = null;
+    };
+    nx.addEventListener('pointerdown', startPress);
+    nx.addEventListener('pointerup', endPress, true);
+    nx.addEventListener('pointerleave', () => t !== 'fired' && clearTimeout(t));
+    nx.addEventListener('click', (e) => {
+      if (nx.dataset.longpress === '1') {
+        e.stopImmediatePropagation();
+        delete nx.dataset.longpress;
+      }
+    }, true);
+    nx.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
   // Kartenkacheln, die nicht laden (offline), unsichtbar statt kaputtes Bild
   $$('.fe2-map img').forEach((img) => img.addEventListener('error', () => (img.style.visibility = 'hidden')));
   $('#fe2-next')?.addEventListener('click', () => {
@@ -4583,6 +4800,7 @@ function renderSaved(head) {
   const gone = (idea) => !!(idea.communityId && discover.community && !discover.community.some((r) => r.id === idea.communityId));
   root.innerHTML = `
     ${head}
+    ${FE2 && favIdeas.filter(({ idea }) => !gone(idea)).length >= 3 ? `<button type="button" class="btn big shuffle-btn" id="shuffle-favs">${icon('dice')}Lasst den Zufall entscheiden</button>` : ''}
     <section class="stack">
       <h2 class="section-title">Favoriten</h2>
       ${favIdeas.length ? favIdeas.map(({ f, idea }) => `
@@ -4608,6 +4826,7 @@ function renderSaved(head) {
     </section>`;
 
   bindDiscoverTabs();
+  $('#shuffle-favs')?.addEventListener('click', () => openShuffle(favIdeas.filter(({ idea }) => !gone(idea)).map(({ idea }) => idea)));
   on('[data-go]', 'click', (_, el) => go(el.dataset.go));
   on('[data-feed-plan]', 'click', (_, el) => {
     const idea = favRegistry.get(el.dataset.feedPlan) ?? ideaById(el.dataset.feedPlan);
@@ -6127,6 +6346,7 @@ function dateDayCard() {
     <article class="dateday">
       <p class="eyebrow">${when}, ${soon ? `${esc(plan.start)}–${esc(plan.end)}` : esc(plan.start)} Uhr${left}</p>
       <h2>${esc(plan.title)}</h2>
+      ${FE2 && d.date === t ? oclockHTML(d) : ''}
       ${next && stations.length > 1 && next.title !== plan.title ? `<p class="dd-next">${icon('clock')}<span>Als Nächstes · <strong>${esc(next.time)}</strong> ${esc(next.title)}</span></p>` : ''}
       ${dayBefore.map((x) => `<p class="dd-next">${icon('bell')}<span><strong>Heute dran denken:</strong> ${esc(x.replace(/^am vortag:?\s*/i, '').replace(/^den /, 'Den ').replace(/^\w/, (c) => c.toUpperCase()))}</span></p>`).join('')}
       ${open ? `<p class="muted small">${open} ${open === 1 ? 'Sache' : 'Sachen'} noch vorzubereiten</p>` : tasks.length ? `<p class="muted small">${icon('check', 'inline')} Alles vorbereitet</p>` : ''}
@@ -6444,6 +6664,7 @@ RENDER.start = () => {
     </section>
 
     ${whoAmICard()}
+    ${milestoneCard()}
     ${dateDayCard()}
     ${rateCards()}
     ${role ? `
@@ -6543,6 +6764,8 @@ RENDER.start = () => {
     store.saveLocal();
     render();
   });
+  bindMilestone();
+  if (FE2) setTimeout(tickOclock, 50);
   $('#tip-close')?.addEventListener('click', () => {
     L().tipCommunity = true;
     store.saveLocal();
@@ -8786,6 +9009,8 @@ RENDER.kosten = (param) => {
 /* ================================================================ Fotos & Erinnerung am Date */
 
 const photoList = (d) => Object.values(d.photos ?? {}).sort((a, b) => (b.id === d.coverPhoto) - (a.id === d.coverPhoto) || a.at - b.at);
+/** Leichte, aber feste Drehung je Foto (−4° bis +4°) */
+const polaRot = (id) => ((([...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7)) % 81) / 10 - 4).toFixed(1);
 const photoImg = (ph, cls = '') => `<img class="${cls}" data-photo="${esc(JSON.stringify(ph))}" alt="" loading="lazy">`;
 /** Voreinstellung für neue Fotos (pro Gerät) – bestehende Fotos ändert man einzeln. */
 const photoDefault = () => (L().photoDefault === 'public' ? 'public' : 'privat');
@@ -8856,9 +9081,9 @@ function photosSectionHTML(d) {
   return `
     <section class="panel stack" id="photos-sec">
       <div class="panel-head">${icon('camera')}<h2>Fotos & Erinnerung</h2></div>
-      ${list.length ? `<div class="photo-grid">${list.map((ph) => `
-        <button type="button" class="photo" data-ph-menu="${ph.id}" aria-label="Foto: ${ph.public ? 'öffentlich' : 'nur ihr'} – antippen für Optionen">
-          ${photoImg(ph)}
+      ${list.length ? `<div class="photo-grid ${FE2 ? 'pola-grid' : ''}">${list.map((ph) => `
+        <button type="button" class="photo ${FE2 ? `pola ${Date.now() - (ph.at ?? 0) < 15000 && !calmMotion() ? 'fall' : ''}` : ''}" ${FE2 ? `style="--rot:${polaRot(ph.id)}deg"` : ''} data-ph-menu="${ph.id}" aria-label="Foto: ${ph.public ? 'öffentlich' : 'nur ihr'} – antippen für Optionen">
+          ${photoImg(ph)}${FE2 ? `<span class="pola-date">${fmtShort(d.date)}</span>` : ''}
           ${visBadge(ph, d.id)}
           ${ph.id === d.coverPhoto ? `<span class="photo-cover">${icon('star')}Titelbild</span>` : ''}
         </button>`).join('')}</div>` : '<p class="muted small">Haltet den Moment fest – die Fotos landen auch in eurem Jahresrückblick.</p>'}
@@ -9037,6 +9262,11 @@ function openStory(year) {
     showMoney ? `<div class="st-page"><p class="st-kicker">Investiert in euch</p><p class="st-num" data-count="${Math.round(st.spent)}" data-suffix=" €">0</p></div>` : '',
     st.photosAll.length ? `<div class="st-page"><p class="st-kicker">Eure Momente</p><div class="st-wall n${Math.min(9, st.photosAll.length)}">${st.photosAll.slice(0, 9).map((ph, k) => `<figure style="--d:${k * 90}ms">${photoImg(ph)}</figure>`).join('')}</div></div>` : '',
     st.memories.length ? `<div class="st-page st-mem">${st.memories.slice(0, 5).map((m, k) => `<p style="--d:${k * 900}ms">„${esc(m)}“</p>`).join('')}</div>` : '',
+    (() => {
+      const log = L().milestoneLog ?? {};
+      const hits = Object.entries(log).filter(([, iso]) => iso.startsWith(String(year))).map(([k]) => (k === 'jahr1' ? 'Ein Jahr Datewell' : `Euer ${k.slice(1)}. Date`));
+      return hits.length ? `<div class="st-page"><p class="st-kicker">Eure Meilensteine</p>${hits.map((h) => `<h2>${esc(h)}</h2>`).join('')}</div>` : '';
+    })(),
     `<div class="st-page st-end">${ringsSVG('big')}<h1>Auf das nächste Jahr.</h1><div class="st-btns" data-st-keep><button type="button" class="btn" id="st-pdf">Als PDF</button><button type="button" class="btn primary" id="st-img">Bild teilen</button></div></div>`,
   ].filter(Boolean);
   document.querySelector('.story')?.remove();
