@@ -2006,3 +2006,7 @@ body.ds2 .reco-ico { background: var(--sand); }
   #splash .sp-disc { animation: sp-light .3s ease forwards; transform: none; }
   #splash .sp-ring .sp-light { animation: sp-light .3s ease forwards; }
 }
+
+/* Start-Animation: Logo und Name zusammen optisch mittig (Gruppe 54 px über bis 108 px unter der Mitte → 27 px nach oben) */
+#splash .sp-mark { top: calc(50% + var(--sp-dy) - 27px); }
+#splash .sp-name { top: calc(50% + var(--sp-dy) + 39px); }
