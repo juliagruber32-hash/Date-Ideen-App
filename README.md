@@ -217,6 +217,49 @@ Einrichten:
    Die Kontakt-E-Mail im Impressum ist zugleich die Kontaktstelle nach dem Digital Services Act.
 4. **Community-Ausbau 2** – Schritt für Schritt (siehe unten „Community-Ausbau 2 einrichten“).
 
+### Alles auf den neuesten Stand bringen (wenn Supabase länger nicht aktualisiert wurde)
+
+Die App selbst aktualisiert sich automatisch (GitHub Pages). Nur Supabase muss man von Hand nachziehen.
+Alle SQL-Dateien können gefahrlos mehrfach ausgeführt werden – einfach alle der Reihe nach.
+
+**A. Datenbank** – Supabase → **SQL Editor** → **New query** → Inhalt einfügen → **Run**, nacheinander:
+1. [`setup.sql`](supabase/setup.sql)
+2. [`partner.sql`](supabase/partner.sql)
+3. [`places.sql`](supabase/places.sql)
+4. [`notify.sql`](supabase/notify.sql)
+5. [`community.sql`](supabase/community.sql)
+6. [`community2.sql`](supabase/community2.sql)
+7. [`grants.sql`](supabase/grants.sql)
+8. Moderation eintragen (einmalig, beide E-Mail-Adressen einsetzen):
+   `insert into public.community_moderators (user_id) select id from auth.users where email in ('erste@adresse.de', 'zweite@adresse.de') on conflict do nothing;`
+
+Hinweis: Eine Meldung wie „policy … does not exist, skipping“ ist kein Fehler.
+
+**B. Server-Funktionen** – Supabase → **Edge Functions**. Vorhandene: Funktion anklicken → **Code** → Inhalt ersetzen →
+**Deploy updates**. Neue: **Deploy a new function** → **Via Editor** → Name → Inhalt → **Deploy function**.
+
+| Funktion | Datei | Enforce JWT verification |
+|---|---|---|
+| `places` | [`functions/places/index.ts`](supabase/functions/places/index.ts) | **aus** |
+| `notify` | [`functions/notify/index.ts`](supabase/functions/notify/index.ts) | **aus** |
+| `calendar` | [`functions/calendar/index.ts`](supabase/functions/calendar/index.ts) | **aus** |
+| `links` (neu) | [`functions/links/index.ts`](supabase/functions/links/index.ts) | **an** |
+| `links-cron` (neu) | [`functions/links-cron/index.ts`](supabase/functions/links-cron/index.ts) | **aus** |
+
+Den Schalter findest du in der jeweiligen Funktion unter **Details** → **Save changes**.
+`notify` bitte direkt nach `community2.sql` hochladen (sonst kommen Erinnerungen ein paar Minuten verspätet).
+
+**C. Secrets** – Supabase → **Edge Functions** → **Secrets** (nur, was ihr nutzt):
+- `GOOGLE_PLACES_KEY`, `GOOGLE_DAILY_LIMIT` (Google-Bewertungen), `TICKETMASTER_KEY` (Veranstaltungen) – falls schon vorhanden: nichts tun
+- `WEB_RISK_KEY` und `LINK_CHECK_REQUIRED` = `1` – vor dem Launch (siehe unten, Schritt 3)
+
+**D. Kurz prüfen**
+- **Integrations → Cron** (bzw. Database → Cron Jobs): `dately-notify` (alle 10 Min.), `datewell-links` (monatlich),
+  `datewell-link-checks-cleanup`, `datewell-reports-cleanup` sind vorhanden.
+- **Project Settings → Vault**: Einträge `datewell_cron`, `datewell_links` (und nach der ersten Mitteilung `datewell_vapid_public/_private`).
+- **Storage**: Speicher `couple-photos`, `public-photos`, `idea-images` sind vorhanden.
+- In der App: Einstellungen → Mitteilungen → **Test-Mitteilung** schicken.
+
 ### Community-Ausbau 2 einrichten
 
 **Muss ich vorher etwas sichern?** Nicht zwingend. [`supabase/community2.sql`](supabase/community2.sql) löscht keine
