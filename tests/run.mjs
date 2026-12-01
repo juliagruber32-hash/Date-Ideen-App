@@ -154,7 +154,17 @@ await test('Monatsstand: „Date fällig“ erst in der letzten Woche', async ()
   assert.equal(eng.rhythmStatus([], 1, new Date('2026-12-01T09:00:00')).due, false, 'am 1. nicht sofort fällig');
   assert.equal(eng.rhythmStatus([], 1, late).due, true, 'letzte Woche, nichts geplant: fällig');
   assert.equal(eng.rhythmStatus([{ date: '2026-12-30' }], 2, late).due, false, 'Date geplant: nicht fällig');
-  const done = eng.rhythmStatus([{ date: '2026-12-03' }, { date: '2026-12-08' }], 2, mid);
+  // Geplant zählt nicht als geschafft; vorbei erst nach Bestätigung oder 3 Tagen; nicht geklappt zählt nie
+  const now1 = new Date('2026-12-01T08:39:00');
+  const plannedOnly = eng.rhythmStatus([{ date: '2026-12-04', start: '19:00', end: '21:00' }], 1, now1);
+  assert.equal(plannedOnly.done, false, 'geplantes Date ist nicht geschafft');
+  assert.equal(plannedOnly.planned.length, 1);
+  assert.equal(eng.dateState({ date: '2026-12-08' }, new Date('2026-12-09T10:00:00')), 'open');
+  assert.equal(eng.dateState({ date: '2026-12-08', ratings: { a: 4 } }, new Date('2026-12-09T10:00:00')), 'done');
+  assert.equal(eng.dateState({ date: '2026-12-08' }, new Date('2026-12-11T10:00:00')), 'done', 'nach 3 Tagen automatisch');
+  assert.equal(eng.dateState({ date: '2026-12-08', failed: true }, new Date('2026-12-20T10:00:00')), 'failed');
+  assert.equal(eng.rhythmStatus([{ date: '2026-12-03', failed: true }], 1, mid).done, false);
+  const done = eng.rhythmStatus([{ date: '2026-12-03' }, { date: '2026-12-08', confirmed: true }], 2, mid);
   assert.equal(done.done, true);
   assert.equal(done.due, false);
 });

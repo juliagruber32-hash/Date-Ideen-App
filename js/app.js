@@ -3,7 +3,7 @@ import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
 import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
-import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality, inSeason as ideaInSeason, isSeasonal, shopsOpenOn } from './engine.js';
+import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, dateState, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality, inSeason as ideaInSeason, isSeasonal, shopsOpenOn } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
 import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
@@ -947,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v98';
+const APP_VERSION = 'v99';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -4856,13 +4856,17 @@ function prepPanel(plan, checks, attr, title) {
 function dateDayCard() {
   const t = isoDate(today());
   const tm = isoDate(addDays(today(), 1));
-  const d = S().dates.filter((x) => (x.date === t || x.date === tm) && !dateIsOver(x)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
+  const limit = isoDate(addDays(today(), 14));
+  const d = S().dates.filter((x) => x.date >= t && x.date <= limit && !x.failed && !dateIsOver(x)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
   if (!d) return '';
-  const when = d.date === t ? 'Heute' : 'Morgen';
+  const n = daysBetween(today(), parseISO(d.date));
+  const soon = d.date === t || d.date === tm;
+  const when = d.date === t ? 'Heute' : d.date === tm ? 'Morgen' : fmtDate(d.date, { weekday: 'long' });
+  const left = soon ? '' : ` · noch ${n} Tage`;
   if (isHiddenFromMe(d)) {
     return `
       <article class="dateday">
-        <p class="eyebrow">${when}, ${esc(d.start)} Uhr</p>
+        <p class="eyebrow">${when}, ${esc(d.start)} Uhr${left}</p>
         <h2>Überraschung von ${esc(nameOf(d.plannedBy))}</h2>
         ${d.hint ? `<p class="muted">Hinweis: „${esc(d.hint)}“</p>` : '<p class="muted">Lass dich überraschen.</p>'}
         ${d.wear ? `<p class="muted">${icon('snow')}${esc(d.wear)}</p>` : ''}
@@ -4881,15 +4885,50 @@ function dateDayCard() {
   const target = (next ?? plan.steps.find((x) => x.place))?.place;
   return `
     <article class="dateday">
-      <p class="eyebrow">${when}, ${esc(plan.start)}–${esc(plan.end)} Uhr</p>
+      <p class="eyebrow">${when}, ${soon ? `${esc(plan.start)}–${esc(plan.end)}` : esc(plan.start)} Uhr${left}</p>
       <h2>${esc(plan.title)}</h2>
       ${next && stations.length > 1 && next.title !== plan.title ? `<p class="dd-next">${icon('clock')}<span>Als Nächstes · <strong>${esc(next.time)}</strong> ${esc(next.title)}</span></p>` : ''}
       ${open ? `<p class="muted small">${open} ${open === 1 ? 'Sache' : 'Sachen'} noch vorzubereiten</p>` : tasks.length ? `<p class="muted small">${icon('check', 'inline')} Alles vorbereitet</p>` : ''}
       <div class="row gap">
         <button class="btn primary sm" data-open-date="${d.id}">${d.date === t ? 'Zum Date' : 'Vorbereiten'}</button>
-        ${target?.lat != null ? `<a class="btn sm" href="${esc(directionsLink(target, 'driving'))}" target="_blank" rel="noopener">${icon('route')}Route</a>` : ''}
+        ${soon && target?.lat != null ? `<a class="btn sm" href="${esc(directionsLink(target, 'driving'))}" target="_blank" rel="noopener">${icon('route')}Route</a>` : ''}
       </div>
     </article>`;
+}
+
+/** Neuer Termin für ein Date, das nicht geklappt hat: derselbe Wochentag nächste Woche (frühestens morgen). */
+function replanDate(d) {
+  let nx = addDays(parseISO(d.date), 7);
+  while (nx <= today()) nx = addDays(nx, 7);
+  return isoDate(nx);
+}
+/** „Hat leider nicht geklappt“: zählt nicht – und Datewell schlägt einen neuen Termin vor. */
+function markDateFailed(id) {
+  store.update((s) => {
+    const x = s.dates.find((y) => y.id === id);
+    if (x) x.failed = true;
+  });
+  toast('Schade! Datewell schlägt euch einen neuen Termin vor.');
+  render();
+}
+async function replanFailed(id, el) {
+  const d = S().dates.find((x) => x.id === id);
+  if (!d) return;
+  store.update((s) => {
+    const x = s.dates.find((y) => y.id === id);
+    if (x) x.replanDone = true;
+  });
+  const plan = fullPlan(d);
+  const idea = (plan?.ideaId && ideaById(plan.ideaId)) || null;
+  if (!idea || !myRole()) return go('neu');
+  const iso = replanDate(d);
+  tempIdeas.set(idea.id, idea);
+  await withBusy(el, async () => {
+    await prepareSession({ date: iso, daytime: d.daytime ?? (d.start >= '17:00' ? 'abend' : 'tag'), budget: Math.max(L().lastSearch.budget, idea.cost ?? 0), reach: 2, radiusKm: L().lastSearch?.radiusKm || 15 }, null);
+    drafts[idea.id] = { start: d.start || defaultStart(idea, session.ctx.daytime), surprise: !!d.surprise, hint: d.hint ?? '', picks: {}, near: null, openAlt: null, duration: null, variant: 0 };
+    session.backTo = ['start', '', 'Start'];
+    go('plan', idea.id);
+  });
 }
 
 function inboxItems() {
@@ -4967,12 +5006,23 @@ function inboxItems() {
       </article>`);
   }
 
-  for (const d of s.dates.filter((x) => role && dateIsOver(x) && !isHiddenFromMe(x) && !x.ratings?.[role] && daysBetween(parseISO(x.date), today()) <= 21).slice(0, 2)) {
+  for (const d of s.dates.filter((x) => role && dateState(x) === 'open' && !isHiddenFromMe(x) && !x.ratings?.[role]).slice(0, 2)) {
     items.push(`
       <article class="inbox-item accent">
         <div class="inbox-ico">${icon('heart')}</div>
-        <div class="grow"><strong>Wie war „${esc(dateTitle(d))}“?</strong><p>${relDay(d.date) ?? fmtShort(d.date)} · Bewertet euer Date – Datewell lernt, was euch gefällt.</p></div>
+        <div class="grow"><strong>Wie war „${esc(dateTitle(d))}“?</strong><p>${relDay(d.date) ?? fmtShort(d.date)} · Bewertet euer Date – Datewell lernt, was euch gefällt.</p>
+          <button type="button" class="linkish small" data-date-failed="${d.id}">Hat leider nicht geklappt</button></div>
         <button class="btn primary sm" data-open-date="${d.id}">Bewerten</button>
+      </article>`);
+  }
+  for (const d of s.dates.filter((x) => x.failed && !x.replanDone && daysBetween(parseISO(x.date), today()) <= 14).slice(0, 1)) {
+    const nx = replanDate(d);
+    items.push(`
+      <article class="inbox-item">
+        <div class="inbox-ico">${icon('calendar')}</div>
+        <div class="grow"><strong>„${esc(dateTitle(d))}“ hat nicht geklappt</strong><p>Lieber nächste Woche – ${esc(fmtDate(nx, { weekday: 'long', day: 'numeric', month: 'long' }))}?</p>
+          <button type="button" class="linkish small" data-replan-no="${d.id}">Nein, danke</button></div>
+        <button class="btn primary sm" data-replan="${d.id}">Neu planen</button>
       </article>`);
   }
 
@@ -5090,8 +5140,12 @@ RENDER.start = () => {
       <div class="mc-status">
         <span class="kicker">${MONTHS[today().getMonth()]}${r.done && r.goal <= 4 ? '' : ` · ${Math.min(r.thisMonth, r.goal)} von ${r.goal} ${r.goal === 1 ? 'Date' : 'Dates'}`}</span>
         ${r.goal <= 4 && r.done ? `<span class="mc-dots" role="img" aria-label="${Math.min(r.thisMonth, r.goal)} von ${r.goal} Dates">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-        ${r.done ? `<span class="tag ok">${icon('heart')}Geschafft</span>` : r.due ? '<span class="tag warn">Date fällig</span>' : '<span class="mc-open">Noch offen</span>'}
+        ${r.done ? `<span class="tag ok">${icon('heart')}Geschafft</span>`
+          : r.awaiting.length ? `<button type="button" class="tag" data-open-date="${r.awaiting[0].id}">${icon('heart')}Wie war’s?</button>`
+            : r.planned.length ? `<span class="tag">${icon('calendar')}Geplant · ${esc(fmtDate(r.planned[0].date, { weekday: 'short', day: 'numeric', month: 'short' }).replace(', ', ' '))}</span>`
+              : r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth ? '<span class="mc-open">Noch offen</span>' : ''}
       </div>
+      ${!r.done && !r.planned.length && !r.awaiting.length && !r.thisMonth ? `<p class="mc-done">Noch kein Date im ${MONTHS[today().getMonth()]}.</p>` : ''}
       ${r.done ? `<p class="mc-done">${partnerJoined() || store.syncInfo().backend !== 'supabase' ? 'Ein schöner Monat für euch zwei.' : 'Ein schöner Monat voller Dates.'}</p>` : pairLocked() ? '' : `<p class="mc-turn">${turnMine ? `Du bist dran – überrasch ${esc(nameOf(partner))}!` : `${esc(nameOf(np))} ist dran – lass dich überraschen.`} <button type="button" class="linkish small" id="swap-turn">Tauschen</button></p>`}
       ${r.done
         ? `<button type="button" class="oclock-cta soft" data-go-neu><span class="cta-text"><span class="cta-big"><b>It’s date</b> <i>o’clock</i></span><small>Lust auf mehr?</small></span>${icon('right')}</button>`
@@ -5296,6 +5350,15 @@ RENDER.start = () => {
   });
   on('[data-open-poll]', 'click', (_, el) => go('poll', el.dataset.openPoll));
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
+  on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
+  on('[data-replan]', 'click', (_, el) => replanFailed(el.dataset.replan, el));
+  on('[data-replan-no]', 'click', (_, el) => {
+    store.update((st) => {
+      const x = st.dates.find((y) => y.id === el.dataset.replanNo);
+      if (x) x.replanDone = true;
+    });
+    render();
+  });
   $('#start-match')?.addEventListener('click', (e) => startMatch(e.currentTarget));
   on('[data-scroll-form]', 'click', () => go('neu'));
   on('[data-special]', 'click', async (_, el) => {
@@ -6367,7 +6430,7 @@ RENDER.date = (id) => {
       <div class="banner secret">${icon('lock')}<span><strong>Geheim.</strong> ${esc(nameOf(other(role)))} sieht nur ${fmtShort(d.date)}, ${d.start} Uhr${d.hint ? `, „${esc(d.hint)}“` : ''}${d.wear ? ` und „${esc(d.wear)}“` : ''}.</span></div>` : ''}
     ${past ? `
       <section class="panel rate">
-        <span class="label">Wie war’s?</span>
+        <span class="label">${d.failed ? 'Hat leider nicht geklappt' : 'Wie war’s?'}</span>
         ${['a', 'b'].map((r) => `
           <div class="rate-row">
             <span>${r === role ? 'Du' : esc(nameOf(r))}</span>
@@ -6375,6 +6438,8 @@ RENDER.date = (id) => {
               ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= (ratings[r] ?? 0) ? 'on' : ''}" ${r === role ? `data-rate="${n}"` : 'disabled'} aria-label="${n} von 5">${icon('heart')}</button>`).join('')}
             </div>
           </div>`).join('')}
+        ${d.failed ? `<button type="button" class="linkish small" data-date-unfail="${d.id}">Hat doch stattgefunden</button>`
+          : dateState(d) === 'open' && !Object.values(ratings).some((v) => v > 0) ? `<button type="button" class="linkish small" data-date-failed="${d.id}">Hat leider nicht geklappt</button>` : ''}
       </section>
       ${plan.communityId && community.api ? communityRateHTML(plan.communityId) : ''}` : ''}
     ${!past ? timeline(plan) + ideaExtrasHTML(plan) : ''}
@@ -6398,11 +6463,20 @@ RENDER.date = (id) => {
       </details>` : ''}`;
 
   bindBack();
+  on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
+  on('[data-date-unfail]', 'click', () => {
+    store.update((s) => {
+      const x = s.dates.find((y) => y.id === id);
+      if (x) delete x.failed;
+    });
+    render();
+  });
   on('[data-rate]', 'click', (_, el) => {
     const n = Number(el.dataset.rate);
     store.update((s) => {
       const x = s.dates.find((y) => y.id === id);
       x.ratings = { ...(x.ratings ?? {}), [role]: (x.ratings?.[role] ?? 0) === n ? 0 : n };
+      delete x.failed; // bewertet = hat stattgefunden
     });
     render();
   });

@@ -1641,3 +1641,5 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 .tl-more > summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin: -3px 0 0 4px; transition: transform .2s; }
 .tl-more[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
 .tl-more > .note-text { margin-top: 6px; }
+button.tag { border: 0; font: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+.main-card .tag:not(.ok):not(.warn) { background: var(--accent-soft); color: var(--accent); }

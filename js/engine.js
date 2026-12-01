@@ -522,17 +522,32 @@ export function toICS(plan) {
  * Stand des Monats. „Date fällig“ erst in der letzten Woche des Monats,
  * wenn noch Dates fehlen und keines mehr geplant ist – vorher nur dezent „Noch offen“.
  */
+/**
+ * Stand eines Dates: 'planned' (noch nicht vorbei), 'open' (vorbei, noch nicht bestätigt),
+ * 'done' (bewertet/bestätigt – oder ohne Antwort nach 3 Tagen), 'failed' („Hat leider nicht geklappt“).
+ */
+export function dateState(d, now = new Date()) {
+  if (d.failed) return 'failed';
+  const nowIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const over = d.date < nowIso || (d.date === nowIso && !!d.end && d.end > (d.start ?? '') && hhmm >= d.end);
+  if (!over) return 'planned';
+  if (d.confirmed || Object.values(d.ratings ?? {}).some((v) => v > 0)) return 'done';
+  return daysBetween(parseISO(d.date), parseISO(nowIso)) >= 3 ? 'done' : 'open';
+}
+
 export function rhythmStatus(dates, perMonth, now = today()) {
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const inMonth = dates.filter((d) => d.date.startsWith(ym));
-  const thisMonth = inMonth.length;
+  const inMonth = dates.filter((d) => d.date.startsWith(ym)).map((d) => ({ d, st: dateState(d, now) }));
+  // Nur stattgefundene (bestätigte) Dates zählen – geplante noch nicht
+  const thisMonth = inMonth.filter((x) => x.st === 'done').length;
+  const planned = inMonth.filter((x) => x.st === 'planned').map((x) => x.d).sort((a, b) => (a.date + (a.start ?? '')).localeCompare(b.date + (b.start ?? '')));
+  const awaiting = inMonth.filter((x) => x.st === 'open').map((x) => x.d);
   const goal = Math.max(1, perMonth);
-  const todayIso = `${ym}-${String(now.getDate()).padStart(2, '0')}`;
-  const plannedLater = inMonth.some((d) => d.date >= todayIso);
   const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
   const done = thisMonth >= goal;
-  const due = !done && !plannedLater && daysLeft < 7;
-  const past = dates.filter((d) => parseISO(d.date) < now).map((d) => parseISO(d.date));
+  const due = !done && !planned.length && !awaiting.length && daysLeft < 7;
+  const past = dates.filter((d) => !d.failed && parseISO(d.date) < now).map((d) => parseISO(d.date));
   const last = past.length ? new Date(Math.max(...past)) : null;
-  return { thisMonth, goal, due, done, open: !done && !due, daysLeft, sinceLast: last ? daysBetween(last, now) : null };
+  return { thisMonth, goal, due, done, planned, awaiting, open: !done && !due, daysLeft, sinceLast: last ? daysBetween(last, now) : null };
 }
