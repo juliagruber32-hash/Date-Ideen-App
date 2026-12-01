@@ -128,14 +128,7 @@ try {
 
 // Beim Öffnen: ruhiger Startbildschirm, bis klar ist, wer angemeldet ist und wer du im Paar bist.
 // Sonst blitzt kurz der alte Zwischenstand auf (z. B. „Wer bist du?“).
-const DS2_PREVIEW = (() => {
-  try {
-    if (/[?&]ds2\b/.test(location.search)) localStorage.setItem('datewell.ds2', '1');
-    return localStorage.getItem('datewell.ds2') === '1';
-  } catch {
-    return false;
-  }
-})();
+const DS2_PREVIEW = true; // neues Design (ohne Rosa, mit Glas) – für alle eingeschaltet
 let booting = true;
 
 /* Start-Animation: die Ringe finden sich, dann wandern Logo und Name in den Kopf der Startseite.
@@ -520,10 +513,14 @@ function bindRadius(scope, group, onChange) {
 
 const on = (sel, ev, fn) => $$(sel, root).forEach((el) => el.addEventListener(ev, (e) => fn(e, el)));
 
-function topbar({ title, sub = '', back = null, eyebrow = '' }) {
-  return `
+function topbar({ title, sub = '', back = null, eyebrow = '', actions = '' }) {
+  const bar = back || actions ? `
+    <div class="detail-bar">
+      ${back ? `<button class="back" data-back="${esc(back.join('|'))}" aria-label="Zurück zu ${esc(back[2] ?? 'vorher')}">${icon('left')}<span>${esc(back[2] ?? 'Zurück')}</span></button>` : '<span></span>'}
+      ${actions ? `<div class="glass-actions">${actions}</div>` : ''}
+    </div>` : '';
+  return `${bar}
     <header class="topbar">
-      ${back ? `<button class="back" data-back="${esc(back.join('|'))}" aria-label="Zurück zu ${esc(back[2] ?? 'vorher')}">${icon('left')}<span>${esc(back[2] ?? 'Zurück')}</span></button>` : ''}
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
       ${title ? `<h1>${title}</h1>` : ''}
       ${sub ? `<p class="sub">${sub}</p>` : ''}
@@ -621,7 +618,9 @@ function dateTitle(d) {
 }
 function dateEmoji(d) {
   if (isHiddenFromMe(d)) return '🎁';
-  return fullPlan(d)?.emoji ?? '🎁';
+  const plan = fullPlan(d);
+  // Symbol der Idee (bzw. ihrer Kategorie) – eigene Dates ohne Idee bekommen ein Herz
+  return plan?.emoji || ideaById(plan?.ideaId ?? d.ideaId)?.emoji || '💞';
 }
 function plannerLabel(d) {
   if (d.plannedBy === 'both') return 'Zusammen geplant';
@@ -1142,7 +1141,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v110';
+const APP_VERSION = 'v111';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6356,8 +6355,7 @@ RENDER.plan = (ideaId) => {
   };
 
   root.innerHTML = `
-    ${topbar({ title: '', back: fromPoll ? ['poll', session.pollId, 'Abstimmung'] : session.backTo ?? ['suggest', '', 'Vorschläge'] })}
-    <div class="glass-actions">${idea.generated || idea.event ? '' : favBtn(idea)}<button type="button" class="share-btn" data-share-page aria-label="Teilen">${icon('share')}</button></div>
+    ${topbar({ title: '', back: fromPoll ? ['poll', session.pollId, 'Abstimmung'] : session.backTo ?? ['suggest', '', 'Vorschläge'], actions: `${idea.generated || idea.event ? '' : favBtn(idea)}<button type="button" class="share-btn" data-share-page aria-label="Teilen">${icon('share')}</button>` })}
     ${planHead(plan)}
     ${conflictsHTML(plan.date)}
     ${draft.timeNote ? `<div class="banner neutral-row">${icon('clock')}<span>${esc(draft.timeNote)}</span></div>` : ''}
@@ -7840,16 +7838,8 @@ RENDER.rueckblick = (param) => {
   };
 
   root.innerHTML = `
-    <div class="no-print">
-      ${topbar({ title: 'Jahresrückblick', sub: 'Euer Fotobuch mit allen Dates des Jahres.', back: ['dates', '', 'Unsere Dates'] })}
-      ${bookYears().length > 1 ? `<div class="year-pick">${chips('year', bookYears().map((y) => [y, String(y)]), year)}</div>` : ''}
-      ${entries.length ? `
-        <div class="row gap wrap">
-          ${canPrint ? `<button class="btn primary grow" id="print">${icon('download')}Als PDF speichern</button>` : ''}
-        </div>
-        ${canPrint ? `<details class="howto"><summary>So geht’s</summary><p class="muted small">Im Druckdialog „Als PDF sichern“ wählen. Auf dem iPhone: Teilen → Drucken → mit zwei Fingern auf die Vorschau aufziehen → Teilen.</p></details>` : '<p class="muted small">Als PDF speichern geht in der Webseiten-Version.</p>'}
-        ${allPhotos.length ? '' : '<p class="muted small">Tipp: Ladet Fotos zu euren Dates hoch, dann wird das Buch noch schöner.</p>'}` : ''}
-    </div>
+    ${topbar({ title: 'Jahresrückblick', sub: 'Euer Fotobuch mit allen Dates des Jahres.', back: ['dates', '', 'Unsere Dates'], actions: entries.length ? `<button type="button" class="share-btn" id="book-share" aria-label="Teilen oder als PDF speichern">${icon('share')}</button>` : '' })}
+    ${bookYears().length > 1 ? `<div class="year-pick no-print">${chips('year', bookYears().map((y) => [y, String(y)]), year)}</div>` : ''}
 
     ${!entries.length ? `<div class="empty"><p>Für ${year} gibt es noch keine vergangenen Dates. Euer Buch füllt sich mit jedem Date.</p></div>` : `
     <div class="book" id="book">
@@ -7888,12 +7878,29 @@ RENDER.rueckblick = (param) => {
         <p class="end-big">${entries.length === 1 ? 'Ein Date' : `${entries.length} Dates`}.<br>Unzählige Lieblingsmomente.</p>
         <p class="cover-tag">Datewell · For the moments that matter.</p>
       </section>
+    </div>
+    <div class="no-print book-save">
+      ${canPrint ? `<button class="btn primary" id="print">${icon('download')}Als PDF speichern</button>
+      <details class="howto"><summary>So geht’s</summary><p class="muted small">Im Druckdialog „Als PDF sichern“ wählen. Auf dem iPhone: Teilen → Drucken → mit zwei Fingern auf die Vorschau aufziehen → Teilen.</p></details>` : '<p class="muted small">Als PDF speichern geht in der Webseiten-Version.</p>'}
+      ${allPhotos.length ? '' : '<p class="muted small book-tip">Tipp: Ladet Fotos zu euren Dates hoch, dann wird das Buch noch schöner.</p>'}
     </div>`}`;
 
   bindBack();
   bindChips(root, 'year', (v) => go('rueckblick', v));
   const book = $('#book');
   if (book) photos.hydratePhotos(book);
+  // Oben rechts: teilen (Link) – sonst direkt als PDF speichern
+  $('#book-share')?.addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Unser Jahr ${year} – Datewell`, url: location.href });
+        return;
+      } catch {
+        return;
+      }
+    }
+    $('#print')?.click();
+  });
   $('#print')?.addEventListener('click', async (e) => {
     await withBusy(e.currentTarget, async () => {
       await photos.hydratePhotos(book);

@@ -1905,16 +1905,16 @@ body.ds2 .home-head { position: sticky; top: 0; z-index: 8; margin-inline: calc(
 body.ds2.scrolled .home-head { background: rgb(251 249 246 / 85%); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-bottom-color: var(--line); }
 body.ds2 .home-head .icon-btn, body.ds2 .home-head .settings-btn { background: var(--glass); border: 1px solid var(--line); }
 
-/* B2) Detailseiten: runde Glas-Knöpfe (Zurück, Merken, Teilen) */
-body.ds2 .topbar:has(.back) { padding-top: 50px; }
-body.ds2 .topbar .back { position: fixed; z-index: 9; top: calc(10px + env(safe-area-inset-top, 0px)); left: var(--gutter-l); width: 42px; height: 42px; margin: 0; padding: 0; justify-content: center; border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 6px 18px -10px rgb(42 36 34 / 30%); }
-body.ds2 .topbar .back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-body.ds2 .topbar .back .ico { width: 20px; height: 20px; }
-.glass-actions { display: none; }
-body.ds2 .glass-actions { display: flex; gap: 8px; position: fixed; z-index: 9; top: calc(10px + env(safe-area-inset-top, 0px)); right: var(--gutter-r); }
-body.ds2 .glass-actions .fav, body.ds2 .glass-actions .share-btn { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 6px 18px -10px rgb(42 36 34 / 30%); }
+/* B2) Detailseiten: Kopfleiste mit runden Glas-Knöpfen (Zurück, Merken, Teilen) – beim Scrollen gläsern, Inhalt läuft darunter durch */
+.detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.detail-bar .glass-actions { display: flex; gap: 8px; }
+body.ds2 .detail-bar { position: sticky; top: 0; z-index: 8; margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r)); padding: calc(6px + env(safe-area-inset-top, 0px)) var(--gutter-r) 6px var(--gutter-l); border-bottom: 1px solid transparent; transition: background-color .25s ease, border-color .25s ease; }
+body.ds2.scrolled .detail-bar { background: rgb(251 249 246 / 85%); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-bottom-color: var(--line); }
+body.ds2 .detail-bar .back, body.ds2 .glass-actions .fav, body.ds2 .glass-actions .share-btn { position: static; width: 42px; height: 42px; display: grid; place-items: center; margin: 0; padding: 0; border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); color: var(--ink); box-shadow: none; }
+body.ds2 .detail-bar .back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.ds2 .detail-bar .ico { width: 20px; height: 20px; }
 body.ds2 .glass-actions .fav.on { color: var(--accent); }
-body.ds2 .glass-actions .ico { width: 20px; height: 20px; }
+body.ds2 .glass-actions .fav.on .ico { fill: currentColor; }
 
 /* B3) Umschalter als Glas-Pille mit gleitender Sand-Auswahl */
 body.ds2 .seg-tabs { position: relative; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
@@ -1946,3 +1946,14 @@ body.ds2 .toast.show { transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) {
   body.ds2 .tabbar, body.ds2 .tabbar button, body.ds2 .tabbar button span, body.ds2 .tab-ind, body.ds2 .seg-ind, body.ds2 .home-head { transition: none !important; }
 }
+
+/* Kosten: Monatssumme auf weißer Karte */
+body.ds2 .cost-summary { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+/* Jahresrückblick: Speichern am Ende, mehr Luft */
+.book-save { display: grid; gap: 14px; margin-top: 18px; }
+.book-save .btn { width: 100%; }
+.book-save .howto p { margin-top: 8px; }
+.book-tip { margin-top: 4px; }
+.stats-page .stat-line + .who-planned, .stats-page .who-planned { margin-top: 18px; }
+.who-planned .kicker { display: block; margin-bottom: 8px; }
+@media print { .detail-bar, .topbar { display: none !important; } }

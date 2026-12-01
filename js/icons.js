@@ -96,6 +96,45 @@ const EMOJI_ICON = {
   paw: '🦒',
   snow: '⛸️❄️',
 };
+// Weitere Emojis der Ideen → passende Linien-Icons (sonst überall derselbe Stern)
+const EMOJI_MORE = {
+  utensils: '🧀🥘🧇🥖🍰🥗🍇🍪🍓🍛🌮🥟🥧🥕🥬🍲🍎🍔🍋🍒🍉🍅🌰🧅🍄🫐🫙🥚🟣',
+  cup: '🍵',
+  leaf: '🎄🍂🌾🌸🌱🪴🌼💐🪓',
+  snow: '🧣🛷',
+  globe: '🌍🗺️🧭🌊',
+  chat: '💬❓🗣️🤔💭📞📵',
+  game: '🧩🃏♟️🪀🏆🏅',
+  music: '🎧🎸🎻🎙️💿💃',
+  film: '📼📺🎥🎞️',
+  search: '🔍',
+  book: '📜📖📝✒️✏️🔤📒',
+  mail: '✉️💌',
+  clock: '⏳🕰️',
+  heart: '🤲🙏💔👍',
+  home: '🪑🏡🛋️🏠🧹',
+  star: '🌠',
+  moon: '🌕',
+  sun: '🌇🌄🌞🔥',
+  cloud: '☁️🌫️',
+  rain: '☔🌧️💧💦',
+  city: '🌉🗿🏮⛪',
+  pin: '📍',
+  train: '🚆',
+  car: '🚗',
+  paw: '🐦🦢🐣🐝',
+  walk: '🚶👣🏃💪🏸🥏🏓🛼⚽🏊🤸🏋️🪜🪢',
+  camera: '🤳',
+  gift: '🎀📦👜👢',
+  lock: '🗝️🤫',
+  calendar: '🗓️',
+  mask: '👻🎃',
+  eye: '🙈',
+  frame: '✂️🔨🧶🧱🖌️🔮👗🪁🖍️',
+  user: '👵🧒',
+  euro: '💶',
+};
+for (const [name, list] of Object.entries(EMOJI_MORE)) EMOJI_ICON[name] = (EMOJI_ICON[name] ?? '') + list;
 const LOOKUP = {};
 for (const [name, list] of Object.entries(EMOJI_ICON)) for (const e of [...new Intl.Segmenter().segment(list)].map((x) => x.segment)) LOOKUP[e] = name;
 export const glyphName = (emoji) => (P[emoji] ? emoji : LOOKUP[emoji] ?? 'sparkle');
