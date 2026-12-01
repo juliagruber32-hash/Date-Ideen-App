@@ -947,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v99';
+const APP_VERSION = 'v100';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2763,8 +2763,20 @@ async function loadFeed() {
   } catch {
     d.feedWeather = { known: false };
   }
-  const res = await suggest(ctx, d.feedWeather, { count: 4, dates: S().dates.map(fullPlanOrMeta), recentIds: S().dates.slice(-8).map((x) => x.ideaId) });
-  d.feed = res.ideas;
+  const res = await suggest(ctx, d.feedWeather, { count: 60, dates: S().dates.map(fullPlanOrMeta), recentIds: S().dates.slice(-8).map((x) => x.ideaId) });
+  // Heute Abend: nur, was zu Wetter, Dunkelheit und Läden passt
+  const sunset = ctx.date === isoDate(today()) && center ? sunsetMinutes(center.lat, center.lon, today()) : null;
+  const fitsNow = res.ideas.filter((i) => (ctx.daytime === 'abend' ? eveningFit(i, { date, weather: d.feedWeather, sunset }) : weatherFit(i, { date, weather: d.feedWeather })) !== false);
+  const list = fitsNow.length >= 4 ? fitsNow : res.ideas;
+  const feed = list.slice(0, 4);
+  // In der Saison (Advent, Ostern, Sommer …) mindestens eine saisonale Idee für zuhause oder um die Ecke
+  const seasonalHome = (i) => i.always && isSeasonal(i) && i.reach === 0;
+  const seasonal = list.find((i) => seasonalHome(i) && !feed.includes(i));
+  if (seasonal && !feed.some(seasonalHome)) {
+    feed.splice(Math.min(1, feed.length), 0, seasonal);
+    feed.splice(4);
+  }
+  d.feed = feed;
   d.feedCtx = ctx;
   d.feedLoading = false;
   if (current.name === 'entdecken' && d.tab === 'fuereuch') render();
@@ -3191,7 +3203,9 @@ function renderForYou(head) {
     <section class="stack">
       ${secHead(`${whenLabel(feedDate(), f.daytime)}${isXmasSeason(feedDate()) ? ' · Adventszeit' : ''}`, f.day ? `<button type="button" class="linkish small" id="feed-today">Zurück zu heute</button>` : heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
       ${emptyNow ? `<div class="empty-now">
-        <p>${esc(whenLabel(feedDate(), f.daytime))} hat bei euch in der Nähe kaum etwas offen. Wie wär's mit einem gemütlichen ${f.daytime === 'abend' ? 'Abend' : 'Tag'} zuhause?</p>
+        <p>${genOpen.length
+          ? `Für ${esc(whenLabel(feedDate(), f.daytime).replace(/^(Heute|Morgen|Übermorgen)\b/, (w) => w.toLowerCase()))} kennen wir bei euch in der Nähe keine sicheren Öffnungszeiten – unten stehen Orte zum Selbstplanen. Oder ein gemütlicher ${f.daytime === 'abend' ? 'Abend' : 'Tag'} zuhause?`
+          : `${esc(whenLabel(feedDate(), f.daytime))} hat bei euch in der Nähe kaum etwas offen. Wie wär's mit einem gemütlichen ${f.daytime === 'abend' ? 'Abend' : 'Tag'} zuhause?`}</p>
         <div class="row wrap" style="gap:8px"><button type="button" class="btn sm soft" id="feed-home">${icon('home')}Ideen für zuhause</button>
         ${nextDay ? `<button type="button" class="btn sm soft" data-feed-day="${esc(nextDay)}">${icon('calendar')}Fertige Pläne ${esc(relDay(nextDay) ? `für ${relDay(nextDay).toLowerCase()}` : `am ${fmtDate(nextDay, { weekday: 'long' })}`)} ansehen</button>` : ''}</div>
       </div>` : ''}

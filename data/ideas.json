@@ -10105,7 +10105,7 @@
     "id": "fern-sterne",
     "title": "Derselbe Himmel",
     "emoji": "🌙",
-    "teaser": "Gleichzeitig rausgehen und denselben Mond anschauen.",
+    "teaser": "Gleichzeitig rausgehen und denselben Himmel anschauen.",
     "place": "draußen",
     "reach": 0,
     "cost": 0,
@@ -10132,7 +10132,7 @@
       {
         "t": "Suchen",
         "min": 15,
-        "note": "Mond und hellste Sterne suchen – mit der App die Sternbilder benennen."
+        "note": "Die hellsten Sterne suchen – und den Mond, falls er gerade zu sehen ist. Mit der App die Sternbilder benennen."
       },
       {
         "t": "Wünschen",
