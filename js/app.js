@@ -649,7 +649,8 @@ function dateTitle(d) {
 }
 // Eigene Dates ohne gewähltes Symbol: aus dem Titel raten (sonst ein Herz)
 const OWN_EMOJI = [
-  [/weihnachtsmarkt|christkindl|advent/i, '🎄'],
+  [/weihnachtsmarkt|christkindl|nikolausmarkt|adventsmarkt|advent|glühwein|punsch/i, '🎄'],
+  [/lichter|spazier|bummel/i, '🚶'],
   [/konzert|musik|oper|festival|band|jazz|tanz/i, '🎶'],
   [/kino|film/i, '🎬'],
   [/theater|musical|kabarett|comedy|show/i, '🎭'],
@@ -667,13 +668,17 @@ const OWN_EMOJI = [
   [/foto/i, '📸'],
 ];
 const guessOwnEmoji = (text) => OWN_EMOJI.find(([re]) => re.test(text ?? ''))?.[1] ?? '';
+// Allgemeine Zeichen ohne Kategorie – dann lieber raten bzw. neutral
+const GENERIC_EMOJI = new Set(['✨', '💞', '💡', '⭐', '💘', '']);
 function dateEmoji(d) {
   if (isHiddenFromMe(d)) return '🎁';
   const plan = fullPlan(d);
-  const e = plan?.emoji;
-  if (plan?.own && (!e || e === '✨')) return guessOwnEmoji([plan.title, ...(plan.steps ?? []).map((x) => x.title ?? x.t ?? '')].join(' ')) || '💞';
-  // Symbol der Idee (bzw. ihrer Kategorie) – sonst ein Herz
-  return e || ideaById(plan?.ideaId ?? d.ideaId)?.emoji || '💞';
+  // 1. Kategorie der Idee (aktueller Katalog), 2. gespeichertes Zeichen, 3. aus Titel und Ablauf raten, 4. neutral: Kalender
+  const fromIdea = ideaById(plan?.ideaId ?? d.ideaId)?.emoji;
+  if (fromIdea && !GENERIC_EMOJI.has(fromIdea)) return fromIdea;
+  const e = plan?.emoji ?? '';
+  if (e && !GENERIC_EMOJI.has(e)) return e;
+  return guessOwnEmoji([plan?.title ?? d.title ?? '', ...(plan?.steps ?? []).map((x) => x.title ?? x.t ?? ''), ...(plan?.steps ?? []).map((x) => x.place?.category ?? '')].join(' ')) || '📅';
 }
 function plannerLabel(d) {
   if (d.plannedBy === 'both') return 'Zusammen geplant';
@@ -1546,7 +1551,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v130';
+const APP_VERSION = 'v131';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1891,7 +1896,7 @@ function placeCard(p, mini = false) {
         <p class="muted small">${[p.cuisine, p.street].filter(Boolean).map(esc).join(' · ') || (mini ? '' : cat.label)}</p>
         <p class="small">
           ${open === true ? '<span class="tag ok">Geöffnet</span>' : open === false ? '<span class="tag">Geschlossen</span>' : ''}
-          ${todayHours ? `Heute ${esc(todayHours)}` : p.hours ? '' : '<span class="muted">Öffnungszeiten unbekannt</span>'}
+          ${todayHours ? `Heute ${esc(todayHours)}` : p.hours ? '' : '<span class="fe2-chip">Öffnungszeiten prüfen</span>'}
           ${p.price ? ` · ${esc(p.price.text)}` : ''}${p.vegan ? ' · <span class="tag ok">vegan</span>' : ''}
         </p>
       </div>
@@ -2004,13 +2009,31 @@ const COLLECTIONS = [
   { key: 'zuhause', title: 'Zuhause & gemütlich', emoji: '🕯️', test: (i) => i.reach === 0 && (i.moods ?? []).some((m) => ['gemütlich', 'romantisch', 'entspannt'].includes(m)) },
   { key: 'neustart', title: 'Erstes Date nach langer Zeit', emoji: '💞', test: (i) => (i.moods ?? []).includes('romantisch') && i.reach >= 1 && (i.cost ?? 0) <= 80 },
 ];
+/** Weihnachtsmärkte im Umkreis (Orte, keine Ideen) – nach Ende des Zeitraums bzw. nach dem 23.12. ausgeblendet. */
+function xmasMarkets() {
+  const t = isoDate(today());
+  if (!isXmasSeason(t)) return [];
+  const c = discoverCenter();
+  const a = c ? getArea(c, feedRadiusKm() || 25) : null;
+  const list = (a?.cats?.xmas ?? []).filter((pl) => {
+    const z = pl.season;
+    if (z && z.to.slice(0, 4) === t.slice(0, 4)) return t <= z.to;
+    return t.slice(5) <= '12-23';
+  });
+  return list.map((pl) => ({ ...pl, km: pl.km ?? (c && pl.lat != null ? distanceKm(c, pl) : null) })).sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9));
+}
+const fmtSeason = (z) => (z && z.to.slice(0, 4) === isoDate(today()).slice(0, 4) ? `${fmtShort(z.from)}–${fmtShort(z.to)}` : '');
+
 const collPool = () => allIdeas().filter((i) => !i.generated && !i.event && !i.audience && !i.space && (!isSeasonal(i) || ideaInSeason(i, isoDate(today()))));
 function collections(w) {
   const pool = collPool();
-  return COLLECTIONS.filter((c) => !c.when || c.when())
+  const normal = COLLECTIONS.filter((c) => !c.when || c.when())
     .map((c) => ({ ...c, list: pool.filter(c.test) }))
     .filter((c) => c.list.length >= 3)
     .sort((a, b) => (b.when ? 2 : 0) + (b.boost?.(w) ? 1 : 0) - ((a.when ? 2 : 0) + (a.boost?.(w) ? 1 : 0)));
+  // Im Advent zuerst: Weihnachtsmärkte in eurer Nähe (Orte)
+  const markets = xmasMarkets();
+  return markets.length ? [{ key: 'maerkte', title: 'Weihnachtsmärkte in eurer Nähe', emoji: '🎄', places: true, list: markets }, ...normal] : normal;
 }
 
 /** Kontextsatz zur großen Empfehlung. */
@@ -2053,7 +2076,10 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
   const t = isoDate(today());
   const dd = S().dates.find((x) => x.date === t && !x.failed && !dateIsOver(x));
   const idx = session.fe2Pick ?? 0;
-  const pick = heroes.length ? heroes[idx % heroes.length] : null;
+  // Ideen an Orten ohne sichere Öffnungszeiten: nicht als erste Empfehlung, aber über „Andere Idee“ erreichbar
+  const pool2 = [...heroes, ...genOpen.filter((g) => !heroes.includes(g))];
+  session.fe2Pool = pool2;
+  const pick = pool2.length ? pool2[idx % pool2.length] : null;
   if (pick) favRegistry.set(pick.id, pick);
   const label = `${whenLabel(feedDate(), f.daytime)} für euch`;
   const big = dd ? `
@@ -2072,8 +2098,9 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
       <div class="fe2-hero-body">
         <h2>${esc(pick.title)}</h2>
         <p class="fe2-meta">${[pick.reach === 0 ? 'Zuhause' : pick.mainPlace?.name || pick.subtitle || (pick.km != null ? fmtKm(pick.km) : ''), fmtEuro(pick.cost ?? 0), fmtDuration(ideaTotalMin(pick))].filter(Boolean).map(esc).join(' · ')}</p>
+        ${pick.hoursSure === false && !pick.program ? '<span class="fe2-chip">Öffnungszeiten prüfen</span>' : ''}
         ${fe2Context(pick, w, emptyNow) ? `<p class="fe2-ctx">${esc(fe2Context(pick, w, emptyNow))}</p>` : ''}
-        <div class="row gap"><button class="btn primary" data-feed-plan="${esc(pick.id)}">Planen</button>${heroes.length > 1 ? '<button class="btn" id="fe2-next">Andere Idee</button>' : ''}</div>
+        <div class="row gap"><button class="btn primary" data-feed-plan="${esc(pick.id)}">Planen</button>${pool2.length > 1 ? '<button class="btn" id="fe2-next">Andere Idee</button>' : ''}</div>
       </div>
     </article>` : '<p class="muted">Gerade passt nichts – lockert die Filter.</p>';
 
@@ -2119,11 +2146,7 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
       ${osmCredit('Karte und Orte')}
     </section>` : ''}
 
-    ${genOpen.length ? `
-    <section class="fe2-sec">
-      ${secHead('Zum Selbstplanen')}
-      <div class="mini-row">${genOpen.map((g) => miniCard(g, { ...(g.mainPlace?.name && !g.subtitle?.includes(' · ') ? { title: g.mainPlace.name, meta: [g.title, ...ideaMeta(g).slice(0, 1)] } : {}), chip: 'Öffnungszeiten prüfen' })).join('')}</div>
-    </section>` : ''}`;
+`;
 }
 
 function bindForYou2(heroes) {
@@ -2157,7 +2180,7 @@ function bindForYou2(heroes) {
   // Kartenkacheln, die nicht laden (offline), unsichtbar statt kaputtes Bild
   $$('.fe2-map img').forEach((img) => img.addEventListener('error', () => (img.style.visibility = 'hidden')));
   $('#fe2-next')?.addEventListener('click', () => {
-    session.fe2Pick = ((session.fe2Pick ?? 0) + 1) % Math.max(1, heroes.length);
+    session.fe2Pick = ((session.fe2Pick ?? 0) + 1) % Math.max(1, (session.fe2Pool ?? heroes).length);
     render();
   });
   on('[data-coll]', 'click', (_, el) => go('sammlung', el.dataset.coll));
@@ -2176,14 +2199,24 @@ RENDER.sammlung = (key) => {
   const one = all.find((c) => c.key === key);
   root.innerHTML = one ? `
     ${topbar({ title: '', back: ['entdecken', '', 'Entdecken'] })}
-    <div class="fe2-coll-head">${collCover(one, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} Ideen</p></div></div>
-    <div class="stack">${one.list.slice(0, 60).map(ideaRow).join('')}</div>`
+    <div class="fe2-coll-head">${collCover(one, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} ${one.places ? (one.list.length === 1 ? 'Markt' : 'Märkte') : 'Ideen'}</p></div></div>
+    ${one.places ? `<div class="stack">${one.list.slice(0, 40).map((pl) => {
+      placeIndex.set(pl.id, pl);
+      const per = fmtSeason(pl.season);
+      return `
+      <button type="button" class="mk-row" data-open-place="${esc(pl.id)}">
+        <span class="reco-ico" aria-hidden="true">${glyph('🎄')}</span>
+        <span class="grow"><strong>${esc(pl.name)}</strong><small>${[pl.km != null ? fmtKm(pl.km) : '', per].filter(Boolean).map(esc).join(' · ')}</small>${per ? '' : '<span class="fe2-chip">Öffnungszeiten prüfen</span>'}</span>
+        ${icon('right')}
+      </button>`;
+    }).join('')}</div>${osmCredit('Ortsdaten')}` : `<div class="stack">${one.list.slice(0, 60).map(ideaRow).join('')}</div>`}`
     : `
     ${topbar({ title: 'Sammlungen', back: ['entdecken', '', 'Entdecken'] })}
     <div class="fe2-colls all">${all.map((c) => `
       <button type="button" class="fe2-coll" data-coll="${c.key}">${collCover(c, 'tile')}<span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span></button>`).join('')}</div>`;
   bindBack();
   on('[data-coll]', 'click', (_, el) => go('sammlung', el.dataset.coll));
+  on('[data-open-place]', 'click', (_, el) => (session.ortBack = null, go('ort', el.dataset.openPlace)));
   on('[data-open-idea]', 'click', (e, el) => {
     if (e.target.closest('[data-fav]')) return;
     const idea = favRegistry.get(el.dataset.openIdea) ?? ideaById(el.dataset.openIdea);
@@ -10008,7 +10041,7 @@ RENDER.eigen = (param) => {
     const cost = Math.max(0, Math.round(Number(String(d.cost).replace(',', '.')) || 0));
     const ideaId = `eigen-${uid()}`;
     const plan = {
-      ideaId, title, subtitle: '', emoji: d.emoji || guessOwnEmoji([title, ...steps.map((x) => x.title)].join(' ')) || '💞', teaser: d.note.trim(), place: '', moods: [], communityId: null, cost, duration,
+      ideaId, title, subtitle: '', emoji: d.emoji || guessOwnEmoji([title, ...steps.map((x) => x.title)].join(' ')) || '📅', teaser: d.note.trim(), place: '', moods: [], communityId: null, cost, duration,
       date: d.date, daytime: toMin(start) >= 17 * 60 ? 'abend' : 'tag', start, end: endTime, steps, recipe: null, todos: [], weather: null, own: true,
       ...(d.note.trim() ? { notes: d.note.trim() } : {}),
     };

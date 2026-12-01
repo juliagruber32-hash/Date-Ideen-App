@@ -2461,3 +2461,17 @@ body.fe2 .home-head + .hello { margin-top: -22px; padding-top: 0; gap: 0; }
 body.fe2 .home-head .head-slogan { top: calc(100% - 3px); }
 body.fe2 .home-head .brand-text { transform: translateY(calc(var(--hs2, 0) * -8px)); }
 body.fe2 .home-head { overflow: clip; }
+
+/* Kategorie-Chips unter der Kartenvorschau: eine wischbare Zeile, rechts angeschnitten */
+.fe2-cat-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--gutter-r)); padding-right: var(--gutter-r); }
+.fe2-cat-chips::-webkit-scrollbar { display: none; }
+.fe2-cat-chips .chip { flex: none; white-space: nowrap; }
+/* Weihnachtsmärkte */
+.mk-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); text-align: left; cursor: pointer; color: var(--ink); }
+.mk-row > .ico { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.mk-row .grow { display: grid; gap: 3px; }
+.mk-row strong { font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; line-height: 1.2; overflow-wrap: anywhere; }
+.mk-row small { color: #6F6660; font-size: .84rem; }
+.place .fe2-chip { margin-top: 0; }
+.fe2-coll-head .fe2-ph { place-items: start end; padding: 18px; }
+.fe2-coll-head .fe2-ph .ico { width: 40px; height: 40px; opacity: .8; }
