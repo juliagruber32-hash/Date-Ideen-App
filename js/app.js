@@ -22,7 +22,7 @@ const SUPABASE = CONFIG.SUPABASE;
 import * as gcal from './gcal.js';
 import { callLinks, callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, sendFeedback, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
 import { nearSpecial, specialsOn, upcomingSpecials } from './special.js';
-import { glyph, icon } from './icons.js';
+import { glyph, glyphName, icon } from './icons.js';
 import {
   $, $$, addDays, addMinutes, daysBetween, esc, fmtDate, fmtDuration, fmtEuro, fmtShort, isoDate, MONTHS, nextOccurrence, sunsetMinutes,
   parseISO, relDay, toast, today, uid, WD_SHORT, WEEKDAYS,
@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -129,6 +129,16 @@ try {
 // Beim Öffnen: ruhiger Startbildschirm, bis klar ist, wer angemeldet ist und wer du im Paar bist.
 // Sonst blitzt kurz der alte Zwischenstand auf (z. B. „Wer bist du?“).
 const DS2_PREVIEW = true; // neues Design (ohne Rosa, mit Glas) – für alle eingeschaltet
+// Vorschau „Für euch“ neu: einmal mit ?ds2 öffnen (mit ?ds2=0 wieder aus)
+const FE2 = (() => {
+  try {
+    const m = location.search.match(/[?&]ds2(?:=(\w+))?/);
+    if (m) localStorage.setItem('datewell.fe2', m[1] === '0' ? '0' : '1');
+    return localStorage.getItem('datewell.fe2') === '1';
+  } catch {
+    return false;
+  }
+})();
 let booting = true;
 
 /* Start-Animation: die Ringe finden sich, dann wandern Logo und Name in den Kopf der Startseite.
@@ -251,6 +261,7 @@ function render(scrollTop = false) {
   document.body.classList.remove('intro-screen', 'to-cream');
   // Neues Design – Vorschau, noch nicht freigegeben: nur mit „#…?ds2“ bzw. gespeicherter Vorschau sichtbar
   document.body.classList.toggle('ds2', DS2_PREVIEW);
+  document.body.classList.toggle('fe2', FE2);
   setThemeColor(appBg());
   formDirty = false;
   pendingRender = false;
@@ -1163,7 +1174,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v121';
+const APP_VERSION = 'v122';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1560,7 +1571,13 @@ function moodChips(group, value) {
 RENDER.entdecken = () => {
   const d = discover;
   if (d.tab === 'eigene') d.tab = 'gemerkt';
-  const tabs = `
+  const tabs = FE2 ? `
+    <nav class="seg-tabs four fe2-tabs" role="tablist">
+      <button role="tab" data-dtab="fuereuch" aria-selected="${d.tab === 'fuereuch'}">Für euch</button>
+      <button role="tab" data-dtab="orte" aria-selected="${d.tab === 'orte'}">Orte</button>
+      <button role="tab" data-dtab="community" aria-selected="${d.tab === 'community'}">Community</button>
+      <button role="tab" data-dtab="gemerkt" aria-selected="${d.tab === 'gemerkt'}">Gemerkt</button>
+    </nav>` : `
     <nav class="seg-tabs four" role="tablist">
       <button role="tab" data-dtab="fuereuch" aria-selected="${d.tab === 'fuereuch'}">${icon('sparkle')}Für euch</button>
       <button role="tab" data-dtab="orte" aria-selected="${d.tab === 'orte'}">${icon('pin')}Orte</button>
@@ -1568,11 +1585,16 @@ RENDER.entdecken = () => {
       <button role="tab" data-dtab="gemerkt" aria-selected="${d.tab === 'gemerkt'}">${icon('heart')}Gemerkt</button>
     </nav>`;
   const subs = { fuereuch: '', orte: 'Restaurants, Bars, Museen & mehr in eurer Nähe.', community: 'Dates, die andere Paare geplant und bewertet haben.', gemerkt: 'Eure Favoriten und eigenen Ideen.' };
-  const head = topbar({ title: 'Entdecken', sub: subs[d.tab] }) + `
-    <form class="search-bar" id="d-search-form" role="search">
+  const fe2Loc = () => {
+    const c = discoverCenter();
+    const w = d.feedWeather;
+    return `<button type="button" class="fe2-loc" data-ftoggle aria-label="Ort und Umkreis ändern">${icon('pin')}<span><span class="fe2-loc-name">${esc(c?.name ?? 'Ort wählen')}</span>${w?.known && w.temp != null ? `<small>${w.temp}° · ${esc(w.label ?? '')}</small>` : ''}</span></button>`;
+  };
+  const head = (FE2 ? `<header class="topbar fe2-head"><h1>Entdecken</h1>${d.tab === 'fuereuch' && !d.query ? fe2Loc() : ''}</header>${subs[d.tab] && d.tab !== 'fuereuch' ? `<p class="sub fe2-sub">${esc(subs[d.tab])}</p>` : ''}` : topbar({ title: 'Entdecken', sub: subs[d.tab] })) + `
+    <form class="search-bar ${FE2 ? 'fe2-search' : ''}" id="d-search-form" role="search">
       ${icon('search')}
       <input class="input" id="d-search" type="search" placeholder="Therme, Sushi, Picknick …" value="${esc(d.query)}" autocomplete="off" enterkeyhint="search">
-      ${d.query ? `<button type="button" class="icon-btn small" id="d-search-clear" aria-label="Suche leeren">${icon('x')}</button>` : ''}
+      ${d.query ? `<button type="button" class="icon-btn small" id="d-search-clear" aria-label="Suche leeren">${icon('x')}</button>` : FE2 && d.tab === 'fuereuch' ? `<button type="button" class="icon-btn small sb-filter" data-ftoggle aria-label="Filter">${icon('sliders')}</button>` : ''}
     </form>`;
   if (d.query) return renderSearch(head);
 
@@ -1581,6 +1603,187 @@ RENDER.entdecken = () => {
   if (d.tab === 'gemerkt') return renderSaved(head + tabs);
 
   return renderPlaces(head + tabs);
+};
+
+/* --- Entdecken: „Für euch“ neu (Vorschau ?ds2) ------------------------------ */
+
+/** Gedämpfte Farbfläche mit großem Kategorie-Icon – bis echte Bilder da sind. */
+const TONE_OF = { utensils: 'rose', glass: 'plum', cup: 'clay', film: 'ink', frame: 'sand', music: 'plum', mask: 'ink', game: 'olive', leaf: 'sage', mountain: 'olive', moon: 'ink', snow: 'ink', tree: 'sage', home: 'clay', heart: 'rose', book: 'sand', walk: 'sage' };
+const phTone = (emoji) => TONE_OF[glyphName(emoji ?? '💡')] ?? 'sand';
+const fe2Ph = (emoji, cls = '') => `<div class="fe2-ph ${cls}" data-tone="${phTone(emoji)}" aria-hidden="true">${glyph(emoji ?? '💡')}</div>`;
+const fe2Img = (i, cls = '') => {
+  const src = ideaImg(i);
+  return allowedImage(src) ? `<div class="fe2-img ${cls}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></div>` : fe2Ph(i.emoji, cls);
+};
+
+/** Sammlungen – saisonal und nach Wetter sortiert. */
+const COLLECTIONS = [
+  { key: 'advent', title: 'Advent zu zweit', emoji: '🎄', when: () => isXmasSeason(isoDate(today())), test: (i) => i.seasonKey === 'advent' || /advent|weihnacht|plätzchen|punsch|lebkuchen|nikolaus|christkind|glühwein|bratapfel|maronen/i.test(i.title) },
+  { key: 'frost', title: 'Wenn’s friert', emoji: '❄️', boost: (w) => w?.temp != null && w.temp <= 2, test: (i) => i.outdoor === 'kalt' || (i.place === 'drinnen' && (i.moods ?? []).includes('gemütlich')) },
+  { key: 'regen', title: 'Für Regentage', emoji: '🎬', boost: (w) => !!w?.wet, test: (i) => i.place === 'drinnen' },
+  { key: 'unter10', title: 'Unter 10 €', emoji: '🧺', test: (i) => (i.cost ?? 0) <= 10 },
+  { key: 'ohneauto', title: 'Ohne Auto', emoji: '🚶', test: (i) => i.reach === 0 || i.reach === 1 },
+  { key: 'zuhause', title: 'Zuhause & gemütlich', emoji: '🕯️', test: (i) => i.reach === 0 && (i.moods ?? []).some((m) => ['gemütlich', 'romantisch', 'entspannt'].includes(m)) },
+  { key: 'neustart', title: 'Erstes Date nach langer Zeit', emoji: '💞', test: (i) => (i.moods ?? []).includes('romantisch') && i.reach >= 1 && (i.cost ?? 0) <= 80 },
+];
+const collPool = () => allIdeas().filter((i) => !i.generated && !i.event && !i.audience && !i.space && (!isSeasonal(i) || ideaInSeason(i, isoDate(today()))));
+function collections(w) {
+  const pool = collPool();
+  return COLLECTIONS.filter((c) => !c.when || c.when())
+    .map((c) => ({ ...c, list: pool.filter(c.test) }))
+    .filter((c) => c.list.length >= 3)
+    .sort((a, b) => (b.when ? 2 : 0) + (b.boost?.(w) ? 1 : 0) - ((a.when ? 2 : 0) + (a.boost?.(w) ? 1 : 0)));
+}
+
+/** Kontextsatz zur großen Empfehlung. */
+function fe2Context(i, w, emptyNow) {
+  if (i.event && i.eventWhenText) return `Nur ${i.eventWhenText}`;
+  if (emptyNow && i.reach === 0) return 'Draußen hat heute wenig offen – deshalb was für zuhause.';
+  if (w?.known && w.temp != null && w.temp <= 2 && i.place === 'drinnen') return `${w.temp}° und ${w.label ?? 'kalt'} – heute lieber drinnen.`;
+  if (w?.wet && i.place === 'drinnen') return `${w.label ?? 'Regen'} – heute lieber drinnen.`;
+  if (i.generated && i.km != null) return `Nur ${fmtKm(i.km)} entfernt.`;
+  return learnScore(i, { date: feedDate(), weather: w }).reason || i.teaser || '';
+}
+
+/** Kleine Kartenvorschau (OpenStreetMap, gedämpft) mit Pins. */
+function fe2MapHTML(c, r) {
+  const a = getArea(c, r);
+  if (!a || !c) return '';
+  const z = r > 25 ? 11 : r > 10 ? 12 : 13;
+  const n = 2 ** z;
+  const tx = (lon) => ((lon + 180) / 360) * n;
+  const ty = (lat) => {
+    const l = (lat * Math.PI) / 180;
+    return ((1 - Math.log(Math.tan(l) + 1 / Math.cos(l)) / Math.PI) / 2) * n;
+  };
+  const cx = tx(c.lon);
+  const cy = ty(c.lat);
+  const x0 = Math.floor(cx) - 1;
+  const y0 = Math.floor(cy) - 1;
+  const tiles = [];
+  for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) tiles.push(`<img src="https://tile.openstreetmap.org/${z}/${x0 + dx}/${y0 + dy}.png" alt="" loading="lazy" style="left:${dx * 256}px;top:${dy * 256}px">`);
+  const pins = Object.entries(a.cats).filter(([id]) => ['restaurant', 'cafe', 'bar', 'cinema', 'spa', 'museum', 'theatre', 'wine'].includes(id))
+    .flatMap(([, list]) => list.slice(0, 6)).filter((p) => p.lat != null).slice(0, 30)
+    .map((p) => `<i class="fe2-pin" style="left:${((tx(p.lon) - x0) * 256).toFixed(0)}px;top:${((ty(p.lat) - y0) * 256).toFixed(0)}px"></i>`).join('');
+  return `<button type="button" class="fe2-map" data-fe2-map aria-label="Orte auf der Karte ansehen"><div class="fe2-map-in" style="left:calc(50% - ${((cx - x0) * 256).toFixed(0)}px);top:calc(50% - ${((cy - y0) * 256).toFixed(0)}px)">${tiles.join('')}${pins}<i class="fe2-home" style="left:${((cx - x0) * 256).toFixed(0)}px;top:${((cy - y0) * 256).toFixed(0)}px"></i></div></button>`;
+}
+const FE2_CHIPS = [['restaurant', 'Essen'], ['cafe', 'Café'], ['bar', 'Bar'], ['cinema', 'Kino'], ['spa', 'Wellness'], ['museum', 'Museum'], ['theatre', 'Theater'], ['bowling', 'Bowling']];
+
+function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w, f, center }) {
+  const d = discover;
+  // Große Empfehlung – am Date-Tag die Karte des geplanten Dates
+  const t = isoDate(today());
+  const dd = S().dates.find((x) => x.date === t && !x.failed && !dateIsOver(x));
+  const idx = session.fe2Pick ?? 0;
+  const pick = heroes.length ? heroes[idx % heroes.length] : null;
+  if (pick) favRegistry.set(pick.id, pick);
+  const label = `${whenLabel(feedDate(), f.daytime)} für euch`;
+  const big = dd ? `
+    <article class="fe2-hero">
+      <div class="fe2-hero-media">${fe2Ph(dateEmoji(dd), 'wide')}<span class="fe2-label">Heute ist Date-Tag</span></div>
+      <div class="fe2-hero-body">
+        <h2>${esc(dateTitle(dd))}</h2>
+        <p class="fe2-meta">${esc(dd.start)} Uhr${dd.end ? `–${esc(dd.end)} Uhr` : ''}</p>
+        <div class="row gap"><button class="btn primary" data-open-date="${dd.id}">Zum Date</button></div>
+      </div>
+    </article>`
+    : allBusy && !pick ? `<div class="fe2-hero skel">${skeletons(1, 'hero')}</div>`
+      : pick ? `
+    <article class="fe2-hero">
+      <div class="fe2-hero-media">${fe2Img(pick, 'wide')}<span class="fe2-label">${esc(label)}</span>${favBtn(pick, 'fav-pos')}</div>
+      <div class="fe2-hero-body">
+        <h2>${esc(pick.title)}</h2>
+        <p class="fe2-meta">${[pick.reach === 0 ? 'Zuhause' : pick.mainPlace?.name || pick.subtitle || (pick.km != null ? fmtKm(pick.km) : ''), fmtEuro(pick.cost ?? 0), fmtDuration(ideaTotalMin(pick))].filter(Boolean).map(esc).join(' · ')}</p>
+        ${fe2Context(pick, w, emptyNow) ? `<p class="fe2-ctx">${esc(fe2Context(pick, w, emptyNow))}</p>` : ''}
+        <div class="row gap"><button class="btn primary" data-feed-plan="${esc(pick.id)}">Planen</button>${heroes.length > 1 ? '<button class="btn" id="fe2-next">Andere Idee</button>' : ''}</div>
+      </div>
+    </article>` : '<p class="muted">Gerade passt nichts – lockert die Filter.</p>';
+
+  const colls = collections(w);
+  const near = (d.community ?? []).filter((r) => r.idea?.photos?.length && comSuggestable(r.idea))
+    .map((r) => ({ ...r, km: center && r.lat != null ? distanceKm(center, { lat: r.lat, lon: r.lon }) : null }))
+    .sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9)).slice(0, 3);
+  const a = center && f.radiusKm !== 0 ? getArea(center, feedRadiusKm()) : null;
+  const chipsHTML = a ? FE2_CHIPS.filter(([id]) => a.cats[id]?.length).map(([id, l]) => `<button type="button" class="chip" data-area-cat="${id}">${glyph(categoryById(id)?.emoji ?? '📍')}${l}</button>`).join('') : '';
+
+  return `
+    ${head}
+    ${filterPanel}
+    <section class="fe2-sec">${big}</section>
+
+    ${colls.length ? `
+    <section class="fe2-sec">
+      ${secHead('Sammlungen', '<button type="button" class="linkish small" data-coll="alle">Alle</button>')}
+      <div class="fe2-colls">${colls.map((c) => `
+        <button type="button" class="fe2-coll" data-coll="${c.key}">
+          ${fe2Ph(c.emoji, 'tile')}
+          <span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span>
+        </button>`).join('')}</div>
+    </section>` : ''}
+
+    ${near.length ? `
+    <section class="fe2-sec">
+      ${secHead('Von Paaren in eurer Nähe', '<button type="button" class="linkish small" data-dtab="community">Alle</button>')}
+      <div class="fe2-crows">${near.map((r) => `
+        <article class="fe2-crow" data-open-com="${r.id}" role="button" tabindex="0">
+          <img src="${esc(r.idea.photos[0])}" alt="" loading="lazy">
+          <div class="grow"><h3>${esc(r.idea.title)}</h3>
+            <p class="fe2-meta">${[r.rating_count >= 3 ? `★ ${String(r.avg_stars).replace('.', ',')}` : 'Neu', r.did_count ? `${r.did_count}× nachgemacht` : '', r.km != null ? fmtKm(r.km) : ''].filter(Boolean).map(esc).join(' · ')}</p>
+            ${r.idea.tip ? `<p class="fe2-quote">„${esc(r.idea.tip)}“</p>` : ''}</div>
+        </article>`).join('')}</div>
+    </section>` : ''}
+
+    ${a ? `
+    <section class="fe2-sec">
+      ${secHead('Orte in der Nähe', '<button type="button" class="linkish small" data-dtab="orte">Karte</button>')}
+      ${fe2MapHTML(center, feedRadiusKm())}
+      ${chipsHTML ? `<div class="chips fe2-cat-chips">${chipsHTML}</div>` : ''}
+      ${osmCredit('Karte und Orte')}
+    </section>` : ''}
+
+    ${genOpen.length ? `
+    <section class="fe2-sec">
+      ${secHead('Zum Selbstplanen')}
+      <div class="mini-row">${genOpen.map((g) => miniCard(g, { ...(g.mainPlace?.name && !g.subtitle?.includes(' · ') ? { title: g.mainPlace.name, meta: [g.title, ...ideaMeta(g).slice(0, 1)] } : {}), chip: 'Öffnungszeiten prüfen' })).join('')}</div>
+    </section>` : ''}`;
+}
+
+function bindForYou2(heroes) {
+  // Kartenkacheln, die nicht laden (offline), unsichtbar statt kaputtes Bild
+  $$('.fe2-map img').forEach((img) => img.addEventListener('error', () => (img.style.visibility = 'hidden')));
+  $('#fe2-next')?.addEventListener('click', () => {
+    session.fe2Pick = ((session.fe2Pick ?? 0) + 1) % Math.max(1, heroes.length);
+    render();
+  });
+  on('[data-coll]', 'click', (_, el) => go('sammlung', el.dataset.coll));
+  on('[data-open-com]', 'click', (_, el) => go('cdate', el.dataset.openCom));
+  $('[data-fe2-map]')?.addEventListener('click', () => {
+    discover.tab = 'orte';
+    render(true);
+  });
+  on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
+}
+
+/** Liste einer Sammlung mit Titelbild oben. */
+RENDER.sammlung = (key) => {
+  const w = discover.feedWeather;
+  const all = collections(w);
+  const one = all.find((c) => c.key === key);
+  root.innerHTML = one ? `
+    ${topbar({ title: '', back: ['entdecken', '', 'Entdecken'] })}
+    <div class="fe2-coll-head">${fe2Ph(one.emoji, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} Ideen</p></div></div>
+    <div class="stack">${one.list.slice(0, 60).map(ideaRow).join('')}</div>`
+    : `
+    ${topbar({ title: 'Sammlungen', back: ['entdecken', '', 'Entdecken'] })}
+    <div class="fe2-colls all">${all.map((c) => `
+      <button type="button" class="fe2-coll" data-coll="${c.key}">${fe2Ph(c.emoji, 'tile')}<span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span></button>`).join('')}</div>`;
+  bindBack();
+  on('[data-coll]', 'click', (_, el) => go('sammlung', el.dataset.coll));
+  on('[data-open-idea]', 'click', (e, el) => {
+    if (e.target.closest('[data-fav]')) return;
+    const idea = favRegistry.get(el.dataset.openIdea) ?? ideaById(el.dataset.openIdea);
+    if (idea) planIdeaNow(idea, el);
+  });
 };
 
 /* --- Entdecken: Orte (mehrere Kategorien, Küchen, Karte) ------------------- */
@@ -3749,13 +3952,13 @@ function miniCard(i, opt = {}) {
   if (!hasPhoto(i)) {
     return `
     <article class="mini-card compact" data-open-idea="${esc(i.id)}" role="button" tabindex="0">
-      <div class="mc-body"><span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span><h3>${esc(title)}</h3><p class="ir-meta">${meta.map(esc).join(' · ')}</p></div>
+      <div class="mc-body"><span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span><h3>${esc(title)}</h3><p class="ir-meta">${meta.map(esc).join(' · ')}</p>${opt.chip ? `<span class="fe2-chip">${esc(opt.chip)}</span>` : ''}</div>
     </article>`;
   }
   return `
     <article class="mini-card" data-open-idea="${esc(i.id)}" role="button" tabindex="0">
       ${thumb(ideaImg(i), i.emoji ?? '💡', 'cover', ideaJobFor(i), i)}
-      <div class="mc-body"><h3>${esc(title)}</h3><p class="ir-meta">${meta.map(esc).join(' · ')}</p></div>
+      <div class="mc-body"><h3>${esc(title)}</h3><p class="ir-meta">${meta.map(esc).join(' · ')}</p>${opt.chip ? `<span class="fe2-chip">${esc(opt.chip)}</span>` : ''}</div>
     </article>`;
 }
 
@@ -3921,15 +4124,7 @@ function renderForYou(head) {
   const ctxParts = [center?.name ?? 'Standort wählen', f.radiusKm === 0 ? 'Zuhause' : `${f.radiusKm} km`];
   const extras = [f.mood ? moodLabel(f.mood) : '', f.place === 'drinnen' ? 'Drinnen' : f.place === 'draußen' ? 'Draußen' : '', f.duration ? durLabel(f.duration) : ''].filter(Boolean);
 
-  shownWhy.clear();
-  root.innerHTML = `
-    ${head}
-    <button type="button" class="ctx-strip" data-ftoggle aria-expanded="${f.open}">
-      <span class="ctx-main">${icon('pin')}<span>${ctxParts.map(esc).join(' · ')}</span></span>
-      ${w?.known ? `<span class="ctx-weather">${icon(weatherGlyph(w) === 'sun' && f.daytime === 'abend' ? 'moon' : weatherGlyph(w))}${w.temp != null ? `${w.temp}°` : ''}</span>` : ''}
-      <span class="ctx-filter">${icon('sliders')}${extras.length ? `<b>${extras.length}</b>` : ''}</span>
-    </button>
-    ${extras.length ? `<p class="ctx-extras">${extras.map(esc).join(' · ')}${w?.wet ? ' · bei Regen nur drinnen' : ''}</p>` : w?.wet ? '<p class="ctx-extras">Regen angesagt – Ideen für drinnen</p>' : ''}
+  const filterPanel = `
     <section class="panel form filter-panel" ${f.open ? '' : 'hidden'}>
       <div class="field"><span class="label">Standort</span>
         ${locField('ff-city', center ? { name: center.name, sub: center.gps ? 'Aktueller Standort' : S().settings.geo?.sub ?? '' } : null)}
@@ -3944,7 +4139,17 @@ function renderForYou(head) {
       <div class="field"><span class="label">Wie weit?</span>${radiusChips('ff-reach', f.radiusKm, { home: true })}</div>
       <div class="field"><span class="label">Wie lange soll das Date dauern?</span>${chips('ff-dur', DUR_OPTS, String(f.duration ?? ''))}<small class="muted">Datewell verteilt die Zeit auf die Stationen und rechnet die Wege mit ein.</small></div>
       <button type="button" class="btn primary" id="ff-apply">Anwenden</button>
-    </section>
+    </section>`;
+  shownWhy.clear();
+  root.innerHTML = FE2 ? forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w, f, center }) : `
+    ${head}
+    <button type="button" class="ctx-strip" data-ftoggle aria-expanded="${f.open}">
+      <span class="ctx-main">${icon('pin')}<span>${ctxParts.map(esc).join(' · ')}</span></span>
+      ${w?.known ? `<span class="ctx-weather">${icon(weatherGlyph(w) === 'sun' && f.daytime === 'abend' ? 'moon' : weatherGlyph(w))}${w.temp != null ? `${w.temp}°` : ''}</span>` : ''}
+      <span class="ctx-filter">${icon('sliders')}${extras.length ? `<b>${extras.length}</b>` : ''}</span>
+    </button>
+    ${extras.length ? `<p class="ctx-extras">${extras.map(esc).join(' · ')}${w?.wet ? ' · bei Regen nur drinnen' : ''}</p>` : w?.wet ? '<p class="ctx-extras">Regen angesagt – Ideen für drinnen</p>' : ''}
+    ${filterPanel}
 
     <section class="stack">
       ${secHead(whenLabel(feedDate(), f.daytime), f.day ? `<button type="button" class="linkish small" id="feed-today">Zurück zu heute</button>` : heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
@@ -4089,6 +4294,7 @@ function renderForYou(head) {
     if (idea) planIdeaNow(idea, el);
   });
   on('[data-open-place]', 'click', (_, el) => (session.ortBack = null, go('ort', el.dataset.openPlace)));
+  if (FE2) bindForYou2(heroes);
 }
 
 /* ================================================================ Entdecken: Gemerkt */
