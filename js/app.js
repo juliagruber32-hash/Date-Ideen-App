@@ -947,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v97';
+const APP_VERSION = 'v98';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1117,6 +1117,7 @@ function ideaAvailable(idea, ctx = null) {
   const date = ctx?.date ?? feedDate();
   const main = idea.steps.map((s) => catForStep(s, date)).find(Boolean);
   if (!main || !(main in a.cats)) return null;
+  if (main === 'xmas' && date.slice(5) > '12-23') return a.cats.xmas.some((p) => xmasOpenOn(p, date) === true);
   const fb = categoryById(main)?.fallback;
   const list = a.cats[main].length ? a.cats[main] : fb ? a.cats[fb] ?? [] : [];
   if (!list.length) return googleKey() && GOOGLE_FINDABLE.has(main) ? null : false;
@@ -2923,7 +2924,7 @@ const shownWhy = new Set();
  * Abwechslung: nie zweimal hintereinander dasselbe Format oder derselbe Ort –
  * auch nicht direkt nach eurem letzten Date. Etwa jeder 5. Vorschlag ist bewusst etwas Neues.
  */
-const formatKey = (i) => i.format || formatOf(mainCat(i))?.name || (i.reach === 0 ? `zuhause:${i.moods?.[0] ?? ''}` : `${i.place ?? ''}:${i.moods?.[0] ?? ''}`);
+const formatKey = (i) => i.family || i.format || formatOf(mainCat(i))?.name || (i.reach === 0 ? `zuhause:${i.moods?.[0] ?? ''}` : `${i.place ?? ''}:${i.moods?.[0] ?? ''}`);
 const placeNames = (i) => (i.steps ?? []).map((st) => st.place?.name).filter(Boolean);
 function varyOrder(list) {
   const past = [...S().dates].filter((x) => x.date).sort((a, b) => (a.date < b.date ? 1 : -1));

@@ -368,6 +368,20 @@ await test('Saisonale Orte und Stadt/Land', async () => {
     const i = by(id);
     assert.ok(i.teaser && i.twist && i.tip && i.steps.every((st) => st.note), `${id}: Aufbau`);
   }
+  // Bewegliche Feste, jedes Jahr berechnet
+  assert.equal(eng.easter(2027), '2027-03-28');
+  assert.deepEqual(eng.movableWindow('fasching', 2027), ['2027-01-07', '2027-02-10']);
+  assert.deepEqual(eng.movableWindow('ostern', 2027), ['2027-03-07', '2027-03-29']);
+  assert.deepEqual(eng.movableWindow('zeitumstellung', 2026), ['2026-10-23', '2026-10-25']);
+  assert.equal(eng.inSeason(by('nikolaus-stiefel'), '2026-12-04'), false);
+  assert.equal(eng.inSeason(by('nikolaus-stiefel'), '2026-12-05'), true);
+  assert.equal(eng.inSeason(by('backen-plaetzchen'), '2026-12-10'), false, 'Kekse backen nicht im Advent');
+  assert.equal(eng.inSeason(by('backen-plaetzchen'), '2027-01-10'), true);
+  // Wochenend-Brunch nur am Wochenende, Sommer-Ideen erst ab Mindesttemperatur
+  assert.equal(eng.weatherFit(by('brunch-zuhause'), { date: '2026-12-02', weather: { known: false } }), false);
+  assert.equal(eng.weatherFit(by('brunch-zuhause'), { date: '2026-12-05', weather: { known: false } }), true);
+  assert.equal(eng.weatherFit(by('picknick-see'), { date: '2027-07-10', weather: { known: true, temp: 19 } }), false);
+  for (const gone of ['casino', 'eis-selbst', 'sternegucken', 'grillen-balkon', 'kochschule-dinner']) assert.ok(!by(gone), `${gone} entfernt`);
   // Etwa jeder 3. Immer-Vorschlag saisonal
   const pool = [...Array(9)].map((_, k) => ({ id: `x${k}`, always: true })).concat([{ id: 's1', always: true, seasonKey: 'advent' }, { id: 's2', always: true, season: ['12-01', '12-31'] }]);
   const mixed = eng.seasonMix(pool).map((i) => i.id);

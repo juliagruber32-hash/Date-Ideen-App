@@ -77,6 +77,15 @@ export function shopsOpenNow(now = new Date()) {
   return min <= 19 * 60 + 30;
 }
 
+/** Nur am Wochenende oder Feiertag (z. B. Wochenend-Brunch)? */
+function dayOk(idea, iso) {
+  if (idea.days !== 'wochenende' || !iso) return true;
+  const d = new Date(`${iso}T12:00:00`);
+  return d.getDay() === 0 || d.getDay() === 6 || !!holidayOn(d, region);
+}
+/** Draußen im Sommer: erst ab einer Mindesttemperatur. */
+const warmEnough = (idea, weather) => !idea.minTemp || !weather?.known || (weather.temp ?? 99) >= idea.minTemp;
+
 /** Haben die Läden an diesem Tag geöffnet? Heute: noch genug Zeit zum Einkaufen. */
 export function shopsOpenOn(iso) {
   if (iso === isoDate(today())) return shopsOpenNow();
@@ -151,7 +160,7 @@ function tasteScore(idea, profile) {
 
 /** Empfehlungen, die euch nach euren Bewertungen gefallen könnten – mit Begründung. */
 // Draußen-Ideen, die auch bei Kälte schön sind (dann mit „Warm anziehen“)
-const COLD_OK = new Set(['nachtspaziergang', 'nachtwaechter', 'sternegucken']);
+const COLD_OK = new Set(['nachtspaziergang', 'nachtwaechter']);
 /**
  * Draußen-Ideen in drei Gruppen (Feld „outdoor“ in ideas.json):
  * 'hell' – nur bei Tageslicht und mildem Wetter (Picknick, Dachterrasse)
@@ -169,7 +178,7 @@ export const outdoorKind = (idea) => (idea.place === 'draußen' ? idea.outdoor ?
  */
 export function eveningFit(idea, { date, weather, sunset = null } = {}) {
   const iso = date ?? isoDate(today());
-  if (!inSeason(idea, iso)) return false;
+  if (!inSeason(idea, iso) || !dayOk(idea, iso) || !warmEnough(idea, weather)) return false;
   if (!areaOk(idea)) return false;
   if (idea.prep || idea.hoursUnsure || (idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.shop && iso === isoDate(today()) && !shopsOpenNow()) return false;
@@ -198,7 +207,7 @@ export function eveningFit(idea, { date, weather, sunset = null } = {}) {
  */
 export function weatherFit(idea, { date, weather } = {}) {
   const iso = date ?? isoDate(today());
-  if (!inSeason(idea, iso) || !areaOk(idea)) return false;
+  if (!inSeason(idea, iso) || !areaOk(idea) || !dayOk(idea, iso) || !warmEnough(idea, weather)) return false;
   if ((idea.audience && !audience.includes(idea.audience)) || (idea.space && !audience.includes(idea.space)) || !needsOk(idea, { date: iso }, weather)) return false;
   if (idea.place !== 'draußen') return true;
   const m = Number(iso.slice(5, 7));
@@ -240,9 +249,43 @@ export function firstAdvent(year) {
 }
 /** Hat die Idee ein Zeitfenster (Saison)? */
 export const isSeasonal = (idea) => !!(idea.season || idea.seasonKey);
+const isoOf = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+const shift = (iso, days) => {
+  const dt = new Date(`${iso}T12:00:00`);
+  dt.setDate(dt.getDate() + days);
+  return isoOf(dt);
+};
+/** Ostersonntag (Gauß/Meeus) – Grundlage für Fasching und Ostern. */
+export function easter(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return isoOf(new Date(year, month - 1, day));
+}
+/** Bewegliche Zeitfenster, jedes Jahr neu berechnet: [von, bis] als Datum. */
+export function movableWindow(key, year) {
+  if (key === 'advent') return [firstAdvent(year), `${year}-12-24`];
+  if (key === 'fasching') return [`${year}-01-07`, shift(easter(year), -46)]; // bis Aschermittwoch
+  if (key === 'ostern') return [shift(easter(year), -21), shift(easter(year), 1)]; // ca. 3 Wochen vorher bis Ostermontag
+  if (key === 'zeitumstellung') {
+    const last = new Date(year, 9, 31);
+    const sunday = isoOf(new Date(year, 9, 31 - last.getDay()));
+    return [shift(sunday, -2), sunday]; // letztes Oktoberwochenende (Fr–So)
+  }
+  return null;
+}
 export function inSeason(idea, iso) {
   if (!iso) return true;
-  if (idea.seasonKey === 'advent' && !(iso >= firstAdvent(Number(iso.slice(0, 4))) && iso.slice(5) <= '12-24')) return false;
+  if (idea.seasonKey) {
+    const w = movableWindow(idea.seasonKey, Number(iso.slice(0, 4)));
+    if (w && !(iso >= w[0] && iso <= w[1])) return false;
+  }
+  if (idea.notIn) {
+    const w = movableWindow(idea.notIn, Number(iso.slice(0, 4)));
+    if (w && iso >= w[0] && iso <= w[1]) return false; // z. B. Kekse backen nicht im Advent (dafür gibt es das Plätzchen-Duell)
+  }
   if (!idea.season) return true;
   const md = iso.slice(5);
   const [from, to] = idea.season;
@@ -250,7 +293,7 @@ export function inSeason(idea, iso) {
 }
 
 function fits(idea, ctx, weather, useMood = true) {
-  if (!inSeason(idea, ctx.date)) return false;
+  if (!inSeason(idea, ctx.date) || !dayOk(idea, ctx.date) || !warmEnough(idea, weather)) return false;
   if (idea.audience && !audience.includes(idea.audience)) return false;
   if (idea.space && !audience.includes(idea.space)) return false; // z. B. nur mit Balkon oder Garten
   if (!areaOk(idea)) return false; // z. B. keine Radrunde übers Land mitten in der Stadt

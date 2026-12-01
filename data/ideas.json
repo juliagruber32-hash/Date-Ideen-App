@@ -52,8 +52,7 @@
       "Müllbeutel"
     ],
     "twist": "„Picknick-Bingo“: Wer zuerst einen Hund, einen Drachen und ein knutschendes Paar sieht, gewinnt.",
-    "tip": "Nehmt eine Frisbee oder ein Kartenspiel mit – das Picknick wird zum ganzen Nachmittag.",
-    "noalc": "Holunderschorle oder Eistee statt Wein."
+    "tip": "Nehmt eine Frisbee oder ein Kartenspiel mit – das Picknick wird zum ganzen Nachmittag."
   },
   {
     "id": "sonnenuntergang",
@@ -95,7 +94,8 @@
       "Datewell zeigt die Uhrzeit des Sonnenuntergangs"
     ],
     "twist": "Jeder tippt die Minute, in der die Sonne ganz verschwindet – wer näher dran ist, darf sich etwas wünschen.",
-    "tip": "Kommt zu einer anderen Jahreszeit zurück – die Sonne geht woanders unter."
+    "tip": "Kommt zu einer anderen Jahreszeit zurück – die Sonne geht woanders unter.",
+    "family": "sonnenuntergang"
   },
   {
     "id": "schwarzlicht-minigolf",
@@ -283,8 +283,7 @@
       "Zutaten für die Sauce (z. B. Tomaten, Knoblauch, Basilikum oder Butter, Salbei, Parmesan)"
     ],
     "twist": "Ein paar Nudeln werden zu Buchstaben geschnitten – jeder versteckt eine Botschaft auf dem Teller des anderen.",
-    "tip": "Übrige Nudeln auf einem Tuch trocknen – hält eine Woche.",
-    "noalc": "Traubensaft oder alkoholfreier Rotwein zur Pasta."
+    "tip": "Übrige Nudeln auf einem Tuch trocknen – hält eine Woche."
   },
   {
     "id": "spieleabend",
@@ -526,8 +525,7 @@
       "Socken!"
     ],
     "twist": "Im dritten Spiel wird mit der „falschen“ Hand gespielt.",
-    "tip": "Schreibt den Highscore auf – nächstes Mal wird er geknackt.",
-    "noalc": "Limonade oder alkoholfreies Bier an der Bar."
+    "tip": "Schreibt den Highscore auf – nächstes Mal wird er geknackt."
   },
   {
     "id": "bouldern",
@@ -677,52 +675,10 @@
     "tip": "Notiert den schönsten See – im Herbst wiederkommen."
   },
   {
-    "id": "sternegucken",
-    "title": "Sternegucken",
-    "emoji": "✨",
-    "teaser": "Raus aus dem Stadtlicht, Decke ausbreiten, Sternbilder suchen.",
-    "place": "draußen",
-    "cost": 0,
-    "reach": 2,
-    "times": [
-      "abend"
-    ],
-    "needsClear": true,
-    "start": {
-      "abend": "21:00"
-    },
-    "steps": [
-      {
-        "t": "Fahrt zu einem dunklen Ort",
-        "min": 30,
-        "url": "https://www.lightpollutionmap.info",
-        "note": "Ein dunkler Ort außerhalb der Stadt – Parkplatz am Waldrand, Feldweg."
-      },
-      {
-        "t": "Sterne beobachten",
-        "min": 90,
-        "url": "https://stellarium-web.org",
-        "note": "Augen 15 Minuten gewöhnen lassen, dann Sternbilder suchen."
-      }
-    ],
-    "moods": [
-      "romantisch",
-      "abenteuerlich"
-    ],
-    "outdoor": "dunkel",
-    "ready": [
-      "Decke, Isomatte",
-      "Thermoskanne Tee",
-      "Sternen-App"
-    ],
-    "twist": "Ihr erfindet ein eigenes Sternbild mit Namen und Sage.",
-    "tip": "Am schönsten um Neumond."
-  },
-  {
     "id": "heimkino",
-    "title": "Heimkino mit Deckenburg",
+    "title": "Heimkino in der Kissenfestung",
     "emoji": "🍿",
-    "teaser": "Deckenburg bauen, Lieblingsfilm, selbst gemachtes Popcorn.",
+    "teaser": "Aus Sofa, Decken und Stühlen wird eine Burg – mit Kino drin.",
     "place": "drinnen",
     "cost": 8,
     "reach": 0,
@@ -731,15 +687,19 @@
     ],
     "steps": [
       {
-        "t": "Deckenburg bauen & Popcorn machen",
+        "t": "Festung bauen",
         "min": 30,
-        "note": "Deckenburg vor dem Fernseher bauen, Lichterkette rein. Popcorn im Topf machen."
+        "note": "Stühle als Pfeiler, Decken als Dach, Klammern halten alles zusammen. Lichterkette rein, Popcorn im Topf machen."
       },
       {
-        "t": "Film-Abend",
-        "min": 130,
-        "url": "https://www.werstreamt.es",
-        "note": "Film in der Burg. Handys bleiben draußen."
+        "t": "Film in der Festung",
+        "min": 120,
+        "note": "Handys bleiben draußen."
+      },
+      {
+        "t": "Festungsgespräch",
+        "min": 30,
+        "note": "Taschenlampe unters Kinn: Was war deine Lieblingsbude als Kind?"
       }
     ],
     "recipe": {
@@ -797,12 +757,12 @@
       }
     ],
     "ready": [
-      "Decken, Kissen, Stühle",
-      "Popcornmais",
+      "Alle Decken, Kissen und Stühle der Wohnung",
+      "Wäscheklammern, Lichterkette",
       "Ein Film"
     ],
-    "twist": "Eintrittskarten basteln – mit Sitzplatz und Uhrzeit.",
-    "tip": "Die Burg bis zum nächsten Abend stehen lassen."
+    "twist": "Die Festung braucht ein Passwort. Wer rein will, muss es kennen – und es ändert sich nach dem Film.",
+    "tip": "Lasst die Festung bis zum nächsten Abend stehen."
   },
   {
     "id": "pizza-backen",
@@ -896,7 +856,8 @@
     ],
     "twist": "Eine Zutat muss von der Pizza des anderen „geklaut“ werden – mit Begründung.",
     "tip": "Teig lässt sich auch einfrieren.",
-    "noalc": "Als Aperitif: Bitter Lemon mit Orange oder alkoholfreier Aperitivo."
+    "noalc": "Als Aperitif: Bitter Lemon mit Orange oder alkoholfreier Aperitivo.",
+    "family": "pizza"
   },
   {
     "id": "schoko-tasting",
@@ -967,7 +928,8 @@
       "Fünf Tafeln Schokolade (verschiedene Kakaoanteile, eine Sorte mit Überraschung)"
     ],
     "twist": "Eine Sorte ist zweimal dabei – wer erkennt das Duplikat?",
-    "tip": "Die Lieblingssorte kommt in die Vorratsschublade."
+    "tip": "Die Lieblingssorte kommt in die Vorratsschublade.",
+    "family": "blind-verkostung"
   },
   {
     "id": "kochkurs",
@@ -1046,8 +1008,7 @@
       "Für den Hauptgang einen Tisch reservieren"
     ],
     "twist": "Bei jedem Gang bestellt einer für den anderen – ohne zu fragen.",
-    "tip": "Nächstes Mal ein anderes Viertel.",
-    "noalc": "In jedem Lokal gibt es Schorlen oder alkoholfreie Alternativen."
+    "tip": "Nächstes Mal ein anderes Viertel."
   },
   {
     "id": "flohmarkt-fruehstueck",
@@ -1128,8 +1089,7 @@
       "Tisch reservieren (am Wochenende wichtig)"
     ],
     "twist": "Jeder stellt dem anderen einen „Teller des Tages“ zusammen.",
-    "tip": "Ein Brunch-Café pro Monat ausprobieren.",
-    "noalc": "Mimosa ohne Sekt: Orangensaft mit Sprudel."
+    "tip": "Ein Brunch-Café pro Monat ausprobieren."
   },
   {
     "id": "toepferkurs",
@@ -1452,8 +1412,7 @@
       "Programm vorher prüfen"
     ],
     "twist": "Bei einer Open Stage: Wer traut sich, sich für das nächste Mal einzutragen?",
-    "tip": "Folgt der Band – nächstes Konzert im Kalender.",
-    "noalc": "Mocktails oder Schorle an der Bar."
+    "tip": "Folgt der Band – nächstes Konzert im Kalender."
   },
   {
     "id": "theater-comedy",
@@ -1528,8 +1487,7 @@
       "Kabine vorher reservieren"
     ],
     "twist": "Jeder wählt ein Lied für den anderen – ohne Vetorecht.",
-    "tip": "Aufnehmen und zum Jahrestag anhören.",
-    "noalc": "Mocktails – Singen geht auch ohne."
+    "tip": "Aufnehmen und zum Jahrestag anhören."
   },
   {
     "id": "tretboot",
@@ -1749,9 +1707,9 @@
   },
   {
     "id": "fruehstueck-bett",
-    "title": "Frühstück im Bett",
+    "title": "Langsamer Morgen mit Frühstück im Bett",
     "emoji": "🥐",
-    "teaser": "Langsamer Morgen mit Croissants, Obst und Kaffee.",
+    "teaser": "Wecker aus, Croissants ans Bett – vor zehn Uhr passiert nichts.",
     "place": "drinnen",
     "cost": 12,
     "reach": 0,
@@ -1767,12 +1725,17 @@
         "min": 15,
         "q": "Bäckerei",
         "near": 3,
-        "note": "Einer holt Croissants, der andere bleibt liegen."
+        "note": "Einer holt Croissants beim Bäcker, der andere bleibt liegen."
       },
       {
         "t": "Frühstück im Bett",
-        "min": 90,
+        "min": 60,
         "note": "Tablett aufs Bett, Krümel sind erlaubt."
+      },
+      {
+        "t": "Lesen & dösen",
+        "min": 45,
+        "note": "Jeder sein Buch, Füße zusammen."
       }
     ],
     "recipe": {
@@ -1791,8 +1754,8 @@
       ]
     },
     "moods": [
-      "romantisch",
-      "gemütlich"
+      "entspannt",
+      "romantisch"
     ],
     "variants": [
       {
@@ -1826,8 +1789,8 @@
     "ready": [
       "Tablett"
     ],
-    "twist": "Unter dem Teller liegt ein kleiner Zettel mit einem Plan für den Tag.",
-    "tip": "Wechselt euch ab, wer holen geht."
+    "twist": "Unter dem Teller liegt ein kleiner Zettel mit einer Überraschung für den Tag.",
+    "tip": "Einmal im Monat – ein Morgen ohne Wecker."
   },
   {
     "id": "fondue",
@@ -2035,11 +1998,11 @@
   },
   {
     "id": "arcade",
-    "title": "Arcade & Lasertag",
+    "title": "Arcade, Lasertag & Pizza",
     "emoji": "🕹️",
-    "teaser": "Retro-Automaten, Air Hockey und eine Runde Lasertag.",
+    "teaser": "Retro-Automaten, eine Runde Lasertag – und danach Pizza.",
     "place": "drinnen",
-    "cost": 45,
+    "cost": 60,
     "reach": 1,
     "times": [
       "abend",
@@ -2059,6 +2022,13 @@
         "min": 60,
         "q": "Arcade Spielhalle",
         "note": "Air Hockey Best of Five, dann Highscore-Jagd."
+      },
+      {
+        "t": "Pizza",
+        "min": 60,
+        "note": "Wer verliert, stellt die Pizza für den anderen zusammen.",
+        "q": "Pizzeria",
+        "food": true
       }
     ],
     "moods": [
@@ -2164,8 +2134,7 @@
       "Bambusmatte (oder Frischhaltefolie und Handtuch)"
     ],
     "twist": "Eine Rolle enthält eine geheime Zutat (Mango, Frischkäse, Chili) – wer findet sie?",
-    "tip": "Reis-Rest wird morgen zur Bowl.",
-    "noalc": "Grüner Tee passt perfekt."
+    "tip": "Reis-Rest wird morgen zur Bowl."
   },
   {
     "id": "nachtspaziergang",
@@ -2852,7 +2821,8 @@
     ],
     "twist": "Bestellt einen Drink, den es nicht auf der Karte gibt – beschreibt nur den Geschmack.",
     "tip": "Den Lieblingsdrink zuhause nachmixen.",
-    "noalc": "Jede Bar mixt auch Mocktails."
+    "noalc": "Jede Bar mixt auch Mocktails.",
+    "family": "cocktails"
   },
   {
     "id": "jazzabend",
@@ -2936,48 +2906,6 @@
     "twist": "Jeder erzählt den besten Witz nach – wer ihn besser erzählt, gewinnt.",
     "tip": "Kleinkunstbühnen haben oft günstige Karten.",
     "noalc": "Traubensaft oder Schorle statt Wein."
-  },
-  {
-    "id": "casino",
-    "title": "Abend im Casino",
-    "emoji": "🎲",
-    "teaser": "Schick machen, gut essen, mit kleinem Einsatz spielen.",
-    "place": "drinnen",
-    "cost": 120,
-    "reach": 2,
-    "times": [
-      "abend"
-    ],
-    "steps": [
-      {
-        "t": "Dinner",
-        "min": 90,
-        "q": "Restaurant",
-        "food": true,
-        "note": "Schick essen gehen."
-      },
-      {
-        "t": "Spielbank",
-        "min": 120,
-        "q": "Spielbank Casino",
-        "note": "Mit kleinem, festem Einsatz spielen – wenn es weg ist, ist es weg."
-      }
-    ],
-    "moods": [
-      "abenteuerlich",
-      "romantisch"
-    ],
-    "start": {
-      "abend": "18:30"
-    },
-    "special": true,
-    "ready": [
-      "Ausweis mitnehmen",
-      "Dresscode prüfen",
-      "Feste Grenze: z. B. 20 € pro Person"
-    ],
-    "twist": "Wer am Ende mehr Chips hat, wählt das nächste Date.",
-    "tip": "Das Budget vorher festlegen und dabei bleiben."
   },
   {
     "id": "saunaabend",
@@ -3443,8 +3371,7 @@
       }
     ],
     "twist": "Unter jedes Pfännchen kommt ein gefalteter Zettel mit einer Frage („Was war dein peinlichstes Date vor mir?“). Wer sein Pfännchen leer isst, muss sie beantworten.",
-    "tip": "Reste werden morgen zum Kartoffel-Käse-Omelett.",
-    "noalc": "Schwarztee (in der Schweiz klassisch zum Raclette) oder Apfelschorle statt Weißwein."
+    "tip": "Reste werden morgen zum Kartoffel-Käse-Omelett."
   },
   {
     "id": "cocktails-zuhause",
@@ -3497,43 +3424,8 @@
     ],
     "twist": "Ein Drink wird „blind“ bestellt: nur eine Erinnerung als Bestellung („der Abend am See“).",
     "tip": "Euer Signature-Drink für Gäste.",
-    "noalc": "Alle Drinks gehen auch als Mocktail."
-  },
-  {
-    "id": "arcade-pizza",
-    "title": "Retro-Arcade & Pizza",
-    "emoji": "🕹️",
-    "teaser": "Alte Automaten, neue Highscores – dann Pizza.",
-    "place": "drinnen",
-    "cost": 50,
-    "reach": 1,
-    "times": [
-      "abend",
-      "tag"
-    ],
-    "steps": [
-      {
-        "t": "Arcade",
-        "min": 90,
-        "q": "Arcade Spielhalle",
-        "note": "Jeder wählt drei Automaten. Highscore-Jagd."
-      },
-      {
-        "t": "Pizza",
-        "min": 75,
-        "q": "Pizzeria",
-        "food": true,
-        "note": "Pizza – geteilt, versteht sich."
-      }
-    ],
-    "moods": [
-      "lustig"
-    ],
-    "ready": [
-      "Kleingeld oder Spielkarte"
-    ],
-    "twist": "Wer verliert, muss eine Pizza für den anderen zusammenstellen.",
-    "tip": "Euer Kürzel auf der Highscore-Liste lassen."
+    "noalc": "Alle Drinks gehen auch als Mocktail.",
+    "family": "cocktails"
   },
   {
     "id": "therme-dinner",
@@ -3605,8 +3497,7 @@
       "Termin prüfen, oft rechtzeitig anmelden"
     ],
     "twist": "Ihr wettet vorher auf euren Platz – wer näher dran ist, bekommt die letzten Pommes.",
-    "tip": "Jede Woche wiederkommen – irgendwann gewinnt ihr.",
-    "noalc": "Limonade oder alkoholfreies Bier."
+    "tip": "Jede Woche wiederkommen – irgendwann gewinnt ihr."
   },
   {
     "id": "eislaufen-fondue",
@@ -3648,8 +3539,7 @@
       "Tisch im Fondue-Restaurant reservieren"
     ],
     "twist": "Eine gemeinsame Pirouette – Video ist Pflicht.",
-    "tip": "Fondue gibt es meist nur im Winter.",
-    "noalc": "Tee oder Apfelschorle zum Fondue."
+    "tip": "Fondue gibt es meist nur im Winter."
   },
   {
     "id": "weihnachtsmarkt-hopping",
@@ -3695,42 +3585,6 @@
     "noalc": "Kinderpunsch an jedem Stand."
   },
   {
-    "id": "kochschule-dinner",
-    "title": "Kochkurs-Dinner",
-    "emoji": "👩‍🍳",
-    "teaser": "Gemeinsam unter Anleitung kochen – und dann essen.",
-    "place": "drinnen",
-    "cost": 160,
-    "reach": 1,
-    "times": [
-      "abend"
-    ],
-    "steps": [
-      {
-        "t": "Kochkurs",
-        "min": 210,
-        "q": "Kochkurs",
-        "book": true,
-        "todo": "Kurs für zwei buchen",
-        "note": "Gemeinsam kochen, Tricks merken, zusammen essen."
-      }
-    ],
-    "moods": [
-      "kulinarisch",
-      "kreativ",
-      "romantisch"
-    ],
-    "start": {
-      "abend": "18:00"
-    },
-    "booking": true,
-    "ready": [
-      "Kurs vorher buchen"
-    ],
-    "twist": "Jeder darf dem Koch eine Frage stellen, die er schon immer wissen wollte.",
-    "tip": "Ein Rezept aus dem Kurs zuhause nachkochen."
-  },
-  {
     "id": "picknick-see",
     "title": "Picknick am See",
     "emoji": "🧺",
@@ -3764,7 +3618,6 @@
       "06-01",
       "09-10"
     ],
-    "needsClear": true,
     "outdoor": "hell",
     "ready": [
       "Decke, Badesachen",
@@ -3772,7 +3625,7 @@
     ],
     "twist": "Jeder bringt ein Buch mit und liest dem anderen eine Seite vor.",
     "tip": "Früh da sein – an heißen Tagen ist es voll.",
-    "noalc": "Eistee oder Schorle in der Kühltasche."
+    "minTemp": 22
   },
   {
     "id": "winterspaziergang",
@@ -3868,8 +3721,7 @@
       }
     ],
     "twist": "Jeder darf einmal „Joker“ rufen und dem anderen für zwei Minuten eine Zutat aus dem Vorratsschrank aufzwingen.",
-    "tip": "Notiert die Siegerkombination – vielleicht wird sie euer neues Lieblingsgericht.",
-    "noalc": "Dazu passt Wasser mit Zitrone oder eine Schorle."
+    "tip": "Notiert die Siegerkombination – vielleicht wird sie euer neues Lieblingsgericht."
   },
   {
     "id": "wohnzimmer-picknick",
@@ -3916,8 +3768,7 @@
       }
     ],
     "twist": "Jeder schmuggelt eine Überraschung in den Korb, die der andere blind ertasten und erraten muss.",
-    "tip": "Plant gleich das erste echte Picknick draußen – Datewell schlägt es vor, sobald das Wetter passt.",
-    "noalc": "Holunderblüten-Schorle oder Eistee in Gläsern statt Wein."
+    "tip": "Plant gleich das erste echte Picknick draußen – Datewell schlägt es vor, sobald das Wetter passt."
   },
   {
     "id": "laender-abend",
@@ -3965,8 +3816,7 @@
       }
     ],
     "twist": "Wer im Lauf des Abends ein Wort in der Landessprache aufschnappt und richtig benutzt, bekommt einen Punkt. Wer mehr hat, wählt das nächste Land.",
-    "tip": "Sammelt die Länder auf einer Karte an der Wand – eure Weltreise vom Sofa aus.",
-    "noalc": "Zu jedem Land gibt es ein alkoholfreies Getränk: Limonade, Ayran, Lassi, Eistee."
+    "tip": "Sammelt die Länder auf einer Karte an der Wand – eure Weltreise vom Sofa aus."
   },
   {
     "id": "fragen-abend",
@@ -4337,8 +4187,7 @@
       }
     ],
     "twist": "Stäbchen-Pflicht: Wer zur Gabel greift, erzählt eine peinliche Geschichte.",
-    "tip": "Kocht die doppelte Menge Brühe und friert sie ein.",
-    "noalc": "Dazu passt Grüntee oder alkoholfreies Bier."
+    "tip": "Kocht die doppelte Menge Brühe und friert sie ein."
   },
   {
     "id": "raetselbox",
@@ -4470,7 +4319,8 @@
       }
     ],
     "twist": "Bei einer Probe sagt man vorher etwas Falsches an („Das ist Mango …“). Wer sich nicht täuschen lässt, bekommt doppelte Punkte.",
-    "tip": "Wiederholt es mit Schokolade oder Chips – eine neue Kategorie pro Abend."
+    "tip": "Wiederholt es mit Schokolade oder Chips – eine neue Kategorie pro Abend.",
+    "family": "blind-verkostung"
   },
   {
     "id": "fruehstueck-abend",
@@ -4521,8 +4371,7 @@
       }
     ],
     "twist": "In einem Pancake steckt eine Überraschung (ein Stück Schokolade oder Banane). Wer ihn erwischt, darf morgen ausschlafen.",
-    "tip": "Wiederholt es als Sonntags-Brunch – mit einem Gericht, das keiner von euch kennt.",
-    "noalc": "„Mimosa“ aus Orangensaft und Sprudel statt Sekt."
+    "tip": "Wiederholt es als Sonntags-Brunch – mit einem Gericht, das keiner von euch kennt."
   },
   {
     "id": "kartenhaus",
@@ -4561,7 +4410,7 @@
         "note": "Mit den Karten eine Runde Mau-Mau, Rommé oder Schwimmen."
       }
     ],
-    "twist": "Eine Minute vor Schluss darf jeder einmal auf den Tisch pusten – aber nur einmal und nur auf das eigene Haus nicht.",
+    "twist": "Eine Minute vor Schluss darf jeder einmal kräftig in Richtung des gegnerischen Hauses pusten – aus mindestens einem Meter Abstand.",
     "tip": "Der Rekord kommt auf einen Zettel – nächstes Mal wird er geknackt."
   },
   {
@@ -4654,7 +4503,7 @@
     ],
     "twist": "Jeder muss eine Zutat verwenden, die der andere aussucht – egal, wie seltsam.",
     "tip": "Die beste Kombination kommt ins Rezeptbuch.",
-    "noalc": "Dazu passt Limonade oder Wasser mit Zitrone statt Wein."
+    "family": "pizza"
   },
   {
     "id": "gedichte",
@@ -4891,7 +4740,8 @@
     },
     "shop": [
       "4–5 Teesorten: Schwarztee, Grüntee, Rooibos, Früchtetee, Chai",
-      "Kekse"
+      "Kekse",
+      "Getrocknete Kräuter, Blüten und Gewürze für eure Hausmischung"
     ],
     "ready": [
       "Kleine Tassen",
@@ -4915,7 +4765,8 @@
       }
     ],
     "twist": "Ein Tee ist zweimal dabei. Wer den Doppelgänger entlarvt, gewinnt.",
-    "tip": "Füllt eure Hausmischung in ein Glas mit Etikett – nächstes Mal kommt eine zweite dazu."
+    "tip": "Füllt eure Hausmischung in ein Glas mit Etikett – nächstes Mal kommt eine zweite dazu.",
+    "family": "blind-verkostung"
   },
   {
     "id": "fotos-sortieren",
@@ -5040,8 +4891,7 @@
       }
     ],
     "twist": "Wer am Ende des Abends den ersten Fleck auf der weißen Kleidung hat, spült ab.",
-    "tip": "Macht daraus ein Ritual: einmal im Jahr, immer am selben Tag.",
-    "noalc": "Alkoholfreier Sekt oder weiße Traubenschorle statt Weißwein."
+    "tip": "Macht daraus ein Ritual: einmal im Jahr, immer am selben Tag."
   },
   {
     "id": "cocktail-mocktail",
@@ -5086,7 +4936,8 @@
     ],
     "twist": "Der Gast bestellt nur mit einer Stimmung („etwas für einen Sonntagmorgen am Meer“) – der Barkeeper muss liefern.",
     "tip": "Eure Lieblingskreation kommt auf die Hauskarte für Besuch.",
-    "noalc": "Alles alkoholfrei. Wer möchte, gibt einen Schuss Rum oder Gin dazu."
+    "noalc": "Alles alkoholfrei. Wer möchte, gibt einen Schuss Rum oder Gin dazu.",
+    "family": "cocktails"
   },
   {
     "id": "bauen-lego",
@@ -5609,8 +5460,7 @@
       }
     ],
     "twist": "Ein Gang ist eine Hommage an ein gemeinsames Erlebnis (das Essen vom ersten Date, aus dem Urlaub …). Der Gast muss den Zusammenhang erraten.",
-    "tip": "Nächstes Mal wird getauscht.",
-    "noalc": "Zu jedem Gang ein passendes alkoholfreies Getränk: Schorle, Eistee, Ginger Ale."
+    "tip": "Nächstes Mal wird getauscht."
   },
   {
     "id": "spiele-von-frueher",
@@ -5694,7 +5544,8 @@
     ],
     "twist": "Einer der drei ist ein Schummel-Glas (Traubensaft unter Weinen, Wein unter Säften). Wer es entlarvt, gewinnt.",
     "tip": "Der Lieblingsflasche ein Etikett mit dem Datum geben – und beim Jahrestag wieder kaufen.",
-    "noalc": "Mit Säften und Schorlen ganz ohne Alkohol – genauso spannend."
+    "noalc": "Mit Säften und Schorlen ganz ohne Alkohol – genauso spannend.",
+    "family": "blind-verkostung"
   },
   {
     "id": "dokumentation",
@@ -5780,54 +5631,8 @@
       }
     ],
     "twist": "Jeder schreibt mit Zuckerschrift eine geheime Botschaft auf einen Keks und versteckt ihn in der Dose.",
-    "tip": "Eine kleine Tüte Kekse für die Nachbarn – kleine Geste, große Wirkung."
-  },
-  {
-    "id": "kissenschlacht-fort",
-    "title": "Kissenfestung",
-    "emoji": "🏰",
-    "teaser": "Aus Sofa, Decken und Stühlen wird eine Burg.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 0,
-    "times": [
-      "abend"
-    ],
-    "moods": [
-      "lustig",
-      "gemütlich"
-    ],
-    "always": true,
-    "ready": [
-      "Alle Decken, Kissen und Stühle der Wohnung",
-      "Wäscheklammern",
-      "Lichterkette",
-      "Snacks, Buch oder Laptop"
-    ],
-    "steps": [
-      {
-        "t": "Bauplan",
-        "min": 10,
-        "note": "Wo soll die Festung stehen? Wer ist Architekt, wer Bauarbeiter?"
-      },
-      {
-        "t": "Bauen",
-        "min": 20,
-        "note": "Stühle als Pfeiler, Decken als Dach, Klammern halten alles zusammen. Lichterkette rein."
-      },
-      {
-        "t": "Einzug",
-        "min": 60,
-        "note": "In der Festung: lesen, reden, einen Film schauen."
-      },
-      {
-        "t": "Festungsgespräch",
-        "min": 30,
-        "note": "Taschenlampe unters Kinn: Was war deine Lieblingsbude als Kind?"
-      }
-    ],
-    "twist": "Die Festung braucht ein Passwort. Wer rein will, muss es kennen – und es ändert sich jede Stunde.",
-    "tip": "Foto von außen – die Festung kommt ins Fotobuch."
+    "tip": "Eine kleine Tüte Kekse für die Nachbarn – kleine Geste, große Wirkung.",
+    "notIn": "advent"
   },
   {
     "id": "lichterspaziergang",
@@ -5850,7 +5655,6 @@
       "11-25",
       "12-31"
     ],
-    "area": "stadt",
     "ready": [
       "Warme Kleidung",
       "Thermoskanne mit Kakao oder Punsch"
@@ -6342,7 +6146,8 @@
       }
     ],
     "twist": "Jeder versucht, den Moment vorherzusagen, in dem die Sonne ganz verschwindet – auf die Minute.",
-    "tip": "Kommt zur gleichen Stelle zu einer anderen Jahreszeit zurück."
+    "tip": "Kommt zur gleichen Stelle zu einer anderen Jahreszeit zurück.",
+    "family": "sonnenuntergang"
   },
   {
     "id": "wolken",
@@ -6474,7 +6279,7 @@
     ],
     "twist": "Jeder bringt ein Getränk für den anderen mit – erraten, was drin ist.",
     "tip": "Lasst die Lichterkette draußen – dann geht es spontan.",
-    "noalc": "Holunderschorle oder Eistee statt Wein."
+    "minTemp": 20
   },
   {
     "id": "waldbaden",
@@ -6609,7 +6414,8 @@
       }
     ],
     "twist": "Wer zuerst zehn Sternschnuppen gezählt hat, darf einen Wunsch laut sagen – der andere muss ihn erfüllen.",
-    "tip": "Um den 12. August ist der Höhepunkt – Datewell erinnert euch."
+    "tip": "Um den 12. August ist der Höhepunkt – Datewell erinnert euch.",
+    "minTemp": 20
   },
   {
     "id": "herbststurm",
@@ -6784,7 +6590,8 @@
       }
     ],
     "twist": "Jeder darf drei Beeren aus dem Korb des anderen naschen – aber nur mit dessen Erlaubnis.",
-    "tip": "Aus vielen Beeren wird Marmelade – mit Datum aufs Glas."
+    "tip": "Aus vielen Beeren wird Marmelade – mit Datum aufs Glas.",
+    "minTemp": 16
   },
   {
     "id": "schlittenfahren",
@@ -7606,7 +7413,8 @@
       }
     ],
     "twist": "Eine Partner-Pose zum Schluss – Foto für euch.",
-    "tip": "Viele Städte bieten im Sommer kostenloses Yoga im Park."
+    "tip": "Viele Städte bieten im Sommer kostenloses Yoga im Park.",
+    "minTemp": 16
   },
   {
     "id": "fussball-1gg1",
@@ -7697,7 +7505,8 @@
       }
     ],
     "twist": "Wer zuerst bis zum Hals im Wasser ist, darf sich das Frühstück aussuchen.",
-    "tip": "An einer offiziellen Badestelle schwimmen – sicherer."
+    "tip": "An einer offiziellen Badestelle schwimmen – sicherer.",
+    "minTemp": 24
   },
   {
     "id": "radtour-sonnenaufgang",
@@ -7748,7 +7557,8 @@
       }
     ],
     "twist": "Jeder sagt beim ersten Sonnenstrahl ein Wort, das den Tag beschreiben soll.",
-    "tip": "Danach: großes Frühstück."
+    "tip": "Danach: großes Frühstück.",
+    "minTemp": 16
   },
   {
     "id": "slackline",
@@ -7881,9 +7691,9 @@
   },
   {
     "id": "brief-zukunft",
-    "title": "Brief an euch in einem Jahr",
+    "title": "Briefe an euch in einem Jahr",
     "emoji": "✉️",
-    "teaser": "Heute schreiben, in einem Jahr öffnen.",
+    "teaser": "Heute schreiben, in einem Jahr lesen – und staunen, was alles passiert ist.",
     "place": "drinnen",
     "reach": 0,
     "cost": 0,
@@ -7901,23 +7711,28 @@
     ],
     "steps": [
       {
-        "t": "Fragen sammeln",
-        "min": 10,
-        "note": "Gemeinsam fünf Fragen festlegen, die jeder im Brief beantwortet: Was beschäftigt dich? Was wünschst du dir für uns? Was wirst du in einem Jahr anders machen?"
+        "t": "Einstimmen",
+        "min": 20,
+        "note": "Jeder beantwortet für sich: Was beschäftigt mich gerade? Worauf bin ich stolz? Was hat mich an dir zuletzt überrascht?"
       },
       {
         "t": "Schreiben",
         "min": 40,
-        "note": "Getrennt, in Ruhe, ehrlich."
+        "note": "Getrennt und in Ruhe: was ich mir für uns wünsche, was ich an dir bewundere, eine Vorhersage für das nächste Jahr."
       },
       {
         "t": "Versiegeln",
-        "min": 10,
-        "note": "Datum draufschreiben, gut verstecken."
+        "min": 15,
+        "note": "Unterschreiben, Öffnungsdatum draufschreiben, gut verstecken."
+      },
+      {
+        "t": "Eintragen",
+        "min": 15,
+        "note": "Das Öffnungsdatum als Date in Datewell eintragen."
       }
     ],
-    "twist": "In jeden Brief kommt ein kleiner Gegenstand, der zu heute gehört (Kassenzettel, Kinokarte, Blatt vom Baum vor der Tür).",
-    "tip": "Tragt das Öffnungsdatum gleich als Date in den Kalender ein."
+    "twist": "Jeder versteckt eine Wette im Brief: „Ich wette, bis dahin haben wir …“ Wer gewinnt, darf sich ein Date wünschen.",
+    "tip": "Zwischen den Jahren besonders schön – öffnen dann am 1. Dezember des nächsten Jahres."
   },
   {
     "id": "portraet",
@@ -8454,7 +8269,7 @@
       {
         "t": "Genre & Drehbuch",
         "min": 20,
-        "note": "Genre auslosen: Krimi, Liebesfilm, Doku über eure Katze. Fünf Szenen skizzieren."
+        "note": "Genre auslosen: Krimi, Liebesfilm, Doku über euren Kühlschrank. Fünf Szenen skizzieren."
       },
       {
         "t": "Dreh",
@@ -8864,7 +8679,6 @@
       "11-27",
       "12-18"
     ],
-    "seasonKey": "advent",
     "start": {
       "abend": "18:30",
       "tag": "15:00"
@@ -9144,8 +8958,7 @@
       }
     ],
     "twist": "Jeder bringt ein Lied mit, das er dem anderen noch nie gezeigt hat.",
-    "tip": "Badesalz selbst machen (Meersalz, Natron, ein paar Tropfen Öl) – Rezept bei „Geschenke im Glas“.",
-    "noalc": "Dazu ein Glas Holunderschorle oder Tee statt Sekt."
+    "tip": "Badesalz selbst machen (Meersalz, Natron, ein paar Tropfen Öl) – Rezept bei „Geschenke im Glas“."
   },
   {
     "id": "atemuebung",
@@ -9304,7 +9117,8 @@
       }
     ],
     "twist": "Wer zuerst einschläft, verpasst – der andere darf am Ende eine falsche Zusammenfassung erzählen.",
-    "tip": "Das Hörbuch zu Ende hören – nächste Woche."
+    "tip": "Das Hörbuch zu Ende hören – nächste Woche.",
+    "minTemp": 20
   },
   {
     "id": "regen-lauschen",
@@ -9400,48 +9214,6 @@
     "tip": "Ein Detox-Sonntag pro Monat – ein schönes Ritual."
   },
   {
-    "id": "kraeutertee-mischen",
-    "title": "Teemischungen erfinden",
-    "emoji": "🍵",
-    "teaser": "Kräuter, Blüten, Gewürze – eure eigene Hausmischung.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 10,
-    "times": [
-      "abend"
-    ],
-    "moods": [
-      "entspannt",
-      "kreativ"
-    ],
-    "always": true,
-    "shop": [
-      "Getrocknete Kräuter (Pfefferminze, Melisse, Kamille)",
-      "Getrocknete Blüten oder Früchte",
-      "Gewürze (Zimt, Ingwer, Kardamom)",
-      "Teebeutel zum Befüllen oder ein Teesieb"
-    ],
-    "steps": [
-      {
-        "t": "Schnuppern",
-        "min": 10,
-        "note": "Alles in Schälchen. Mit geschlossenen Augen riechen und raten."
-      },
-      {
-        "t": "Mischen",
-        "min": 20,
-        "note": "Jeder mischt eine Sorte für den anderen."
-      },
-      {
-        "t": "Probieren & taufen",
-        "min": 15,
-        "note": "Aufbrühen, probieren, Namen geben."
-      }
-    ],
-    "twist": "Jede Mischung bekommt eine Geschichte: Zu welchem Moment eurer Beziehung passt sie?",
-    "tip": "In schöne Gläser füllen – ein tolles Mitbringsel."
-  },
-  {
     "id": "sonntag-langsam",
     "title": "Ganz langsamer Sonntag",
     "emoji": "🛋️",
@@ -9457,9 +9229,6 @@
       "gemütlich"
     ],
     "always": true,
-    "shop": [
-      "Frühstück: frische Brötchen, Eier, Obst, etwas Besonderes"
-    ],
     "steps": [
       {
         "t": "Ausschlafen",
@@ -9478,7 +9247,11 @@
       }
     ],
     "twist": "Es gilt die Regel „Kein Muss“: Wer einen Satz mit „Wir müssen noch …“ beginnt, schuldet dem anderen eine Massage.",
-    "tip": "Ein langsamer Sonntag pro Monat – fest im Kalender."
+    "tip": "Ein langsamer Sonntag pro Monat – fest im Kalender.",
+    "ready": [
+      "Am Vortag einkaufen: Frühstück: frische Brötchen, Eier, Obst, etwas Besonderes"
+    ],
+    "days": "wochenende"
   },
   {
     "id": "eltern-kerzen",
@@ -9525,8 +9298,7 @@
       }
     ],
     "twist": "Wer beim Essen als Erster über die Kinder spricht, übernimmt die nächste Nachtschicht.",
-    "tip": "Macht es zum festen Termin – einmal pro Woche, wenn die Kinder schlafen.",
-    "noalc": "Traubensaft oder alkoholfreier Wein im schönen Glas."
+    "tip": "Macht es zum festen Termin – einmal pro Woche, wenn die Kinder schlafen."
   },
   {
     "id": "eltern-erinnerungen",
@@ -9781,7 +9553,7 @@
     "title": "Balkon-Date",
     "emoji": "🌙",
     "teaser": "Babyphone in Reichweite, zwei Decken – der Himmel über euch.",
-    "place": "drinnen",
+    "place": "draußen",
     "reach": 0,
     "cost": 0,
     "times": [
@@ -9817,7 +9589,8 @@
     ],
     "twist": "Jeder bringt eine Kleinigkeit mit nach draußen, die den anderen überrascht (Schokolade, ein Brief, ein Lied).",
     "tip": "Lichterkette dauerhaft am Balkon lassen – dann ist es jedes Mal schnell gemütlich.",
-    "noalc": "Tee oder alkoholfreier Wein statt Wein."
+    "noalc": "Tee oder alkoholfreier Wein statt Wein.",
+    "outdoor": "dunkel"
   },
   {
     "id": "eltern-kochen",
@@ -10077,8 +9850,7 @@
       }
     ],
     "twist": "Jeder versteckt eine Extra-Zutat, die der andere nicht hat – und beschreibt nur, wie sie schmeckt.",
-    "tip": "Das nächste Mal kocht ihr das Gericht zusammen in einer Küche.",
-    "noalc": "Gleiches Getränk an beiden Tischen – z. B. Holunderschorle statt Wein."
+    "tip": "Das nächste Mal kocht ihr das Gericht zusammen in einer Küche."
   },
   {
     "id": "fern-film",
@@ -10204,7 +9976,7 @@
     "title": "Spaziergang am Telefon",
     "emoji": "📞",
     "teaser": "Zwei Städte, ein Spaziergang – ihr erzählt euch, was ihr seht.",
-    "place": "drinnen",
+    "place": "draußen",
     "reach": 0,
     "cost": 0,
     "times": [
@@ -10239,7 +10011,8 @@
       }
     ],
     "twist": "Jeder bekommt eine Fotoaufgabe vom anderen: „etwas Rotes“, „das schönste Fenster“, „etwas, das nach dir aussieht“.",
-    "tip": "Beim nächsten Wiedersehen lauft ihr die Runde des anderen gemeinsam."
+    "tip": "Beim nächsten Wiedersehen lauft ihr die Runde des anderen gemeinsam.",
+    "outdoor": "kalt"
   },
   {
     "id": "fern-paket",
@@ -10333,7 +10106,7 @@
     "title": "Derselbe Himmel",
     "emoji": "🌙",
     "teaser": "Gleichzeitig rausgehen und denselben Mond anschauen.",
-    "place": "drinnen",
+    "place": "draußen",
     "reach": 0,
     "cost": 0,
     "times": [
@@ -10368,7 +10141,8 @@
       }
     ],
     "twist": "Ihr sucht euch einen „gemeinsamen Stern“ aus – ab jetzt schaut jeder an schweren Tagen kurz nach ihm.",
-    "tip": "Bei Vollmond wiederholen."
+    "tip": "Bei Vollmond wiederholen.",
+    "outdoor": "kalt"
   },
   {
     "id": "fern-playlist",
@@ -10813,10 +10587,6 @@
       "kreativ"
     ],
     "always": true,
-    "season": [
-      "01-11",
-      "03-04"
-    ],
     "ready": [
       "Euer Kleiderschrank",
       "Klebeband, Pappe, Schminke"
@@ -10845,7 +10615,7 @@
     ],
     "twist": "Jeder baut dem anderen heimlich ein Accessoire, das zum Kostüm passt.",
     "tip": "Fotos gehören ins Jahresalbum.",
-    "noalc": "Bunte Mocktails passen zur Party."
+    "seasonKey": "fasching"
   },
   {
     "id": "ostereier",
@@ -10864,10 +10634,6 @@
       "lustig"
     ],
     "always": true,
-    "season": [
-      "03-15",
-      "04-25"
-    ],
     "shop": [
       "10 weiße Eier",
       "Eierfarben oder Naturfarben (Rotkohl, Kurkuma, Zwiebelschalen)",
@@ -10896,7 +10662,8 @@
       }
     ],
     "twist": "Ein Ei enthält statt Dotter eine Botschaft – ausgeblasen, mit Zettel drin.",
-    "tip": "Aus den Eiern wird morgen Eiersalat."
+    "tip": "Aus den Eiern wird morgen Eiersalat.",
+    "seasonKey": "ostern"
   },
   {
     "id": "fruehjahrsputz-tanz",
@@ -10994,62 +10761,6 @@
     "twist": "Blindtest: Jeder bekommt drei Erdbeeren – eine davon mit „Spezialfüllung“ (Pfeffer, Basilikum).",
     "tip": "Wenn es Spaß gemacht hat: Erdbeeren selbst pflücken – Datewell zeigt Felder in eurer Nähe.",
     "noalc": "Bowle mit Sprudel statt Sekt."
-  },
-  {
-    "id": "grillen-balkon",
-    "title": "Grillabend zu zweit",
-    "emoji": "🔥",
-    "teaser": "Kleiner Grill, große Gefühle – der Sommer riecht nach Rauch.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 20,
-    "times": [
-      "abend"
-    ],
-    "moods": [
-      "kulinarisch",
-      "gemütlich"
-    ],
-    "always": true,
-    "season": [
-      "05-01",
-      "09-15"
-    ],
-    "shop": [
-      "Grillgut oder Halloumi",
-      "Gemüse (Zucchini, Paprika, Maiskolben)",
-      "Brot",
-      "Grillkohle (falls Holzkohle)",
-      "Zutaten für zwei Soßen"
-    ],
-    "ready": [
-      "Grill (vorher klären, ob auf dem Balkon erlaubt)"
-    ],
-    "steps": [
-      {
-        "t": "Anheizen",
-        "min": 15,
-        "note": "Grill an, Gemüse marinieren."
-      },
-      {
-        "t": "Soßen-Duell",
-        "min": 15,
-        "note": "Jeder macht eine Soße – Blindvergleich beim Essen."
-      },
-      {
-        "t": "Grillen",
-        "min": 30,
-        "note": "Abwechselnd Grillmeister."
-      },
-      {
-        "t": "Essen draußen",
-        "min": 30,
-        "note": "Lichterkette an, Füße hoch."
-      }
-    ],
-    "twist": "Ein Burger oder Spieß wird für den anderen gebaut – mit einer Zutat, die er nicht erwartet.",
-    "tip": "Grillreste werden morgen zum Salat.",
-    "noalc": "Radler alkoholfrei oder Limonade statt Bier."
   },
   {
     "id": "kuerbis-schnitzen",
@@ -11309,7 +11020,7 @@
     ],
     "twist": "Jeder bringt ein Getränk und ein Essen mit, das nach einem Urlaubsland schmeckt – der andere rät, welches.",
     "tip": "Alles wieder mitnehmen – auch die Kerzen.",
-    "noalc": "Limonade oder Eistee in der Kühlbox statt Wein."
+    "minTemp": 20
   },
   {
     "id": "wasserschlacht",
@@ -11357,7 +11068,8 @@
       }
     ],
     "twist": "Ein geheimes „Super-Weapon“ (Eimer) darf jeder genau einmal einsetzen.",
-    "tip": "Danach: Eis."
+    "tip": "Danach: Eis.",
+    "minTemp": 24
   },
   {
     "id": "curry-abend",
@@ -11405,8 +11117,7 @@
       }
     ],
     "twist": "Jeder darf die Schärfe der Portion des anderen bestimmen – mit Chili-Flocken.",
-    "tip": "Curry schmeckt am nächsten Tag noch besser.",
-    "noalc": "Mango-Lassi aus Joghurt, Mango und etwas Milch passt perfekt."
+    "tip": "Curry schmeckt am nächsten Tag noch besser."
   },
   {
     "id": "tacos",
@@ -11450,8 +11161,7 @@
       }
     ],
     "twist": "„Taco-Roulette“: Einer der Tacos für den anderen ist extra scharf. Wer ihn erwischt, darf den nächsten Film wählen.",
-    "tip": "Reste werden morgen zur Burrito-Bowl.",
-    "noalc": "Limettenlimonade oder Agua fresca statt Bier."
+    "tip": "Reste werden morgen zur Burrito-Bowl."
   },
   {
     "id": "dumplings",
@@ -11536,8 +11246,7 @@
       }
     ],
     "twist": "Jeder belegt eine Ecke des Blechs mit einer Geheimkombination, die der andere probieren muss.",
-    "tip": "Mit Salat wird es ein ganzes Abendessen.",
-    "noalc": "Traubenschorle statt Weißwein."
+    "tip": "Mit Salat wird es ein ganzes Abendessen."
   },
   {
     "id": "kaesebrett",
@@ -11585,7 +11294,7 @@
   },
   {
     "id": "brunch-zuhause",
-    "title": "Großer Sonntagsbrunch",
+    "title": "Großer Wochenend-Brunch",
     "emoji": "🥐",
     "teaser": "Das Hotelfrühstück im eigenen Wohnzimmer.",
     "place": "drinnen",
@@ -11599,13 +11308,6 @@
       "kulinarisch"
     ],
     "always": true,
-    "shop": [
-      "Brötchen",
-      "Eier",
-      "Obst für Obstsalat",
-      "Aufstriche, Käse",
-      "Frischer Kaffee, Orangensaft"
-    ],
     "steps": [
       {
         "t": "Vorbereiten",
@@ -11625,52 +11327,10 @@
     ],
     "twist": "Jeder darf eine „Hotel-Bestellung“ aufgeben, die der andere erfüllen muss (Eier auf eine bestimmte Art, frisch gepresster Saft).",
     "tip": "Einmal im Monat brunchen – ein schönes Ritual.",
-    "noalc": "Mimosa aus Orangensaft und Sprudel."
-  },
-  {
-    "id": "eis-selbst",
-    "title": "Eis selbst machen",
-    "emoji": "🍦",
-    "teaser": "Gefrorene Bananen, ein Mixer – das schnellste Eis der Welt.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 5,
-    "times": [
-      "abend",
-      "tag"
+    "ready": [
+      "Am Vortag einkaufen: Brötchen, Eier, Obst für Obstsalat, Aufstriche, Käse, Frischer Kaffee, Orangensaft"
     ],
-    "moods": [
-      "kulinarisch",
-      "lustig"
-    ],
-    "always": true,
-    "season": [
-      "05-01",
-      "09-15"
-    ],
-    "shop": [
-      "4 Bananen (am Vortag in Scheiben einfrieren)",
-      "Toppings: Schokolade, Nüsse, Beeren, Erdnussbutter"
-    ],
-    "steps": [
-      {
-        "t": "Mixen",
-        "min": 15,
-        "note": "Gefrorene Bananen im Mixer cremig pürieren. Zwei Sorten: pur und mit Kakao."
-      },
-      {
-        "t": "Eisbecher",
-        "min": 15,
-        "note": "Jeder baut einen Becher für den anderen."
-      },
-      {
-        "t": "Essen",
-        "min": 15,
-        "note": "Mit langem Löffel."
-      }
-    ],
-    "twist": "Wer die verrückteste Sorte erfindet (z. B. Banane-Basilikum), gewinnt.",
-    "tip": "Im Sommer mit Erdbeeren oder Mango wiederholen."
+    "days": "wochenende"
   },
   {
     "id": "quizshow",
@@ -12051,7 +11711,7 @@
       "Mozzarella oder Fior di Latte",
       "Basilikum"
     ],
-    "prep": "Teig einige Stunden vorher ansetzen.",
+    "prep": "Teig 8 Stunden vorher ansetzen (am Morgen).",
     "steps": [
       {
         "t": "Teig ausziehen",
@@ -12070,8 +11730,11 @@
       }
     ],
     "twist": "Jeder versucht, die Pizza wie ein Pizzaiolo in die Luft zu werfen – mit Video.",
-    "tip": "Am Vorabend oder am Morgen: 500 g Mehl, 325 ml Wasser, 2 g Hefe, 15 g Salz – 8 Stunden gehen lassen.",
-    "noalc": "Limonade oder Wasser mit Zitrone statt Wein."
+    "tip": "Notiert, welcher Belag euch am besten geschmeckt hat – beim nächsten Mal probiert ihr einen neuen Klassiker (Marinara, Diavola).",
+    "ready": [
+      "Am Morgen den Teig ansetzen: 500 g Mehl, 325 ml Wasser, 2 g Hefe, 15 g Salz verkneten, abgedeckt 8 Stunden gehen lassen"
+    ],
+    "family": "pizza"
   },
   {
     "id": "sonnenaufgang-wiese",
@@ -12114,7 +11777,8 @@
       }
     ],
     "twist": "Jeder findet ein Gras-Detail (Tautropfen, Spinnennetz) und zeigt es dem anderen.",
-    "tip": "Nach einer klaren Nacht ist der Tau am schönsten."
+    "tip": "Nach einer klaren Nacht ist der Tau am schönsten.",
+    "minTemp": 16
   },
   {
     "id": "baum-finden",
@@ -12231,7 +11895,8 @@
       }
     ],
     "twist": "Jeder macht ein Foto vom Sonnenuntergang und eins vom anderen im Abendlicht – welches ist schöner?",
-    "tip": "Kommt im Winter zur selben Stelle – die Sonne geht ganz woanders unter."
+    "tip": "Kommt im Winter zur selben Stelle – die Sonne geht ganz woanders unter.",
+    "family": "sonnenuntergang"
   },
   {
     "id": "stille-kirche",
@@ -12332,11 +11997,11 @@
     "needsClear": true,
     "afterSunset": 60,
     "out": "kurz",
-    "area": "land",
     "start": {
       "abend": "20:00"
     },
     "ready": [
+      "Ein dunkler Ort: Garten oder Balkon – oder raus aus dem Stadtlicht (Feldweg, Parkplatz am Waldrand)",
       "Sternen-App (z. B. Stellarium, kostenlos)",
       "Decke, Thermoskanne Tee, warme Kleidung",
       "Handy auf Rotlicht- oder Nachtmodus"
@@ -12827,7 +12492,8 @@
       }
     ],
     "twist": "Jeder wählt ein Lied, zu dem der andere tanzen muss – egal welches.",
-    "tip": "Wenn Leute stehen bleiben: einfach weitertanzen."
+    "tip": "Wenn Leute stehen bleiben: einfach weitertanzen.",
+    "minTemp": 16
   },
   {
     "id": "gedanken-spaziergang",
@@ -12864,41 +12530,6 @@
     ],
     "twist": "Jeder darf eine Frage stellen, die er sich bisher nicht getraut hat.",
     "tip": "Notiert die schönsten Antworten."
-  },
-  {
-    "id": "morgenroutine",
-    "title": "Langsamer Morgen",
-    "emoji": "☀️",
-    "teaser": "Wecker aus, Frühstück ans Bett – vor zehn Uhr passiert nichts.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 5,
-    "times": [
-      "tag"
-    ],
-    "moods": [
-      "entspannt",
-      "romantisch"
-    ],
-    "always": true,
-    "shop": [
-      "Croissants oder Brötchen",
-      "Obst, Marmelade"
-    ],
-    "steps": [
-      {
-        "t": "Frühstück im Bett",
-        "min": 60,
-        "note": "Einer holt alles auf einem Tablett. Krümel sind erlaubt."
-      },
-      {
-        "t": "Lesen & dösen",
-        "min": 60,
-        "note": "Jeder sein Buch, Füße zusammen."
-      }
-    ],
-    "twist": "Jeder bringt dem anderen eine kleine Überraschung aufs Tablett.",
-    "tip": "Einmal im Monat – ein Morgen ohne Wecker."
   },
   {
     "id": "sauna-zuhause-dampf",
@@ -13494,58 +13125,7 @@
       }
     ],
     "twist": "Jeder hält für ein Glas einen 30-Sekunden-Werbespot. Der andere entscheidet, ob er es „kaufen“ würde.",
-    "tip": "Haltbarkeit aufs Etikett schreiben: Sirup kühl 4 Wochen, Mandeln 2 Wochen.",
-    "noalc": "Der Sirup ist alkoholfrei. Als Likör für Erwachsene: 100 ml Rum unterrühren."
-  },
-  {
-    "id": "briefe-dezember",
-    "title": "Briefe an den nächsten Dezember",
-    "emoji": "💌",
-    "teaser": "Heute schreiben, in einem Jahr lesen – und staunen, was alles passiert ist.",
-    "place": "drinnen",
-    "reach": 0,
-    "cost": 5,
-    "times": [
-      "abend",
-      "tag"
-    ],
-    "moods": [
-      "romantisch",
-      "entspannt"
-    ],
-    "always": true,
-    "season": [
-      "12-26",
-      "01-06"
-    ],
-    "start": {
-      "abend": "19:00",
-      "tag": "15:00"
-    },
-    "ready": [
-      "Zwei Umschläge, Briefpapier, ein schöner Stift",
-      "Optional: Siegelwachs",
-      "Tee"
-    ],
-    "steps": [
-      {
-        "t": "Einstimmen",
-        "min": 30,
-        "note": "Jeder beantwortet für sich schriftlich: Was beschäftigt mich gerade? Worauf bin ich stolz? Was hat mich dieses Jahr an dir überrascht?"
-      },
-      {
-        "t": "Schreiben",
-        "min": 40,
-        "note": "Getrennt und in Ruhe. Inhalt: was ich mir für uns wünsche, was ich an dir bewundere, eine Vorhersage für das nächste Jahr."
-      },
-      {
-        "t": "Versiegeln",
-        "min": 20,
-        "note": "Unterschreiben, „Öffnen am 1. Dezember“ draufschreiben und gut verstecken."
-      }
-    ],
-    "twist": "Jeder versteckt eine Wette im Brief: „Ich wette, bis dahin haben wir …“ Wer gewinnt, darf sich ein Date wünschen.",
-    "tip": "Datewell erinnert euch am 1. Dezember daran, die Briefe zu öffnen."
+    "tip": "Haltbarkeit aufs Etikett schreiben: Sirup kühl 4 Wochen, Mandeln 2 Wochen."
   },
   {
     "id": "drei-suppen",
@@ -13650,8 +13230,7 @@
       }
     ],
     "twist": "Kitsch-Verbot mit Strafe: Wer „Schatz“ oder „Liebling“ sagt, muss für den Rest des Abends einen Herzchen-Sticker auf der Stirn tragen.",
-    "tip": "Hebt die Gedichte auf – nächstes Jahr werden sie feierlich vorgelesen.",
-    "noalc": "Alkoholfreier Sekt „auf die Liebe ohne Kitsch“."
+    "tip": "Hebt die Gedichte auf – nächstes Jahr werden sie feierlich vorgelesen."
   },
   {
     "id": "baum-geschichten",
@@ -13810,8 +13389,7 @@
       }
     ],
     "twist": "Ein Gang wird blind serviert – der andere muss mit geschlossenen Augen raten, was er isst.",
-    "tip": "Schreibt den Ablaufplan auf und hängt ihn an Weihnachten an den Kühlschrank.",
-    "noalc": "Traubensaft oder alkoholfreier Wein zum Menü."
+    "tip": "Schreibt den Ablaufplan auf und hängt ihn an Weihnachten an den Kühlschrank."
   },
   {
     "id": "fensterbilder",
@@ -13937,8 +13515,8 @@
     ],
     "always": true,
     "season": [
-      "11-15",
-      "12-10"
+      "10-20",
+      "11-30"
     ],
     "start": {
       "abend": "18:30",
@@ -13969,7 +13547,7 @@
       }
     ],
     "twist": "Jeder legt heimlich noch eine kleine persönliche Sache dazu (ein selbst gemaltes Bild, ein Lieblingsbuch) – und verrät dem anderen erst an Heiligabend, was es war.",
-    "tip": "Macht daraus eine Tradition: jedes Jahr ein Päckchen mehr."
+    "tip": "Abgabeschluss prüfen – viele Aktionen sammeln nur bis Mitte oder Ende November. Macht daraus eine Tradition."
   },
   {
     "id": "schneekugel",
@@ -14094,10 +13672,6 @@
       "romantisch"
     ],
     "always": true,
-    "season": [
-      "03-20",
-      "04-25"
-    ],
     "start": {
       "tag": "11:00",
       "abend": "18:00"
@@ -14129,7 +13703,8 @@
       }
     ],
     "twist": "Das Nest enthält einen „Hinweis-Zettel“ – das eigentliche Geschenk liegt woanders.",
-    "tip": "Mit gefärbten Eiern vom Färbe-Abend wird es perfekt."
+    "tip": "Mit gefärbten Eiern vom Färbe-Abend wird es perfekt.",
+    "seasonKey": "ostern"
   },
   {
     "id": "spargel-abend",
@@ -14183,8 +13758,7 @@
       }
     ],
     "twist": "Jeder probiert eine Stange mit einer ungewöhnlichen Beilage (Erdbeeren, Pesto, Parmesan) – Urteil gemeinsam.",
-    "tip": "Schalen und Enden auskochen – daraus wird morgen Spargelsuppe.",
-    "noalc": "Weißweinschorle ohne Alkohol oder Rhabarberschorle."
+    "tip": "Schalen und Enden auskochen – daraus wird morgen Spargelsuppe."
   },
   {
     "id": "baerlauch-pesto",
@@ -14631,7 +14205,7 @@
     ],
     "twist": "Jeder pflückt heimlich die schönste Erdbeere für den anderen – Übergabe mit Augen zu.",
     "tip": "Ein Glas Marmelade ist ein schönes Mitbringsel.",
-    "noalc": "Erdbeeren mit Sprudel und Minze statt Bowle."
+    "minTemp": 16
   },
   {
     "id": "sommer-cocktailkarte",
@@ -14682,11 +14256,12 @@
     ],
     "twist": "Die „Preise“ auf der Karte sind keine Euro, sondern Aufgaben: ein Kompliment, ein Tanz, ein Kuss.",
     "tip": "Die Karte aufheben – nächsten Sommer kommen neue Drinks dazu.",
-    "noalc": "Alle Drinks gehen als Mocktail – Alkohol nur, wer mag."
+    "noalc": "Alle Drinks gehen als Mocktail – Alkohol nur, wer mag.",
+    "family": "cocktails"
   },
   {
     "id": "burger-duell",
-    "title": "Burger-Duell am Grill",
+    "title": "Grill- & Burger-Duell",
     "emoji": "🍔",
     "teaser": "Zwei Grillmeister, zwei Burger, eine Jury.",
     "place": "draußen",
@@ -14713,10 +14288,12 @@
       "Burgerbrötchen",
       "Patties (Rind, Halloumi oder vegetarisch)",
       "Toppings: Käse, Salat, Tomate, Zwiebeln, Gurken, Speck",
-      "Zutaten für je eine eigene Soße"
+      "Zutaten für je eine eigene Soße",
+      "Gemüse zum Grillen (Zucchini, Paprika, Maiskolben)"
     ],
     "ready": [
-      "Grill (vorher klären, ob auf dem Balkon erlaubt)"
+      "Grill (vorher klären, ob auf dem Balkon erlaubt)",
+      "Grillkohle oder Gas"
     ],
     "steps": [
       {
@@ -14742,7 +14319,7 @@
     ],
     "twist": "Jeder Burger braucht einen Namen und eine 20-Sekunden-Werbung.",
     "tip": "Das Siegerrezept fürs nächste Grillfest mit Freunden.",
-    "noalc": "Limonade oder alkoholfreies Bier."
+    "minTemp": 16
   },
   {
     "id": "eis-labor",
@@ -14770,29 +14347,41 @@
       "abend": "18:00"
     },
     "shop": [
-      "400 ml Sahne",
-      "1 Dose gezuckerte Kondensmilch",
-      "Zutaten für zwei Sorten (z. B. Basilikum, Honig, Brezel, Mango, Chili)"
+      "4 Bananen (schnelle Variante)",
+      "400 ml Sahne und 1 Dose gezuckerte Kondensmilch (Sahne-Variante)",
+      "Zutaten für zwei verrückte Sorten (z. B. Basilikum, Honig, Brezel, Mango, Chili)",
+      "Toppings: Schokolade, Nüsse, Beeren"
     ],
     "steps": [
       {
-        "t": "Grundmasse",
+        "t": "Bananen-Eis",
         "min": 15,
-        "note": "Sahne steif schlagen, Kondensmilch unterheben – ganz ohne Eismaschine."
+        "note": "Gefrorene Bananen im Mixer cremig pürieren – die schnellste Sorte der Welt."
       },
       {
-        "t": "Sorten",
+        "t": "Eisbecher bauen",
         "min": 15,
-        "note": "Masse teilen, jeder rührt heimlich seine Sorte unter."
+        "note": "Die vorbereiteten Sorten antauen lassen, jeder baut einen Becher für den anderen."
       },
       {
-        "t": "Frieren",
-        "min": 30,
-        "note": "Mindestens 4 Stunden ins Gefrierfach – heute vorbereiten, morgen probieren (oder schon am Vormittag starten)."
+        "t": "Blind-Verkostung",
+        "min": 15,
+        "note": "Augen zu: Jeder muss die Zutaten in der Sorte des anderen erraten."
+      },
+      {
+        "t": "Siegerehrung",
+        "min": 15,
+        "note": "Wer hat die verrückteste und wer die leckerste Sorte?"
       }
     ],
-    "twist": "Blind-Verkostung: Jeder muss die Zutaten in der Sorte des anderen erraten.",
-    "tip": "Die Gewinnersorte bekommt einen Platz im Rezeptbuch."
+    "twist": "Die Gewinnersorte bekommt einen Namen – und der Verlierer muss ihn auf ein Etikett malen.",
+    "tip": "Die Gewinnersorte kommt ins Rezeptbuch.",
+    "prep": "Am Vortag: Bananen in Scheiben einfrieren und die Sahne-Eismasse mindestens 4 Stunden frieren lassen.",
+    "ready": [
+      "Am Vortag: Bananen in Scheiben schneiden und einfrieren",
+      "Am Vortag: Sahne steif schlagen, Kondensmilch unterheben, Masse teilen – jeder rührt heimlich seine Sorte unter – mindestens 4 Stunden ins Gefrierfach",
+      "Mixer"
+    ]
   },
   {
     "id": "limo-labor",
@@ -14894,7 +14483,8 @@
       }
     ],
     "twist": "Ein Spuck-Versuch mit verbundenen Augen – der andere gibt die Richtung an.",
-    "tip": "Die Restkirschen werden zu Kirschmichel oder Clafoutis."
+    "tip": "Die Restkirschen werden zu Kirschmichel oder Clafoutis.",
+    "minTemp": 16
   },
   {
     "id": "balkon-kino",
@@ -14941,7 +14531,8 @@
       }
     ],
     "twist": "Eintrittskarten basteln – mit Sitzplatz und „Sternenhimmel inklusive“.",
-    "tip": "Ladet die Nachbarn nicht ein – oder doch?"
+    "tip": "Ladet die Nachbarn nicht ein – oder doch?",
+    "minTemp": 20
   },
   {
     "id": "wassermelone",
@@ -15038,8 +14629,7 @@
       }
     ],
     "twist": "Jeder bringt einen „Mystery-Tapa“ auf den Tisch.",
-    "tip": "Gazpacho hält zwei Tage – Mittagessen für morgen.",
-    "noalc": "Tinto de Verano ohne Alkohol: Traubensaft mit Zitronenlimo."
+    "tip": "Gazpacho hält zwei Tage – Mittagessen für morgen."
   },
   {
     "id": "sonnenwende",
@@ -15088,7 +14678,9 @@
       }
     ],
     "twist": "Jeder schreibt einen Wunsch für das zweite Halbjahr auf – gelesen wird an Silvester.",
-    "tip": "Zur Wintersonnenwende am 21.12. wiederholen."
+    "tip": "Zur Wintersonnenwende am 21.12. wiederholen.",
+    "family": "sonnenuntergang",
+    "minTemp": 16
   },
   {
     "id": "stockbrot",
@@ -15147,7 +14739,8 @@
       }
     ],
     "twist": "Jeder formt sein Stockbrot zu einer Figur – wer erkennt sie?",
-    "tip": "Feuer immer vollständig löschen."
+    "tip": "Feuer immer vollständig löschen.",
+    "minTemp": 16
   },
   {
     "id": "apfelkuchen",
@@ -15679,10 +15272,6 @@
       "lustig"
     ],
     "always": true,
-    "season": [
-      "10-24",
-      "10-31"
-    ],
     "start": {
       "abend": "20:00"
     },
@@ -15707,7 +15296,8 @@
       }
     ],
     "twist": "Jeder darf eine Minute der Stunde ganz für sich bestimmen – ohne Erklärung.",
-    "tip": "Die Zeitumstellung ist am letzten Oktober-Wochenende."
+    "tip": "Die Zeitumstellung ist am letzten Oktober-Wochenende.",
+    "seasonKey": "zeitumstellung"
   },
   {
     "id": "nikolaus-stiefel",
@@ -15726,7 +15316,7 @@
     ],
     "always": true,
     "season": [
-      "12-01",
+      "12-05",
       "12-05"
     ],
     "start": {
@@ -15750,7 +15340,7 @@
       {
         "t": "Rausstellen",
         "min": 5,
-        "note": "Stiefel vor die Tür, morgen früh gemeinsam schauen."
+        "note": "Stiefel vor die Tür – morgen früh am Nikolaustag gemeinsam schauen."
       }
     ],
     "twist": "Der Brief ist mit verstellter Handschrift geschrieben.",
