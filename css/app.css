@@ -1643,3 +1643,5 @@ body.intro-screen.to-cream { background: var(--bg); transition: background-color
 .tl-more > .note-text { margin-top: 6px; }
 button.tag { border: 0; font: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
 .main-card .tag:not(.ok):not(.warn) { background: var(--accent-soft); color: var(--accent); }
+.fail-reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; }
+.fail-reasons .chip.small { padding: 4px 10px; font-size: .8rem; }

@@ -947,7 +947,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v100';
+const APP_VERSION = 'v101';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -4910,12 +4910,50 @@ function dateDayCard() {
     </article>`;
 }
 
-/** Neuer Termin für ein Date, das nicht geklappt hat: derselbe Wochentag nächste Woche (frühestens morgen). */
-function replanDate(d) {
-  let nx = addDays(parseISO(d.date), 7);
-  while (nx <= today()) nx = addDays(nx, 7);
-  return isoDate(nx);
+/**
+ * Neuer Termin für ein Date, das nicht geklappt hat: am liebsten derselbe Wochentag nächste Woche.
+ * Geprüft wird, ob die Idee dann noch geht (Saison, Wochentag, Orte geöffnet, Weihnachtsmarkt noch da).
+ * Sonst der nächste passende Tag – oder eine ähnliche Idee. Ergebnis: { iso, idea, kind: 'week'|'later'|'similar' } oder null.
+ */
+function replanSuggestion(d) {
+  const plan = fullPlan(d);
+  const idea = (plan?.ideaId && (ideaById(plan.ideaId) ?? tempIdeas.get(plan.ideaId))) || null;
+  const first = (() => {
+    let nx = addDays(parseISO(d.date), 7);
+    while (nx <= today()) nx = addDays(nx, 7);
+    return nx;
+  })();
+  const fitsOn = (x, iso) => {
+    if (!x) return false;
+    if (weatherFit(x, { date: iso, weather: { known: false } }) === false && x.place !== 'draußen') return false;
+    if (x.place === 'draußen' && (x.season || x.seasonKey) && !ideaInSeason(x, iso)) return false;
+    // Orte aus dem gespeicherten Plan: an dem Tag zur gleichen Uhrzeit geöffnet? Weihnachtsmarkt noch im Zeitraum?
+    for (const st of plan?.steps ?? []) {
+      if (!st.place) continue;
+      const pl = placeIndex.get(st.place.id) ?? st.place;
+      if (stationOpen(pl, iso, st.time, st.min) === false) return false;
+    }
+    if ((plan?.steps ?? []).some((st) => /weihnachtsmarkt|christkindl/i.test(st.title ?? '')) && iso.slice(5) > '12-23') return false;
+    return true;
+  };
+  if (idea && fitsOn(idea, isoDate(first))) return { iso: isoDate(first), idea, kind: 'week' };
+  if (idea) {
+    // Sonst der nächste passende Tag ab morgen (z. B. Weihnachtsmarkt noch vor dem 24.12.)
+    for (let k = 1; k <= 28; k++) {
+      const iso = isoDate(addDays(today(), k));
+      if (iso !== isoDate(first) && fitsOn(idea, iso)) return { iso, idea, kind: 'later' };
+    }
+  }
+  // Ähnliche Idee: gleiche Familie oder gleiche Stimmung, passt am Wunschtag
+  const moods = plan?.moods ?? idea?.moods ?? [];
+  const sim = allIdeas()
+    .filter((x) => x.id !== idea?.id && !x.generated && !x.event && ideaInSeason(x, isoDate(first)) && weatherFit(x, { date: isoDate(first), weather: { known: false } }) !== false)
+    .map((x) => ({ x, sc: (idea?.family && x.family === idea.family ? 3 : 0) + (x.moods ?? []).filter((m) => moods.includes(m)).length + (x.place === (plan?.place ?? idea?.place) ? 1 : 0) }))
+    .filter((y) => y.sc >= 2)
+    .sort((a, b) => b.sc - a.sc)[0]?.x;
+  return sim ? { iso: isoDate(first), idea: sim, kind: 'similar' } : null;
 }
+const FAIL_REASONS = [['wetter', 'Wetter'], ['zeit', 'Keine Zeit'], ['krank', 'Krank'], ['ort-zu', 'Ort war zu']];
 /** „Hat leider nicht geklappt“: zählt nicht – und Datewell schlägt einen neuen Termin vor. */
 function markDateFailed(id) {
   store.update((s) => {
@@ -4932,14 +4970,13 @@ async function replanFailed(id, el) {
     const x = s.dates.find((y) => y.id === id);
     if (x) x.replanDone = true;
   });
-  const plan = fullPlan(d);
-  const idea = (plan?.ideaId && ideaById(plan.ideaId)) || null;
-  if (!idea || !myRole()) return go('neu');
-  const iso = replanDate(d);
+  const sug = replanSuggestion(d);
+  if (!sug || !myRole()) return go('neu');
+  const { iso, idea } = sug;
   tempIdeas.set(idea.id, idea);
   await withBusy(el, async () => {
     await prepareSession({ date: iso, daytime: d.daytime ?? (d.start >= '17:00' ? 'abend' : 'tag'), budget: Math.max(L().lastSearch.budget, idea.cost ?? 0), reach: 2, radiusKm: L().lastSearch?.radiusKm || 15 }, null);
-    drafts[idea.id] = { start: d.start || defaultStart(idea, session.ctx.daytime), surprise: !!d.surprise, hint: d.hint ?? '', picks: {}, near: null, openAlt: null, duration: null, variant: 0 };
+    drafts[idea.id] = { start: (sug.kind !== 'similar' && d.start) || defaultStart(idea, session.ctx.daytime), surprise: !!d.surprise, hint: d.hint ?? '', picks: {}, near: null, openAlt: null, duration: null, variant: 0 };
     session.backTo = ['start', '', 'Start'];
     go('plan', idea.id);
   });
@@ -5030,11 +5067,17 @@ function inboxItems() {
       </article>`);
   }
   for (const d of s.dates.filter((x) => x.failed && !x.replanDone && daysBetween(parseISO(x.date), today()) <= 14).slice(0, 1)) {
-    const nx = replanDate(d);
+    const sug = replanSuggestion(d);
+    const day = sug ? fmtDate(sug.iso, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    const line = !sug ? 'Sollen wir etwas Neues für euch suchen?'
+      : sug.kind === 'week' ? `Lieber nächste Woche – ${day}?`
+        : sug.kind === 'later' ? `Nächster passender Termin: ${day}.`
+          : `Lieber etwas Ähnliches: ${sug.idea.title} am ${day}?`;
     items.push(`
       <article class="inbox-item">
         <div class="inbox-ico">${icon('calendar')}</div>
-        <div class="grow"><strong>„${esc(dateTitle(d))}“ hat nicht geklappt</strong><p>Lieber nächste Woche – ${esc(fmtDate(nx, { weekday: 'long', day: 'numeric', month: 'long' }))}?</p>
+        <div class="grow"><strong>${esc(dateTitle(d))} hat leider nicht geklappt</strong><p>${esc(line)}</p>
+          ${!d.failReason ? `<div class="fail-reasons"><span class="muted small">Woran lag’s?</span>${FAIL_REASONS.map(([k, l]) => `<button type="button" class="chip small" data-fail-reason="${d.id}|${k}">${l}</button>`).join('')}</div>` : ''}
           <button type="button" class="linkish small" data-replan-no="${d.id}">Nein, danke</button></div>
         <button class="btn primary sm" data-replan="${d.id}">Neu planen</button>
       </article>`);
@@ -5152,7 +5195,10 @@ RENDER.start = () => {
     ${role ? `
     <section class="main-card ${r.due ? 'due' : ''} ${r.done ? 'done' : ''}">
       <div class="mc-status">
-        <span class="kicker">${MONTHS[today().getMonth()]}${r.done && r.goal <= 4 ? '' : ` · ${Math.min(r.thisMonth, r.goal)} von ${r.goal} ${r.goal === 1 ? 'Date' : 'Dates'}`}</span>
+        <span class="kicker">${MONTHS[today().getMonth()]}${r.done && r.goal <= 4 ? ''
+          : r.thisMonth ? ` · ${s.settings.rhythmSet && r.thisMonth < r.goal ? `${r.thisMonth} von ${r.goal} Dates erlebt` : `${plural(r.thisMonth, 'Date', 'Dates')} erlebt`}`
+            : r.planned.length ? ` · ${plural(r.planned.length, 'Date', 'Dates')} geplant`
+              : s.settings.rhythmSet ? ` · 0 von ${plural(r.goal, 'Date', 'Dates')}` : ''}</span>
         ${r.goal <= 4 && r.done ? `<span class="mc-dots" role="img" aria-label="${Math.min(r.thisMonth, r.goal)} von ${r.goal} Dates">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
         ${r.done ? `<span class="tag ok">${icon('heart')}Geschafft</span>`
           : r.awaiting.length ? `<button type="button" class="tag" data-open-date="${r.awaiting[0].id}">${icon('heart')}Wie war’s?</button>`
@@ -5366,6 +5412,22 @@ RENDER.start = () => {
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
   on('[data-replan]', 'click', (_, el) => replanFailed(el.dataset.replan, el));
+  on('[data-fail-reason]', 'click', (_, el) => {
+    const [id, reason] = el.dataset.failReason.split('|');
+    store.update((st) => {
+      const x = st.dates.find((y) => y.id === id);
+      if (!x) return;
+      x.failReason = reason;
+      // „Ort war zu“: erste Stufe der „Hatte geöffnet?“-Rückmeldung – pro Ort gespeichert
+      if (reason === 'ort-zu') {
+        const plan = fullPlan(x);
+        const places = (plan?.steps ?? []).filter((y) => y.place).map((y) => ({ name: y.place.name, lat: y.place.lat, lon: y.place.lon, date: x.date, time: y.time }));
+        st.settings.placeReports = [...(st.settings.placeReports ?? []), ...places.map((pl) => ({ ...pl, open: false, at: Date.now() }))].slice(-200);
+      }
+    });
+    toast(reason === 'ort-zu' ? 'Danke – Datewell merkt sich das für diesen Ort.' : 'Danke!');
+    render();
+  });
   on('[data-replan-no]', 'click', (_, el) => {
     store.update((st) => {
       const x = st.dates.find((y) => y.id === el.dataset.replanNo);
@@ -8195,7 +8257,10 @@ const SETTINGS_PAGES = {
       <p class="muted small s-note">Feste Termine wie „jeden Freitag Date-Night“ erscheinen im Kalender, und Datewell plant drumherum.</p>`;
     bindBack();
     on('[data-stepper]', 'click', (_, el) => {
-      store.update((s) => (s.settings.datesPerMonth = Math.min(12, Math.max(1, s.settings.datesPerMonth + Number(el.dataset.stepper)))));
+      store.update((s) => {
+        s.settings.datesPerMonth = Math.min(12, Math.max(1, s.settings.datesPerMonth + Number(el.dataset.stepper)));
+        s.settings.rhythmSet = true; // echtes Monatsziel: „0 von X“ darf auf der Startseite stehen
+      });
       $('#per-month').textContent = S().settings.datesPerMonth;
     });
     on('[data-del-fixed]', 'click', (_, el) => {
