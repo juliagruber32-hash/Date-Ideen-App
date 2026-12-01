@@ -263,6 +263,7 @@ function render(scrollTop = false) {
   // Neues Design – Vorschau, noch nicht freigegeben: nur mit „#…?ds2“ bzw. gespeicherter Vorschau sichtbar
   document.body.classList.toggle('ds2', DS2_PREVIEW);
   document.body.classList.toggle('fe2', FE2);
+  document.body.classList.toggle('form-mode', FE2 && ['eigen', 'plan'].includes(current.name));
   setThemeColor(appBg());
   formDirty = false;
   pendingRender = false;
@@ -1551,7 +1552,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v131';
+const APP_VERSION = 'v132';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -7782,6 +7783,7 @@ RENDER.plan = (ideaId) => {
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
     ${ideaPrepHTML(idea, plan.date, planRecipes(plan), plan.shop)}
     ${linksSectionHTML(plan.links)}${ownRecipeHTML(plan.ownRecipe)}
+    ${FE2 ? `<button type="button" class="linkish own2-adapt" id="p-adapt">${icon('sliders')}Ablauf selbst anpassen</button>` : ''}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
     ${ideaExtrasHTML(idea)}
     ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
@@ -7870,6 +7872,11 @@ RENDER.plan = (ideaId) => {
     $('#hint-field').hidden = !draft.surprise;
   });
   $('#p-hint')?.addEventListener('input', (e) => (draft.hint = e.target.value));
+  $('#p-adapt')?.addEventListener('click', () => {
+    session.eigenFrom = { ...plan };
+    own2.key = null;
+    go('eigen', 'vorlage');
+  });
   bindChips(root, 'p-open', (v) => (draft.openWhen = v));
   $('#p-save').addEventListener('click', () => {
     const id = uid();
@@ -8151,6 +8158,7 @@ RENDER.date = (id) => {
     ${past ? timeline(plan) : ''}
     <div class="actions">
       ${!past ? calendarButtons() : !ratings[role] && !d.failed ? `<button class="btn primary" id="go-rate">${icon('heart')}Bewerten</button>` : !photoList(d).length ? `<label class="btn primary" for="ph-input">${icon('camera')}Fotos hinzufügen</label>` : ''}
+      ${FE2 && !past && (!d.surprise || mySurprise) ? `<button class="btn" data-go-edit="${d.id}">${icon('sliders')}Bearbeiten</button>` : ''}
       <button class="btn" data-go-cost="${d.id}">${icon('wallet')}Ausgabe eintragen</button>
       ${mySurprise ? `<button class="btn" id="reveal">${icon('eye')}Überraschung jetzt auflösen</button>` : ''}
       ${community.api && !d.surprise && !plan.communityId ? (d.sharedId ? `<p class="muted small center">${icon(openConsentFor(d.id)?.kind === 'share' ? 'clock' : 'check')} ${openConsentFor(d.id)?.kind === 'share' ? `Geteilt – sichtbar, sobald ${esc(partnerLabel())} zustimmt` : 'Mit der Community geteilt'}</p>` : `<button class="btn" data-share-date="${d.id}">${icon('share')}Mit der Community teilen</button>`) : ''}
@@ -8165,6 +8173,7 @@ RENDER.date = (id) => {
 
   bindBack();
   $('#go-rate')?.addEventListener('click', () => $('.panel.rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  on('[data-go-edit]', 'click', (_, el) => go('eigen', `edit:${el.dataset.goEdit}`));
   $('#talk-open')?.addEventListener('click', () => openTalk(d));
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
   on('[data-date-unfail]', 'click', () => {
@@ -9910,7 +9919,402 @@ const toMin = (hhmm) => {
   return h * 60 + m;
 };
 
+
+/* ================================================================ Eigenes Date – neues Formular (Vorschau ?ds2)
+   Live-Vorschau, Zeitleiste als Herzstück, gleiche Eingabe auch zum Bearbeiten und Anpassen. */
+
+const SYMBOLS = [['🍽️', 'Essen'], ['🍷', 'Bar'], ['☕', 'Café'], ['🎬', 'Kino'], ['🖼️', 'Kunst'], ['🎶', 'Musik'], ['🎭', 'Theater'], ['🎲', 'Spiele'], ['🌿', 'Natur'], ['🥾', 'Berge'], ['🚶', 'Spaziergang'], ['♨️', 'Wellness'], ['🌙', 'Abend'], ['🏠', 'Zuhause'], ['🎄', 'Advent'], ['📸', 'Fotos'], ['🎁', 'Geschenk'], ['📅', 'Allgemein']];
+const own2 = { key: null };
+const hm = (min) => `${String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((min % 60) + 60) % 60).padStart(2, '0')}`;
+
+/** Startzustand: neu, Bearbeiten eines Dates oder Vorlage aus dem Planer */
+function own2Init(param) {
+  if (own2.key === param && own2.d) return own2.d;
+  const nowH = new Date().getHours();
+  const baseTime = nowH >= 18 ? hm(Math.ceil((new Date().getHours() * 60 + new Date().getMinutes() + 60) / 30) * 30) : '19:00';
+  let d = { title: '', emoji: '', emojiChosen: false, date: /^\d{4}-\d{2}-\d{2}$/.test(param ?? '') ? param : isoDate(today()), stations: [{ k: uid(), time: baseTime, title: '', place: null, note: '' }], end: '', cost: null, surprise: false, openWhen: '2h', hint: '', saveIdea: false, note: '', noteOpen: false, edit: null, base: null };
+  const fromPlan = (plan, extra = {}) => {
+    const st = (plan.steps ?? []).filter((x) => !x.travel && !/^(anfahrt|weg zu|heimweg|rückfahrt)/i.test(x.title ?? ''));
+    return {
+      ...d, ...extra, title: plan.title ?? '', emoji: plan.emoji ?? '', emojiChosen: !!plan.emoji && !GENERIC_EMOJI.has(plan.emoji), date: plan.date ?? d.date,
+      stations: (st.length ? st : [{ time: plan.start, title: plan.title }]).map((x) => ({ k: uid(), time: x.time || plan.start || '19:00', title: x.title ?? '', place: x.place?.name ? { name: x.place.name, sub: x.place.street ?? '', lat: x.place.lat, lon: x.place.lon, kind: x.place.kind ?? 'ort', category: x.place.category ?? '' } : null, note: x.note ?? '' })),
+      end: plan.end ?? '', cost: plan.cost ?? null, note: plan.notes ?? '', noteOpen: !!plan.notes, base: plan,
+    };
+  };
+  if (param?.startsWith('edit:')) {
+    const dd = S().dates.find((x) => x.id === param.slice(5));
+    const plan = dd ? fullPlan(dd) : null;
+    if (plan) d = fromPlan({ ...plan, date: dd.date, start: dd.start, end: dd.end }, { edit: dd.id, surprise: !!dd.surprise, hint: dd.hint ?? '', openWhen: dd.openWhen ?? '2h' });
+  } else if (param === 'vorlage' && session.eigenFrom) {
+    d = fromPlan(session.eigenFrom);
+  }
+  own2.key = param;
+  own2.d = d;
+  return d;
+}
+function own2Times(d) {
+  const st = d.stations;
+  const start = st[0]?.time || '19:00';
+  const end = d.end || addMinutes(st.at(-1)?.time || start, 90);
+  return { start, end };
+}
+function own2Emoji(d) {
+  if (d.emojiChosen && d.emoji) return d.emoji;
+  return guessOwnEmoji([d.title, ...d.stations.map((x) => x.title)].join(' ')) || '📅';
+}
+/** Wegzeit zwischen zwei Stationen, wenn beide Orte bekannt sind */
+function own2Travel(a, b) {
+  if (a?.place?.lat == null || b?.place?.lat == null) return '';
+  const km = distanceKm(a.place, b.place);
+  if (km < 0.05) return '';
+  const t = travelEstimates(km);
+  const walk = t.find((x) => x.mode === 'walking');
+  const car = t.find((x) => x.mode === 'driving');
+  return walk && walk.min <= 25 ? `${walk.min} Min. zu Fuß` : `${car.min} Min. mit dem Auto`;
+}
+function own2DateChips(d) {
+  const t = today();
+  const out = [[isoDate(t), 'Heute'], [isoDate(addDays(t, 1)), 'Morgen']];
+  for (let i = 2; i < 10 && out.length < 4; i++) {
+    const x = addDays(t, i);
+    if ([5, 6, 0].includes(x.getDay())) out.push([isoDate(x), `${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][x.getDay()]} ${x.getDate()}.`]);
+  }
+  const custom = !out.some(([iso]) => iso === d.date);
+  return `<div class="chips own2-when">${out.map(([iso, l]) => `<button type="button" class="chip" data-o2-date="${iso}" aria-pressed="${d.date === iso}">${l}</button>`).join('')}
+    <label class="chip own2-cal ${custom ? 'on' : ''}" aria-pressed="${custom}">${icon('calendar')}${custom ? fmtShort(d.date) : ''}<input type="date" id="o2-date" value="${esc(d.date)}" aria-label="Anderes Datum"></label></div>`;
+}
+function own2Preview(d) {
+  const { start, end } = own2Times(d);
+  const w = session.o2wx?.[d.date];
+  const cost = d.cost == null ? '' : fmtEuro(d.cost);
+  return `
+    <div class="own2-prev-in">
+      <span class="reco-ico" aria-hidden="true">${glyph(own2Emoji(d))}</span>
+      <div class="grow">
+        <p class="eyebrow">${esc(fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))} · ${esc(start)}–${esc(end)}</p>
+        <h2 class="${d.title.trim() ? '' : 'ph'}">${esc(d.title.trim() || 'Euer Date')}</h2>
+        <p class="own2-prev-meta">${[w?.known ? `${w.temp != null ? `${w.temp}° · ` : ''}${esc(w.label ?? '')}` : '', cost].filter(Boolean).join(' · ')}</p>
+      </div>
+      <button type="button" class="linkish small" id="o2-sym">Symbol</button>
+    </div>`;
+}
+function own2Timeline(d) {
+  const { end } = own2Times(d);
+  return `
+    <ol class="own2-tl" id="o2-tl">
+      ${d.stations.map((x, i) => `
+        ${i > 0 && own2Travel(d.stations[i - 1], x) ? `<li class="own2-way">${icon('route')}${esc(own2Travel(d.stations[i - 1], x))}</li>` : ''}
+        <li class="own2-st" data-k="${x.k}">
+          <span class="own2-time">${esc(x.time)}</span>
+          <span class="own2-dot" aria-hidden="true"></span>
+          <div class="own2-card-wrap">
+            <button type="button" class="own2-card" data-o2-st="${x.k}">
+              <strong class="${x.title.trim() ? '' : 'ph'}">${esc(x.title.trim() || (i === 0 ? 'Was macht ihr zuerst?' : 'Und dann?'))}</strong>
+              ${x.place?.name ? `<small>${icon('pin')}${esc(x.place.name)}</small>` : ''}
+              ${x.note ? `<small class="muted">${esc(x.note)}</small>` : ''}
+            </button>
+            ${d.stations.length > 1 ? `<span class="own2-drag" data-o2-drag="${x.k}" aria-label="Verschieben" role="button" tabindex="0"><i class="grip" aria-hidden="true"></i></span>` : ''}
+          </div>
+        </li>`).join('')}
+      <li class="own2-add"><span class="own2-time"></span><span class="own2-dot ghost" aria-hidden="true"></span><button type="button" class="own2-card dashed" id="o2-add">${icon('plus')}Station hinzufügen</button></li>
+      <li class="own2-end"><span class="own2-time">${esc(end)}</span><span class="own2-dot end" aria-hidden="true"></span><button type="button" class="own2-endbtn" id="o2-end">Ende ca. ${esc(end)}</button></li>
+    </ol>`;
+}
+
+function renderEigen2(param) {
+  const d = own2Init(param);
+  const role = myRole();
+  const partner = other(role);
+  const canSurprise = !!role && (store.syncInfo().mode !== 'shared' || partnerJoined());
+  const pLabel = partnerLabel();
+  const line = !partnerJoined() ? `Lade ${esc(pLabel)} ein – dann seht ihr das Date beide.` : d.surprise ? `${esc(nameOf(partner))} bekommt den Umschlag – der Inhalt bleibt geheim.` : `${esc(nameOf(partner))} bekommt Bescheid.`;
+  const costs = [[0, 'kostenlos'], [30, '~30 €'], [60, '~60 €'], [100, '~100 €']];
+  const otherCost = d.cost != null && !costs.some(([v]) => v === d.cost);
+  root.innerHTML = `
+    <header class="own2-head"><button type="button" class="icon-btn own2-x" id="o2-close" aria-label="Schließen">${icon('x')}</button><h1>${d.edit ? 'Date bearbeiten' : 'Eigenes Date'}</h1></header>
+    <section class="own2-prev" id="o2-prev">${own2Preview(d)}</section>
+    <input class="input own2-title" id="o2-title" maxlength="60" placeholder="z. B. Konzert und Dinner" value="${esc(d.title)}" aria-label="Was habt ihr vor?">
+    <section class="own2-sec"><h2 class="label">Wann</h2>${own2DateChips(d)}</section>
+    <section class="own2-sec"><h2 class="label">Ablauf</h2>${own2Timeline(d)}</section>
+    <section class="own2-sec"><h2 class="label">Kosten für euch beide</h2>
+      <div class="chips">${costs.map(([v, l]) => `<button type="button" class="chip" data-o2-cost="${v}" aria-pressed="${d.cost === v}">${l}</button>`).join('')}<button type="button" class="chip" data-o2-cost="x" aria-pressed="${otherCost}">${otherCost ? fmtEuro(d.cost) : 'Anderer Betrag'}</button></div>
+      <input class="input own2-costin" id="o2-cost" inputmode="decimal" placeholder="Betrag in €" value="${otherCost ? esc(String(d.cost)) : ''}" ${otherCost || session.o2costOpen ? '' : 'hidden'}>
+    </section>
+    <section class="sgroup own2-opts"><div class="sgroup-card">
+      ${canSurprise ? toggle('id="o2-surprise"', 'Als Überraschung', d.surprise, { sub: `${esc(nameOf(partner))} sieht einen versiegelten Umschlag.` }) : ''}
+      ${d.surprise ? `<div class="own2-sub"><input class="input" id="o2-hint" maxlength="80" placeholder="Hinweis, z. B. Bequeme Schuhe" value="${esc(d.hint)}"><span class="label">Umschlag öffnet sich</span>${chips('o2-open', OPEN_WHEN, d.openWhen)}</div>` : ''}
+      ${d.edit ? '' : toggle('id="o2-idea"', 'Auch als Idee merken', d.saveIdea, { sub: 'Dann könnt ihr es später einfach wiederholen.' })}
+      ${toggle('id="o2-noteon"', 'Notiz hinzufügen', d.noteOpen)}
+      ${d.noteOpen ? `<div class="own2-sub"><textarea class="input" id="o2-note" rows="2" maxlength="300" placeholder="z. B. Tickets liegen in der Mail">${esc(d.note)}</textarea></div>` : ''}
+    </div></section>
+    <div class="own2-save">
+      <button class="btn primary big" id="o2-save">${icon('check')}${d.edit ? 'Änderungen speichern' : 'Date speichern'}</button>
+      <p class="muted small center">${line}</p>
+    </div>`;
+  bindEigen2(d, param);
+  // Wetter für Tag und Ort (sobald verfügbar)
+  session.o2wx ??= {};
+  if (session.o2wx[d.date] === undefined) {
+    session.o2wx[d.date] = null;
+    const geo = d.stations.find((x) => x.place?.lat != null)?.place ?? discoverCenter();
+    if (geo) getWeather(geo, d.date, toMin(d.stations[0].time) >= 17 * 60 ? 'abend' : 'tag').then((w) => {
+      session.o2wx[d.date] = w;
+      const pv = $('#o2-prev');
+      if (pv && current.name === 'eigen') pv.innerHTML = own2Preview(d), $('#o2-sym')?.addEventListener('click', () => own2Symbols(d));
+    }).catch(() => {});
+  }
+}
+
+function own2Symbols(d) {
+  openSheet('Symbol', `<div class="sym-grid">${SYMBOLS.map(([e, l]) => `<button type="button" class="sym" data-sym="${e}" aria-pressed="${d.emojiChosen && d.emoji === e}">${glyph(e)}<span>${l}</span></button>`).join('')}</div>
+    <button type="button" class="linkish center" data-sym="">Automatisch aus dem Titel</button>`, (sh) => {
+    sh.querySelectorAll('[data-sym]').forEach((b) => b.addEventListener('click', () => {
+      d.emoji = b.dataset.sym;
+      d.emojiChosen = !!b.dataset.sym;
+      closeSheet();
+      render();
+    }));
+  });
+}
+
+function own2Station(d, k) {
+  const x = d.stations.find((y) => y.k === k);
+  if (!x) return;
+  let picked = x.place;
+  openSheet('Station', `
+    <div class="field"><label class="label" for="st-time">Uhrzeit</label><input class="input" type="time" id="st-time" value="${esc(x.time)}"></div>
+    <div class="field"><label class="label" for="st-title">Was?</label><input class="input" id="st-title" maxlength="60" value="${esc(x.title)}" placeholder="z. B. Aperitif"></div>
+    <div class="field"><span class="label">Ort <small class="muted">(optional)</small></span>${locField('st-loc', x.place, 'Ort suchen, z. B. Restaurant oder Adresse')}</div>
+    <div class="field"><label class="label" for="st-note">Notiz <small class="muted">(optional)</small></label><input class="input" id="st-note" maxlength="100" value="${esc(x.note)}"></div>
+    <button type="button" class="btn primary big" id="st-ok">Fertig</button>
+    ${d.stations.length > 1 ? '<button type="button" class="btn ghost danger" id="st-del">Station löschen</button>' : ''}`, (sh) => {
+    bindLocField('st-loc', (g) => (picked = g));
+    sh.querySelector('#st-title').focus();
+    sh.querySelector('#st-ok').addEventListener('click', () => {
+      x.time = sh.querySelector('#st-time').value || x.time;
+      x.title = sh.querySelector('#st-title').value;
+      x.note = sh.querySelector('#st-note').value.trim();
+      const typed = sh.querySelector('#st-loc').value.trim();
+      x.place = picked && typed === picked.name ? picked : typed ? { name: typed } : null;
+      d.stations.sort((a, b) => toMin(a.time) - toMin(b.time));
+      closeSheet();
+      render();
+    });
+    sh.querySelector('#st-del')?.addEventListener('click', () => {
+      d.stations = d.stations.filter((y) => y.k !== k);
+      closeSheet();
+      render();
+    });
+  });
+}
+
+function bindEigen2(d, param) {
+  const prev = () => {
+    const pv = $('#o2-prev');
+    if (pv) pv.innerHTML = own2Preview(d);
+    $('#o2-sym')?.addEventListener('click', () => own2Symbols(d));
+  };
+  $('#o2-sym')?.addEventListener('click', () => own2Symbols(d));
+  $('#o2-close').addEventListener('click', () => {
+    own2.key = null;
+    if (history.length > 1) history.back();
+    else go(d.edit ? 'date' : 'dates', d.edit ?? null, { replace: true });
+  });
+  $('#o2-title').addEventListener('input', (e) => {
+    d.title = e.target.value;
+    prev();
+  });
+  on('[data-o2-date]', 'click', (_, el) => {
+    d.date = el.dataset.o2Date;
+    render();
+  });
+  $('#o2-date')?.addEventListener('change', (e) => {
+    if (e.target.value) d.date = e.target.value;
+    render();
+  });
+  on('[data-o2-st]', 'click', (_, el) => {
+    if (el.dataset.swiped) return;
+    own2Station(d, el.dataset.o2St);
+  });
+  $('#o2-add').addEventListener('click', () => {
+    const last = d.stations.at(-1);
+    const k = uid();
+    d.stations.push({ k, time: addMinutes(last?.time || '19:00', 90), title: '', place: null, note: '' });
+    if (d.end && toMin(d.end) <= toMin(d.stations.at(-1).time)) d.end = '';
+    render();
+    own2Station(d, k);
+  });
+  $('#o2-end').addEventListener('click', () => {
+    openSheet('Ende', `<div class="field"><label class="label" for="en-time">Ende ca.</label><input class="input" type="time" id="en-time" value="${esc(own2Times(d).end)}"></div><button type="button" class="btn primary big" id="en-ok">Fertig</button>`, (sh) => {
+      sh.querySelector('#en-ok').addEventListener('click', () => {
+        d.end = sh.querySelector('#en-time').value;
+        closeSheet();
+        render();
+      });
+    });
+  });
+  // Wischen nach links: Station löschen
+  $$('.own2-card[data-o2-st]').forEach((card) => {
+    let x0 = null;
+    card.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    card.addEventListener('touchmove', (e) => {
+      if (x0 == null || d.stations.length < 2) return;
+      const dx = Math.min(0, e.touches[0].clientX - x0);
+      card.style.transform = `translateX(${dx}px)`;
+      card.classList.toggle('del', dx < -80);
+    }, { passive: true });
+    card.addEventListener('touchend', (e) => {
+      const dx = (e.changedTouches[0]?.clientX ?? x0) - x0;
+      x0 = null;
+      if (dx < -80 && d.stations.length > 1) {
+        card.dataset.swiped = '1';
+        d.stations = d.stations.filter((y) => y.k !== card.dataset.o2St);
+        toast('Station gelöscht');
+        return render();
+      }
+      card.style.transform = '';
+      card.classList.remove('del');
+    });
+  });
+  // Ziehen zum Umsortieren: Inhalte wandern, die Uhrzeiten bleiben an ihrer Stelle
+  $$('[data-o2-drag]').forEach((h) => {
+    h.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const li = h.closest('.own2-st');
+      const items = $$('.own2-st');
+      const from = items.indexOf(li);
+      const y0 = e.clientY;
+      li.classList.add('dragging');
+      h.setPointerCapture(e.pointerId);
+      const move = (ev) => (li.style.transform = `translateY(${ev.clientY - y0}px)`);
+      const up = (ev) => {
+        h.removeEventListener('pointermove', move);
+        li.classList.remove('dragging');
+        li.style.transform = '';
+        const rows = items.map((x) => x.getBoundingClientRect());
+        const y = ev.clientY;
+        let to = rows.findIndex((r) => y < r.top + r.height / 2);
+        if (to < 0) to = items.length - 1;
+        else if (to > from) to -= 1;
+        if (to !== from) {
+          const times = d.stations.map((x) => x.time);
+          const [it] = d.stations.splice(from, 1);
+          d.stations.splice(to, 0, it);
+          d.stations.forEach((x, i) => (x.time = times[i]));
+          render();
+        }
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up, { once: true });
+    });
+  });
+  on('[data-o2-cost]', 'click', (_, el) => {
+    if (el.dataset.o2Cost === 'x') {
+      session.o2costOpen = true;
+      const inp = $('#o2-cost');
+      inp.hidden = false;
+      inp.focus();
+      return;
+    }
+    d.cost = Number(el.dataset.o2Cost);
+    session.o2costOpen = false;
+    render();
+  });
+  $('#o2-cost')?.addEventListener('input', (e) => {
+    const v = Number(String(e.target.value).replace(',', '.'));
+    d.cost = e.target.value.trim() && Number.isFinite(v) ? Math.max(0, Math.round(v)) : null;
+    prev();
+  });
+  $('#o2-surprise')?.addEventListener('change', (e) => {
+    d.surprise = e.target.checked;
+    render();
+  });
+  $('#o2-hint')?.addEventListener('input', (e) => (d.hint = e.target.value));
+  bindChips(root, 'o2-open', (v) => (d.openWhen = v));
+  $('#o2-idea')?.addEventListener('change', (e) => (d.saveIdea = e.target.checked));
+  $('#o2-noteon').addEventListener('change', (e) => {
+    d.noteOpen = e.target.checked;
+    render();
+    $('#o2-note')?.focus();
+  });
+  $('#o2-note')?.addEventListener('input', (e) => (d.note = e.target.value));
+  $('#o2-save').addEventListener('click', () => own2Save(d, param));
+}
+
+function own2Save(d, param) {
+  const role = myRole();
+  const title = d.title.trim();
+  if (!title) {
+    toast('Was habt ihr vor?');
+    return $('#o2-title').focus();
+  }
+  const { start, end } = own2Times(d);
+  const st = d.stations.map((x, i) => ({ ...x, title: x.title.trim() || (i === 0 ? title : 'Station') }));
+  const steps = st.map((x, i) => {
+    const nextT = st[i + 1]?.time ?? end;
+    let min = toMin(nextT) - toMin(x.time);
+    if (min <= 0) min += 24 * 60;
+    const place = x.place?.name ? { name: x.place.name, street: x.place.sub ?? '', city: '', lat: x.place.lat ?? null, lon: x.place.lon ?? null, website: '', hours: '', price: '', image: '', category: x.place.category ?? '', kind: x.place.kind ?? 'adresse' } : null;
+    const raw = { t: x.title, min, ...(place?.lat != null ? { place } : place ? { q: place.name } : {}) };
+    const step = { time: x.time, title: x.title, min, note: x.note ?? '', links: stepLinks(raw, {}, { city: S().settings.city, vegan: S().settings.vegan }) };
+    if (place?.lat != null) step.place = place;
+    else if (place) step.note = [place.name, x.note].filter(Boolean).join(' · ');
+    return step;
+  });
+  let duration = toMin(end) - toMin(start);
+  if (duration <= 0) duration += 24 * 60;
+  const base = d.base ?? {};
+  const plan = {
+    ...base, ideaId: base.ideaId ?? `eigen-${uid()}`, title, subtitle: base.subtitle ?? '', emoji: own2Emoji(d), teaser: base.teaser ?? d.note.trim(), cost: d.cost ?? base.cost ?? 0, duration,
+    date: d.date, daytime: toMin(start) >= 17 * 60 ? 'abend' : 'tag', start, end, steps, own: base.own ?? !base.ideaId, todos: base.todos ?? [], recipe: base.recipe ?? null, weather: base.weather ?? null, moods: base.moods ?? [], communityId: base.communityId ?? null, place: base.place ?? '',
+    ...(d.noteOpen && d.note.trim() ? { notes: d.note.trim() } : {}),
+  };
+  if (!(d.noteOpen && d.note.trim())) delete plan.notes;
+  const surprise = d.surprise && !!role;
+  const openExtra = surprise ? { openWhen: d.openWhen, openAt: openAtFor(plan.date, plan.start, d.openWhen) } : {};
+  let id = d.edit;
+  store.update((s) => {
+    if (d.edit) {
+      const x = s.dates.find((y) => y.id === d.edit);
+      if (!x) return;
+      const keep = { id: x.id, plannedBy: x.plannedBy, createdAt: x.createdAt, ratings: x.ratings ?? {}, photos: x.photos, memory: x.memory, sharedId: x.sharedId, checks: x.checks, coverPhoto: x.coverPhoto, questions: x.questions };
+      if (x.surprise && x.plannedBy === role) {
+        s.secrets[x.id] = { ...(s.secrets[x.id] ?? {}), ...plan, checks: s.secrets[x.id]?.checks ?? {} };
+        Object.assign(x, { date: plan.date, start, end, daytime: plan.daytime, hint: d.hint.trim(), ...openExtra });
+      } else {
+        for (const k of Object.keys(x)) delete x[k];
+        Object.assign(x, plan, Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined)), { surprise: false });
+      }
+      return;
+    }
+    id = uid();
+    const meta = { id, date: plan.date, start, end, daytime: plan.daytime, plannedBy: role ?? 'both', createdAt: Date.now(), ratings: {} };
+    if (surprise) {
+      s.dates.push({ ...meta, surprise: true, hint: d.hint.trim(), wear: '', ...openExtra });
+      s.secrets[id] = { ...plan, checks: {} };
+    } else s.dates.push({ ...plan, ...meta, surprise: false });
+    if (meta.plannedBy === 'a' || meta.plannedBy === 'b') s.settings.nextTurn = other(meta.plannedBy);
+    if (d.saveIdea) {
+      s.ideas.push({ id: plan.ideaId, title, emoji: plan.emoji, teaser: d.note.trim() || 'Euer eigenes Date', place: 'drinnen', cost: plan.cost, reach: 1, times: [plan.daytime], moods: [], custom: true, createdBy: role, createdAt: Date.now(), steps: steps.map((x) => ({ t: x.title, min: x.min, ...(x.place ? { place: x.place } : {}) })), start: { [plan.daytime]: start } });
+    }
+  });
+  nudgePush();
+  own2.key = null;
+  session.eigenFrom = null;
+  // Vorschaukarte gleitet nach oben und wird zur Karte auf der Startseite
+  const pv = $('#o2-prev');
+  const finish = () => {
+    toast(d.edit ? 'Gespeichert' : surprise ? 'Überraschung gespeichert' : 'Date gespeichert');
+    go(d.edit ? 'date' : 'start', d.edit ? id : null, { replace: true });
+  };
+  if (pv && !calmMotion()) {
+    pv.classList.add('fly');
+    setTimeout(finish, 520);
+  } else finish();
+}
+
 RENDER.eigen = (param) => {
+  if (FE2) return renderEigen2(param);
   const role = myRole();
   const d = ownDraft;
   if (d.key !== param || !d.stations.length) {

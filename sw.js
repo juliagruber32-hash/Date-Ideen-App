@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar machen. Wetter-Anfragen gehen immer ins Netz.
-const VERSION = 'v131';
+const VERSION = 'v132';
 const SHELL = [
   './',
   'index.html',
