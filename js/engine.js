@@ -487,7 +487,7 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     start: steps[0].time,
     end: t,
     steps,
-    recipe: idea.recipe ? { name: idea.recipe.name, url: idea.recipe.url ?? '', source: idea.recipe.source ?? '', ingredients: ingredientsFor(idea, settings.vegan) } : null,
+    recipe: idea.recipe ? { name: idea.recipe.name, url: idea.recipe.url ?? '', source: idea.recipe.source ?? '', servings: idea.recipe.servings ?? '', scaled: idea.recipe.scaled !== false, ingredients: ingredientsFor(idea, settings.vegan) } : null,
     todos: idea.steps.filter((s) => s.todo).map((s) => s.todo),
     weather: weather?.known ? { icon: weather.icon, label: weather.label, temp: weather.temp } : null,
   };

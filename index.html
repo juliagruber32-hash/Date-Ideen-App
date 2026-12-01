@@ -24,11 +24,36 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-440x956@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-430x932@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-402x874@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-393x852@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-390x844@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-428x926@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-375x812@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-414x896@3x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/start-414x896@2x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/start-375x667@2x.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-414x736@3x.png">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 <!-- /page-head -->
 </head>
 <body>
+<!-- Start-Animation „Die Ringe finden sich“ (nur beim echten Öffnen, wenn angemeldet). Erster Frame = iOS-Startbild. -->
+<div id="splash" aria-hidden="true">
+  <div class="sp-mark"><span class="sp-disc"></span><svg viewBox="0 0 72 72"><circle class="sp-l" cx="27" cy="36" r="16.5"/><circle class="sp-r" cx="45" cy="36" r="16.5"/></svg></div>
+  <div class="sp-name"><span class="logo">Date<i>well</i></span><span class="sp-tag">It’s date o’clock</span></div>
+</div>
+<script>
+  (function () {
+    var s = document.getElementById('splash');
+    var signed = false;
+    try { signed = !!(localStorage.getItem('dately-auth') || sessionStorage.getItem('dately-auth')); } catch (e) {}
+    if (!signed || /type=recovery/.test(location.hash)) { s.parentNode.removeChild(s); return; }
+    document.documentElement.classList.add('splashing');
+  })();
+</script>
 <main id="view" class="view" aria-live="polite"></main>
 
 <nav class="tabbar" aria-label="Hauptnavigation">

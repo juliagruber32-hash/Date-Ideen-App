@@ -129,6 +129,71 @@ try {
 // Beim Öffnen: ruhiger Startbildschirm, bis klar ist, wer angemeldet ist und wer du im Paar bist.
 // Sonst blitzt kurz der alte Zwischenstand auf (z. B. „Wer bist du?“).
 let booting = true;
+
+/* Start-Animation: die Ringe finden sich, dann wandern Logo und Name in den Kopf der Startseite.
+   Nicht künstlich verlängert: Sobald die Daten da sind (frühestens nach 0,9 s), geht es los – insgesamt ca. 1,5 s. */
+const splash = document.getElementById('splash');
+const splashT0 = performance.now();
+let splashState = splash ? 'run' : 'done';
+if (splash) setTimeout(() => splashState === 'run' && splash.classList.add('sp-wait'), 1400);
+function splashFinish() {
+  if (splashState !== 'run') return;
+  splashState = 'leaving';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = reduced ? 0 : Math.max(0, 900 - (performance.now() - splashT0));
+  setTimeout(() => {
+    const view = document.getElementById('view');
+    const dur = reduced ? 300 : 450;
+    const tMark = document.querySelector('.home-head .brand-mark');
+    const tName = document.querySelector('.home-head .logo');
+    document.documentElement.classList.remove('splashing');
+    view.style.transition = `opacity ${dur}ms ease`;
+    view.style.opacity = '0';
+    requestAnimationFrame(() => (view.style.opacity = '1'));
+    const done = () => {
+      if (tMark) tMark.style.visibility = '';
+      if (tName) tName.style.visibility = '';
+      view.style.transition = '';
+      view.style.opacity = '';
+      splash.remove();
+      splashState = 'done';
+    };
+    if (reduced || !tMark || !tName) {
+      // Nur sanft ausblenden (Bewegung reduzieren – oder eine andere Seite als der Start)
+      splash.style.transition = `opacity ${dur}ms ease`;
+      splash.style.opacity = '0';
+      return setTimeout(done, dur + 30);
+    }
+    const mark = splash.querySelector('.sp-mark');
+    const name = splash.querySelector('.sp-name .logo');
+    const a = mark.getBoundingClientRect();
+    const b = tMark.getBoundingClientRect();
+    const an = name.getBoundingClientRect();
+    const bn = tName.getBoundingClientRect();
+    tMark.style.visibility = 'hidden';
+    tName.style.visibility = 'hidden';
+    const ease = 'cubic-bezier(.45,0,.2,1)';
+    // Einblend-Animation des Namens beenden (Endzustand festhalten), dann erst den Flug starten
+    name.style.animation = 'none';
+    name.style.opacity = '1';
+    name.style.transform = 'none';
+    void name.offsetWidth;
+    const sc = parseFloat(getComputedStyle(tName).fontSize) / parseFloat(getComputedStyle(name).fontSize);
+    mark.style.transition = `transform ${dur}ms ${ease}`;
+    name.style.transition = `transform ${dur}ms ${ease}`;
+    splash.classList.remove('sp-wait');
+    splash.classList.add('sp-out');
+    splash.style.transitionDuration = `${dur}ms`;
+    void name.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      mark.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${b.width / a.width})`;
+      // Linke Kante auf die linke Kante im Kopf, Mitte auf Mitte (Ursprung links)
+      name.style.transform = `translate(${bn.left - an.left}px, ${bn.top + bn.height / 2 - (an.top + an.height / 2)}px) scale(${sc})`;
+    }));
+    setTimeout(done, dur + 80);
+  }, wait);
+}
+
 const bootDone = () => {
   const sync = store.syncInfo();
   if (!SUPABASE.url && !getConfig()?.url) return true; // ohne Konto: nur dieses Gerät
@@ -166,8 +231,18 @@ function render(scrollTop = false) {
     }
     document.body.classList.add('auth-screen');
     document.body.classList.toggle('intro-screen', !signedIn);
+    if (splashState !== 'done') {
+      // Am Date-Tag: „It’s date o’clock“ unter dem Namen
+      if (S().dates.some((d) => d.date === isoDate(today()) && !d.failed)) splash.classList.add('sp-dateday');
+      root.innerHTML = '';
+      return;
+    }
     root.innerHTML = `<section class="boot-splash ${signedIn ? '' : 'dark'}" aria-label="Datewell wird geladen">${icon('rings', 'boot-rings')}<span class="logo">Date<i>well</i></span></section>`;
     return;
+  }
+  if (splashState === 'run') {
+    if (S().dates.some((d) => d.date === isoDate(today()) && !d.failed)) splash.classList.add('sp-dateday');
+    setTimeout(splashFinish, 0); // erst die Seite aufbauen, dann hinfliegen
   }
   if (auth.needed && !OPEN_ROUTES.has(current.name)) current = { name: 'konto', param: null };
   const obStep = !auth.needed && !OPEN_ROUTES.has(current.name) ? onboardingStep() : null;
@@ -959,7 +1034,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v106';
+const APP_VERSION = 'v107';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2899,6 +2974,9 @@ function seasonalPicks(iso) {
  * Vorbereitung einer Idee: was besorgt (braucht Einkauf) und was hergerichtet werden muss – mit Kosten
  * und einem Hinweis, wenn die Läden an dem Tag zu haben (Sonntag, Feiertag) oder nur bis mittags offen sind.
  */
+/** Grundzutaten, die fast jeder zuhause hat – stehen getrennt und kommen nicht auf die Einkaufsliste. */
+const BASIC_RE = /^(etwas |1 prise |eine prise |ein paar |\d+\s*(el|tl|prise|g|ml)\s+)?(salz|pfeffer|salz (und|&) pfeffer|zucker|(oliven|raps|sonnenblumen|pflanzen)?öl|wasser|essig)\b/i;
+const isBasic = (x) => BASIC_RE.test(String(x).trim());
 /** Rezept-Link mit Quelle – nur bei echtem, eingetragenem Rezept. */
 const recipeLinkHTML = (r) => (r?.url ? `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}Rezept: ${esc(r.name)}${icon('external')}</a>${r.source ? `<small class="muted"> von ${esc(r.source)}</small>` : ''}</p>` : '');
 function ideaPrepHTML(idea, date, recipe = null) {
@@ -2911,11 +2989,16 @@ function ideaPrepHTML(idea, date, recipe = null) {
     : md === '12-24' || md === '12-31' ? `Am ${md === '12-24' ? 'Heiligabend' : 'Silvestertag'} haben die Läden nur bis mittags offen – am besten vorher besorgen.`
       : date && !shopsOpenOn(date) ? `${date === isoDate(today()) ? 'Heute' : `Am ${fmtDate(date, { weekday: 'long' })}`} haben die Läden zu – am besten vorher besorgen.` : '';
   const li = (x, ic) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`;
+  // Grundzutaten (Salz, Pfeffer, Öl, Zucker …) getrennt: die habt ihr sicher zuhause
+  const basics = shop.filter(isBasic);
+  const buy = shop.filter((x) => !isBasic(x));
+  const amount = !recipe?.url ? '' : recipe.scaled === false ? ` · Originalmenge${recipe.servings ? ` (${recipe.servings})` : ''}` : ' · für 2 Personen';
   return `
     <section class="panel prep-box">
       <div class="panel-head">${icon('cart')}<h2>Vorbereitung</h2>${idea.cost ? `<span class="prep-cost">${esc(fmtEuro(idea.cost))}</span>` : ''}</div>
       ${recipeLinkHTML(recipe)}
-      ${shop.length ? `<p class="prep-tag">Braucht Einkauf${recipe?.url ? ' · für 2 Personen' : ''}</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${shop.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
+      ${buy.length ? `<p class="prep-tag">Braucht Einkauf${amount}</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${buy.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
+      ${basics.length ? `<p class="label">Habt ihr sicher zuhause</p><ul class="needs basics">${basics.map((x) => li(x, 'check')).join('')}</ul>` : ''}
       ${ready.length ? `${shop.length ? '<p class="label">Außerdem bereitlegen</p>' : ''}<ul class="needs">${ready.map((x) => li(x, 'check')).join('')}</ul>` : ''}
     </section>`;
 }
@@ -6604,7 +6687,7 @@ RENDER.date = (id) => {
     let added = 0;
     store.update((s) => {
       const have = new Set(s.shopping.filter((x) => !x.done).map((x) => x.text.toLowerCase()));
-      for (const text of plan.recipe?.ingredients?.length ? plan.recipe.ingredients : plan.shop ?? []) {
+      for (const text of (plan.recipe?.ingredients?.length ? plan.recipe.ingredients : plan.shop ?? []).filter((x) => !isBasic(x))) {
         if (have.has(text.toLowerCase())) continue;
         s.shopping.push({ id: uid(), text, done: false, createdAt: Date.now() });
         added++;
