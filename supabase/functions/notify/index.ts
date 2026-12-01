@@ -36,18 +36,20 @@ async function rest(path, init = {}) {
 }
 const q = encodeURIComponent;
 
+/** Geheimnis aus dem Supabase Vault (nur mit dem Service-Schlüssel lesbar, siehe community2.sql). */
 async function secret(name) {
-  const rows = await rest(`app_secrets?name=eq.${q(name)}&select=value`);
-  return rows?.[0]?.value ?? null;
+  const v = await rest('rpc/server_secret', { method: 'POST', body: JSON.stringify({ n: name }) }).catch(() => null);
+  return typeof v === 'string' && v ? v : null;
 }
 
-/** VAPID-Schlüssel (einmalig erzeugt und in app_secrets gespeichert). */
+/** VAPID-Schlüssel (einmalig erzeugt und im Vault gespeichert). */
 async function vapid() {
   let pub = await secret('vapid_public');
   let priv = await secret('vapid_private');
   if (!pub || !priv) {
     const k = webpush.generateVAPIDKeys();
-    await rest('app_secrets', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify([{ name: 'vapid_public', value: k.publicKey }, { name: 'vapid_private', value: k.privateKey }]) });
+    await rest('rpc/set_server_secret', { method: 'POST', body: JSON.stringify({ n: 'vapid_public', v: k.publicKey }) });
+    await rest('rpc/set_server_secret', { method: 'POST', body: JSON.stringify({ n: 'vapid_private', v: k.privateKey }) });
     pub = (await secret('vapid_public')) ?? k.publicKey;
     priv = (await secret('vapid_private')) ?? k.privateKey;
   }

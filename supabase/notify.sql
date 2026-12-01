@@ -1,12 +1,8 @@
 -- Datewell: Mitteilungen aufs Handy (für die Server-Funktion „notify“).
 -- Einmal im Supabase SQL Editor ausführen. Kann gefahrlos mehrfach ausgeführt werden.
 
--- Schlüssel und Geheimnisse der Server-Funktionen (nur für den Server lesbar)
-create table if not exists public.app_secrets (
-  name text primary key,
-  value text not null
-);
-alter table public.app_secrets enable row level security;
+-- Geheimnisse (cron-Geheimnis, VAPID-Schlüssel) liegen verschlüsselt im Supabase Vault –
+-- angelegt von community2.sql (dort auch server_secret() für die Server-Funktionen). Diese Datei enthält keine Werte.
 
 -- Welche Handys Mitteilungen bekommen
 create table if not exists public.push_subscriptions (
@@ -26,11 +22,6 @@ create table if not exists public.push_log (
 );
 alter table public.push_log enable row level security;
 
--- Geheimnis für den zeitgesteuerten Aufruf
-insert into public.app_secrets(name, value)
-values ('cron', replace(gen_random_uuid()::text, '-', ''))
-on conflict (name) do nothing;
-
 -- Alle 10 Minuten nach fälligen Erinnerungen schauen
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
@@ -42,7 +33,7 @@ select cron.schedule(
   $$
   select net.http_post(
     url := 'https://ybkrnoigcnprymhuylrz.supabase.co/functions/v1/notify',
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select value from public.app_secrets where name = 'cron')),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'datewell_cron')),
     body := '{"action":"cron"}'::jsonb
   );
   $$

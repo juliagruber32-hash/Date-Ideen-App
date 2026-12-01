@@ -163,15 +163,21 @@ async function follow(u) {
 /** Web Risk (Lookup API): true = unbedenklich, false = gefährlich, null = nicht geprüft. */
 async function webRisk(url) {
   if (!RISK_KEY) {
-    if (REQUIRED) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
+    if (REQUIRED) throw new Error('Der Link konnte gerade nicht geprüft werden – versucht es später noch einmal.');
     return null;
   }
   const qs = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE'].map((t) => `threatTypes=${t}`).join('&');
   const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${qs}&uri=${encodeURIComponent(url)}&key=${RISK_KEY}`, { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
   // Schlüssel eingerichtet, aber Prüfung nicht möglich: lieber ablehnen als ungeprüft durchlassen
-  if (!res?.ok) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
+  if (!res?.ok) throw new Error('Der Link konnte gerade nicht geprüft werden – versucht es später noch einmal.');
   const data = await res.json().catch(() => ({}));
   return !data.threat;
+}
+
+/** Geheimnis aus dem Supabase Vault (nur mit dem Service-Schlüssel lesbar). */
+async function serverSecret(n) {
+  const v = await rest('rpc/server_secret', { method: 'POST', body: JSON.stringify({ n }) }).catch(() => null);
+  return typeof v === 'string' && v ? v : null;
 }
 
 async function rest(path, init = {}) {
@@ -216,8 +222,8 @@ async function cron() {
 export async function handle(req) {
   if (req.method !== 'POST') return json({ error: 'Nur POST' }, 405);
   try {
-    const rows = await rest('app_secrets?name=eq.cron&select=value');
-    if (!rows?.[0]?.value || req.headers.get('x-cron-secret') !== rows[0].value) return json({ error: 'Nicht erlaubt' }, 401);
+    const cronSecret = await serverSecret('cron');
+    if (!cronSecret || req.headers.get('x-cron-secret') !== cronSecret) return json({ error: 'Nicht erlaubt' }, 401);
     return json({ ok: true, ...(await cron()) });
   } catch (e) {
     return json({ error: e.message ?? String(e) }, 500);

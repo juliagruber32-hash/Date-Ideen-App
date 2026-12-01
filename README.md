@@ -225,6 +225,15 @@ und ersetzt die Übersicht `community_feed` sowie die Moderations-Funktionen dur
 mehrfach ohne Schaden. Wer ganz sicher gehen will: Supabase → **Table Editor** → Tabelle `community_ideas` →
 **Export** → **Export table as CSV** (dasselbe für `community_ratings` und `community_reports`).
 
+**Geheimnisse:** Das cron-Geheimnis, der Schlüssel für die Link-Signatur und die Schlüssel für Handy-Mitteilungen
+liegen verschlüsselt im **Supabase Vault** (Project Settings → Vault). Ihr müsst nichts selbst erzeugen: `community2.sql`
+legt fehlende Geheimnisse mit je 64 zufälligen Zeichen an und übernimmt vorhandene aus der alten Tabelle `app_secrets`
+(dort werden sie danach gelöscht). In der SQL-Datei, im Repo und in der App steht kein Wert. Lesen können sie nur die
+Server-Funktionen (Service-Schlüssel) und die Datenbank selbst. Wer ein Geheimnis später austauschen möchte: im Vault den
+Eintrag `datewell_cron` bzw. `datewell_links` bearbeiten und einen neuen zufälligen Wert eintragen (mindestens 32 Zeichen,
+z. B. im Terminal `openssl rand -hex 32`). Achtung: Ein neuer Wert für `datewell_links` macht bereits geprüfte, noch nicht
+gespeicherte Links ungültig – sie müssen in der App neu hinzugefügt werden.
+
 **Schritt 1 – Datenbank**
 1. Supabase → dein Projekt → links **SQL Editor** → **New query**.
 2. Den kompletten Inhalt von [`supabase/community2.sql`](supabase/community2.sql) einfügen → **Run**.

@@ -7,7 +7,7 @@
 // Weiterleitungen), höchstens 5 Weiterleitungen, 5 Sekunden pro Abruf, höchstens ~500 KB lesen.
 // Prüfung mit der Google Web Risk API (für kommerzielle Apps erlaubt), Werbe-/Affiliate-Parameter werden entfernt.
 // Gibt { url, domain, title, image, safe, sig } oder { error } zurück. „sig“ ist eine Signatur (HMAC) über die geprüfte
-// Adresse – die Datenbank nimmt neue Links nur mit gültiger Signatur an (Geheimnis „links“ in app_secrets, community2.sql).
+// Adresse – die Datenbank nimmt neue Links nur mit gültiger Signatur an (Geheimnis im Supabase Vault, community2.sql).
 // Der monatliche Link-Check liegt in einer eigenen Funktion „links-cron“.
 //
 // Geheimnisse (Supabase → Edge Functions → Secrets):
@@ -171,15 +171,21 @@ async function follow(u) {
 /** Web Risk (Lookup API): true = unbedenklich, false = gefährlich, null = nicht geprüft. */
 async function webRisk(url) {
   if (!RISK_KEY) {
-    if (REQUIRED) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
+    if (REQUIRED) throw new Error('Der Link konnte gerade nicht geprüft werden – versucht es später noch einmal.');
     return null;
   }
   const qs = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE'].map((t) => `threatTypes=${t}`).join('&');
   const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${qs}&uri=${encodeURIComponent(url)}&key=${RISK_KEY}`, { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
   // Schlüssel eingerichtet, aber Prüfung nicht möglich: lieber ablehnen als ungeprüft durchlassen
-  if (!res?.ok) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
+  if (!res?.ok) throw new Error('Der Link konnte gerade nicht geprüft werden – versucht es später noch einmal.');
   const data = await res.json().catch(() => ({}));
   return !data.threat;
+}
+
+/** Geheimnis aus dem Supabase Vault (nur mit dem Service-Schlüssel lesbar). */
+async function serverSecret(n) {
+  const v = await rest('rpc/server_secret', { method: 'POST', body: JSON.stringify({ n }) }).catch(() => null);
+  return typeof v === 'string' && v ? v : null;
 }
 
 async function rest(path, init = {}) {
@@ -211,9 +217,9 @@ export function metaFrom(html, base) {
 let sigKey = null;
 async function sign(url) {
   if (!sigKey) {
-    const rows = await rest('app_secrets?name=eq.links&select=value');
-    if (!rows?.[0]?.value) throw new Error('Link-Prüfung ist noch nicht eingerichtet (community2.sql).');
-    sigKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(rows[0].value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const key = await serverSecret('links');
+    if (!key) throw new Error('Die Link-Prüfung ist noch nicht eingerichtet.');
+    sigKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   }
   const mac = await crypto.subtle.sign('HMAC', sigKey, new TextEncoder().encode(url));
   return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -267,7 +273,9 @@ export async function handle(req) {
     if (!(await withinLimit(userId))) return json({ error: 'Gerade wurden sehr viele Links geprüft. Bitte in einer Stunde noch einmal versuchen.' }, 429);
     return json(await preview(body.url));
   } catch (e) {
-    return json({ error: e.message ?? String(e) });
+    // Eigene Meldungen weitergeben, technische Fehler (Zeitlimit, Netzwerk) verständlich machen
+    const msg = /^(Das|Die|Der|Diese|Dieser|Nur|Gekürzte|Gerade)\b/.test(e?.message ?? '') ? e.message : 'Der Link konnte gerade nicht geprüft werden – versucht es später noch einmal.';
+    return json({ error: msg });
   }
 }
 

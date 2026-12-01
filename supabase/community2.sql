@@ -37,15 +37,77 @@ create or replace function public.needs_link_review(u uuid) returns boolean lang
          where m.user_id = u and d.path like 'dates/%' and (d.data->>'date') < to_char(now() at time zone 'Europe/Berlin', 'YYYY-MM-DD'));
 $$;
 
--- ------------------------------------------------------------ Signatur geprüfter Links
--- Die Server-Funktion „links“ signiert jede geprüfte Adresse (HMAC-SHA256 mit diesem Geheimnis).
--- Neue Links ohne gültige Signatur lehnt die Datenbank ab – auch wenn jemand die App umgeht.
+-- ------------------------------------------------------------ Geheimnisse im Supabase Vault (verschlüsselt)
+-- Das cron-Geheimnis, der Schlüssel für die Link-Signatur und die Schlüssel für Handy-Mitteilungen liegen
+-- verschlüsselt im Vault (Supabase → Project Settings → Vault). In dieser Datei, im Repo und in der App steht kein Wert:
+-- Neue Geheimnisse erzeugt die Datenbank selbst (je 64 zufällige Hex-Zeichen). Lesen dürfen sie nur die
+-- Server-Funktionen (Service-Schlüssel) über server_secret() und die Datenbank selbst (Trigger, Zeitsteuerung).
+-- Werte aus der früheren Tabelle app_secrets (notify.sql) werden übernommen und dort gelöscht.
+do $$ begin
+  create extension if not exists supabase_vault with schema vault;
+exception when others then null; -- bei Supabase vorinstalliert
+end $$;
 create extension if not exists pgcrypto with schema extensions;
-create table if not exists public.app_secrets (name text primary key, value text not null); -- wie in notify.sql
-alter table public.app_secrets enable row level security;
-insert into public.app_secrets(name, value)
-values ('links', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
-on conflict (name) do nothing;
+
+do $$
+declare
+  n text;
+  v text;
+begin
+  foreach n in array array['cron', 'links', 'vapid_public', 'vapid_private'] loop
+    if not exists (select 1 from vault.secrets where name = 'datewell_' || n) then
+      v := null;
+      if to_regclass('public.app_secrets') is not null then
+        execute 'select value from public.app_secrets where name = $1' into v using n;
+      end if;
+      if v is null and n in ('cron', 'links') then
+        v := encode(extensions.gen_random_bytes(32), 'hex');
+      end if;
+      if v is not null then
+        perform vault.create_secret(v, 'datewell_' || n, 'Datewell: ' || n);
+      end if;
+    end if;
+  end loop;
+  if to_regclass('public.app_secrets') is not null then
+    execute 'delete from public.app_secrets where name in (''cron'', ''links'', ''vapid_public'', ''vapid_private'')';
+  end if;
+end $$;
+
+-- Nur für die Server-Funktionen (Service-Schlüssel): Geheimnis lesen bzw. einmalig anlegen (VAPID)
+create or replace function public.server_secret(n text) returns text
+language sql stable security definer set search_path = public as $$
+  select decrypted_secret from vault.decrypted_secrets where name = 'datewell_' || n limit 1;
+$$;
+create or replace function public.set_server_secret(n text, v text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if n not in ('vapid_public', 'vapid_private') then raise exception 'nicht erlaubt'; end if;
+  if not exists (select 1 from vault.secrets where name = 'datewell_' || n) then
+    perform vault.create_secret(v, 'datewell_' || n, 'Datewell: ' || n);
+  end if;
+end $$;
+revoke execute on function public.server_secret(text) from public, anon, authenticated;
+revoke execute on function public.set_server_secret(text, text) from public, anon, authenticated;
+grant execute on function public.server_secret(text) to service_role;
+grant execute on function public.set_server_secret(text, text) to service_role;
+
+-- Mitteilungen alle 10 Minuten: das cron-Geheimnis jetzt aus dem Vault (ersetzt den Eintrag aus notify.sql)
+do $$
+begin
+  perform cron.unschedule(jobid) from cron.job where jobname = 'dately-notify';
+  perform cron.schedule('dately-notify', '*/10 * * * *', $job$
+    select net.http_post(
+      url := 'https://ybkrnoigcnprymhuylrz.supabase.co/functions/v1/notify',
+      headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'datewell_cron')),
+      body := '{"action":"cron"}'::jsonb
+    );
+  $job$);
+exception when others then null;
+end $$;
+
+-- ------------------------------------------------------------ Signatur geprüfter Links
+-- Die Server-Funktion „links“ signiert jede geprüfte Adresse (HMAC-SHA256 mit dem Vault-Geheimnis „datewell_links“).
+-- Neue Links ohne gültige Signatur lehnt die Datenbank ab – auch wenn jemand die App umgeht.
 
 -- ------------------------------------------------------------ Links an geteilten Dates prüfen (bei jedem Speichern)
 -- Nur https, keine gekürzten Links, höchstens 3. Neue Links von neuen Konten: „pending“ bis zur Freigabe.
@@ -57,7 +119,7 @@ declare
   old_all text[] := '{}';
   newbie boolean;
   u text;
-  secret text := (select value from public.app_secrets where name = 'links');
+  secret text := (select decrypted_secret from vault.decrypted_secrets where name = 'datewell_links' limit 1);
 begin
   -- Server (Link-Check) und Moderation dürfen den Prüfstatus selbst setzen
   if auth.uid() is null or public.is_moderator() then return new; end if;
@@ -457,14 +519,14 @@ exception when others then null;
 end $$;
 
 -- ------------------------------------------------------------ Monatlicher Link-Check (Server-Funktion „links-cron“, am 1. um 5:23 Uhr)
--- Braucht pg_cron/pg_net und das cron-Geheimnis aus notify.sql.
+-- Braucht pg_cron/pg_net; das cron-Geheimnis kommt aus dem Vault (siehe oben).
 do $$
 begin
   perform cron.unschedule(jobid) from cron.job where jobname = 'datewell-links';
   perform cron.schedule('datewell-links', '23 5 1 * *', $job$
     select net.http_post(
       url := 'https://ybkrnoigcnprymhuylrz.supabase.co/functions/v1/links-cron',
-      headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select value from public.app_secrets where name = 'cron')),
+      headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'datewell_cron')),
       body := '{"action":"cron"}'::jsonb,
       timeout_milliseconds := 300000
     );

@@ -730,14 +730,21 @@ export async function callPlaces(cfg, body) {
 
 /** Server-Funktion „links“: Link prüfen und Vorschau holen. */
 export async function callLinks(cfg, body) {
-  const c = await getClient(cfg);
-  const { data, error } = await c.functions.invoke('links', { body });
+  const busy = 'Der Link konnte gerade nicht geprüft werden – versucht es später noch einmal.';
+  let data;
+  let error;
+  try {
+    const c = await getClient(cfg);
+    ({ data, error } = await c.functions.invoke('links', { body }));
+  } catch {
+    throw new Error(busy); // kein Netz o. Ä.
+  }
   if (error) {
     // Antwort der Funktion (z. B. Limit erreicht) lesen; nicht vorhanden/erreichbar → eigener Hinweis
     const res = error.context;
     const msg = res && typeof res.json === 'function' ? (await res.json().catch(() => null))?.error : null;
     if (msg) throw new Error(msg);
-    throw new Error(res?.status === 404 ? 'Die Link-Prüfung ist noch nicht eingerichtet.' : 'Die Link-Prüfung ist gerade nicht erreichbar. Bitte später noch einmal versuchen.');
+    throw new Error(res?.status === 404 ? 'Die Link-Prüfung ist noch nicht eingerichtet. Ihr könnt ohne Link teilen.' : busy);
   }
   if (data?.error) throw new Error(data.error);
   return data;
