@@ -168,6 +168,7 @@ function splashFinish() {
       view.style.opacity = '';
       splash.remove();
       splashState = 'done';
+      if (FE2) setTimeout(maybeMoments, 300);
     };
     if (reduced || !tMark || !tName) {
       // Nur sanft ausblenden (Bewegung reduzieren – oder eine andere Seite als der Start)
@@ -285,6 +286,7 @@ function render(scrollTop = false) {
     clearTimeout(enterTimer);
   }
   (obStep ? RENDER.onboarding : RENDER[current.name] ?? RENDER.start)(current.param);
+  if (FE2 && !obStep && splashState === 'done') setTimeout(maybeMoments, 350);
   offlineNote();
   enhanceDateInputs();
   hydrateMedia();
@@ -408,6 +410,13 @@ const isTyping = () => {
   if (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') return true;
   return a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button', 'submit'].includes(a.type);
 };
+if (FE2) setInterval(() => {
+  try {
+    autoReveal();
+  } catch {
+    /* später */
+  }
+}, 60_000);
 store.onChange((source) => {
   if (source === 'error' && store.syncInfo().writeError) toast(store.syncInfo().writeError);
   if (source === 'local') return;
@@ -614,7 +623,7 @@ function fullPlan(d) {
   const secret = S().secrets[d.id];
   return secret ? { ...secret, ...pickMeta(d) } : null;
 }
-const pickMeta = (d) => ({ id: d.id, date: d.date, start: d.start, end: d.end, plannedBy: d.plannedBy, surprise: d.surprise, hint: d.hint, wear: d.wear ?? '', ratings: d.ratings ?? {}, createdAt: d.createdAt });
+const pickMeta = (d) => ({ id: d.id, date: d.date, start: d.start, end: d.end, plannedBy: d.plannedBy, surprise: d.surprise, hint: d.hint, wear: d.wear ?? '', ratings: d.ratings ?? {}, createdAt: d.createdAt, ...(d.openAt ? { openAt: d.openAt, openWhen: d.openWhen } : {}) });
 /** Was anziehen / mitnehmen? Aus dem Wetter – darf auch bei Überraschungen jeder sehen. */
 function wearHint(w, place = '') {
   const out = [];
@@ -661,13 +670,91 @@ function plannerLabel(d) {
   return `Geplant von ${nameOf(d.plannedBy)}`;
 }
 
+/** Überraschungs-Umschlag für die überraschte Person. ready = Inhalt ist da, darf geöffnet werden. */
+function renderEnvelope(d, ready) {
+  const until = !ready && d.openAt ? untilText(d.openAt) : '';
+  const hints = [d.hint, d.wear].filter(Boolean);
+  root.innerHTML = `
+    ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
+    <section class="env-wrap">
+      <button type="button" class="env ${ready ? 'ready' : ''}" id="env" aria-label="${ready ? 'Umschlag öffnen' : 'Umschlag ist noch versiegelt'}">
+        <span class="env-card"><span class="env-card-t">${ready ? esc(dateTitle(d)) : ''}</span></span>
+        <span class="env-back"></span>
+        <span class="env-front"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span>${icon('rings')}</span>
+      </button>
+      <p class="eyebrow center">Überraschung von ${esc(nameOf(d.plannedBy))}</p>
+      <h1 class="center env-when">${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}<br><small>${esc(d.start)}${d.end ? `–${esc(d.end)}` : ''} Uhr</small></h1>
+      ${hints.length ? `<div class="env-hints">${hints.map((h) => `<span>${esc(h)}</span>`).join('')}</div>` : ''}
+      <p class="center env-count" id="env-count">${ready ? 'Ihr dürft ihn jetzt öffnen.' : until ? `Öffnet sich in ${until}` : d.openAt ? 'Öffnet sich gleich' : 'Was ihr macht, erfährst du nach dem Date.'}</p>
+      ${ready ? '<button type="button" class="btn primary big" id="env-open">Umschlag öffnen</button>' : ''}
+    </section>
+    <div class="actions">${calendarButtons()}</div>`;
+  bindBack();
+  bindCalendarButtons({ ...d, title: `Überraschung von ${nameOf(d.plannedBy)}`, emoji: '🎁', steps: [] });
+  lastPlan = null;
+  const env = $('#env');
+  const open = () => {
+    if (env.classList.contains('opening')) return;
+    env.classList.add('opening');
+    const finish = () => {
+      L().opened = { ...(L().opened ?? {}), [d.id]: Date.now() };
+      store.saveLocal();
+      if (!d.openedAt) store.update((s) => {
+        const x = s.dates.find((y) => y.id === d.id);
+        if (x && !x.openedAt) x.openedAt = Date.now();
+      });
+      render(true);
+    };
+    setTimeout(finish, calmMotion() ? 500 : 1800);
+    env.addEventListener('click', finish, { once: true }); // antippen überspringt
+  };
+  env.addEventListener('click', () => {
+    if (ready) return open();
+    env.classList.remove('wobble');
+    void env.offsetWidth;
+    env.classList.add('wobble');
+    const u = d.openAt ? untilText(d.openAt) : '';
+    $('#env-count').textContent = u ? `Noch nicht – noch ${u}` : 'Noch nicht – bis nach dem Date';
+  });
+  $('#env-open')?.addEventListener('click', open);
+}
+
 /** Vergangene eigene Überraschungen automatisch auflösen, damit beide den Plan sehen. */
+/** Jetzt als „YYYY-MM-DDTHH:MM“ (Ortszeit) – zum Vergleich mit openAt. */
+const nowLocal = () => {
+  const n = new Date();
+  return `${isoDate(n)}T${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+};
+/** Wann darf der Umschlag geöffnet werden? sofort | morgen (8 Uhr am Date-Tag) | 2h (2 Std. vor Start) | start */
+function openAtFor(date, start, when = '2h') {
+  if (when === 'sofort') return nowLocal();
+  if (when === 'morgen') return `${date}T08:00`;
+  const [h, m] = String(start || '19:00').split(':').map(Number);
+  const dt = new Date(`${date}T00:00:00`);
+  dt.setHours(h, m - (when === 'start' ? 0 : 120));
+  return `${isoDate(dt)}T${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+}
+const OPEN_WHEN = [['sofort', 'Sofort'], ['morgen', 'Am Morgen'], ['2h', '2 Std. vorher'], ['start', 'Erst beim Start']];
+/** „1 Tag 4 Std.“ bis zu einem Zeitpunkt */
+function untilText(local) {
+  const ms = new Date(local) - new Date();
+  if (ms <= 0) return '';
+  const min = Math.ceil(ms / 60000);
+  const d = Math.floor(min / 1440);
+  const h = Math.floor((min % 1440) / 60);
+  const m = min % 60;
+  return d ? `${d} ${d === 1 ? 'Tag' : 'Tage'}${h ? ` ${h} Std.` : ''}` : h ? `${h} Std.${m ? ` ${m} Min.` : ''}` : `${m} Min.`;
+}
+
 function autoReveal() {
   const sync = store.syncInfo();
   if (sync.mode === 'shared' && !sync.ready) return;
   const role = myRole();
   const t = isoDate(today());
-  const due = S().dates.filter((d) => d.surprise && d.plannedBy === role && d.date < t && S().secrets[d.id]);
+  // Nach dem Date – oder wenn der Umschlag sich öffnen darf (Zeit vom Planer gewählt)
+  const due = S().dates.filter((d) => d.surprise && d.plannedBy === role && (d.date < t || (d.openAt && d.openAt <= nowLocal())) && S().secrets[d.id]);
   if (due.length) due.forEach((d) => reveal(d.id, false));
 }
 
@@ -681,6 +768,89 @@ function reveal(id, announce = true) {
     delete s.secrets[id];
   });
   if (announce) toast('Überraschung aufgelöst');
+}
+
+
+/* ================================================================ Animationen & kleine Momente (Vorschau ?ds2)
+   Ruhig: nur transform/opacity, 0,4–1,8 s, antippen überspringt, nie blockierend.
+   „Bewegung reduzieren“ (oder ein langsames Gerät): nur Einblenden. */
+
+const calmMotion = () => {
+  try {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches || session.slowDevice === true;
+  } catch {
+    return false;
+  }
+};
+// Langsames Gerät erkennen: ein paar Bilder messen – unter ~45 fps → ruhige Variante
+if (FE2 && typeof requestAnimationFrame === 'function') {
+  let n = 0;
+  const t0 = performance.now();
+  const tick = () => (++n < 20 ? requestAnimationFrame(tick) : (session.slowDevice = (performance.now() - t0) / 20 > 22));
+  requestAnimationFrame(tick);
+}
+const ringsSVG = (cls = '') => `<span class="mo-rings ${cls}" aria-hidden="true"><svg class="mo-r l" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/></svg><svg class="mo-r r" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/></svg></span>`;
+
+/** Ein Moment über der App: Creme-Fläche, antippen oder nach ms ausblenden. */
+function showMoment(html, { ms = 1600, cls = '', onClose = null, keep = false } = {}) {
+  document.querySelector('.mo')?.remove();
+  const el = document.createElement('div');
+  el.className = `mo ${cls} ${calmMotion() ? 'calm' : ''}`;
+  el.setAttribute('role', 'dialog');
+  el.innerHTML = `<div class="mo-in">${html}</div>`;
+  document.body.append(el);
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+    session.moment = null;
+    onClose?.();
+  };
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('[data-mo-keep]')) return;
+    close();
+  });
+  if (!keep) setTimeout(close, ms + (calmMotion() ? 400 : 0));
+  session.moment = el;
+  return { el, close };
+}
+
+/** Welche Momente stehen an? Immer nur einer auf einmal. */
+function maybeMoments() {
+  if (session.moment || !myRole() || document.querySelector('.sheet-backdrop')) return;
+  if (!['start', 'date', 'dates', 'entdecken'].includes(current.name)) return;
+  maybeErlebt() || maybeMatchMoment() || maybeMilestone();
+}
+
+// Weitere Momente (Date-Match, Meilensteine) folgen
+function maybeMatchMoment() {
+  return false;
+}
+function maybeMilestone() {
+  return false;
+}
+
+/* --- 1. „Erlebt“-Moment --- */
+const doneDates = () => S().dates.filter((d) => dateState(d) === 'done' && !d.failed && !isHiddenFromMe(d)).sort((a, b) => (a.date + (a.start ?? '')).localeCompare(b.date + (b.start ?? '')));
+function maybeErlebt() {
+  const done = doneDates();
+  const l = L();
+  // Beim ersten Mal: ältere Dates still als „gefeiert“ merken
+  if (!Array.isArray(l.celebrated)) {
+    const old = isoDate(addDays(today(), -7));
+    l.celebrated = done.filter((d) => d.date < old).map((d) => d.id);
+    store.saveLocal();
+  }
+  const fresh = done.filter((d) => !l.celebrated.includes(d.id));
+  if (!fresh.length) return false;
+  const d = fresh.at(-1);
+  l.celebrated = [...l.celebrated, ...fresh.map((x) => x.id)].slice(-500);
+  store.saveLocal();
+  const nr = done.findIndex((x) => x.id === d.id) + 1;
+  showMoment(`${ringsSVG()}<p class="mo-big">Date Nr. ${nr}</p><p class="mo-small">erlebt · ${esc(dateTitle(d))}</p>`, { ms: 1600, cls: 'mo-erlebt' });
+  return true;
 }
 
 /* ================================================================ Wer bin ich? */
@@ -1175,7 +1345,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v125';
+const APP_VERSION = 'v126';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -7292,6 +7462,7 @@ RENDER.plan = (ideaId) => {
       <div class="field" id="hint-field" ${draft.surprise ? '' : 'hidden'}>
         <label class="label" for="p-hint">Hinweis für ${esc(nameOf(partner))}</label>
         <input id="p-hint" class="input" maxlength="100" placeholder="z. B. Bequeme Schuhe, Jacke mitnehmen" value="${esc(draft.hint)}">
+        ${FE2 ? `<span class="label" style="margin-top:10px">Umschlag öffnet sich</span>${chips('p-open', OPEN_WHEN, draft.openWhen ?? '2h')}` : ''}
       </div>
     </section>`}
 
@@ -7364,13 +7535,14 @@ RENDER.plan = (ideaId) => {
     $('#hint-field').hidden = !draft.surprise;
   });
   $('#p-hint')?.addEventListener('input', (e) => (draft.hint = e.target.value));
+  bindChips(root, 'p-open', (v) => (draft.openWhen = v));
   $('#p-save').addEventListener('click', () => {
     const id = uid();
     const surprise = !fromPoll && draft.surprise;
     const meta = { id, date: plan.date, start: plan.start, end: plan.end, daytime: plan.daytime, plannedBy: fromPoll ? 'both' : role, createdAt: Date.now(), ratings: {} };
     store.update((s) => {
       if (surprise) {
-        s.dates.push({ ...meta, surprise: true, hint: draft.hint.trim(), wear: wearHint(plan.weather, plan.place) });
+        s.dates.push({ ...meta, surprise: true, hint: draft.hint.trim(), wear: wearHint(plan.weather, plan.place), ...(FE2 ? { openWhen: draft.openWhen ?? '2h', openAt: openAtFor(plan.date, plan.start, draft.openWhen ?? '2h') } : {}) });
         s.secrets[id] = { ...plan, checks: {} };
       } else {
         s.dates.push({ ...plan, ...meta, surprise: false });
@@ -7581,6 +7753,9 @@ RENDER.date = (id) => {
   const role = myRole();
   const past = dateIsOver(d);
 
+  if (isHiddenFromMe(d) && FE2) return renderEnvelope(d, false);
+  // Gerade geöffnet: noch einmal den Umschlag zeigen, bis man ihn aufmacht
+  if (FE2 && d.revealed && d.openAt && d.plannedBy !== role && !L().opened?.[d.id]) return renderEnvelope(d, true);
   if (isHiddenFromMe(d)) {
     const n = daysBetween(today(), parseISO(d.date));
     root.innerHTML = `
@@ -7614,6 +7789,8 @@ RENDER.date = (id) => {
   root.innerHTML = `
     ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
     ${planHead(plan, esc(plannerLabel(d)))}
+    ${FE2 && mySurprise && d.openAt ? `<p class="env-state">${icon('lock')} Umschlag ist noch versiegelt · öffnet sich ${d.openAt <= nowLocal() ? 'gleich' : `in ${untilText(d.openAt)}`}</p>` : ''}
+    ${FE2 && d.revealed && d.plannedBy === role && d.openedAt ? `<p class="env-state">${icon('check')} Umschlag geöffnet am ${fmtShort(new Date(d.openedAt).toISOString().slice(0, 10))} um ${new Date(d.openedAt).toTimeString().slice(0, 5)} Uhr</p>` : ''}
     ${mySurprise ? `
       <div class="banner secret">${icon('lock')}<span><strong>Geheim.</strong> ${esc(nameOf(other(role)))} sieht nur ${fmtShort(d.date)}, ${d.start} Uhr${d.hint ? `, „${esc(d.hint)}“` : ''}${d.wear ? ` und „${esc(d.wear)}“` : ''}.</span></div>` : ''}
     ${past ? `
@@ -8811,6 +8988,166 @@ function bindPhotosSection(d) {
 
 /* ================================================================ Jahresrückblick (Fotobuch) */
 
+
+/* --- 7. Jahresrückblick als Story ------------------------------------------- */
+
+const CAT_WORDS = { utensils: ['Genießer', 'Essen'], glass: ['Genießer', 'Drinks'], cup: ['Gemütliche', 'Café & Tee'], film: ['Cineasten', 'Kino & Filme'], frame: ['Kulturfans', 'Kultur'], music: ['Musikliebhaber', 'Musik'], mask: ['Kulturfans', 'Theater'], game: ['Spielkinder', 'Spiele'], leaf: ['Naturkinder', 'Natur'], mountain: ['Abenteurer', 'Draußen'], moon: ['Nachteulen', 'Abende'], snow: ['Wintermenschen', 'Winter'], heart: ['Romantiker', 'Romantik'], book: ['Leseratten', 'Bücher'], walk: ['Spaziergänger', 'Spaziergänge'], tree: ['Weihnachtsfans', 'Advent'] };
+
+function storyStats(year) {
+  const entries = yearDates(year).filter(({ d }) => !d.failed);
+  const g = S().settings.geo;
+  let km = 0;
+  for (const { plan } of entries) {
+    const pts = (plan.steps ?? []).map((x) => x.place).filter((pl) => pl?.lat != null);
+    if (!pts.length || g?.lat == null) continue;
+    let prev = g;
+    for (const pl of pts) {
+      km += distanceKm(prev, pl);
+      prev = pl;
+    }
+    km += distanceKm(prev, g);
+  }
+  const perMonth = Array(12).fill(0);
+  entries.forEach(({ d }) => perMonth[Number(d.date.slice(5, 7)) - 1]++);
+  const favMonth = perMonth.indexOf(Math.max(...perMonth));
+  const best = [...entries].filter(({ d }) => avgRating(d)).sort((a, b) => avgRating(b.d) - avgRating(a.d))[0];
+  const cats = {};
+  entries.forEach(({ d }) => {
+    const k = glyphName(dateEmoji(d));
+    if (CAT_WORDS[k]) cats[k] = (cats[k] ?? 0) + 1;
+  });
+  const topCat = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];
+  const spent = S().expenses.filter((e) => e.kind !== 'settle' && String(e.date ?? '').startsWith(String(year))).reduce((a, e) => a + (Number(e.amount) || 0), 0);
+  const photosAll = entries.flatMap(({ d }) => photoList(d));
+  const memories = entries.map(({ d }) => d.memory).filter(Boolean);
+  return { entries, km: Math.round(km), perMonth, favMonth, best, topCat, spent, photosAll, memories };
+}
+const storyAvailable = (year) => year < today().getFullYear() || today().getMonth() === 11;
+
+function openStory(year) {
+  const st = storyStats(year);
+  const showMoney = S().settings.storyMoney !== false && st.spent > 0;
+  const pages = [
+    `<div class="st-page st-cover">${ringsSVG('big')}<h1>${year}.<br><em>Euer Jahr.</em></h1></div>`,
+    `<div class="st-page"><p class="st-kicker">Ihr hattet</p><p class="st-num" data-count="${st.entries.length}">0</p><p class="st-sub">${st.entries.length === 1 ? 'Date' : 'Dates'} zu zweit</p></div>`,
+    st.km > 0 ? `<div class="st-page"><p class="st-kicker">Gemeinsam unterwegs</p><p class="st-num" data-count="${st.km}">0</p><p class="st-sub">Kilometer</p></div>` : '',
+    st.entries.length >= 2 ? `<div class="st-page"><p class="st-kicker">Euer Lieblingsmonat</p><h2>${MONTHS[st.favMonth]}</h2><div class="st-bars">${st.perMonth.map((n, k) => `<span style="--h:${Math.round((n / Math.max(1, ...st.perMonth)) * 100)}%" class="${k === st.favMonth ? 'on' : ''}"><i></i><small>${MONTHS[k].slice(0, 1)}</small></span>`).join('')}</div></div>` : '',
+    st.best ? `<div class="st-page"><p class="st-kicker">Euer schönstes Date</p>${photoList(st.best.d)[0] ? `<div class="st-pola">${photoImg(photoList(st.best.d)[0])}<small>${fmtShort(st.best.d.date)}</small></div>` : ''}<h2>${esc(st.best.plan.title ?? '')}</h2><p class="st-sub">${'♥'.repeat(Math.round(avgRating(st.best.d)))}</p></div>` : '',
+    st.topCat ? `<div class="st-page"><p class="st-kicker">Ihr seid</p><h2>${CAT_WORDS[st.topCat[0]][0]}</h2><p class="st-sub">${st.topCat[1]}× ${CAT_WORDS[st.topCat[0]][1]}</p></div>` : '',
+    showMoney ? `<div class="st-page"><p class="st-kicker">Investiert in euch</p><p class="st-num" data-count="${Math.round(st.spent)}" data-suffix=" €">0</p></div>` : '',
+    st.photosAll.length ? `<div class="st-page"><p class="st-kicker">Eure Momente</p><div class="st-wall n${Math.min(9, st.photosAll.length)}">${st.photosAll.slice(0, 9).map((ph, k) => `<figure style="--d:${k * 90}ms">${photoImg(ph)}</figure>`).join('')}</div></div>` : '',
+    st.memories.length ? `<div class="st-page st-mem">${st.memories.slice(0, 5).map((m, k) => `<p style="--d:${k * 900}ms">„${esc(m)}“</p>`).join('')}</div>` : '',
+    `<div class="st-page st-end">${ringsSVG('big')}<h1>Auf das nächste Jahr.</h1><div class="st-btns" data-st-keep><button type="button" class="btn" id="st-pdf">Als PDF</button><button type="button" class="btn primary" id="st-img">Bild teilen</button></div></div>`,
+  ].filter(Boolean);
+  document.querySelector('.story')?.remove();
+  const el = document.createElement('div');
+  el.className = `story ${calmMotion() ? 'calm' : ''}`;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', `Euer Jahr ${year}`);
+  el.innerHTML = `
+    <div class="st-bars-top">${pages.map(() => '<span><i></i></span>').join('')}</div>
+    <button type="button" class="st-close" aria-label="Schließen" data-st-keep>${icon('x')}</button>
+    <div class="st-stage"></div>`;
+  document.body.append(el);
+  document.body.classList.add('story-open');
+  let k = 0;
+  let timer = null;
+  const auto = !calmMotion();
+  const show = (n) => {
+    k = Math.max(0, Math.min(pages.length - 1, n));
+    const stage = el.querySelector('.st-stage');
+    stage.innerHTML = pages[k];
+    photos.hydratePhotos(stage);
+    el.querySelectorAll('.st-bars-top span').forEach((b, i) => {
+      b.classList.toggle('done', i < k);
+      b.classList.toggle('now', i === k);
+    });
+    // Zahlen zählen hoch
+    stage.querySelectorAll('[data-count]').forEach((n2) => {
+      const to = Number(n2.dataset.count);
+      const suf = n2.dataset.suffix ?? '';
+      if (calmMotion()) return (n2.textContent = to.toLocaleString('de-DE') + suf);
+      const t0 = performance.now();
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / 1100);
+        n2.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('de-DE') + suf;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    stage.querySelector('#st-pdf')?.addEventListener('click', () => {
+      close();
+      go('rueckblick', String(year));
+      setTimeout(() => $('#print')?.click(), 400);
+    });
+    stage.querySelector('#st-img')?.addEventListener('click', (e) => withBusy(e.currentTarget, () => shareStoryImage(year, st)));
+    clearTimeout(timer);
+    if (auto && k < pages.length - 1) timer = setTimeout(() => show(k + 1), 6000);
+  };
+  const close = () => {
+    clearTimeout(timer);
+    el.classList.add('out');
+    document.body.classList.remove('story-open');
+    setTimeout(() => el.remove(), 300);
+  };
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('.st-close')) return close();
+    if (e.target.closest('[data-st-keep]')) return;
+    const x = e.clientX / window.innerWidth;
+    show(x < 0.33 ? k - 1 : k + 1);
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') show(k + 1);
+    if (e.key === 'ArrowLeft') show(k - 1);
+  });
+  show(0);
+}
+
+/** Bild im Story-Format (9:16) – Zahlen, Logo, „It's date o'clock“, keine privaten Fotos. */
+async function shareStoryImage(year, st) {
+  await document.fonts?.ready;
+  const c = document.createElement('canvas');
+  c.width = 1080;
+  c.height = 1920;
+  const g = c.getContext('2d');
+  g.fillStyle = '#5A2D36';
+  g.fillRect(0, 0, 1080, 1920);
+  g.strokeStyle = '#F3EFE8';
+  g.lineWidth = 9;
+  for (const x of [490, 590]) {
+    g.beginPath();
+    g.arc(x, 380, 92, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.fillStyle = '#F3EFE8';
+  g.textAlign = 'center';
+  g.font = '500 150px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.fillText(String(year), 540, 700);
+  g.font = 'italic 64px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.fillText('Euer Jahr.', 540, 790);
+  const rows = [[st.entries.length, st.entries.length === 1 ? 'Date zu zweit' : 'Dates zu zweit'], st.km > 0 ? [st.km, 'Kilometer gemeinsam'] : null, st.entries.length >= 2 ? [MONTHS[st.favMonth], 'Lieblingsmonat'] : null].filter(Boolean);
+  rows.forEach(([v, l], i) => {
+    const y = 1000 + i * 230;
+    g.font = '500 120px "Cormorant Garamond", Cormorant, Georgia, serif';
+    g.fillText(typeof v === 'number' ? v.toLocaleString('de-DE') : v, 540, y);
+    g.font = '400 40px "DM Sans", system-ui, sans-serif';
+    g.fillText(l, 540, y + 60);
+  });
+  g.font = 'italic 56px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.fillText('It’s date o’clock', 540, 1740);
+  g.font = '500 44px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.fillText('Datewell', 540, 1820);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const file = new File([blob], `datewell-${year}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], title: `Unser Jahr ${year}` }).catch(() => {});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 function yearDates(year) {
   const t = isoDate(today());
   return S().dates
@@ -8881,6 +9218,7 @@ RENDER.rueckblick = (param) => {
   root.innerHTML = `
     ${topbar({ title: 'Jahresrückblick', sub: 'Euer Fotobuch mit allen Dates des Jahres.', back: ['dates', '', 'Unsere Dates'], actions: entries.length ? `<button type="button" class="share-btn" id="book-share" aria-label="Teilen oder als PDF speichern">${icon('share')}</button>` : '' })}
     ${bookYears().length > 1 ? `<div class="year-pick no-print">${chips('year', bookYears().map((y) => [y, String(y)]), year)}</div>` : ''}
+    ${FE2 && entries.length && storyAvailable(year) ? `<button type="button" class="story-entry no-print" id="story-open">${ringsSVG()}<span><strong>Euer Jahr ansehen</strong><small>${year} als Story</small></span>${icon('right')}</button>` : ''}
 
     ${!entries.length ? `<div class="empty"><p>Für ${year} gibt es noch keine vergangenen Dates. Euer Buch füllt sich mit jedem Date.</p></div>` : `
     <div class="book" id="book">
@@ -8920,6 +9258,7 @@ RENDER.rueckblick = (param) => {
         <p class="cover-tag">Datewell · For the moments that matter.</p>
       </section>
     </div>
+    ${FE2 && S().expenses.length ? `<label class="switch no-print"><input type="checkbox" id="story-money" ${S().settings.storyMoney !== false ? 'checked' : ''}><span>Ausgaben in der Story zeigen</span></label>` : ''}
     <div class="no-print book-save">
       ${canPrint ? `<button class="btn primary" id="print">${icon('download')}Als PDF speichern</button>
       <details class="howto"><summary>So geht’s</summary><p class="muted small">Im Druckdialog „Als PDF sichern“ wählen. Auf dem iPhone: Teilen → Drucken → mit zwei Fingern auf die Vorschau aufziehen → Teilen.</p></details>` : '<p class="muted small">Als PDF speichern geht in der Webseiten-Version.</p>'}
@@ -8931,6 +9270,8 @@ RENDER.rueckblick = (param) => {
   const book = $('#book');
   if (book) photos.hydratePhotos(book);
   // Oben rechts: teilen (Link) – sonst direkt als PDF speichern
+  $('#story-open')?.addEventListener('click', () => openStory(year));
+  $('#story-money')?.addEventListener('change', (e) => store.update((st) => (st.settings.storyMoney = e.target.checked)));
   $('#book-share')?.addEventListener('click', async () => {
     if (navigator.share) {
       try {

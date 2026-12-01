@@ -269,13 +269,32 @@ async function adoptedThisWeek(coupleId) {
   return { count: uses.length, titles: ideas.filter((i) => ids.includes(i.id)).map((i) => i.idea?.title ?? 'Date'), broken };
 }
 
+/** Überraschungs-Umschlag: zur vom Planer gewählten Zeit den geheimen Plan freigeben (wie „Überraschung auflösen“). */
+const META_KEYS = ['id', 'date', 'start', 'end', 'plannedBy', 'hint', 'wear', 'ratings', 'createdAt', 'openAt', 'openWhen'];
+async function openEnvelopes(coupleId, docs, secretRows) {
+  const now = berlinNow();
+  const local = `${now.date}T${now.time}`;
+  for (const [path, d] of Object.entries(docs)) {
+    if (!path.startsWith('dates/') || !d?.surprise || !d.openAt || d.openAt > local) continue;
+    const row = secretRows.find((r) => r.path.endsWith(`/${d.id}`));
+    if (!row?.data) continue;
+    const { checks, ...plan } = row.data;
+    const meta = Object.fromEntries(META_KEYS.filter((k) => d[k] !== undefined).map((k) => [k, d[k]]));
+    const merged = { ...d, ...plan, ...meta, surprise: false, revealed: true };
+    await rest(`docs?couple_id=eq.${q(coupleId)}&path=eq.${q(path)}`, { method: 'PATCH', body: JSON.stringify({ data: merged, updated_at: new Date().toISOString() }) });
+    await rest(`docs?couple_id=eq.${q(coupleId)}&path=eq.${q(row.path)}`, { method: 'DELETE' });
+    docs[path] = merged;
+  }
+}
+
 async function processCouple(coupleId) {
-  const subs = await rest(`push_subscriptions?couple_id=eq.${q(coupleId)}&select=endpoint,sub,role,user_id`);
-  if (!subs?.length) return 0;
   const rows = await rest(`docs?couple_id=eq.${q(coupleId)}&or=(path.eq.shared/settings,path.like.dates/*,path.like.requests/*,path.like.polls/*)&select=path,data`);
   const docs = Object.fromEntries(rows.map((r) => [r.path, r.data]));
   // Titel von Überraschungen (nur für die planende Person)
   const secretRows = await rest(`docs?couple_id=eq.${q(coupleId)}&path=like.data/users/*&select=path,data`);
+  await openEnvelopes(coupleId, docs, secretRows).catch(() => null);
+  const subs = await rest(`push_subscriptions?couple_id=eq.${q(coupleId)}&select=endpoint,sub,role,user_id`);
+  if (!subs?.length) return 0;
   const secrets = Object.fromEntries(secretRows.map((r) => [r.path.split('/').pop(), r.data]));
   const members = docs['shared/settings']?.members ?? {};
   const roleOf = (s) => s.role ?? (members.a === s.user_id ? 'a' : members.b === s.user_id ? 'b' : null);
@@ -339,8 +358,10 @@ export async function handle(req) {
       if (!cronSecret || req.headers.get('x-cron-secret') !== cronSecret) return json({ error: 'Nicht erlaubt' }, 401);
       await vapid();
       const couples = await rest('push_subscriptions?select=couple_id');
+      // Auch Paare ohne Mitteilungen, bei denen ein Überraschungs-Umschlag aufgehen darf
+      const env = await rest('docs?path=like.dates/*&data->>surprise=eq.true&data->>openAt=not.is.null&select=couple_id').catch(() => []);
       let sent = 0;
-      for (const c of [...new Set(couples.map((x) => x.couple_id))]) sent += await processCouple(c).catch(() => 0);
+      for (const c of [...new Set([...couples, ...(env ?? [])].map((x) => x.couple_id))]) sent += await processCouple(c).catch(() => 0);
       return json({ ok: true, sent });
     }
 
