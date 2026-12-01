@@ -275,6 +275,7 @@ function render(scrollTop = false) {
   // Planer: der Reiter, von dem aus geplant wird (z. B. Entdecken), bleibt markiert
   const tabNow = current.name === 'plan' && session.backTo?.[0] ? TAB_OF[session.backTo[0]] ?? 'start' : TAB_OF[current.name];
   $$('.tabbar button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.tab === tabNow));
+  syncTabInd();
   if (!scrollTop) {
     root.classList.remove('enter');
     clearTimeout(enterTimer);
@@ -295,7 +296,100 @@ function render(scrollTop = false) {
   }
 }
 
-$$('.tabbar button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
+$$('.tabbar button').forEach((b) => b.addEventListener('click', (e) => {
+  if (tabDrag.moved) return e.preventDefault();
+  if (document.body.classList.contains('tabs-compact')) document.body.classList.remove('tabs-compact');
+  go(b.dataset.tab);
+}));
+
+/* --- Bedienebene im Glas-Stil (Liquid Glass) ------------------------------- */
+const tabbar = document.querySelector('.tabbar');
+function tabBtns() {
+  return [...document.querySelectorAll('.tabbar button[data-tab]')];
+}
+function syncTabInd(idx = tabBtns().findIndex((b) => b.hasAttribute('aria-current'))) {
+  const bar = document.querySelector('.tabbar');
+  bar?.style.setProperty('--ti', String(Math.max(0, idx)));
+  bar?.classList.toggle('no-active', idx < 0);
+}
+// Mit dem Finger über die Leiste ziehen: die Auswahl folgt, beim Loslassen wird gewechselt
+const tabDrag = { x0: 0, on: false, moved: false, idx: -1 };
+tabbar.addEventListener('pointerdown', (e) => Object.assign(tabDrag, { x0: e.clientX, on: true, moved: false, idx: -1 }));
+tabbar.addEventListener('pointermove', (e) => {
+  if (!tabDrag.on || Math.abs(e.clientX - tabDrag.x0) < 12) return;
+  tabDrag.moved = true;
+  const btns = tabBtns();
+  const i = btns.findIndex((b) => {
+    const r = b.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right;
+  });
+  if (i >= 0 && i !== tabDrag.idx) {
+    tabDrag.idx = i;
+    syncTabInd(i);
+  }
+});
+const endDrag = () => {
+  if (tabDrag.on && tabDrag.moved && tabDrag.idx >= 0) go(tabBtns()[tabDrag.idx].dataset.tab);
+  tabDrag.on = false;
+  setTimeout(() => (tabDrag.moved = false), 0);
+};
+tabbar.addEventListener('pointerup', endDrag);
+tabbar.addEventListener('pointercancel', () => {
+  tabDrag.on = false;
+  syncTabInd();
+});
+// Beim Runterscrollen kompakt, beim Hochscrollen wieder normal; Kopfzeile gläsern, sobald gescrollt wird
+let lastY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY;
+  document.body.classList.toggle('scrolled', y > 8);
+  if (y > lastY + 6 && y > 120) document.body.classList.add('tabs-compact');
+  else if (y < lastY - 6 || y < 40) document.body.classList.remove('tabs-compact');
+  lastY = y;
+}, { passive: true });
+// Umschalter („Dates | Kosten“, „Für euch | Orte …“): gleitende Auswahl wie in der Tab-Leiste
+const segLast = new Map();
+function syncSegTabs() {
+  $$('.seg-tabs').forEach((seg, k) => {
+    const btns = [...seg.querySelectorAll('button')];
+    const i = btns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    if (i < 0) return;
+    let ind = seg.querySelector('.seg-ind');
+    if (!ind) {
+      ind = document.createElement('span');
+      ind.className = 'seg-ind';
+      ind.setAttribute('aria-hidden', 'true');
+      seg.prepend(ind);
+    }
+    seg.style.setProperty('--n', String(btns.length));
+    const key = `${current.name}:${k}`;
+    const prev = segLast.get(key);
+    if (prev != null && prev !== i && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      seg.style.setProperty('--i', String(prev));
+      void ind.offsetWidth;
+      requestAnimationFrame(() => seg.style.setProperty('--i', String(i)));
+    } else seg.style.setProperty('--i', String(i));
+    segLast.set(key, i);
+  });
+}
+new MutationObserver(() => requestAnimationFrame(() => {
+  syncSegTabs();
+  syncTabInd();
+})).observe(document.getElementById('view'), { childList: true });
+// Teilen (Detailseiten)
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-share-page]')) return;
+  const title = document.querySelector('.plan-head h1, .topbar h1, h1')?.textContent?.trim() || 'Datewell';
+  try {
+    if (navigator.share) await navigator.share({ title, text: `${title} – ein Date-Idee aus Datewell`, url: location.href });
+    else {
+      await navigator.clipboard.writeText(location.href);
+      toast('Link kopiert');
+    }
+  } catch {
+    /* abgebrochen */
+  }
+});
 
 // Änderungen der anderen Person live übernehmen, aber nicht mitten im Tippen neu zeichnen.
 let pendingRender = false;
@@ -429,7 +523,7 @@ const on = (sel, ev, fn) => $$(sel, root).forEach((el) => el.addEventListener(ev
 function topbar({ title, sub = '', back = null, eyebrow = '' }) {
   return `
     <header class="topbar">
-      ${back ? `<button class="back" data-back="${esc(back.join('|'))}">${icon('left')}<span>${esc(back[2] ?? 'Zurück')}</span></button>` : ''}
+      ${back ? `<button class="back" data-back="${esc(back.join('|'))}" aria-label="Zurück zu ${esc(back[2] ?? 'vorher')}">${icon('left')}<span>${esc(back[2] ?? 'Zurück')}</span></button>` : ''}
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
       ${title ? `<h1>${title}</h1>` : ''}
       ${sub ? `<p class="sub">${sub}</p>` : ''}
@@ -1048,7 +1142,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v109';
+const APP_VERSION = 'v110';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6263,6 +6357,7 @@ RENDER.plan = (ideaId) => {
 
   root.innerHTML = `
     ${topbar({ title: '', back: fromPoll ? ['poll', session.pollId, 'Abstimmung'] : session.backTo ?? ['suggest', '', 'Vorschläge'] })}
+    <div class="glass-actions">${idea.generated || idea.event ? '' : favBtn(idea)}<button type="button" class="share-btn" data-share-page aria-label="Teilen">${icon('share')}</button></div>
     ${planHead(plan)}
     ${conflictsHTML(plan.date)}
     ${draft.timeNote ? `<div class="banner neutral-row">${icon('clock')}<span>${esc(draft.timeNote)}</span></div>` : ''}

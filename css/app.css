@@ -1866,3 +1866,83 @@ body.ds2 .thumb.noimg[data-tone] .thumb-emoji .ico, body.ds2 .thumb.noimg .thumb
 .invite-sub .code-chip { display: inline; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
 .reco-row { grid-auto-columns: minmax(210px, 1fr); }
 .reco-head .reco-title { -webkit-line-clamp: 3; font-size: 1.05rem; line-height: 1.2; }
+
+/* =====================================================================
+   Liquid Glass – nur die Bedienebene (Tab-Leiste, Kopfzeile, Knöpfe über Inhalten,
+   Umschalter, Einblendungen, Bestätigungen). Karten und Inhalte bleiben massiv.
+   ===================================================================== */
+body.ds2 { --glass: rgb(251 249 246 / 90%); --glass-strong: rgb(251 249 246 / 94%); --glass-blur: blur(20px) saturate(1.5); --tabbar-h: 84px; }
+body.ds2 .tab-ind { display: block; }
+.tab-ind { display: none; }
+
+/* A) Tab-Leiste: schwebende Pille */
+body.ds2 .tabbar {
+  left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  height: 60px; padding: 6px; gap: 0; border-radius: 999px;
+  background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line); border-top: 1px solid var(--line);
+  box-shadow: 0 8px 28px -12px rgb(42 36 34 / 28%);
+  transition: left .35s cubic-bezier(.3,.7,.2,1), right .35s cubic-bezier(.3,.7,.2,1), height .35s cubic-bezier(.3,.7,.2,1), opacity .4s ease;
+}
+body.ds2 .tabbar button { position: relative; z-index: 1; flex: 1 1 0; max-width: none; flex-direction: row; justify-content: center; gap: 7px; padding: 0 8px; border-radius: 999px; color: #6F6660; font-size: .86rem; font-weight: 600; transition: flex-grow .35s cubic-bezier(.3,.7,.2,1), color .2s ease; min-width: 0; }
+body.ds2 .tabbar button[aria-current] { flex-grow: 2; color: var(--accent); }
+body.ds2 .tabbar button span { overflow: hidden; white-space: nowrap; max-width: 0; opacity: 0; transition: max-width .35s cubic-bezier(.3,.7,.2,1), opacity .2s ease; }
+body.ds2 .tabbar button[aria-current] span { max-width: 90px; opacity: 1; }
+body.ds2 .tabbar svg { width: 23px; height: 23px; flex: none; }
+/* Sand-Pille gleitet zum aktiven Reiter (aktiv = 2 Teile, übrige je 1 → 5 Teile) */
+body.ds2 .tab-ind { position: absolute; top: 6px; bottom: 6px; left: calc(6px + var(--ti, 0) * (100% - 12px) / 5); width: calc(2 * (100% - 12px) / 5); border-radius: 999px; background: #E8E1D6; transition: left .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1); }
+body.ds2 .tabbar.no-active .tab-ind { opacity: 0; }
+/* Kompakt beim Runterscrollen: nur Icons, schmaler */
+body.ds2.tabs-compact .tabbar { left: 22%; right: 22%; height: 50px; }
+body.ds2.tabs-compact .tabbar button[aria-current] { flex-grow: 1; }
+body.ds2.tabs-compact .tabbar button span { max-width: 0; opacity: 0; }
+body.ds2.tabs-compact .tab-ind { left: calc(6px + var(--ti, 0) * (100% - 12px) / 4); width: calc((100% - 12px) / 4); }
+body.ds2 .view { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* Toast & Leiste dürfen nicht überlappen */
+
+/* B1) Kopfzeile: beim Scrollen gläsern */
+body.ds2 .home-head { position: sticky; top: 0; z-index: 8; margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r)); padding: calc(6px + env(safe-area-inset-top, 0px)) var(--gutter-r) 8px var(--gutter-l); border-bottom: 1px solid transparent; transition: background-color .25s ease, border-color .25s ease; }
+body.ds2.scrolled .home-head { background: rgb(251 249 246 / 85%); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border-bottom-color: var(--line); }
+body.ds2 .home-head .icon-btn, body.ds2 .home-head .settings-btn { background: var(--glass); border: 1px solid var(--line); }
+
+/* B2) Detailseiten: runde Glas-Knöpfe (Zurück, Merken, Teilen) */
+body.ds2 .topbar:has(.back) { padding-top: 50px; }
+body.ds2 .topbar .back { position: fixed; z-index: 9; top: calc(10px + env(safe-area-inset-top, 0px)); left: var(--gutter-l); width: 42px; height: 42px; margin: 0; padding: 0; justify-content: center; border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 6px 18px -10px rgb(42 36 34 / 30%); }
+body.ds2 .topbar .back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.ds2 .topbar .back .ico { width: 20px; height: 20px; }
+.glass-actions { display: none; }
+body.ds2 .glass-actions { display: flex; gap: 8px; position: fixed; z-index: 9; top: calc(10px + env(safe-area-inset-top, 0px)); right: var(--gutter-r); }
+body.ds2 .glass-actions .fav, body.ds2 .glass-actions .share-btn { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border-radius: 50%; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 6px 18px -10px rgb(42 36 34 / 30%); }
+body.ds2 .glass-actions .fav.on { color: var(--accent); }
+body.ds2 .glass-actions .ico { width: 20px; height: 20px; }
+
+/* B3) Umschalter als Glas-Pille mit gleitender Sand-Auswahl */
+body.ds2 .seg-tabs { position: relative; background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+body.ds2 .seg-tabs button { position: relative; z-index: 1; border-radius: 999px; background: none !important; border: 0 !important; box-shadow: none !important; transition: color .2s ease; }
+body.ds2 .seg-tabs button[aria-selected="true"] { color: var(--accent); }
+body.ds2 .seg-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: calc(4px + var(--i, 0) * (100% - 8px) / var(--n, 2)); width: calc((100% - 8px) / var(--n, 2)); border-radius: 999px; background: #E8E1D6; transition: left .35s cubic-bezier(.3,.7,.2,1); }
+.seg-ind { display: none; }
+body.ds2 .seg-ind { display: block; }
+body.ds2 .seg-tabs.four button { border-radius: 18px; }
+body.ds2 .seg-tabs.four, body.ds2 .seg-tabs.four .seg-ind { border-radius: 22px; }
+
+/* B4) Entdecken: Suche und Filter als Glas, bleiben beim Scrollen oben */
+body.ds2 .search-wrap, body.ds2 .input-ico:has(#d-search) { position: sticky; top: calc(6px + env(safe-area-inset-top, 0px)); z-index: 7; }
+body.ds2 #d-search, body.ds2 .ctx-strip { background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+/* B5) Einblendungen von unten als Glas-Fenster */
+body.ds2 .sheet { background: var(--glass-strong); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); border: 1px solid var(--line); border-bottom: 0; }
+body.ds2 .sheet-grip { background: var(--line); }
+
+/* B6) Bestätigungen als Glas-Pille oben */
+body.ds2 .toast { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; transform: translate(-50%, -16px); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 10px 30px -14px rgb(42 36 34 / 35%); font-weight: 600; }
+body.ds2 .toast.show { transform: translate(-50%, 0); }
+
+/* D) Barrierefreiheit */
+@media (prefers-reduced-transparency: reduce) {
+  body.ds2 { --glass: #FBF9F6; --glass-strong: #FBF9F6; --glass-blur: none; }
+  body.ds2.scrolled .home-head { background: #FBF9F6; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ds2 .tabbar, body.ds2 .tabbar button, body.ds2 .tabbar button span, body.ds2 .tab-ind, body.ds2 .seg-ind, body.ds2 .home-head { transition: none !important; }
+}
