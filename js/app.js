@@ -5,7 +5,7 @@ import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
 import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, dateState, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality, inSeason as ideaInSeason, isSeasonal, shopsOpenOn } from './engine.js';
 import { isCasualFood, searchNotable } from './places.js';
-import { appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
+import { regionName, appleMapsLink, CATEGORIES, CUISINES, catForStep, isXmasSeason, categoryById, directionsLink, distanceKm, fmtKm, fmtMin, formatHours, hoursOn, isOpenAt, locate, mapLink, placeName, reservationLinks, searchByName, searchMixed, searchNearby, travelEstimates } from './places.js';
 import { googleRating, googleViaServer, setGoogleProxy } from './gplaces.js';
 import { offSeason, openFor, setHolidayRegion, setPlacesProxy, xmasOpenOn } from './places.js';
 import { holidayOn, stateFromText } from './holidays.js';
@@ -1163,7 +1163,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v119';
+const APP_VERSION = 'v120';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2194,7 +2194,7 @@ async function loadCommunity() {
 const comCover = (i) => [i.photos?.[0], i.image, i.steps?.find((s) => s.place?.image)?.place.image].find((u) => u && (i.photos?.includes(u) || allowedImage(u))) ?? '';
 /** Bewertung: Durchschnitt und Anzahl – unter 3 Bewertungen „Neu“. */
 const comScore = (r) => (r.rating_count >= 3 ? `<span class="score">${icon('star')}${String(r.avg_stars).replace('.', ',')}<small class="muted"> (${r.rating_count})</small></span>` : '<span class="cc-new">Neu</span>');
-const comBy = (r) => (r.display_name ? `von ${r.display_name}` : 'Von einem Paar');
+const comBy = (r) => (r.curated ? 'Von Datewell empfohlen' : r.display_name ? `von ${r.display_name}` : 'Von einem Paar aus der Nähe');
 
 function communityIdea(row) {
   return { ...row.idea, id: `com-${row.id}`, communityId: row.id, custom: true, rating: { avg: Number(row.avg_stars), count: row.rating_count } };
@@ -2218,7 +2218,7 @@ function renderCommunity(head) {
         ${img ? `<div class="cc-img"><img src="${esc(img)}" alt="" loading="lazy">${r.mine ? '<span class="cc-mine">Euer Date</span>' : ''}</div>` : ''}
         <div class="place-body">
           <div class="row between top">${img ? '' : `<span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span>`}<h3 class="grow">${esc(i.title)}${!img && r.mine ? ' <span class="cc-mine inline">Euer Date</span>' : ''}</h3>${comScore(r)}</div>
-          <p class="muted small">${[r.display_name ? `von ${r.display_name}` : r.city ? `Ein Paar aus ${r.city}` : 'Ein Paar', r.display_name ? r.city : '', r.km != null ? fmtKm(r.km) : '', fmtEuro(i.cost ?? 0), r.uses ? `${r.uses}× übernommen` : ''].filter(Boolean).map(esc).join(' · ')}</p>
+          <p class="muted small">${[comBy(r), r.city, r.km != null ? fmtKm(r.km) : '', fmtEuro(i.cost ?? 0), r.uses ? `${r.uses}× übernommen` : ''].filter(Boolean).map(esc).join(' · ')}</p>
           <p class="teaser">${esc(i.teaser ?? '')}</p>
           <p class="flow">${(i.steps ?? []).map((s) => esc(s.t)).join('<span aria-hidden="true"> → </span>')}</p>
           <div class="row gap wrap">
@@ -2380,7 +2380,7 @@ RENDER.cdate = (id) => {
   const where = r.city || (i.reach === 0 ? 'Zuhause' : '');
   root.innerHTML = `
     ${topbar({ title: '', back: ['entdecken', '', 'Community'], actions: `${favBtn(idea)}<button type="button" class="share-btn" id="cd-share" aria-label="Teilen">${icon('share')}</button>` })}
-    ${pics.length ? `<div class="cd-gallery" aria-label="Fotos">${pics.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>${pics.length > 1 ? `<p class="muted small center">${pics.length} Fotos · wischen</p>` : ''}`
+    ${pics.length ? `<div class="cd-gallery" aria-label="Fotos">${pics.map((u) => `<figure class="cd-pic"><img src="${esc(u)}" alt="" loading="lazy">${r.mine ? '' : `<button type="button" class="ph-flag" data-flag-photo="${esc(u)}" aria-label="Foto melden">${icon('alert')}</button>`}</figure>`).join('')}</div>${pics.length > 1 ? `<p class="muted small center">${pics.length} Fotos · wischen</p>` : ''}`
       : `<div class="cd-noimg"><span class="reco-ico big" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span></div>`}
     <header class="cd-head">
       <p class="eyebrow">${esc(comBy(r))}${r.mine ? ' · Euer Date' : ''}</p>
@@ -2410,6 +2410,7 @@ RENDER.cdate = (id) => {
     planIdeaNow(idea, e.currentTarget);
   });
   $('#cd-report')?.addEventListener('click', () => openReportSheet(r.id));
+  on('[data-flag-photo]', 'click', (_, el) => openReportSheet(r.id, null, { target: 'photo', ref: el.dataset.flagPhoto }));
   $('#cd-del')?.addEventListener('click', async (e) => {
     await withBusy(e.currentTarget, async () => {
       try {
@@ -2444,10 +2445,11 @@ RENDER.cdate = (id) => {
 
 const REPORT_REASONS = [
   ['unangemessen', 'Unangemessen'],
+  ['person', 'Person erkennbar'],
   ['spam', 'Spam oder Werbung'],
   ['gefahr', 'Gefährlich'],
   ['falsch', 'Falsche Infos'],
-  ['sonstiges', 'Anderes'],
+  ['kaputt', 'Funktioniert nicht (kaputt)'],
 ];
 // Grobe Vorprüfung vor dem Teilen – die eigentliche Kontrolle sind Meldungen und Moderation
 const BLOCKED_WORDS = /\b(fick\w*|fotze|hure\w*|nutte\w*|schlampe|wichs\w*|porn\w*|sex(?:treff|date|party)\w*|escort\w*|nazi\w*|hitler|heil\s+h|kanake\w*|neger\w*|schwuchtel\w*|missgeburt|kill\s+yourself|bitch|whore|cunt|nigg\w*)\b/i;
@@ -2471,9 +2473,11 @@ const pairAgreed = () => {
 const firstName = (role) => (S().settings[role === 'b' ? 'nameB' : 'nameA'] ?? '').trim().split(/\s+/)[0] || '';
 
 /** Unter welchem Namen erscheinen meine geteilten Dates? null = ohne Namen. */
+const coupleNames = () => [firstName('a'), firstName('b')].filter(Boolean).join(' & ');
 function displayNameFor(role = myRole()) {
-  const mode = commPrefs(role).mode ?? 'vorname';
+  const mode = commPrefs(role).mode ?? 'namen';
   if (mode === 'anonym') return null;
+  if (mode === 'namen') return (partnerJoined() ? coupleNames() : firstName(role)) || null;
   if (mode === 'fantasie' && commPrefs(role).alias) return commPrefs(role).alias;
   if (mode === 'paar' && pairAgreed()) return pairName().name;
   return firstName(role) || null;
@@ -2519,22 +2523,24 @@ function defaultCity() {
 }
 
 /** Blatt „Melden“ – für geteilte Dates und Kommentare. */
-function openReportSheet(ideaId, reviewId = null) {
-  openSheet(reviewId ? 'Kommentar melden' : 'Date melden', `
+function openReportSheet(ideaId, reviewId = null, item = null) {
+  const what = item?.target === 'photo' ? 'Foto' : item?.target === 'link' ? 'Link' : item?.target === 'recipe' ? 'Rezept' : reviewId ? 'Kommentar' : 'Date';
+  openSheet(`${what} melden`, `
     <p class="muted small">Was stimmt nicht? Wir prüfen jede Meldung und entfernen Inhalte, die gegen die Regeln verstoßen. Die meldende Person bleibt anonym.</p>
     <div class="report-reasons" role="radiogroup">
       ${REPORT_REASONS.map(([v, l], k) => `<label class="radio-row"><input type="radio" name="rr" value="${v}" ${k === 0 ? '' : ''}><span>${l}</span></label>`).join('')}
     </div>
     <div class="field"><label class="label" for="rr-note">Was genau? <small class="muted">(optional)</small></label><textarea class="input" id="rr-note" rows="2" maxlength="500"></textarea></div>
-    <label class="switch"><input type="checkbox" id="rr-block"><span><strong>Inhalte dieser Person nicht mehr anzeigen</strong><br><small class="muted">Du siehst ihre Dates und Kommentare dann nicht mehr. Aufheben in den Einstellungen.</small></span></label>
+    <label class="switch" ${item ? 'hidden' : ''}><input type="checkbox" id="rr-block"><span><strong>Inhalte dieser Person nicht mehr anzeigen</strong><br><small class="muted">Du siehst ihre Dates und Kommentare dann nicht mehr. Aufheben in den Einstellungen.</small></span></label>
     <button type="button" class="btn primary big" id="rr-send">Meldung senden</button>
-    ${reviewId ? '' : '<button type="button" class="linkish center" id="rr-only-block">Nur ausblenden, ohne zu melden</button>'}
+    ${reviewId || item ? '' : '<button type="button" class="linkish center" id="rr-only-block">Nur ausblenden, ohne zu melden</button>'}
     <p class="muted small">Bei Gefahr für Leib und Leben wende dich bitte direkt an die Polizei (110).</p>`, (sh) => {
     sh.querySelector('#rr-send').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
       const reason = sh.querySelector('input[name=rr]:checked')?.value;
       if (!reason) return toast('Bitte einen Grund wählen');
       try {
-        await community.api.report(ideaId, { reviewId, reason, note: sh.querySelector('#rr-note').value.trim(), block: sh.querySelector('#rr-block').checked });
+        if (item) await community.api.reportItem(ideaId, item.target, item.ref, reason, sh.querySelector('#rr-note').value.trim());
+        else await community.api.report(ideaId, { reviewId, reason, note: sh.querySelector('#rr-note').value.trim(), block: sh.querySelector('#rr-block').checked });
         closeSheet();
         toast('Danke – wir sehen uns das an');
         if (sh.querySelector('#rr-block').checked) {
@@ -2612,21 +2618,44 @@ RENDER.moderation = () => {
             : m.list.map((q, k) => `
       <article class="panel mod-card">
         <div class="row between"><strong>${esc(q.title ?? 'Date')}</strong>${q.hidden ? '<span class="tag">ausgeblendet</span>' : '<span class="tag ok">sichtbar</span>'}</div>
-        <p class="muted small">${q.review_id ? 'Kommentar' : 'Geteiltes Date'} · ${esc(q.display_name ?? 'ohne Namen')}${q.city ? ` · ${esc(q.city)}` : ''} · ${q.reports} Meldung${q.reports === 1 ? '' : 'en'}</p>
-        ${q.review_id ? `<blockquote>${esc(q.comment ?? '')}</blockquote>` : `<p class="small">${esc(q.content?.teaser ?? '')}</p><p class="flow">${(q.content?.steps ?? []).map((s) => esc(s.t)).join(' → ')}</p>`}
+        <p class="muted small">${q.review_id ? 'Kommentar' : ({ photo: 'Foto', link: 'Link', 'link-review': 'Link von neuem Konto – Freigabe', recipe: 'Eigenes Rezept' })[q.target] ?? 'Geteiltes Date'} · ${esc(q.display_name ?? 'ohne Namen')}${q.city ? ` · ${esc(q.city)}` : ''} · ${q.reports} Meldung${q.reports === 1 ? '' : 'en'}</p>
+        ${q.target === 'photo' ? `<img class="mod-photo" src="${esc(q.ref ?? '')}" alt="Gemeldetes Foto">`
+          : ['link', 'link-review'].includes(q.target) ? `<p class="small"><a class="link" href="${esc(q.ref ?? '')}" target="_blank" rel="noopener noreferrer">${esc(q.ref ?? '')}</a></p>`
+            : q.target === 'recipe' ? `<blockquote>${esc(q.content?.ownRecipe?.text ?? '')}</blockquote>`
+              : q.review_id ? `<blockquote>${esc(q.comment ?? '')}</blockquote>` : `<p class="small">${esc(q.content?.teaser ?? '')}</p><p class="flow">${(q.content?.steps ?? []).map((s) => esc(s.t)).join(' → ')}</p>`}
         ${q.reports ? `<p class="small"><strong>Gründe:</strong> ${(q.reasons ?? []).filter(Boolean).map((r) => esc(label(r))).join(', ') || '–'}</p>` : ''}
         ${(q.notes ?? []).length ? `<p class="small muted">${q.notes.map((n) => `„${esc(n)}“`).join(' · ')}</p>` : ''}
         ${q.appeal ? `<p class="small"><strong>Einspruch:</strong> „${esc(q.appeal)}“</p>` : ''}
         <div class="field"><label class="label" for="mr-${k}">Begründung für die Person</label>
           <select class="input" id="mr-${k}">${MOD_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}</select></div>
-        <div class="row gap wrap">
+        ${q.target && q.target !== 'date' ? `<div class="row gap wrap">
+          <button class="btn sm ${q.target === 'link-review' ? 'primary' : ''}" data-mod-item="keep" data-k="${k}">${q.target === 'link-review' ? 'Freigeben' : 'In Ordnung'}</button>
+          <button class="btn sm ${q.target === 'link-review' ? '' : 'primary'}" data-mod-item="remove" data-k="${k}">${q.target === 'link-review' ? 'Ablehnen' : 'Entfernen'}</button>
+          <button class="btn sm ghost danger" data-mod-item="ban" data-k="${k}">Person sperren</button>
+        </div>` : `<div class="row gap wrap">
           <button class="btn sm" data-mod="keep" data-k="${k}">In Ordnung${q.hidden ? ' – wieder zeigen' : ''}</button>
           <button class="btn sm primary" data-mod="hide" data-k="${k}">Ausblenden</button>
           <button class="btn sm ghost danger" data-mod="delete" data-k="${k}">Löschen</button>
           <button class="btn sm ghost danger" data-mod="ban" data-k="${k}">Person sperren</button>
-        </div>
+        </div>`}
       </article>`).join('')}`;
   bindBack();
+  on('[data-mod-item]', 'click', async (_, el) => {
+    const q = m.list[Number(el.dataset.k)];
+    const action = el.dataset.modItem;
+    if (action === 'ban' && !confirm('Diese Person kann dann nichts mehr teilen oder bewerten. Sperren?')) return;
+    await withBusy(el, async () => {
+      try {
+        await community.api.moderateItem(q.idea_id, q.target, q.ref, action, $(`#mr-${el.dataset.k}`)?.value ?? '');
+        m.list = null;
+        discover.community = null;
+        toast('Erledigt');
+        render();
+      } catch (e) {
+        toast(e.message);
+      }
+    });
+  });
   on('[data-mod]', 'click', async (_, el) => {
     const q = m.list[Number(el.dataset.k)];
     const action = el.dataset.mod;
@@ -2687,31 +2716,20 @@ RENDER.teilen = (param) => {
     return go(kind === 'idea' ? 'entdecken' : 'date', kind === 'idea' ? null : id, { replace: true });
   }
   const role = myRole();
-  const partner = other(role);
   const pub = publicIdea(src);
   const draft = { moods: new Set(pub.moods) };
   const prefs = commPrefs();
   const firstTime = !prefs.rulesAt;
-  const pair = pairName();
-  const mode = session.shareMode ?? prefs.mode ?? 'vorname';
-  const pairState = pair?.name ? (pairAgreed() ? 'ok' : pair.consent?.[partner] === false ? 'nein' : 'wartet') : null;
+  const mode = session.shareMode ?? (['namen', 'anonym'].includes(prefs.mode) ? prefs.mode : 'namen');
   const shownAs = displayNameFor();
   const shareDate = kind === 'date' ? S().dates.find((x) => x.id === id) : null;
   const shareablePhotos = shareDate && photos.canShare() ? photoList(shareDate).filter((ph) => !ph.local) : [];
 
   const nameChooser = `
-    <div class="field"><span class="label">Wie sollen andere euch sehen?</span>
+    <div class="field"><span class="label">Anzeigen als</span>
       <div class="radio-list" role="radiogroup">
-        <label class="radio-row"><input type="radio" name="sh-mode" value="vorname" ${mode === 'vorname' ? 'checked' : ''}><span><strong>${esc(firstName(role) || 'Mit Vornamen')}</strong><br><small class="muted">Dein Vorname</small></span></label>
-        ${partnerJoined() ? `<label class="radio-row"><input type="radio" name="sh-mode" value="paar" ${mode === 'paar' ? 'checked' : ''}><span><strong>Als Paar</strong><br><small class="muted">z. B. „Die Abenteurer“ – erscheint erst, wenn ${esc(nameOf(partner))} zustimmt</small></span></label>` : ''}
-        <label class="radio-row"><input type="radio" name="sh-mode" value="fantasie" ${mode === 'fantasie' ? 'checked' : ''}><span><strong>Fantasiename</strong><br><small class="muted">z. B. „Sonntagskinder“</small></span></label>
-      </div>
-      <div class="field" id="sh-alias-field" ${mode === 'fantasie' ? '' : 'hidden'}>
-        <input class="input" id="sh-alias" maxlength="24" placeholder="Dein Fantasiename" value="${esc(prefs.alias ?? '')}">
-      </div>
-      <div class="field" id="sh-pair-field" ${mode === 'paar' ? '' : 'hidden'}>
-        <input class="input" id="sh-pair" maxlength="30" placeholder="Euer Paarname" value="${esc(pair?.name ?? '')}">
-        ${pairState === 'wartet' ? `<small class="muted">${esc(nameOf(partner))} hat noch nicht zugestimmt – bis dahin erscheint dein Vorname.</small>` : pairState === 'nein' ? `<small class="muted">${esc(nameOf(partner))} möchte keinen Paarnamen – bis ihr euch einig seid, erscheint dein Vorname.</small>` : ''}
+        <label class="radio-row"><input type="radio" name="sh-mode" value="namen" ${mode === 'namen' ? 'checked' : ''}><span><strong>${esc((partnerJoined() ? coupleNames() : firstName(role)) || 'Mit Vornamen')}</strong><br><small class="muted">Eure Vornamen</small></span></label>
+        <label class="radio-row"><input type="radio" name="sh-mode" value="anonym" ${mode === 'anonym' ? 'checked' : ''}><span><strong>Ein Paar aus der Nähe</strong><br><small class="muted">Ohne Namen</small></span></label>
       </div>
     </div>`;
 
@@ -2721,8 +2739,9 @@ RENDER.teilen = (param) => {
       <div class="field"><label class="label" for="sh-title">Titel</label><input class="input" id="sh-title" maxlength="60" value="${esc(pub.title)}"></div>
       <div class="field"><label class="label" for="sh-teaser">Was macht das Date besonders?</label><input class="input" id="sh-teaser" maxlength="140" value="${esc(pub.teaser)}" placeholder="z. B. Perfekt für Regentage, das Café hat die beste Torte"></div>
       <div class="field"><span class="label">Stimmung</span><div class="chips" id="sh-moods">${MOODS.map(([v, l]) => `<button type="button" class="chip" data-m="${v}" aria-pressed="${draft.moods.has(v)}">${l}</button>`).join('')}</div></div>
-      <div class="field"><label class="label" for="sh-city">Stadt oder Region</label><input class="input" id="sh-city" maxlength="50" value="${esc(defaultCity())}" placeholder="z. B. München">
-        <small class="muted">${pub.reach === 0 ? 'Ein Date zuhause: Wir zeigen nur die Region, keinen Ort auf der Karte.' : 'Wir zeigen nur die Stadt – nie euren Startpunkt oder eure Adresse.'}</small></div>
+      <div class="field"><label class="label" for="sh-tip">Unser Tipp <small class="muted">(optional)</small></label><input class="input" id="sh-tip" maxlength="140" placeholder="z. B. Unbedingt vorher reservieren"></div>
+      <div class="field"><label class="label" for="sh-city">Ort (ungefähr)</label><input class="input" id="sh-city" maxlength="50" value="${esc(pub.steps.find((st) => st.place?.city)?.place.city || defaultCity())}" placeholder="z. B. Landkreis Erding">
+        <small class="muted">${pub.reach === 0 ? 'Ein Date zuhause: Wir zeigen nur die Region, keinen Ort auf der Karte.' : 'Wir zeigen den Landkreis oder die nächste größere Stadt – genaue Orte nur bei öffentlichen Orten wie Restaurant oder Markt.'}</small></div>
       ${kind === 'date' && shareablePhotos.length ? `
       <div class="field"><span class="label">Welche Fotos sollen andere sehen?</span>
         <div class="share-photos">${shareablePhotos.map((ph) => `<label class="share-photo"><input type="checkbox" data-share-ph="${ph.id}" ${ph.public ? 'checked' : ''}>${photoImg(ph)}<span class="tick">${icon('check')}</span></label>`).join('')}</div>
@@ -2743,11 +2762,17 @@ RENDER.teilen = (param) => {
   photos.hydratePhotos(root);
   $$('input[name=sh-mode]').forEach((r) => r.addEventListener('change', () => {
     session.shareMode = r.value;
-    $('#sh-pair-field').hidden = r.value !== 'paar';
-    $('#sh-alias-field').hidden = r.value !== 'fantasie';
-    if (r.value === 'paar') $('#sh-pair').focus();
-    if (r.value === 'fantasie') $('#sh-alias').focus();
   }));
+  // Ort ungefähr: Landkreis oder größere Stadt – genau nur bei öffentlichen Orten (Restaurant, Markt …)
+  const cityField = $('#sh-city');
+  const venueCity = pub.steps.find((st) => st.place?.city)?.place.city;
+  const g = S().settings.geo;
+  if (!venueCity && g?.lat != null && cityField) {
+    regionName(g.lat, g.lon).then((n) => {
+      if (n && cityField.dataset.touched !== '1') cityField.value = n;
+    }).catch(() => {});
+  }
+  cityField?.addEventListener('input', () => (cityField.dataset.touched = '1'));
   $('#sh-moods').addEventListener('click', (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
@@ -2758,34 +2783,31 @@ RENDER.teilen = (param) => {
     e.preventDefault();
     if (firstTime && !$('#sh-rules').checked) return toast('Bitte bestätige die Community-Regeln');
     const chosen = $('input[name=sh-mode]:checked')?.value ?? mode;
-    const pairText = $('#sh-pair')?.value.trim() ?? '';
-    if (chosen === 'paar' && !pairText) return toast('Wie heißt ihr als Paar?');
-    const aliasText = $('#sh-alias')?.value.trim() ?? '';
-    const bad = chosen === 'paar' ? nameProblem(pairText) : chosen === 'fantasie' ? nameProblem(aliasText) : '';
-    if (bad) return toast(bad);
     const title = $('#sh-title').value.trim() || pub.title;
     const teaser = $('#sh-teaser').value.trim();
-    if (unsafeText(title, teaser, pairText, ...pub.steps.map((s) => s.t))) return toast('Bitte formuliere den Text ohne anstößige Wörter');
+    const tipText = $('#sh-tip')?.value.trim() ?? '';
+    if (unsafeText(title, teaser, tipText, ...pub.steps.map((s) => s.t))) return toast('Bitte formuliere den Text ohne anstößige Wörter');
     // Auswahl speichern (Paarname braucht die Zustimmung beider)
     store.update((st) => {
-      st.settings.community = { ...(st.settings.community ?? {}), [role]: { ...(st.settings.community?.[role] ?? {}), mode: chosen, ...(chosen === 'fantasie' ? { alias: aliasText } : {}), rulesAt: st.settings.community?.[role]?.rulesAt ?? Date.now() } };
-      if (chosen === 'paar') {
-        const same = st.settings.communityPair?.name === pairText;
-        st.settings.communityPair = { name: pairText, proposedBy: same ? st.settings.communityPair.proposedBy : role, consent: { ...(same ? st.settings.communityPair.consent : {}), [role]: true, ...(same ? {} : { [partner]: null }) } };
-      }
+      st.settings.community = { ...(st.settings.community ?? {}), [role]: { ...(st.settings.community?.[role] ?? {}), mode: chosen, rulesAt: st.settings.community?.[role]?.rulesAt ?? Date.now() } };
     });
     session.shareMode = null;
-    // Gewählte Fotos öffentlich machen, abgewählte wieder privat
+    // Abgewählte Fotos sofort privat; neu gewählte werden erst nach Zustimmung des Partners öffentlich
+    const wanted = [];
     for (const ph of shareablePhotos) {
       const want = !!$(`[data-share-ph="${ph.id}"]`)?.checked;
-      if (want !== !!ph.public) await changePhotoVisibility(id, ph.id, want).catch((err) => toast(err.message));
+      if (!want && ph.public) await changePhotoVisibility(id, ph.id, false).catch((err) => toast(err.message));
+      if (want && !ph.public) wanted.push(ph.id);
     }
     const pubPhotos = kind === 'date' ? sharedPhotoUrls(S().dates.find((x) => x.id === id) ?? {}) : [];
-    const idea = { ...pub, title, teaser, moods: [...draft.moods], ...(pubPhotos.length ? { photos: pubPhotos } : {}) };
+    const needsOk = partnerJoined();
+    const idea = { ...pub, title, teaser, moods: [...draft.moods], ...(tipText ? { tip: tipText } : {}), ...(pubPhotos.length ? { photos: pubPhotos } : {}) };
     const loc = coarseLocation(pub, $('#sh-city').value.trim());
     await withBusy(e.submitter ?? $('#share-form button[type=submit]'), async () => {
       try {
-        const cid = await community.api.publish(idea, { ...loc, displayName: displayNameFor() });
+        const cid = await community.api.publish(idea, { ...loc, displayName: displayNameFor(), pending: needsOk });
+        if (needsOk) requestConsent({ kind: 'share', cid, dateId: kind === 'date' ? id : null, phIds: wanted, title });
+        else if (wanted.length) requestConsent({ kind: 'photo', dateId: id, phIds: wanted, title });
         store.update((s) => {
           if (kind === 'idea') {
             const i = s.ideas.find((x) => x.id === id);
@@ -2798,7 +2820,7 @@ RENDER.teilen = (param) => {
         discover.community = null;
         discover.cMine = null;
         session.namesSynced = displayNameFor();
-        toast(chosen === 'paar' && !pairAgreed() ? `Geteilt – der Paarname erscheint, sobald ${nameOf(partner)} zustimmt` : 'Geteilt – danke!');
+        toast(needsOk ? `Gesendet – sichtbar, sobald ${partnerLabel()} zustimmt` : wanted.length ? `Geteilt – die Fotos werden öffentlich, sobald ${partnerLabel()} zustimmt` : 'Geteilt – danke!');
         go(kind === 'idea' ? 'entdecken' : 'date', kind === 'idea' ? null : id);
       } catch (err) {
         toast(err.message);
@@ -5523,6 +5545,25 @@ function inboxItems() {
         <button class="btn sm" data-go="moderation">Prüfen</button>
       </article>`);
   }
+  for (const c of consents().filter((x) => x.status === 'open' && x.by !== role && partnerJoined())) {
+    items.push(`
+      <article class="inbox-item accent">
+        <div class="inbox-ico">${icon(c.kind === 'share' ? 'share' : 'camera')}</div>
+        <div class="grow">
+          <strong>${c.kind === 'share' ? 'Mit der Community teilen?' : (c.phIds?.length ?? 0) > 1 ? 'Fotos öffentlich machen?' : 'Foto öffentlich machen?'}</strong>
+          <p>${esc(nameOf(c.by))} möchte ${c.kind === 'share' ? `„${esc(c.title ?? 'euer Date')}“ mit der Community teilen${c.phIds?.length ? ` (mit ${c.phIds.length} ${c.phIds.length === 1 ? 'Foto' : 'Fotos'})` : ''}` : `${(c.phIds?.length ?? 0) > 1 ? `${c.phIds.length} Fotos` : 'ein Foto'} von „${esc(c.title ?? 'eurem Date')}“ öffentlich machen`} – einverstanden?</p>
+          <div class="row gap wrap">${c.dateId ? `<button class="btn ghost sm" data-open-date="${c.dateId}">Ansehen</button>` : ''}<button class="btn primary sm" data-consent-yes="${c.id}">Einverstanden</button><button class="btn ghost sm" data-consent-no="${c.id}">Lieber nicht</button></div>
+        </div>
+      </article>`);
+  }
+  for (const c of consents().filter((x) => x.status === 'no' && x.by === role && !x.seen)) {
+    items.push(`
+      <article class="inbox-item">
+        <div class="inbox-ico">${icon('lock')}</div>
+        <div class="grow"><strong>Bleibt privat</strong><p>${esc(nameOf(other(role)))} möchte „${esc(c.title ?? 'euer Date')}“ lieber nicht ${c.kind === 'share' ? 'teilen' : 'öffentlich zeigen'}.</p></div>
+        <button class="btn ghost sm" data-consent-seen="${c.id}">Okay</button>
+      </article>`);
+  }
   if (pairConsentPending()) {
     const pp = pairName();
     items.push(`
@@ -5695,6 +5736,27 @@ RENDER.start = () => {
   $('#tip-close')?.addEventListener('click', () => {
     L().tipCommunity = true;
     store.saveLocal();
+    render();
+  });
+  on('[data-consent-yes]', 'click', (_, el) => withBusy(el, async () => {
+    try {
+      await answerConsent(el.dataset.consentYes, true);
+      toast('Danke – jetzt ist es öffentlich');
+    } catch (err) {
+      toast(err.message);
+    }
+    render();
+  }));
+  on('[data-consent-no]', 'click', (_, el) => withBusy(el, async () => {
+    await answerConsent(el.dataset.consentNo, false).catch(() => {});
+    toast('Okay – bleibt privat');
+    render();
+  }));
+  on('[data-consent-seen]', 'click', (_, el) => {
+    store.update((st) => {
+      const x = (st.settings.shareConsents ?? []).find((y) => y.id === el.dataset.consentSeen);
+      if (x) x.seen = true;
+    });
     render();
   });
   on('[data-pair-consent]', 'click', (_, el) => {
@@ -6937,7 +6999,7 @@ RENDER.date = (id) => {
       ${!past ? calendarButtons() : !ratings[role] && !d.failed ? `<button class="btn primary" id="go-rate">${icon('heart')}Bewerten</button>` : !photoList(d).length ? `<label class="btn primary" for="ph-input">${icon('camera')}Fotos hinzufügen</label>` : ''}
       <button class="btn" data-go-cost="${d.id}">${icon('wallet')}Ausgabe eintragen</button>
       ${mySurprise ? `<button class="btn" id="reveal">${icon('eye')}Überraschung jetzt auflösen</button>` : ''}
-      ${community.api && !d.surprise && !plan.communityId ? (d.sharedId ? `<p class="muted small center">${icon('check')} Mit der Community geteilt</p>` : `<button class="btn" data-share-date="${d.id}">${icon('share')}Mit der Community teilen</button>`) : ''}
+      ${community.api && !d.surprise && !plan.communityId ? (d.sharedId ? `<p class="muted small center">${icon(openConsentFor(d.id)?.kind === 'share' ? 'clock' : 'check')} ${openConsentFor(d.id)?.kind === 'share' ? `Geteilt – sichtbar, sobald ${esc(partnerLabel())} zustimmt` : 'Mit der Community geteilt'}</p>` : `<button class="btn" data-share-date="${d.id}">${icon('share')}Mit der Community teilen</button>`) : ''}
       <button class="btn ghost danger" id="del">${icon('trash')}Date löschen</button>
     </div>
     ${!past && (planRecipes(plan).length || plan.shop?.length) && (!d.surprise || mySurprise) ? `
@@ -7889,13 +7951,53 @@ const photoList = (d) => Object.values(d.photos ?? {}).sort((a, b) => (b.id === 
 const photoImg = (ph, cls = '') => `<img class="${cls}" data-photo="${esc(JSON.stringify(ph))}" alt="" loading="lazy">`;
 /** Voreinstellung für neue Fotos (pro Gerät) – bestehende Fotos ändert man einzeln. */
 const photoDefault = () => (L().photoDefault === 'public' ? 'public' : 'privat');
+/* Zustimmung beider Partner: Teilen und Fotos öffentlich machen erst, wenn beide einverstanden sind */
+const consents = () => S().settings.shareConsents ?? [];
+const openConsentFor = (dateId) => consents().find((c) => c.status === 'open' && c.dateId === dateId);
+const waitingPhoto = (dateId, phId) => consents().some((c) => c.status === 'open' && c.dateId === dateId && (c.phIds ?? []).includes(phId));
+const partnerLabel = () => (partnerJoined() ? nameOf(other(myRole())) : S().settings[other(myRole()) === 'a' ? 'nameA' : 'nameB']?.trim() || 'dein Partner');
+function requestConsent(c) {
+  store.update((st) => {
+    const list = (st.settings.shareConsents ?? []).filter((x) => !(x.status === 'open' && x.dateId && x.dateId === c.dateId && x.kind === c.kind && c.kind !== 'photo'));
+    // Weitere Fotos zum selben Date: an die offene Anfrage anhängen
+    const same = c.kind === 'photo' && list.find((x) => x.status === 'open' && x.dateId === c.dateId && x.kind === 'photo' && x.by === myRole());
+    if (same) same.phIds = [...new Set([...(same.phIds ?? []), ...(c.phIds ?? [])])];
+    else list.push({ id: uid(), by: myRole(), at: Date.now(), status: 'open', ...c });
+    st.settings.shareConsents = list.slice(-30);
+  });
+  nudgePush();
+}
+async function answerConsent(id, yes) {
+  const c = consents().find((x) => x.id === id);
+  if (!c) return;
+  if (yes) {
+    for (const phId of c.phIds ?? []) await changePhotoVisibility(c.dateId, phId, true, { consented: true }).catch((err) => toast(err.message));
+    const d = c.dateId ? S().dates.find((x) => x.id === c.dateId) : null;
+    if (c.kind === 'share' && c.cid) await community.api.approve(c.cid, d ? sharedPhotoUrls(d) : null);
+  } else if (c.kind === 'share' && c.cid) {
+    await community.api.withdraw(c.cid).catch(() => {});
+    store.update((st) => {
+      const d = st.dates.find((x) => x.id === c.dateId);
+      if (d?.sharedId === c.cid) delete d.sharedId;
+      const i = st.ideas.find((x) => x.communityId === c.cid);
+      if (i) delete i.communityId;
+    });
+  }
+  store.update((st) => {
+    const x = (st.settings.shareConsents ?? []).find((y) => y.id === id);
+    if (x) Object.assign(x, { status: yes ? 'ok' : 'no', answeredAt: Date.now() });
+  });
+  discover.community = null;
+  discover.cMine = null;
+}
+
 /** Öffentliche Foto-Adressen eines Dates, Titelbild zuerst. */
 const sharedPhotoUrls = (d) => photoList(d).filter((ph) => ph.public && ph.url).map((ph) => ph.url);
 function syncSharedPhotos(dateId) {
   const d = S().dates.find((x) => x.id === dateId);
   if (d?.sharedId && community.api) community.api.setPhotos(d.sharedId, sharedPhotoUrls(d)).catch(() => {});
 }
-async function changePhotoVisibility(dateId, phId, toPublic) {
+async function changePhotoVisibility(dateId, phId, toPublic, _opts = {}) {
   const d = S().dates.find((x) => x.id === dateId);
   const ph = d?.photos?.[phId];
   if (!ph) return;
@@ -7906,7 +8008,9 @@ async function changePhotoVisibility(dateId, phId, toPublic) {
   });
   syncSharedPhotos(dateId);
 }
-const visBadge = (ph) => `<span class="photo-badge">${icon(ph.public ? 'eye' : 'lock')}${ph.public ? 'Öffentlich' : 'Nur ihr'}</span>`;
+const visBadge = (ph, dateId) => (!ph.public && dateId && waitingPhoto(dateId, ph.id)
+  ? `<span class="photo-badge wait">${icon('clock')}Wartet auf ${esc(partnerLabel())}</span>`
+  : `<span class="photo-badge">${icon(ph.public ? 'eye' : 'lock')}${ph.public ? 'Öffentlich' : 'Nur ihr'}</span>`);
 
 function photosSectionHTML(d) {
   const list = photoList(d);
@@ -7917,7 +8021,7 @@ function photosSectionHTML(d) {
       ${list.length ? `<div class="photo-grid">${list.map((ph) => `
         <button type="button" class="photo" data-ph-menu="${ph.id}" aria-label="Foto: ${ph.public ? 'öffentlich' : 'nur ihr'} – antippen für Optionen">
           ${photoImg(ph)}
-          ${visBadge(ph)}
+          ${visBadge(ph, d.id)}
           ${ph.id === d.coverPhoto ? `<span class="photo-cover">${icon('star')}Titelbild</span>` : ''}
         </button>`).join('')}</div>` : '<p class="muted small">Haltet den Moment fest – die Fotos landen auch in eurem Jahresrückblick.</p>'}
       <label class="btn soft" for="ph-input">${icon('camera')}Fotos hinzufügen</label>
@@ -7941,14 +8045,25 @@ function openPhotoSheet(dateId, phId) {
   openSheet('Foto', `
     <div class="ph-sheet-img">${photoImg(ph)}</div>
     ${canVis ? `<div class="field"><span class="label">Wer sieht das Foto?</span>${chips('ph-one', [['privat', 'Nur wir zwei', 'lock'], ['public', 'Öffentlich', 'eye']], ph.public ? 'public' : 'privat', 'seg')}
-      <small class="muted" id="ph-one-hint">${ph.public ? 'Andere Paare sehen es in der Community, wenn ihr das Date teilt.' : 'Achtet beim Öffentlich-Machen darauf, dass keine anderen Personen erkennbar sind.'}</small></div>` : '<p class="muted small">Dieses Foto liegt nur auf diesem Gerät und kann nicht geteilt werden.</p>'}
+      <small class="muted" id="ph-one-hint">${ph.public ? 'Andere Paare sehen es in der Community, wenn ihr das Date teilt.' : waitingPhoto(dateId, phId) ? `Wartet auf die Zustimmung von ${esc(partnerLabel())}.` : `Öffentlich wird es erst, wenn ${esc(partnerLabel())} zustimmt. Achtet darauf, dass keine anderen Personen erkennbar sind.`}</small></div>` : '<p class="muted small">Dieses Foto liegt nur auf diesem Gerät und kann nicht geteilt werden.</p>'}
     ${ph.id !== d.coverPhoto ? `<button type="button" class="btn big" data-ph-cover>${icon('star')}Als Titelbild</button>` : `<p class="muted small">${icon('star')} Das ist euer Titelbild.</p>`}
     ${canDel ? `<button type="button" class="btn big ghost danger" data-ph-del>${icon('trash')}Löschen</button>` : ''}`, (sh) => {
     photos.hydratePhotos(sh);
     bindChips(sh, 'ph-one', async (v) => {
+      // Öffentlich machen braucht die Zustimmung des Partners
+      if (v === 'public') {
+        if (!waitingPhoto(dateId, phId)) requestConsent({ kind: 'photo', dateId, phIds: [phId], title: dateTitle(d) });
+        toast(`Gefragt – das Foto wird öffentlich, sobald ${partnerLabel()} zustimmt`);
+        closeSheet();
+        return render();
+      }
       const seg = sh.querySelector('[data-group="ph-one"]') ?? sh;
       seg.classList.add('busy');
       try {
+        // Offene Anfrage für dieses Foto zurücknehmen
+        store.update((st) => {
+          for (const c of st.settings.shareConsents ?? []) if (c.status === 'open' && c.dateId === dateId) c.phIds = (c.phIds ?? []).filter((x) => x !== phId);
+        });
         await changePhotoVisibility(dateId, phId, v === 'public');
         toast(v === 'public' ? 'Foto ist jetzt öffentlich' : 'Foto ist jetzt nur für euch');
         closeSheet();
@@ -8010,17 +8125,17 @@ function bindPhotosSection(d) {
     for (const file of files) {
       label.innerHTML = `<span class="spinner"></span> ${++done}/${files.length}`;
       try {
-        const ph = await photos.savePhoto(file, { dateId: d.id, isPublic: photoDefault() === 'public', by: myRole() });
+        const ph = await photos.savePhoto(file, { dateId: d.id, isPublic: false, by: myRole() });
         store.update((s) => {
           const x = s.dates.find((y) => y.id === d.id);
           if (x) x.photos = { ...(x.photos ?? {}), [ph.id]: ph };
         });
-        if (ph.public) syncSharedPhotos(d.id);
+        if (photoDefault() === 'public' && !ph.local) requestConsent({ kind: 'photo', dateId: d.id, phIds: [ph.id], title: dateTitle(d) });
       } catch (err) {
         toast(err.message);
       }
     }
-    toast(`${done} Foto${done > 1 ? 's' : ''} gespeichert`);
+    toast(photoDefault() === 'public' && photos.canShare() ? `${done} Foto${done > 1 ? 's' : ''} gespeichert – öffentlich, sobald ${partnerLabel()} zustimmt` : `${done} Foto${done > 1 ? 's' : ''} gespeichert`);
     render();
   });
   // Löschen, Sichtbarkeit und Titelbild: über das Foto-Sheet

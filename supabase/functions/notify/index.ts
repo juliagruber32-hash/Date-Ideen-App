@@ -214,6 +214,12 @@ function dueRaw({ docs, now, secrets = {}, wx = {}, invites = [] }) {
     else if (age > 3 * 864e5 && left > 0) push(`invremind:${inv.code}`, r, `${who} ist noch nicht dabei`, 'Schick die Einladung noch mal – zu zweit macht Datewell mehr Spaß.', '#mehr');
   }
   // Paarname für die Community: Partner um Zustimmung bitten
+  // Zustimmung zum Teilen bzw. zu öffentlichen Fotos
+  for (const c of settings.shareConsents ?? []) {
+    if (c?.status !== 'open' || (c.by !== 'a' && c.by !== 'b') || !(members.a && members.b) || !recent(c.at)) continue;
+    const what = c.kind === 'share' ? `„${c.title ?? 'euer Date'}“ mit der Community teilen` : `${(c.phIds?.length ?? 0) > 1 ? 'Fotos' : 'ein Foto'} von „${c.title ?? 'eurem Date'}“ öffentlich machen`;
+    push(`consent:${c.id}`, other(c.by), 'Einverstanden? 💬', `${name(c.by)} möchte ${what} – einverstanden?`, '#start');
+  }
   const pair = settings.communityPair;
   if (pair?.name && (pair.proposedBy === 'a' || pair.proposedBy === 'b')) {
     const r = other(pair.proposedBy);

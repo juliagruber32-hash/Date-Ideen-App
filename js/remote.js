@@ -533,7 +533,7 @@ function communityApi(client, uid) {
       return data;
     },
     async publish(idea, meta) {
-      const row = { idea, city: meta.city ?? null, lat: meta.lat ?? null, lon: meta.lon ?? null, moods: idea.moods ?? [], cost: idea.cost, place: idea.place, display_name: meta.displayName ?? null };
+      const row = { idea, city: meta.city ?? null, lat: meta.lat ?? null, lon: meta.lon ?? null, moods: idea.moods ?? [], cost: idea.cost, place: idea.place, display_name: meta.displayName ?? null, ...(meta.pending ? { pending: true } : {}) };
       let { data, error } = await client.from('community_ideas').insert(row).select('id').single();
       if (error && /display_name/.test(error.message)) {
         delete row.display_name;
@@ -543,8 +543,13 @@ function communityApi(client, uid) {
       fail(error);
       return data.id;
     },
-    /** Eigene geteilte Ideen – auch ausgeblendete, mit Begründung. */
+    /** Eigene geteilte Ideen des Paares (beide Partner) mit Zahlen – sonst die eigenen. */
     async mine() {
+      const r = await client.rpc('couple_shares');
+      if (!r.error) return r.data;
+      return this.mineOnly();
+    },
+    async mineOnly() {
       const { data, error } = await client.from('community_ideas').select('id,idea,city,display_name,hidden,mod_reason,appeal,created_at').eq('author', uid).order('created_at', { ascending: false });
       if (error && /column/.test(error.message)) {
         const r = await client.from('community_ideas').select('id,idea,city,hidden,created_at').eq('author', uid);
@@ -610,8 +615,10 @@ function communityApi(client, uid) {
       fail(error);
       return data;
     },
-    /** Öffentliche Fotos eines geteilten Dates festlegen (Titelbild zuerst). */
+    /** Öffentliche Fotos eines geteilten Dates festlegen (Titelbild zuerst) – geht für beide Partner. */
     async setPhotos(ideaId, urls) {
+      const r = await client.rpc('couple_set_photos', { i: ideaId, photos: urls.slice(0, 12) });
+      if (!r.error) return;
       const { data, error } = await client.from('community_ideas').select('idea').eq('id', ideaId).single();
       fail(error);
       const idea = { ...data.idea, photos: urls.slice(0, 12) };
@@ -625,6 +632,26 @@ function communityApi(client, uid) {
       const idea = { ...data.idea, photos: [...(data.idea.photos ?? []), url].slice(0, 12) };
       const res = await client.from('community_ideas').update({ idea }).eq('id', ideaId);
       fail(res.error);
+    },
+    /** Partner stimmt dem Teilen zu: Date wird sichtbar, mit diesen Fotos. */
+    async approve(ideaId, urls) {
+      const { error } = await client.rpc('approve_share', { i: ideaId, photos: urls ?? null });
+      fail(error);
+    },
+    async withdraw(ideaId) {
+      const r = await client.rpc('couple_withdraw', { i: ideaId });
+      if (!r.error) return;
+      const { error } = await client.from('community_ideas').delete().eq('id', ideaId);
+      fail(error);
+    },
+    /** Foto, Link oder eigenes Rezept melden. */
+    async reportItem(ideaId, target, ref, reason, note) {
+      const { error } = await client.rpc('report_item', { i: ideaId, target, ref: ref ?? '', reason, note: note ?? '' });
+      fail(error);
+    },
+    async moderateItem(ideaId, target, ref, action, reason) {
+      const { error } = await client.rpc('moderate_item', { i: ideaId, target, ref: ref ?? '', action, reason: reason ?? '' });
+      fail(error);
     },
     async use(ideaId) {
       await client.rpc('use_idea', { i: ideaId });

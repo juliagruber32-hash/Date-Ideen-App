@@ -27,6 +27,15 @@ export async function placeName(lat, lon) {
   return a.city || a.town || a.village || a.municipality || a.suburb || a.county || j.name || '';
 }
 
+/** Grobe Region zu Koordinaten: Landkreis oder kreisfreie Stadt (für geteilte Dates). */
+export async function regionName(lat, lon) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=8&accept-language=de`;
+  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Region nicht verfügbar');
+  const a = (await res.json()).address ?? {};
+  return a.county || a.city || a.state_district || a.state || '';
+}
+
 export function distanceKm(a, b) {
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
