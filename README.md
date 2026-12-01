@@ -239,8 +239,17 @@ mehrfach ohne Schaden. Wer ganz sicher gehen will: Supabase → **Table Editor**
 2. Oben links den Namen `index.ts` stehen lassen, den Funktionsnamen auf **`links`** setzen.
 3. Den Beispielcode komplett löschen und den Inhalt von
    [`supabase/functions/links/index.ts`](supabase/functions/links/index.ts) einfügen → **Deploy function**.
-4. In der Funktion `links` → Reiter **Details** → **Enforce JWT verification** ausschalten → **Save changes**.
-   (Die Funktion prüft die Anmeldung selbst; der monatliche Link-Check meldet sich mit dem cron-Geheimnis.)
+4. **Enforce JWT verification** bleibt **an** (Standard) – nur angemeldete Nutzer können die Funktion aufrufen.
+   Zusätzlich prüft die Funktion den Anmelde-Token selbst und erlaubt höchstens 30 Link-Prüfungen pro Konto und Stunde.
+   Beim Abrufen fremder Seiten: nur https auf Port 443, keine privaten oder lokalen Adressen (auch nicht nach Weiterleitungen),
+   höchstens 5 Weiterleitungen, 5 Sekunden pro Abruf, höchstens ~500 KB.
+
+**Schritt 2c – Server-Funktion „links-cron“ (monatlicher Link-Check)**
+1. **Edge Functions** → **Deploy a new function** → **Via Editor** → Name **`links-cron`** →
+   Inhalt von [`supabase/functions/links-cron/index.ts`](supabase/functions/links-cron/index.ts) einfügen → **Deploy function**.
+2. Hier **Enforce JWT verification ausschalten** → **Save changes**. Grund: Die Datenbank-Zeitsteuerung (pg_cron) ruft die
+   Funktion ohne Anmelde-Token auf. Geschützt ist sie mit dem cron-Geheimnis; sie nimmt keine Adressen von außen an,
+   sondern prüft nur die gespeicherten Links – mit denselben Schutzregeln wie „links“.
 
 **Schritt 2b – „notify“ neu hochladen**
 1. **Edge Functions** → Funktion **notify** anklicken → Reiter **Code**.
@@ -248,15 +257,23 @@ mehrfach ohne Schaden. Wer ganz sicher gehen will: Supabase → **Table Editor**
    → **Deploy updates**. (Enforce JWT verification bleibt aus, wie bisher.)
 
 *Alternativ per Terminal* (Supabase CLI, im Projektordner):
-`npx supabase login` → `npx supabase functions deploy links --project-ref ybkrnoigcnprymhuylrz --no-verify-jwt`
-und `npx supabase functions deploy notify --project-ref ybkrnoigcnprymhuylrz --no-verify-jwt`.
+`npx supabase login`, dann
+`npx supabase functions deploy links --project-ref ybkrnoigcnprymhuylrz` (JWT-Prüfung bleibt an),
+`npx supabase functions deploy links-cron --project-ref ybkrnoigcnprymhuylrz --no-verify-jwt` und
+`npx supabase functions deploy notify --project-ref ybkrnoigcnprymhuylrz --no-verify-jwt`.
 
 **Schritt 3 – Link-Prüfung mit Google Web Risk** (vor dem Launch Pflicht)
 Die Safe-Browsing-API ist nur für nicht-kommerzielle Nutzung erlaubt; für eine App, die Geld verdient, ist die
 **Web Risk API** vorgesehen. Kosten (Lookup API): die ersten 100.000 Prüfungen im Monat kostenlos, danach 0,50 $ je 1.000.
 Pro geteiltem Link fällt eine Prüfung an, dazu eine pro Link beim monatlichen Check.
 1. Google Cloud Console (gleiches Projekt wie für Kalender/Places) → **APIs & Dienste → Bibliothek** → „Web Risk API“ → **Aktivieren**
-   (braucht ein Abrechnungskonto; Budget-Warnung wie unten anlegen).
+   (braucht ein Abrechnungskonto).
+   **Budget mit Warnung anlegen:** Google Cloud Console → Menü ☰ → **Abrechnung** → euer Abrechnungskonto →
+   links **Budgets & Benachrichtigungen** → **Budget erstellen** → Name z. B. „Datewell“, Zeitraum **Monatlich**,
+   Projekte: euer Projekt, Dienste: **alle** → **Weiter** → Betrag **Angegebener Betrag**, z. B. **5 €** → **Weiter** →
+   Schwellenwerte **50 %, 90 %, 100 %** (tatsächliche Kosten) → **E-Mail-Benachrichtigungen an Abrechnungsadministratoren und Nutzer**
+   anhaken → **Fertigstellen**. Wichtig: Ein Budget warnt nur, es stoppt keine Kosten. Deshalb zusätzlich in
+   **APIs & Dienste → Web Risk API → Kontingente** das Tageslimit für „uris.search“ z. B. auf **3.000** setzen.
 2. **APIs & Dienste → Anmeldedaten → Anmeldedaten erstellen → API-Schlüssel** → einschränken auf **Web Risk API**.
 3. Supabase → **Edge Functions → Secrets** → `WEB_RISK_KEY` = Schlüssel → **Save**.
 4. Vor dem Launch zusätzlich `LINK_CHECK_REQUIRED` = `1` setzen: Dann werden ohne funktionierende Prüfung gar keine Links angenommen.
@@ -298,7 +315,8 @@ Ohne eigenen Versand schickt Supabase nur wenige E-Mails pro Stunde – bei mehr
 - OpenStreetMap-Dienste sind für kleine Apps frei nutzbar; Datewell fragt sie sparsam an und merkt sich Ergebnisse auf dem Server.
 
 **Launch-Liste Community (vor dem Start erledigen)**
-- [ ] `community2.sql` ausgeführt, beide Moderations-Konten eingetragen, Funktionen `links` und `notify` neu
+- [ ] `community2.sql` ausgeführt, beide Moderations-Konten eingetragen, Funktionen `links` (JWT an), `links-cron` (JWT aus) und `notify` neu
+- [ ] Google-Cloud-Budget mit Warnung und Tageslimit für Web Risk angelegt
 - [ ] Web Risk eingerichtet (`WEB_RISK_KEY`) und `LINK_CHECK_REQUIRED` = `1`
 - [ ] Nutzungsbedingungen mit Regeln für Inhalte (Fotos, Links, eigene Rezepte, was gemeldet und entfernt wird)
 - [ ] Datenschutzerklärung aktualisiert: öffentliche Fotos, Meldungen, Zustimmung des Partners, Link-Prüfung über Google Web Risk

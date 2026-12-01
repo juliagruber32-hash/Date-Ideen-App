@@ -37,15 +37,27 @@ create or replace function public.needs_link_review(u uuid) returns boolean lang
          where m.user_id = u and d.path like 'dates/%' and (d.data->>'date') < to_char(now() at time zone 'Europe/Berlin', 'YYYY-MM-DD'));
 $$;
 
+-- ------------------------------------------------------------ Signatur geprüfter Links
+-- Die Server-Funktion „links“ signiert jede geprüfte Adresse (HMAC-SHA256 mit diesem Geheimnis).
+-- Neue Links ohne gültige Signatur lehnt die Datenbank ab – auch wenn jemand die App umgeht.
+create extension if not exists pgcrypto with schema extensions;
+create table if not exists public.app_secrets (name text primary key, value text not null); -- wie in notify.sql
+alter table public.app_secrets enable row level security;
+insert into public.app_secrets(name, value)
+values ('links', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
+on conflict (name) do nothing;
+
 -- ------------------------------------------------------------ Links an geteilten Dates prüfen (bei jedem Speichern)
 -- Nur https, keine gekürzten Links, höchstens 3. Neue Links von neuen Konten: „pending“ bis zur Freigabe.
-create or replace function public.check_links() returns trigger language plpgsql security definer set search_path = public as $$
+create or replace function public.check_links() returns trigger language plpgsql security definer set search_path = public, extensions as $$
 declare
   l jsonb;
   out jsonb := '[]'::jsonb;
   old_ok text[] := '{}';
+  old_all text[] := '{}';
   newbie boolean;
   u text;
+  secret text := (select value from public.app_secrets where name = 'links');
 begin
   -- Server (Link-Check) und Moderation dürfen den Prüfstatus selbst setzen
   if auth.uid() is null or public.is_moderator() then return new; end if;
@@ -53,6 +65,7 @@ begin
   if tg_op = 'UPDATE' and old.idea ? 'links' then
     select coalesce(array_agg(x->>'url'), '{}') into old_ok
       from jsonb_array_elements(old.idea->'links') x where coalesce(x->>'review', 'ok') = 'ok';
+    select coalesce(array_agg(x->>'url'), '{}') into old_all from jsonb_array_elements(old.idea->'links') x;
   end if;
   newbie := public.needs_link_review(new.author);
   for l in select * from jsonb_array_elements(new.idea->'links') loop
@@ -60,6 +73,10 @@ begin
     if u !~* '^https://[^/\s]+' then raise exception 'Nur sichere Links (https) sind erlaubt.'; end if;
     if u ~* '^https://(www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly|rebrand\.ly|cutt\.ly|shorturl\.at|tiny\.cc|rb\.gy|t\.ly|s\.id|lnkd\.in|amzn\.to|kurzelinks\.de)(/|$)' then
       raise exception 'Gekürzte Links sind nicht erlaubt – bitte die vollständige Adresse einfügen.';
+    end if;
+    -- Neuer Link: muss von der Server-Funktion geprüft und signiert sein
+    if not (u = any(old_all)) and (secret is null or coalesce(l->>'sig', '') <> encode(hmac(u, secret, 'sha256'), 'hex')) then
+      raise exception 'Dieser Link wurde nicht geprüft. Bitte den Link in der App neu hinzufügen.';
     end if;
     l := l - 'review';
     l := l || jsonb_build_object('review', case when u = any(old_ok) or not newbie then 'ok' else 'pending' end);
@@ -425,14 +442,28 @@ drop policy if exists "titelbilder lesen" on storage.objects;
 create policy "titelbilder lesen" on storage.objects for select
   using (bucket_id = 'idea-images');
 
--- ------------------------------------------------------------ Monatlicher Link-Check (Server-Funktion „links“, am 1. um 5:23 Uhr)
+-- ------------------------------------------------------------ Limit für Link-Prüfungen (Server-Funktion „links“: 30 pro Konto und Stunde)
+create table if not exists public.link_checks (
+  user_id uuid not null,
+  at timestamptz not null default now()
+);
+create index if not exists link_checks_user on public.link_checks(user_id, at);
+alter table public.link_checks enable row level security; -- nur die Server-Funktion (Service-Schlüssel) schreibt und liest
+do $$
+begin
+  perform cron.unschedule(jobid) from cron.job where jobname = 'datewell-link-checks-cleanup';
+  perform cron.schedule('datewell-link-checks-cleanup', '37 4 * * *', 'delete from public.link_checks where at < now() - interval ''1 day''');
+exception when others then null;
+end $$;
+
+-- ------------------------------------------------------------ Monatlicher Link-Check (Server-Funktion „links-cron“, am 1. um 5:23 Uhr)
 -- Braucht pg_cron/pg_net und das cron-Geheimnis aus notify.sql.
 do $$
 begin
   perform cron.unschedule(jobid) from cron.job where jobname = 'datewell-links';
   perform cron.schedule('datewell-links', '23 5 1 * *', $job$
     select net.http_post(
-      url := 'https://ybkrnoigcnprymhuylrz.supabase.co/functions/v1/links',
+      url := 'https://ybkrnoigcnprymhuylrz.supabase.co/functions/v1/links-cron',
       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', (select value from public.app_secrets where name = 'cron')),
       body := '{"action":"cron"}'::jsonb,
       timeout_milliseconds := 300000

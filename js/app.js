@@ -1175,7 +1175,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v123';
+const APP_VERSION = 'v124';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2712,12 +2712,8 @@ async function checkLink(raw) {
   if (SHORT_RE.test(u.hostname)) throw new Error('Gekürzte Links sind nicht erlaubt – bitte die vollständige Adresse einfügen.');
   for (const k of [...u.searchParams.keys()]) if (/^(utm_\w+|tag|ref|ref_|affiliate|aff|aff_id|affid|partner|awc|fbclid|gclid|msclkid|mc_cid|mc_eid|igshid)$/i.test(k)) u.searchParams.delete(k);
   u.hash = '';
-  try {
-    return await callLinks(auth.cfg, { action: 'preview', url: u.href });
-  } catch (err) {
-    if (!err.offline) throw err;
-    return { url: u.href, domain: u.hostname.replace(/^www\./, ''), title: '', image: '' }; // Server-Funktion noch nicht eingerichtet
-  }
+  // Jeder Link wird auf dem Server geprüft und signiert – ohne Prüfung kein Link
+  return callLinks(auth.cfg, { action: 'preview', url: u.href });
 }
 
 function linkEditorHTML(links) {
@@ -2762,7 +2758,7 @@ function bindLinkEditor(box, links) {
       try {
         const pv = await checkLink(raw);
         if (links.some((l) => l.url === pv.url)) return toast('Diesen Link habt ihr schon');
-        links.push({ kind: session.leKind ?? 'rezept', url: pv.url, domain: pv.domain, title: pv.title ?? '', ...(pv.image ? { image: pv.image } : {}) });
+        links.push({ kind: session.leKind ?? 'rezept', url: pv.url, domain: pv.domain, title: pv.title ?? '', ...(pv.image ? { image: pv.image } : {}), ...(pv.sig ? { sig: pv.sig } : {}) });
         draw();
       } catch (err) {
         toast(err.message);

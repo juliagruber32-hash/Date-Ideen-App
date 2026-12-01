@@ -732,7 +732,13 @@ export async function callPlaces(cfg, body) {
 export async function callLinks(cfg, body) {
   const c = await getClient(cfg);
   const { data, error } = await c.functions.invoke('links', { body });
-  if (error) throw Object.assign(new Error(error.message || 'Server-Funktion nicht erreichbar'), { offline: true });
+  if (error) {
+    // Antwort der Funktion (z. B. Limit erreicht) lesen; nicht vorhanden/erreichbar → eigener Hinweis
+    const res = error.context;
+    const msg = res && typeof res.json === 'function' ? (await res.json().catch(() => null))?.error : null;
+    if (msg) throw new Error(msg);
+    throw new Error(res?.status === 404 ? 'Die Link-Prüfung ist noch nicht eingerichtet.' : 'Die Link-Prüfung ist gerade nicht erreichbar. Bitte später noch einmal versuchen.');
+  }
   if (data?.error) throw new Error(data.error);
   return data;
 }

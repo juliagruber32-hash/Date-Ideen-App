@@ -1,19 +1,19 @@
 // @ts-nocheck – bewusst ohne Typen, damit die Funktion auch im Supabase-Editor ohne Zusatzschritte läuft
-// Datewell – Server-Funktion „links“ (Supabase Edge Function)
+// Datewell – Server-Funktion „links“ (Supabase Edge Function) – Link beim Teilen prüfen und Vorschau holen.
 //
-// 1) action 'preview': Link beim Teilen prüfen und eine Vorschau holen.
-//    Nur https, keine gekürzten Links, Weiterleitungen werden aufgelöst (Ziel-Domain wird angezeigt),
-//    Werbe-/Affiliate-Parameter werden entfernt, Prüfung mit der Google Web Risk API (für kommerzielle Apps).
-//    Gibt { url, domain, title, image, safe } oder { error } zurück.
-// 2) action 'cron': monatlicher Link-Check aller Community-Links (Status „broken“ → für andere ausgeblendet,
-//    das teilende Paar sieht einen Hinweis). Aufruf nur mit dem cron-Geheimnis (siehe community2.sql).
+// Nur für angemeldete Nutzer: „Enforce JWT verification“ bleibt AN, zusätzlich prüft die Funktion den
+// Anmelde-Token selbst (der öffentliche anon-Schlüssel allein reicht nicht). Höchstens 30 Prüfungen pro Konto und Stunde.
+// Schutz vor Missbrauch als Proxy: nur https auf Port 443, keine privaten/lokalen Adressen (auch nicht nach
+// Weiterleitungen), höchstens 5 Weiterleitungen, 5 Sekunden pro Abruf, höchstens ~500 KB lesen.
+// Prüfung mit der Google Web Risk API (für kommerzielle Apps erlaubt), Werbe-/Affiliate-Parameter werden entfernt.
+// Gibt { url, domain, title, image, safe, sig } oder { error } zurück. „sig“ ist eine Signatur (HMAC) über die geprüfte
+// Adresse – die Datenbank nimmt neue Links nur mit gültiger Signatur an (Geheimnis „links“ in app_secrets, community2.sql).
+// Der monatliche Link-Check liegt in einer eigenen Funktion „links-cron“.
 //
 // Geheimnisse (Supabase → Edge Functions → Secrets):
-//   WEB_RISK_KEY        – API-Schlüssel für die Google Web Risk API (Lookup API, uris.search).
-//                         Die Safe-Browsing-API ist nur für nicht-kommerzielle Nutzung erlaubt – deshalb Web Risk.
-//   LINK_CHECK_REQUIRED – „1“: ohne funktionierende Web-Risk-Prüfung werden keine Links angenommen (vor dem Launch setzen).
-// SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase automatisch bereit.
-// Hält sich an robots.txt (Regeln für alle Programme).
+//   WEB_RISK_KEY        – API-Schlüssel für die Google Web Risk API (Lookup API, uris.search)
+//   LINK_CHECK_REQUIRED – „1“: ohne funktionierende Web-Risk-Prüfung werden keine Links angenommen (vor dem Launch setzen)
+// SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY stellt Supabase automatisch bereit. Hält sich an robots.txt.
 
 const env = (k, d = '') => (globalThis.Deno?.env.get(k) ?? d);
 const SUPABASE_URL = env('SUPABASE_URL');
@@ -21,6 +21,9 @@ const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
 const RISK_KEY = env('WEB_RISK_KEY');
 const REQUIRED = env('LINK_CHECK_REQUIRED') === '1';
 const UA = 'Mozilla/5.0 (compatible; Datewell-Linkvorschau/1.0)';
+const TIMEOUT_MS = 5000; // pro Abruf
+const MAX_REDIRECTS = 5;
+const MAX_BYTES = 500_000; // reicht für Titel und Vorschaubild
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -31,8 +34,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 
 export const SHORTENERS = /^(www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly|rebrand\.ly|cutt\.ly|shorturl\.at|tiny\.cc|rb\.gy|t\.ly|s\.id|lnkd\.in|amzn\.to|kurzelinks\.de)$/i;
 const TRACKING = /^(utm_\w+|tag|ref|ref_|referrer|affiliate|aff|aff_id|affid|partner|partnerid|awc|wt_mc|fbclid|gclid|dclid|msclkid|mc_cid|mc_eid|_ga|igshid|campaign|camp|cmp|source|clickid|subid)$/i;
+const NOT_ALLOWED = 'Diese Adresse ist nicht erlaubt.';
 
-/** Adresse bereinigen: nur https, Werbe-/Affiliate-Parameter weg, Anker weg. */
+/** Adresse bereinigen: nur https auf Port 443, Werbe-/Affiliate-Parameter weg, Anker und Zugangsdaten weg. */
 export function cleanUrl(raw) {
   let u;
   try {
@@ -41,8 +45,11 @@ export function cleanUrl(raw) {
     throw new Error('Das ist keine gültige Adresse.');
   }
   if (u.protocol !== 'https:') throw new Error('Nur sichere Links (https) sind erlaubt.');
+  if (u.port && u.port !== '443') throw new Error(NOT_ALLOWED);
   if (SHORTENERS.test(u.hostname)) throw new Error('Gekürzte Links sind nicht erlaubt – bitte die vollständige Adresse einfügen.');
-  if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname) || !u.hostname.includes('.')) throw new Error('Diese Adresse ist nicht erlaubt.');
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  if (/^localhost$|\.localhost$|\.local$|\.internal$/i.test(host) || (!host.includes('.') && !host.includes(':'))) throw new Error(NOT_ALLOWED);
+  if (isIp(host) && privateIp(host)) throw new Error(NOT_ALLOWED);
   for (const k of [...u.searchParams.keys()]) if (TRACKING.test(k)) u.searchParams.delete(k);
   u.hash = '';
   u.username = '';
@@ -50,10 +57,87 @@ export function cleanUrl(raw) {
   return u;
 }
 
+/* ------------------------------------------------------------ Schutz vor Missbrauch als Proxy (SSRF) */
+
+const isV4 = (h) => /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
+const isIp = (h) => isV4(h) || h.includes(':');
+/** Private, lokale und sonst nicht öffentliche Adressen (IPv4 und IPv6). */
+export function privateIp(ip) {
+  const x = String(ip).toLowerCase().replace(/^\[|\]$/g, '');
+  if (isV4(x)) {
+    const [a, b] = x.split('.').map(Number);
+    if (x.split('.').some((n) => Number(n) > 255)) return true;
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
+      || (a === 100 && b >= 64 && b <= 127) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)) || a >= 224;
+  }
+  if (x === '::1' || x === '::' || x === '0:0:0:0:0:0:0:1') return true;
+  const v4 = x.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4) return privateIp(v4[1]);
+  if (x.startsWith('::ffff:') || x.startsWith('64:ff9b:')) return true; // eingebettete IPv4 nicht durchlassen
+  return /^f[cd]/.test(x) || /^fe[89ab]/.test(x) || /^ff/.test(x) || /^2001:db8/.test(x);
+}
+/** Alle Adressen eines Namens (Deno-DNS, sonst DNS über HTTPS). */
+async function resolveAll(host) {
+  if (isIp(host)) return [host];
+  const out = [];
+  if (globalThis.Deno?.resolveDns) {
+    for (const t of ['A', 'AAAA']) {
+      try {
+        out.push(...(await Deno.resolveDns(host, t)));
+      } catch {
+        /* weiter */
+      }
+    }
+  }
+  if (!out.length) {
+    for (const t of ['A', 'AAAA']) {
+      const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${t}`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
+      const j = r?.ok ? await r.json().catch(() => null) : null;
+      for (const a of j?.Answer ?? []) if (a.type === 1 || a.type === 28) out.push(a.data);
+    }
+  }
+  return out;
+}
+/** Vor jedem Abruf (auch nach jeder Weiterleitung): Ziel muss öffentlich sein. */
+async function assertPublic(u) {
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  const ips = await resolveAll(host);
+  if (!ips.length) throw new Error('Diese Adresse ist nicht erreichbar.');
+  if (ips.some(privateIp)) throw new Error(NOT_ALLOWED);
+}
+/** Nur die ersten MAX_BYTES lesen, dann abbrechen. */
+export async function readLimited(res, max = MAX_BYTES) {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const chunks = [];
+  let size = 0;
+  while (size < max) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+  }
+  reader.cancel().catch(() => {});
+  const all = new Uint8Array(Math.min(size, max));
+  let off = 0;
+  for (const c of chunks) {
+    const part = c.subarray(0, Math.max(0, all.length - off));
+    all.set(part, off);
+    off += part.length;
+  }
+  return new TextDecoder().decode(all);
+}
+/** Ein Abruf ohne automatische Weiterleitung, mit Zeitlimit, nur zu öffentlichen Zielen. */
+async function guardedFetch(u, accept = 'text/html') {
+  await assertPublic(u);
+  return fetch(u, { redirect: 'manual', headers: { 'User-Agent': UA, Accept: accept }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+}
+
 const robots = new Map();
 async function robotsAllowed(u) {
   if (!robots.has(u.origin)) {
-    const txt = await fetch(`${u.origin}/robots.txt`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+    const res = await guardedFetch(new URL('/robots.txt', u.origin), 'text/plain').catch(() => null);
+    const txt = res?.ok ? await readLimited(res, 100_000).catch(() => '') : '';
     const rules = [];
     let active = false;
     for (const line of txt.split(/\r?\n/)) {
@@ -68,13 +152,14 @@ async function robotsAllowed(u) {
   return !robots.get(u.origin).some((r) => new RegExp('^' + r.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')).test(path));
 }
 
-/** Weiterleitungen selbst auflösen (höchstens 5), jede Station muss erlaubt sein. Gibt { url, res } zurück. */
+/** Weiterleitungen selbst auflösen (höchstens 5); jede Station wird neu geprüft. */
 async function follow(u) {
   let cur = u;
-  for (let hop = 0; hop < 6; hop++) {
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!(await robotsAllowed(cur))) return { url: cur, res: null, blocked: true };
-    const res = await fetch(cur, { redirect: 'manual', headers: { 'User-Agent': UA, Accept: 'text/html' }, signal: AbortSignal.timeout(8000) });
+    const res = await guardedFetch(cur);
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+      res.body?.cancel().catch(() => {});
       cur = cleanUrl(new URL(res.headers.get('location'), cur).href);
       continue;
     }
@@ -90,12 +175,24 @@ async function webRisk(url) {
     return null;
   }
   const qs = ['MALWARE', 'SOCIAL_ENGINEERING', 'UNWANTED_SOFTWARE'].map((t) => `threatTypes=${t}`).join('&');
-  const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${qs}&uri=${encodeURIComponent(url)}&key=${RISK_KEY}`, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+  const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${qs}&uri=${encodeURIComponent(url)}&key=${RISK_KEY}`, { signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
   // Schlüssel eingerichtet, aber Prüfung nicht möglich: lieber ablehnen als ungeprüft durchlassen
   if (!res?.ok) throw new Error('Links können gerade nicht geprüft werden. Bitte später noch einmal versuchen.');
   const data = await res.json().catch(() => ({}));
   return !data.threat;
 }
+
+async function rest(path, init = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) },
+  });
+  if (!res.ok) throw new Error(`Datenbank: ${res.status}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : true;
+}
+
+const PER_HOUR = 30;
 
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).trim();
 export function metaFrom(html, base) {
@@ -111,71 +208,54 @@ export function metaFrom(html, base) {
   return { title: decode(title).slice(0, 140), image: image.startsWith('https://') ? image : '' };
 }
 
+let sigKey = null;
+async function sign(url) {
+  if (!sigKey) {
+    const rows = await rest('app_secrets?name=eq.links&select=value');
+    if (!rows?.[0]?.value) throw new Error('Link-Prüfung ist noch nicht eingerichtet (community2.sql).');
+    sigKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(rows[0].value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  }
+  const mac = await crypto.subtle.sign('HMAC', sigKey, new TextEncoder().encode(url));
+  return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function preview(raw) {
   const first = cleanUrl(raw);
   const { url, res, blocked } = await follow(first);
   const safe = await webRisk(url.href);
   if (safe === false) throw new Error('Dieser Link kann nicht geteilt werden.');
-  const out = { url: url.href, domain: url.hostname.replace(/^www\./, ''), title: '', image: '', safe };
+  const out = { url: url.href, domain: url.hostname.replace(/^www\./, ''), title: '', image: '', safe, sig: await sign(url.href) };
   if (blocked || !res) return out; // robots.txt: keine Vorschau, Titel tippt man selbst
   if (res.status === 404 || res.status === 410) throw new Error('Diese Seite gibt es nicht (mehr).');
-  if (/text\/html/i.test(res.headers.get('content-type') ?? '')) {
-    const html = (await res.text()).slice(0, 600_000);
-    Object.assign(out, metaFrom(html, url));
-  }
+  if (/text\/html/i.test(res.headers.get('content-type') ?? '')) Object.assign(out, metaFrom(await readLimited(res), url));
+  else res.body?.cancel().catch(() => {});
   return out;
 }
 
-/* ------------------------------------------------------------ Server-Zugriff */
-
-async function rest(path, init = {}) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...init,
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) },
-  });
-  if (!res.ok) throw new Error(`Datenbank: ${res.status}`);
-  const text = await res.text();
-  return text ? JSON.parse(text) : true;
-}
+/** Angemeldete Person aus dem Token (nicht der anon-Schlüssel). */
 async function userFromToken(req) {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!token) return null;
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}` } });
-  return res.ok ? (await res.json()).id : null;
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(() => null);
+  if (!res?.ok) return null;
+  const u = await res.json().catch(() => null);
+  return u?.id && u.aud === 'authenticated' ? u.id : null;
 }
 
-/** Monatlicher Check: erreichbar? Ergebnis über set_link_status eintragen. */
-async function cron() {
-  const rows = await rest('community_ideas?select=id,idea&idea->links=not.is.null&hidden=eq.false&limit=2000');
-  let checked = 0;
-  let broken = 0;
-  for (const r of rows) {
-    for (const l of r.idea?.links ?? []) {
-      if (!l?.url) continue;
-      let status = 'ok';
-      try {
-        const u = cleanUrl(l.url);
-        // Links können später gefährlich werden – dann für alle ausblenden
-        if (RISK_KEY && (await webRisk(u.href).catch(() => true)) === false) throw Object.assign(new Error('unsafe'), { unsafe: true });
-        const { res, blocked } = await follow(u);
-        if (blocked) status = 'unchecked';
-        else if (res.status === 404 || res.status === 410) status = 'broken';
-        else if (res.status >= 500) status = l.status === 'broken' ? 'broken' : 'ok'; // vorübergehend
-      } catch (e) {
-        status = e?.unsafe ? 'unsafe' : 'broken';
-      }
-      if (status === 'broken') broken++;
-      checked++;
-      await rest('rpc/set_link_status', { method: 'POST', body: JSON.stringify({ i: r.id, url: l.url, status }) });
-      await new Promise((ok) => setTimeout(ok, 1200)); // höflich
-    }
-  }
-  return { checked, broken };
+/** Höchstens PER_HOUR Prüfungen pro Konto und Stunde (Tabelle link_checks, siehe community2.sql). */
+async function withinLimit(userId) {
+  const since = new Date(Date.now() - 3600 * 1000).toISOString();
+  const rows = await rest(`link_checks?user_id=eq.${encodeURIComponent(userId)}&at=gte.${encodeURIComponent(since)}&select=at&limit=${PER_HOUR}`);
+  if ((rows?.length ?? 0) >= PER_HOUR) return false;
+  await rest('link_checks', { method: 'POST', body: JSON.stringify({ user_id: userId }) });
+  return true;
 }
 
 export async function handle(req) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Nur POST' }, 405);
+  const userId = await userFromToken(req);
+  if (!userId) return json({ error: 'Bitte in Datewell anmelden' }, 401);
   let body = {};
   try {
     body = await req.json();
@@ -183,14 +263,9 @@ export async function handle(req) {
     /* leer */
   }
   try {
-    if (body.action === 'cron') {
-      const rows = await rest('app_secrets?name=eq.cron&select=value');
-      if (!rows?.[0]?.value || req.headers.get('x-cron-secret') !== rows[0].value) return json({ error: 'Nicht erlaubt' }, 401);
-      return json({ ok: true, ...(await cron()) });
-    }
-    if (!(await userFromToken(req))) return json({ error: 'Bitte in Datewell anmelden' }, 401);
-    if (body.action === 'preview') return json(await preview(body.url));
-    return json({ error: 'Unbekannte Aktion' }, 400);
+    if (body.action !== 'preview') return json({ error: 'Unbekannte Aktion' }, 400);
+    if (!(await withinLimit(userId))) return json({ error: 'Gerade wurden sehr viele Links geprüft. Bitte in einer Stunde noch einmal versuchen.' }, 429);
+    return json(await preview(body.url));
   } catch (e) {
     return json({ error: e.message ?? String(e) });
   }
