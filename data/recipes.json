@@ -1,0 +1,3 @@
+{
+  "_info": "Rezepte pro Idee (Schlüssel = Ideen-ID). Felder: name, url (direkter Link), source (z. B. „Kitchen Stories“), servings (Original), ingredients (auf 2 Portionen umgerechnet), checked (letzter Link-Check), status."
+}

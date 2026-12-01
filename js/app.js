@@ -959,7 +959,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v104';
+const APP_VERSION = 'v105';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2899,10 +2899,13 @@ function seasonalPicks(iso) {
  * Vorbereitung einer Idee: was besorgt (braucht Einkauf) und was hergerichtet werden muss – mit Kosten
  * und einem Hinweis, wenn die Läden an dem Tag zu haben (Sonntag, Feiertag) oder nur bis mittags offen sind.
  */
-function ideaPrepHTML(idea, date) {
-  const shop = idea.shop ?? [];
+/** Rezept-Link mit Quelle – nur bei echtem, eingetragenem Rezept. */
+const recipeLinkHTML = (r) => (r?.url ? `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}Rezept: ${esc(r.name)}${icon('external')}</a>${r.source ? `<small class="muted"> von ${esc(r.source)}</small>` : ''}</p>` : '');
+function ideaPrepHTML(idea, date, recipe = null) {
+  // Mit Rezept (oder Variante mit Material): dessen Zutaten – auf 2 Portionen umgerechnet
+  const shop = recipe?.ingredients?.length ? recipe.ingredients : idea.shop ?? [];
   const ready = idea.ready ?? [];
-  if (!shop.length && !ready.length) return '';
+  if (!shop.length && !ready.length && !recipe?.url) return '';
   const md = (date ?? '').slice(5);
   const shopNote = !shop.length ? ''
     : md === '12-24' || md === '12-31' ? `Am ${md === '12-24' ? 'Heiligabend' : 'Silvestertag'} haben die Läden nur bis mittags offen – am besten vorher besorgen.`
@@ -2911,7 +2914,8 @@ function ideaPrepHTML(idea, date) {
   return `
     <section class="panel prep-box">
       <div class="panel-head">${icon('cart')}<h2>Vorbereitung</h2>${idea.cost ? `<span class="prep-cost">${esc(fmtEuro(idea.cost))}</span>` : ''}</div>
-      ${shop.length ? `<p class="prep-tag">Braucht Einkauf</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${shop.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
+      ${recipeLinkHTML(recipe)}
+      ${shop.length ? `<p class="prep-tag">Braucht Einkauf${recipe?.url ? ' · für 2 Personen' : ''}</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${shop.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
       ${ready.length ? `${shop.length ? '<p class="label">Außerdem bereitlegen</p>' : ''}<ul class="needs">${ready.map((x) => li(x, 'check')).join('')}</ul>` : ''}
     </section>`;
 }
@@ -5977,7 +5981,7 @@ RENDER.plan = (ideaId) => {
   const travelMin = timed.steps.filter((x) => x.travel).reduce((a, x) => a + x.min, 0);
   const actMin = timed.steps.filter((x) => !x.travel).reduce((a, x) => a + x.min, 0);
   const variant = idea.variants?.[draft.variant ?? 0];
-  const recipe = variant ? { name: variant.name, url: variant.url ?? '', ingredients: variant.materials } : idea.recipe;
+  const recipe = variant?.recipe ?? (variant?.materials?.length ? { name: variant.name, url: '', ingredients: variant.materials } : idea.recipe);
   const plan = buildPlan({ ...idea, steps: timed.steps, recipe }, { ...ctx, start: draft.start }, S().settings, session.weather);
   lastPlan = plan;
   if (variant) plan.title = `${idea.title}: ${variant.name}`;
@@ -6168,15 +6172,9 @@ RENDER.plan = (ideaId) => {
       <p class="muted">${esc(variant.text)}</p>
       ${idea.variants.length > 1 ? `<button type="button" class="btn sm soft" id="p-variant">${icon('dice')}Andere Idee (${(draft.variant ?? 0) + 1}/${idea.variants.length})</button>` : ''}
     </section>` : ''}
-    ${plan.recipe?.ingredients?.length && !(fromPoll && false) ? `
-    <section class="panel">
-      <div class="panel-head">${icon('cart')}<h2>Das braucht ihr</h2></div>
-      <ul class="needs">${plan.recipe.ingredients.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
-      ${plan.recipe.url ? `<a class="link" href="${esc(plan.recipe.url)}" target="_blank" rel="noopener">${/youtube/.test(plan.recipe.url) ? `Anleitung: ${esc(plan.recipe.name)}` : /chefkoch/.test(plan.recipe.url) ? `Rezept: ${esc(plan.recipe.name)}` : 'Mehr dazu'}${icon('external')}</a>` : ''}
-    </section>` : ''}
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
-    ${!plan.recipe?.ingredients?.length ? ideaPrepHTML(idea, plan.date) : ''}
+    ${ideaPrepHTML(idea, plan.date, plan.recipe)}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
     ${ideaExtrasHTML(idea)}
     ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
@@ -6543,12 +6541,12 @@ RENDER.date = (id) => {
       ${community.api && !d.surprise && !plan.communityId ? (d.sharedId ? `<p class="muted small center">${icon('check')} Mit der Community geteilt</p>` : `<button class="btn" data-share-date="${d.id}">${icon('share')}Mit der Community teilen</button>`) : ''}
       <button class="btn ghost danger" id="del">${icon('trash')}Date löschen</button>
     </div>
-    ${plan.recipe?.url && !d.surprise ? `
-      <details class="panel recipe">
-        <summary>${esc(plan.recipe.name)} · ${plan.recipe.ingredients.length} Zutaten</summary>
-        <ul>${plan.recipe.ingredients.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <a class="link" href="${esc(plan.recipe.url)}" target="_blank" rel="noopener">Rezepte ansehen${icon('external')}</a>
-      </details>` : ''}`;
+    ${!past && (plan.recipe?.ingredients?.length || plan.shop?.length) && (!d.surprise || mySurprise) ? `
+      <section class="panel recipe-box">
+        <div class="panel-head">${icon('cart')}<h2>${plan.recipe?.url ? 'Rezept & Einkauf' : 'Einkauf'}</h2></div>
+        ${recipeLinkHTML(plan.recipe)}
+        <button class="btn sm" id="shop">${icon('cart')}Zutaten auf die Einkaufsliste</button>
+      </section>` : ''}`;
 
   bindBack();
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
@@ -6587,7 +6585,7 @@ RENDER.date = (id) => {
     let added = 0;
     store.update((s) => {
       const have = new Set(s.shopping.filter((x) => !x.done).map((x) => x.text.toLowerCase()));
-      for (const text of plan.recipe.ingredients) {
+      for (const text of plan.recipe?.ingredients?.length ? plan.recipe.ingredients : plan.shop ?? []) {
         if (have.has(text.toLowerCase())) continue;
         s.shopping.push({ id: uid(), text, done: false, createdAt: Date.now() });
         added++;

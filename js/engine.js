@@ -12,10 +12,23 @@ export function setAvailability(fn) {
 }
 
 /** Eingebaute Ideen aus data/ideas.json. */
+// Beim Link-Check durchgefallene Rezepte (kaputt, Bezahlschranke, zu schlecht bewertet) nicht zeigen
+const HIDDEN_RECIPE = new Set(['broken', 'paywall', 'rating']);
 export async function loadIdeas() {
   if (!ideasCache) {
     const res = await fetch('data/ideas.json');
-    ideasCache = await res.json();
+    const list = await res.json();
+    // Echte Rezepte (direkter Link, Quelle, Zutaten für 2 Portionen) – getrennt gepflegt und monatlich geprüft
+    const recipes = await fetch('data/recipes.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    for (const idea of list) {
+      const r = recipes[idea.id];
+      if (r?.url && !HIDDEN_RECIPE.has(r.status)) idea.recipe = r;
+      (idea.variants ?? []).forEach((v, k) => {
+        const rv = recipes[`${idea.id}#${k}`];
+        if (rv?.url && !HIDDEN_RECIPE.has(rv.status)) v.recipe = rv;
+      });
+    }
+    ideasCache = list;
   }
   return ideasCache;
 }
@@ -433,7 +446,6 @@ export function stepLinks(step, idea, opts) {
     links.push({ href: mapsSearch(q), label: step.book ? 'Orte & buchen' : 'Orte finden' });
   }
   if (step.url) links.push({ href: step.url, label: step.q ? 'Webseite' : step.book ? 'Buchen' : 'Webseite' });
-  if (step.recipe && idea.recipe) links.push({ href: idea.recipe.url, label: 'Rezept' });
   return links;
 }
 
@@ -475,7 +487,7 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     start: steps[0].time,
     end: t,
     steps,
-    recipe: idea.recipe ? { name: idea.recipe.name, url: idea.recipe.url, ingredients: ingredientsFor(idea, settings.vegan) } : null,
+    recipe: idea.recipe ? { name: idea.recipe.name, url: idea.recipe.url ?? '', source: idea.recipe.source ?? '', ingredients: ingredientsFor(idea, settings.vegan) } : null,
     todos: idea.steps.filter((s) => s.todo).map((s) => s.todo),
     weather: weather?.known ? { icon: weather.icon, label: weather.label, temp: weather.temp } : null,
   };

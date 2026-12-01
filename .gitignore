@@ -1,3 +1,4 @@
 undefined/
 # Orte-Katalog wird von GitHub Actions gebaut und nur mit der Webseite ausgeliefert
 /katalog/
+tools/rezepte/bericht.md

@@ -391,6 +391,11 @@ await test('Saisonale Orte und Stadt/Land', async () => {
   assert.equal(eng.weatherFit(by('brunch-zuhause'), { date: '2026-12-02', weather: { known: false } }), false);
   assert.equal(eng.weatherFit(by('brunch-zuhause'), { date: '2026-12-05', weather: { known: false } }), true);
   assert.equal(eng.weatherFit(by('picknick-see'), { date: '2027-07-10', weather: { known: true, temp: 19 } }), false);
+  // Keine Such-Links (Chefkoch-Suche, Google, YouTube) mehr – Rezepte nur als direkter Link in data/recipes.json
+  const SEARCH = /chefkoch\.de\/rs\/|google\.[a-z]+\/search|youtube\.com\/results/;
+  for (const i of ideas) assert.ok(!SEARCH.test(JSON.stringify(i)), `${i.id}: Such-Link`);
+  const recipes = JSON.parse(readFileSync(join(root, 'data/recipes.json'), 'utf8'));
+  for (const [k, r] of Object.entries(recipes)) if (!k.startsWith('_')) assert.ok(r.url && r.name && r.source && r.ingredients?.length && !SEARCH.test(r.url), `Rezept ${k} vollständig`);
   for (const gone of ['casino', 'eis-selbst', 'sternegucken', 'grillen-balkon', 'kochschule-dinner']) assert.ok(!by(gone), `${gone} entfernt`);
   // Etwa jeder 3. Immer-Vorschlag saisonal
   const pool = [...Array(9)].map((_, k) => ({ id: `x${k}`, always: true })).concat([{ id: 's1', always: true, seasonKey: 'advent' }, { id: 's2', always: true, season: ['12-01', '12-31'] }]);

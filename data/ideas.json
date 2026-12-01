@@ -25,22 +25,6 @@
         "note": "Schattigen Platz suchen, Decke ausbreiten, alles auspacken. Frage zum Picknick: Was würdest du tun, wenn du einen ganzen Tag frei hättest?"
       }
     ],
-    "recipe": {
-      "name": "Picknick-Korb",
-      "url": "https://www.chefkoch.de/rs/s0/picknick/Rezepte.html",
-      "ingredients": [
-        "Baguette",
-        {
-          "std": "Käse",
-          "vegan": "Hummus"
-        },
-        "Tomaten",
-        "Trauben",
-        "Erdbeeren",
-        "Sprudel oder Sekt",
-        "Servietten"
-      ]
-    },
     "moods": [
       "romantisch",
       "entspannt"
@@ -52,7 +36,17 @@
       "Müllbeutel"
     ],
     "twist": "„Picknick-Bingo“: Wer zuerst einen Hund, einen Drachen und ein knutschendes Paar sieht, gewinnt.",
-    "tip": "Nehmt eine Frisbee oder ein Kartenspiel mit – das Picknick wird zum ganzen Nachmittag."
+    "tip": "Nehmt eine Frisbee oder ein Kartenspiel mit – das Picknick wird zum ganzen Nachmittag.",
+    "shop": [
+      "Baguette",
+      "Käse",
+      "Tomaten",
+      "Trauben",
+      "Erdbeeren",
+      "Sprudel oder Sekt",
+      "Servietten"
+    ],
+    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt."
   },
   {
     "id": "sonnenuntergang",
@@ -189,7 +183,6 @@
       {
         "t": "Nudelteig zubereiten",
         "min": 45,
-        "recipe": true,
         "note": "Mehl auf die Arbeitsfläche, Eier in die Mitte, mit der Gabel verrühren, 10 Minuten kneten, 30 Minuten ruhen lassen. Dünn ausrollen, in Streifen schneiden."
       },
       {
@@ -203,25 +196,6 @@
         "note": "Nudeln 2–3 Minuten kochen, in der Sauce schwenken. Frage: Wohin in Italien würdest du mit mir reisen?"
       }
     ],
-    "recipe": {
-      "name": "Frische Pasta mit Tomatensauce",
-      "url": "https://www.chefkoch.de/rs/s0/pasta+selbstgemacht/Rezepte.html",
-      "ingredients": [
-        "Hartweizengrieß",
-        {
-          "std": "Eier",
-          "vegan": "Olivenöl & Wasser"
-        },
-        "Dosentomaten",
-        "Knoblauch",
-        "Basilikum",
-        {
-          "std": "Parmesan",
-          "vegan": "Hefeflocken"
-        },
-        "Rotwein (optional)"
-      ]
-    },
     "moods": [
       "gemütlich",
       "kulinarisch",
@@ -241,8 +215,7 @@
           "Rotwein",
           "Kerzen"
         ],
-        "step": "Candle-Light-Dinner zuhause",
-        "url": "https://www.chefkoch.de/rs/s0/tagliatelle%20selbstgemacht%20tomatensauce/Rezepte.html"
+        "step": "Candle-Light-Dinner zuhause"
       },
       {
         "name": "Ravioli mit Ricotta-Spinat",
@@ -257,8 +230,7 @@
           "Weißwein",
           "Kerzen"
         ],
-        "step": "Candle-Light-Dinner zuhause",
-        "url": "https://www.chefkoch.de/rs/s0/ravioli%20ricotta%20spinat/Rezepte.html"
+        "step": "Candle-Light-Dinner zuhause"
       },
       {
         "name": "Gnocchi mit Salbeibutter",
@@ -273,17 +245,24 @@
           "Weißwein",
           "Kerzen"
         ],
-        "step": "Candle-Light-Dinner zuhause",
-        "url": "https://www.chefkoch.de/rs/s0/gnocchi%20salbeibutter/Rezepte.html"
+        "step": "Candle-Light-Dinner zuhause"
       }
     ],
     "shop": [
       "400 g Mehl (Tipo 00 oder Hartweizengrieß)",
       "4 Eier",
-      "Zutaten für die Sauce (z. B. Tomaten, Knoblauch, Basilikum oder Butter, Salbei, Parmesan)"
+      "Zutaten für die Sauce (z. B. Tomaten, Knoblauch, Basilikum oder Butter, Salbei, Parmesan)",
+      "Hartweizengrieß",
+      "Eier",
+      "Dosentomaten",
+      "Knoblauch",
+      "Basilikum",
+      "Parmesan",
+      "Rotwein (optional)"
     ],
     "twist": "Ein paar Nudeln werden zu Buchstaben geschnitten – jeder versteckt eine Botschaft auf dem Teller des anderen.",
-    "tip": "Übrige Nudeln auf einem Tuch trocknen – hält eine Woche."
+    "tip": "Übrige Nudeln auf einem Tuch trocknen – hält eine Woche.",
+    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt."
   },
   {
     "id": "spieleabend",
@@ -309,18 +288,6 @@
         "note": "Drei Spiele, drei Runden. Wer zwei gewinnt, hat gewonnen."
       }
     ],
-    "recipe": {
-      "name": "Snack-Platte",
-      "url": "https://www.chefkoch.de/rs/s0/snacks+spieleabend/Rezepte.html",
-      "ingredients": [
-        "Chips",
-        "Nachos",
-        "Salsa",
-        "Gemüsesticks",
-        "Dip",
-        "Schokolade"
-      ]
-    },
     "moods": [
       "gemütlich",
       "lustig"
@@ -335,8 +302,7 @@
           "Block & Stift für die Punkte",
           "Snacks & Getränke"
         ],
-        "step": "Spielerunde",
-        "url": "https://www.google.com/search?q=beste+Brettspiele+f%C3%BCr+2+Personen"
+        "step": "Spielerunde"
       },
       {
         "name": "Quiz über euch",
@@ -347,8 +313,7 @@
           "Kleiner Preis für den Gewinner",
           "Snacks & Getränke"
         ],
-        "step": "Spielerunde",
-        "url": "https://www.google.com/search?q=Paar+Quiz+Fragen"
+        "step": "Spielerunde"
       },
       {
         "name": "Puzzle & Musik",
@@ -369,7 +334,15 @@
       "Snacks in Schälchen"
     ],
     "twist": "Der Verlierer jeder Runde muss beim nächsten Spiel mit einer Handicap-Regel spielen, die der Sieger bestimmt.",
-    "tip": "Führt eine Jahresstatistik – am Silvesterabend wird der Champion gekürt."
+    "tip": "Führt eine Jahresstatistik – am Silvesterabend wird der Champion gekürt.",
+    "shop": [
+      "Chips",
+      "Nachos",
+      "Salsa",
+      "Gemüsesticks",
+      "Dip",
+      "Schokolade"
+    ]
   },
   {
     "id": "kino-drink",
@@ -647,20 +620,6 @@
         "note": "Langsam zurück, Sonne im Rücken."
       }
     ],
-    "recipe": {
-      "name": "Brotzeit für unterwegs",
-      "url": "https://www.chefkoch.de/rs/s0/brotzeit/Rezepte.html",
-      "ingredients": [
-        "Brezen",
-        {
-          "std": "Wurst & Käse",
-          "vegan": "Aufstriche"
-        },
-        "Gurke",
-        "Äpfel",
-        "Wasserflaschen"
-      ]
-    },
     "moods": [
       "aktiv",
       "entspannt"
@@ -672,7 +631,14 @@
       "Brotzeit, Wasser"
     ],
     "twist": "Wer zuerst ins Wasser springt, bestimmt die Rückfahrt-Playlist.",
-    "tip": "Notiert den schönsten See – im Herbst wiederkommen."
+    "tip": "Notiert den schönsten See – im Herbst wiederkommen.",
+    "shop": [
+      "Brezen",
+      "Wurst & Käse",
+      "Gurke",
+      "Äpfel",
+      "Wasserflaschen"
+    ]
   },
   {
     "id": "heimkino",
@@ -702,16 +668,6 @@
         "note": "Taschenlampe unters Kinn: Was war deine Lieblingsbude als Kind?"
       }
     ],
-    "recipe": {
-      "name": "Popcorn",
-      "url": "https://www.chefkoch.de/rs/s0/popcorn/Rezepte.html",
-      "ingredients": [
-        "Popcorn-Mais",
-        "Kokosöl",
-        "Salz oder Zucker",
-        "Limo oder Wein"
-      ]
-    },
     "moods": [
       "gemütlich",
       "romantisch"
@@ -740,8 +696,7 @@
           "Lichterkette",
           "Getränke"
         ],
-        "step": "Film-Abend",
-        "url": "https://www.google.com/search?q=beste+Filme+f%C3%BCr+P%C3%A4rchen"
+        "step": "Film-Abend"
       },
       {
         "name": "Themenabend",
@@ -752,8 +707,7 @@
           "Decken & Kissen",
           "Kerzen oder Lichterkette"
         ],
-        "step": "Film-Abend",
-        "url": "https://www.chefkoch.de/rs/s0/filmabend%20snacks/Rezepte.html"
+        "step": "Film-Abend"
       }
     ],
     "ready": [
@@ -762,7 +716,14 @@
       "Ein Film"
     ],
     "twist": "Die Festung braucht ein Passwort. Wer rein will, muss es kennen – und es ändert sich nach dem Film.",
-    "tip": "Lasst die Festung bis zum nächsten Abend stehen."
+    "tip": "Lasst die Festung bis zum nächsten Abend stehen.",
+    "shop": [
+      "Popcorn-Mais",
+      "Kokosöl",
+      "Salz oder Zucker",
+      "Limo oder Wein"
+    ],
+    "noalc": "Traubensaft, Schorle oder alkoholfreier Wein bzw. Sekt."
   },
   {
     "id": "pizza-backen",
@@ -779,7 +740,6 @@
       {
         "t": "Teig ansetzen",
         "min": 20,
-        "recipe": true,
         "note": "500 g Mehl, 1 Päckchen Trockenhefe, 325 ml warmes Wasser, Salz, Öl – kneten."
       },
       {
@@ -793,23 +753,6 @@
         "note": "Jeder belegt seine Pizza mit den geheimen Zutaten. Bewertung: Geschmack, Optik, Mut."
       }
     ],
-    "recipe": {
-      "name": "Pizza aus dem Ofen",
-      "url": "https://www.chefkoch.de/rs/s0/pizzateig/Rezepte.html",
-      "ingredients": [
-        "Mehl (Type 00)",
-        "Hefe",
-        "Passierte Tomaten",
-        {
-          "std": "Mozzarella",
-          "vegan": "Veganer Reibekäse"
-        },
-        "Pilze",
-        "Paprika",
-        "Rucola",
-        "Oregano"
-      ]
-    },
     "moods": [
       "gemütlich",
       "kulinarisch",
@@ -828,8 +771,7 @@
           "Oregano",
           "Bewertungskarten & Stift"
         ],
-        "step": "Belegen, backen, bewerten",
-        "url": "https://www.chefkoch.de/rs/s0/pizzateig/Rezepte.html"
+        "step": "Belegen, backen, bewerten"
       },
       {
         "name": "Pizza aus vier Ländern",
@@ -844,15 +786,20 @@
           "Leberkäse oder Brezen-Brot",
           "Rucola"
         ],
-        "step": "Belegen, backen, bewerten",
-        "url": "https://www.chefkoch.de/rs/s0/pizza%20belag%20ideen/Rezepte.html"
+        "step": "Belegen, backen, bewerten"
       }
     ],
     "shop": [
       "500 g Mehl, Hefe, Olivenöl",
       "Passierte Tomaten",
       "Mozzarella",
-      "Belag nach Wahl (jeder kauft heimlich zwei Zutaten)"
+      "Belag nach Wahl (jeder kauft heimlich zwei Zutaten)",
+      "Mehl (Type 00)",
+      "Hefe",
+      "Pilze",
+      "Paprika",
+      "Rucola",
+      "Oregano"
     ],
     "twist": "Eine Zutat muss von der Pizza des anderen „geklaut“ werden – mit Begründung.",
     "tip": "Teig lässt sich auch einfrieren.",
@@ -879,15 +826,6 @@
         "todo": "Vorher 5 verschiedene Schokoladen besorgen (Supermarkt in der Nähe genügt)"
       }
     ],
-    "recipe": {
-      "name": "Tasting-Set",
-      "url": "https://www.chefkoch.de/rs/s0/schokolade/Rezepte.html",
-      "ingredients": [
-        "5 verschiedene Tafeln Schokolade",
-        "Wasser",
-        "Weißbrot zum Neutralisieren"
-      ]
-    },
     "moods": [
       "kulinarisch",
       "gemütlich",
@@ -907,8 +845,7 @@
           "Wasser & Weißbrot",
           "Block für Notizen"
         ],
-        "step": "Blind-Verkostung",
-        "url": "https://www.google.com/search?q=Schokoladen+Tasting+zuhause+Anleitung"
+        "step": "Blind-Verkostung"
       },
       {
         "name": "Schokolade aus aller Welt",
@@ -920,12 +857,14 @@
           "Weißbrot zum Neutralisieren",
           "Block & Stift"
         ],
-        "step": "Blind-Verkostung",
-        "url": "https://www.google.com/search?q=Schokoladen+Tasting+zuhause+Anleitung"
+        "step": "Blind-Verkostung"
       }
     ],
     "shop": [
-      "Fünf Tafeln Schokolade (verschiedene Kakaoanteile, eine Sorte mit Überraschung)"
+      "Fünf Tafeln Schokolade (verschiedene Kakaoanteile, eine Sorte mit Überraschung)",
+      "5 verschiedene Tafeln Schokolade",
+      "Wasser",
+      "Weißbrot zum Neutralisieren"
     ],
     "twist": "Eine Sorte ist zweimal dabei – wer erkennt das Duplikat?",
     "tip": "Die Lieblingssorte kommt in die Vorratsschublade.",
@@ -1145,17 +1084,6 @@
         "note": "Gegenübersitzen, gegenseitig malen. Nach 30 Minuten tauschen und am Bild des anderen weitermalen."
       }
     ],
-    "recipe": {
-      "name": "Mal-Set",
-      "url": "https://www.youtube.com/results?search_query=acryl+malen+anf%C3%A4nger",
-      "ingredients": [
-        "2 kleine Leinwände",
-        "Acrylfarben",
-        "Pinsel",
-        "Wein oder Saft",
-        "Knabberzeug"
-      ]
-    },
     "moods": [
       "kreativ",
       "gemütlich",
@@ -1176,8 +1104,7 @@
           "Wein oder Saft",
           "Knabberzeug"
         ],
-        "step": "Malen & anstoßen",
-        "url": "https://www.youtube.com/results?search_query=Acryl+Portr%C3%A4t+malen+Anf%C3%A4nger"
+        "step": "Malen & anstoßen"
       },
       {
         "name": "Euer schönster Urlaubsort",
@@ -1191,8 +1118,7 @@
           "Ein Urlaubsfoto als Vorlage (optional)",
           "Wein oder Saft"
         ],
-        "step": "Malen & anstoßen",
-        "url": "https://www.youtube.com/results?search_query=Acryl+Landschaft+malen+Anf%C3%A4nger"
+        "step": "Malen & anstoßen"
       },
       {
         "name": "Sonnenuntergang nach Video",
@@ -1205,8 +1131,7 @@
           "Wasserglas & Küchenrolle",
           "Wein oder Saft"
         ],
-        "step": "Malen & anstoßen",
-        "url": "https://www.youtube.com/results?search_query=Acryl+Sonnenuntergang+malen+Anf%C3%A4nger"
+        "step": "Malen & anstoßen"
       },
       {
         "name": "Ein Bild, vier Hände",
@@ -1219,8 +1144,7 @@
           "Malunterlage",
           "Wein oder Saft"
         ],
-        "step": "Malen & anstoßen",
-        "url": "https://www.youtube.com/results?search_query=abstrakte+Acrylmalerei+Anf%C3%A4nger"
+        "step": "Malen & anstoßen"
       }
     ],
     "shop": [
@@ -1228,7 +1152,12 @@
       "Acrylfarben, Pinsel"
     ],
     "ready": [
-      "Etwas zu trinken: Wein oder Schorle"
+      "Etwas zu trinken: Wein oder Schorle",
+      "2 kleine Leinwände",
+      "Acrylfarben",
+      "Pinsel",
+      "Wein oder Saft",
+      "Knabberzeug"
     ],
     "twist": "Am Ende signiert jeder das Bild des anderen mit einem Künstlernamen.",
     "tip": "Die Bilder kommen nebeneinander an die Wand.",
@@ -1694,8 +1623,7 @@
           "Schleife oder Band",
           "Ein paar Fotos"
         ],
-        "step": "Album gestalten & erzählen",
-        "url": "https://www.google.com/search?q=Erinnerungsglas+basteln"
+        "step": "Album gestalten & erzählen"
       }
     ],
     "ready": [
@@ -1738,21 +1666,6 @@
         "note": "Jeder sein Buch, Füße zusammen."
       }
     ],
-    "recipe": {
-      "name": "Bett-Frühstück",
-      "url": "https://www.chefkoch.de/rs/s0/fr%C3%BChst%C3%BCck/Rezepte.html",
-      "ingredients": [
-        "Croissants",
-        "Marmelade",
-        "Beeren",
-        "Orangen zum Pressen",
-        "Kaffee",
-        {
-          "std": "Joghurt",
-          "vegan": "Sojajoghurt"
-        }
-      ]
-    },
     "moods": [
       "entspannt",
       "romantisch"
@@ -1769,8 +1682,7 @@
           "Beeren",
           "Tablett"
         ],
-        "step": "Frühstück im Bett",
-        "url": "https://www.chefkoch.de/rs/s0/croissants%20caf%C3%A9%20au%20lait/Rezepte.html"
+        "step": "Frühstück im Bett"
       },
       {
         "name": "Pancakes im Bett",
@@ -1782,15 +1694,22 @@
           "Kaffee",
           "Tablett"
         ],
-        "step": "Frühstück im Bett",
-        "url": "https://www.chefkoch.de/rs/s0/pancakes/Rezepte.html"
+        "step": "Frühstück im Bett"
       }
     ],
     "ready": [
       "Tablett"
     ],
     "twist": "Unter dem Teller liegt ein kleiner Zettel mit einer Überraschung für den Tag.",
-    "tip": "Einmal im Monat – ein Morgen ohne Wecker."
+    "tip": "Einmal im Monat – ein Morgen ohne Wecker.",
+    "shop": [
+      "Croissants",
+      "Marmelade",
+      "Beeren",
+      "Orangen zum Pressen",
+      "Kaffee",
+      "Joghurt"
+    ]
   },
   {
     "id": "fondue",
@@ -1807,7 +1726,6 @@
       {
         "t": "Vorbereiten",
         "min": 40,
-        "recipe": true,
         "note": "Brot würfeln, Kartoffeln kochen, Käse reiben, Topf mit Knoblauch ausreiben."
       },
       {
@@ -1816,21 +1734,6 @@
         "note": "Käse langsam schmelzen, ständig rühren. Wer etwas verliert, schuldet einen Kuss."
       }
     ],
-    "recipe": {
-      "name": "Käse- oder Schokofondue",
-      "url": "https://www.chefkoch.de/rs/s0/fondue/Rezepte.html",
-      "ingredients": [
-        {
-          "std": "Bergkäse",
-          "vegan": "Veganer Schmelzkäse"
-        },
-        "Weißwein",
-        "Knoblauch",
-        "Baguette",
-        "Obst",
-        "Zartbitterschokolade"
-      ]
-    },
     "moods": [
       "gemütlich",
       "kulinarisch",
@@ -1849,8 +1752,7 @@
           "1 Baguette",
           "Fonduetopf & Gabeln"
         ],
-        "step": "Fondue genießen",
-        "url": "https://www.chefkoch.de/rs/s0/k%C3%A4sefondue/Rezepte.html"
+        "step": "Fondue genießen"
       },
       {
         "name": "Schokofondue",
@@ -1864,14 +1766,19 @@
           "Marshmallows",
           "Fonduetopf & Gabeln"
         ],
-        "step": "Fondue genießen",
-        "url": "https://www.chefkoch.de/rs/s0/schokofondue/Rezepte.html"
+        "step": "Fondue genießen"
       }
     ],
     "shop": [
       "Fonduekäse (Fertigmischung oder Gruyère und Vacherin)",
       "Baguette, Kartoffeln, Gemüse",
-      "Weißwein oder Apfelsaft für den Käse"
+      "Weißwein oder Apfelsaft für den Käse",
+      "Bergkäse",
+      "Weißwein",
+      "Knoblauch",
+      "Baguette",
+      "Obst",
+      "Zartbitterschokolade"
     ],
     "twist": "Wer ein Stück verliert, muss zusätzlich eine Frage ehrlich beantworten.",
     "tip": "Die Kruste am Boden ist das Beste – teilen!",
@@ -1905,17 +1812,6 @@
         "note": "Badewanne mit Kerzen."
       }
     ],
-    "recipe": {
-      "name": "Spa-Set",
-      "url": "https://www.chefkoch.de/rs/s0/tee/Rezepte.html",
-      "ingredients": [
-        "Gesichtsmasken",
-        "Massageöl",
-        "Badezusatz",
-        "Teelichter",
-        "Kräutertee"
-      ]
-    },
     "moods": [
       "entspannt",
       "romantisch",
@@ -1934,8 +1830,7 @@
           "Große Handtücher",
           "Entspannungs-Playlist"
         ],
-        "step": "Gegenseitige Massage",
-        "url": "https://www.google.com/search?q=Massage+Anleitung+Partner"
+        "step": "Gegenseitige Massage"
       },
       {
         "name": "Fußbad & Handpflege",
@@ -1948,14 +1843,17 @@
           "Kuschelsocken",
           "Kräutertee"
         ],
-        "step": "Gegenseitige Massage",
-        "url": "https://www.google.com/search?q=Fu%C3%9Fbad+selber+machen"
+        "step": "Gegenseitige Massage"
       }
     ],
     "ready": [
       "Gesichtsmasken (oder Quark mit Honig)",
       "Massageöl",
-      "Kerzen, Handtücher"
+      "Kerzen, Handtücher",
+      "Gesichtsmasken",
+      "Badezusatz",
+      "Teelichter",
+      "Kräutertee"
     ],
     "twist": "Jeder macht dem anderen einen Spa-Gutschein für eine weitere Behandlung.",
     "tip": "Einmal im Monat – ein Wellness-Abend."
@@ -2056,7 +1954,6 @@
       {
         "t": "Reis kochen & Zutaten schneiden",
         "min": 45,
-        "recipe": true,
         "note": "Reis waschen, kochen, mit Reisessig würzen. Füllungen in Streifen schneiden."
       },
       {
@@ -2065,24 +1962,6 @@
         "note": "Reis dünn aufs Nori, Füllung drauf, mit der Matte rollen. Jeder macht eine Rolle für den anderen."
       }
     ],
-    "recipe": {
-      "name": "Sushi zuhause",
-      "url": "https://www.chefkoch.de/rs/s0/sushi/Rezepte.html",
-      "ingredients": [
-        "Sushi-Reis",
-        "Reisessig",
-        "Noriblätter",
-        {
-          "std": "Lachs",
-          "vegan": "Räuchertofu"
-        },
-        "Avocado",
-        "Gurke",
-        "Sojasauce",
-        "Wasabi & Ingwer",
-        "Bambusmatte"
-      ]
-    },
     "moods": [
       "kulinarisch",
       "kreativ"
@@ -2102,8 +1981,7 @@
           "Sojasauce, Wasabi & Ingwer",
           "Bambusmatte & Frischhaltefolie"
         ],
-        "step": "Rollen & essen",
-        "url": "https://www.chefkoch.de/rs/s0/inside%20out%20sushi/Rezepte.html"
+        "step": "Rollen & essen"
       },
       {
         "name": "Veggie-Sushi-Abend",
@@ -2120,15 +1998,22 @@
           "Sojasauce",
           "Bambusmatte"
         ],
-        "step": "Rollen & essen",
-        "url": "https://www.chefkoch.de/rs/s0/vegetarisches%20sushi/Rezepte.html"
+        "step": "Rollen & essen"
       }
     ],
     "shop": [
       "Sushi-Reis, Reisessig",
       "Noriblätter",
       "Füllungen: Lachs (Sushi-Qualität), Gurke, Avocado, Surimi",
-      "Sojasauce, Wasabi, Ingwer"
+      "Sojasauce, Wasabi, Ingwer",
+      "Sushi-Reis",
+      "Reisessig",
+      "Lachs",
+      "Avocado",
+      "Gurke",
+      "Sojasauce",
+      "Wasabi & Ingwer",
+      "Bambusmatte"
     ],
     "ready": [
       "Bambusmatte (oder Frischhaltefolie und Handtuch)"
@@ -3113,7 +2998,6 @@
       {
         "t": "Nachtwächter-Führung",
         "min": 75,
-        "url": "https://www.google.com/search?q=Nachtw%C3%A4chterf%C3%BChrung",
         "todo": "Führung buchen",
         "note": "Mitgehen, Fragen stellen."
       },
@@ -3393,7 +3277,6 @@
       {
         "t": "Mixen & probieren",
         "min": 120,
-        "recipe": true,
         "note": "Jeder mixt zwei Drinks für den anderen – mit Namen und Geschichte."
       }
     ],
@@ -3402,25 +3285,18 @@
       "kreativ",
       "romantisch"
     ],
-    "recipe": {
-      "name": "Hausbar für zwei",
-      "url": "https://www.youtube.com/results?search_query=cocktails+einfach+zuhause",
-      "ingredients": [
-        "Gin oder Rum",
-        "Tonic & Soda",
-        "Limetten",
-        "Minze",
-        "Rohrzucker",
-        "Eiswürfel",
-        "Cocktail-Shaker oder Schraubglas",
-        "Alkoholfreie Variante: Ginger Beer & Säfte"
-      ]
-    },
     "shop": [
       "Limetten, Minze, Zucker",
       "Säfte, Sirup, Soda",
       "Eiswürfel",
-      "Optional: eine Spirituose"
+      "Optional: eine Spirituose",
+      "Gin oder Rum",
+      "Tonic & Soda",
+      "Limetten",
+      "Minze",
+      "Rohrzucker",
+      "Cocktail-Shaker oder Schraubglas",
+      "Alkoholfreie Variante: Ginger Beer & Säfte"
     ],
     "twist": "Ein Drink wird „blind“ bestellt: nur eine Erinnerung als Bestellung („der Abend am See“).",
     "tip": "Euer Signature-Drink für Gäste.",
