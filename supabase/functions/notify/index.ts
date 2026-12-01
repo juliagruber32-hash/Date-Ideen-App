@@ -92,8 +92,8 @@ export const PUSH_TYPES = { new: 'dates', eve: 'dates', soon: 'dates', rain: 'da
 // Ruhezeit 21–8 Uhr gilt nicht für Erinnerungen an geplante Dates
 const QUIET_OK = new Set(['eve', 'soon', 'rain']);
 
-export function dueNotifications({ docs, now, secrets = {}, wx = {}, invites = [] }) {
-  const all = dueRaw({ docs, now, secrets, wx, invites });
+export function dueNotifications({ docs, now, secrets = {}, wx = {}, invites = [], adopted = null }) {
+  const all = dueRaw({ docs, now, secrets, wx, invites, adopted });
   const settings = docs['shared/settings'] ?? {};
   const nowMin = minutes(now.time);
   const quiet = nowMin >= 21 * 60 || nowMin < 8 * 60;
@@ -105,7 +105,7 @@ export function dueNotifications({ docs, now, secrets = {}, wx = {}, invites = [
   });
 }
 
-function dueRaw({ docs, now, secrets = {}, wx = {}, invites = [] }) {
+function dueRaw({ docs, now, secrets = {}, wx = {}, invites = [], adopted = null }) {
   const settings = docs['shared/settings'] ?? {};
   const name = (r) => (r === 'a' ? settings.nameA : settings.nameB) || (r === 'a' ? 'Person 1' : 'Person 2');
   const other = (r) => (r === 'a' ? 'b' : 'a');
@@ -214,6 +214,11 @@ function dueRaw({ docs, now, secrets = {}, wx = {}, invites = [] }) {
     else if (age > 3 * 864e5 && left > 0) push(`invremind:${inv.code}`, r, `${who} ist noch nicht dabei`, 'Schick die Einladung noch mal – zu zweit macht Datewell mehr Spaß.', '#mehr');
   }
   // Paarname für die Community: Partner um Zustimmung bitten
+  // Geteilte Dates wurden übernommen – gesammelt, höchstens einmal pro Woche (montags ab 10 Uhr), an beide
+  if (adopted?.count > 0 && new Date(`${now.date}T12:00:00Z`).getUTCDay() === 1 && nowMin >= 10 * 60) {
+    const text = adopted.titles.length === 1 ? `Euer „${adopted.titles[0]}“ wurde ${adopted.count}× übernommen ♥` : `Eure geteilten Dates wurden diese Woche ${adopted.count}× übernommen ♥`;
+    for (const r of ['a', 'b']) push(`adopted:${now.date}:${r}`, r, 'Datewell Community', text, '#entdecken/community');
+  }
   // Zustimmung zum Teilen bzw. zu öffentlichen Fotos
   for (const c of settings.shareConsents ?? []) {
     if (c?.status !== 'open' || (c.by !== 'a' && c.by !== 'b') || !(members.a && members.b) || !recent(c.at)) continue;
@@ -246,6 +251,19 @@ async function weatherAt(lat, lon, date, start = '18:00', end = '22:00') {
 
 /* ------------------------------------------------------------ Versand */
 
+/** Wie oft wurden die geteilten Dates des Paares in den letzten 7 Tagen übernommen? */
+async function adoptedThisWeek(coupleId) {
+  const mem = await rest(`members?couple_id=eq.${q(coupleId)}&select=user_id`);
+  if (!mem?.length) return null;
+  const ideas = await rest(`community_ideas?author=in.(${mem.map((m) => q(m.user_id)).join(',')})&select=id,idea`);
+  if (!ideas?.length) return null;
+  const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const uses = await rest(`community_uses?idea_id=in.(${ideas.map((i) => q(i.id)).join(',')})&at=gte.${q(since)}&select=idea_id`);
+  if (!uses?.length) return { count: 0, titles: [] };
+  const ids = [...new Set(uses.map((u) => u.idea_id))];
+  return { count: uses.length, titles: ideas.filter((i) => ids.includes(i.id)).map((i) => i.idea?.title ?? 'Date') };
+}
+
 async function processCouple(coupleId) {
   const subs = await rest(`push_subscriptions?couple_id=eq.${q(coupleId)}&select=endpoint,sub,role,user_id`);
   if (!subs?.length) return 0;
@@ -270,7 +288,8 @@ async function processCouple(coupleId) {
     if (d.surprise && secrets[d.id]?.place) d.place = secrets[d.id].place;
   }
   const invites = await rest(`invitations?couple_id=eq.${q(coupleId)}&used_at=is.null&revoked_at=is.null&select=code,partner_name,created_at,expires_at,created_by`).catch(() => []);
-  const due = dueNotifications({ docs, now, secrets, wx, invites });
+  const adopted = await adoptedThisWeek(coupleId).catch(() => null);
+  const due = dueNotifications({ docs, now, secrets, wx, invites, adopted });
   if (!due.length) return 0;
   const keys = due.map((n) => `${coupleId}:${n.key}`);
   const sentRows = await rest(`push_log?key=in.(${keys.map((k) => `"${k.replace(/"/g, '')}"`).join(',')})&select=key`);

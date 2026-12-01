@@ -215,6 +215,12 @@ Einrichten:
    `insert into public.community_moderators (user_id) select id from auth.users where email = 'deine@adresse.de';`
 3. Wichtig: Meldungen wirklich zeitnah prüfen (Apple erwartet eine Reaktion innerhalb von 24 Stunden).
    Die Kontakt-E-Mail im Impressum ist zugleich die Kontaktstelle nach dem Digital Services Act.
+4. **Community-Ausbau 2** – danach [`supabase/community2.sql`](supabase/community2.sql) im SQL Editor ausführen:
+   Zustimmung beider Partner, Melden von Fotos/Links/Rezepten, Link-Freigabe für neue Konten,
+   „Nachgemacht“ mit Tipp-Chips, „Wollen wir auch!“ und der monatliche Link-Check.
+5. Server-Funktion **links** anlegen (Edge Functions → Deploy new function → Name `links`,
+   Inhalt von [`supabase/functions/links/index.ts`](supabase/functions/links/index.ts)), ebenso die neue Fassung von **notify**.
+   Optional unter Secrets `SAFE_BROWSING_KEY` (Google Safe Browsing) eintragen – ohne ihn entfällt nur diese Prüfung.
 
 ## Veröffentlichen – kostenlos
 

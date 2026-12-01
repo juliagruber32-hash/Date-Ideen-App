@@ -482,6 +482,8 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     ...(idea.noalc ? { noalc: idea.noalc } : {}),
     ...(idea.shop?.length && (idea.always || idea.keepShop || idea.recipes?.length) ? { shop: idea.shop } : {}),
     ...(idea.ready?.length ? { ready: idea.ready } : {}),
+    ...(idea.extraLinks?.length ? { links: idea.extraLinks } : {}),
+    ...(idea.ownRecipe ? { ownRecipe: idea.ownRecipe } : {}),
     subtitle: idea.subtitle ?? '',
     emoji: idea.emoji,
     teaser: idea.teaser,

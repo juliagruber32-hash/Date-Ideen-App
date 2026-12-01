@@ -20,7 +20,7 @@ import * as photos from './photos.js';
 import * as CONFIG from './config.js';
 const SUPABASE = CONFIG.SUPABASE;
 import * as gcal from './gcal.js';
-import { callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, sendFeedback, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
+import { callLinks, callNotify, callPlaces, connectSupabase, currentSession, logClientError, deleteAccount, getConfig, lastEmail, setRemember, inviteErrorText, invitationInfo, inviteLinkFor, normCode, onAuthChange, readInvite, resetPassword, saveConfig, sendFeedback, signIn, signInWithApple, signOut, signUp, updatePassword } from './remote.js';
 import { nearSpecial, specialsOn, upcomingSpecials } from './special.js';
 import { glyph, icon } from './icons.js';
 import {
@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -1163,7 +1163,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v120';
+const APP_VERSION = 'v121';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2180,9 +2180,10 @@ async function loadCommunity() {
   d.cLoading = true;
   d.cError = null;
   try {
-    const [list, mine] = await Promise.all([community.api.list(), community.api.myRatings()]);
+    const [list, mine, wants] = await Promise.all([community.api.list(), community.api.myRatings(), community.api.myWants().catch(() => [])]);
     d.community = list;
     d.myRatings = mine;
+    d.myWants = new Set(wants);
   } catch (e) {
     d.cError = e.message;
   }
@@ -2194,10 +2195,69 @@ async function loadCommunity() {
 const comCover = (i) => [i.photos?.[0], i.image, i.steps?.find((s) => s.place?.image)?.place.image].find((u) => u && (i.photos?.includes(u) || allowedImage(u))) ?? '';
 /** Bewertung: Durchschnitt und Anzahl – unter 3 Bewertungen „Neu“. */
 const comScore = (r) => (r.rating_count >= 3 ? `<span class="score">${icon('star')}${String(r.avg_stars).replace('.', ',')}<small class="muted"> (${r.rating_count})</small></span>` : '<span class="cc-new">Neu</span>');
+/** Tipp-Chips nach dem Date (statt freier Kommentare) */
+const TIP_CHIPS = [['offen', 'Hatte geöffnet'], ['geschlossen', 'War geschlossen'], ['reservieren', 'Unbedingt reservieren'], ['parken', 'Parken schwierig'], ['oepnv', 'Gut mit Bus/Bahn'], ['regen', 'Bei Regen nicht gut'], ['guenstiger', 'Günstiger als gedacht'], ['teurer', 'Teurer als gedacht'], ['ruhig', 'Ruhig'], ['voll', 'Sehr voll']];
+/** Beste Zeit/Wetter für ein geteiltes Date */
+function bestTime(i) {
+  const ev = (i.links ?? []).find((l) => l.kind === 'event' && l.yearly && l.date);
+  const when = ev ? `im ${MONTHS[Number(ev.date.slice(5, 7)) - 1]}` : '';
+  const day = (i.times ?? []).length === 1 ? (i.times[0] === 'abend' ? 'abends' : 'tagsüber') : '';
+  const wx = i.place === 'draußen' ? 'bei trockenem Wetter' : '';
+  const parts = [when, day, wx].filter(Boolean);
+  return parts.length ? `Am schönsten ${parts.join(', ')}` : '';
+}
+/* „Wollen wir auch!“: merkt das Date vor und zählt mit (nur die Summe ist sichtbar) */
+const wantsIt = (id) => !!discover.myWants?.has(id);
+async function toggleWant(r, btn) {
+  const on = !wantsIt(r.id);
+  discover.myWants ??= new Set();
+  on ? discover.myWants.add(r.id) : discover.myWants.delete(r.id);
+  r.want_count = Math.max(0, (r.want_count ?? 0) + (on ? 1 : -1));
+  const idea = communityIdea(r);
+  favRegistry.set(idea.id, idea);
+  if (isFav(idea.id) !== on) await toggleFav(idea.id);
+  community.api?.want(r.id, on).catch(() => {});
+  if (btn) toast(on ? 'Gemerkt – ihr wollt das auch' : 'Nicht mehr gemerkt');
+  render();
+}
 const comBy = (r) => (r.curated ? 'Von Datewell empfohlen' : r.display_name ? `von ${r.display_name}` : 'Von einem Paar aus der Nähe');
 
 function communityIdea(row) {
-  return { ...row.idea, id: `com-${row.id}`, communityId: row.id, custom: true, rating: { avg: Number(row.avg_stars), count: row.rating_count } };
+  const links = (row.idea.links ?? []).filter((l) => l?.url && l.status !== 'broken');
+  const recipes = links.filter((l) => l.kind === 'rezept').map((l) => ({ name: l.title || l.domain, url: l.url, source: l.domain, servings: l.people ? `${l.people} Personen` : '', scaled: true, ingredients: [], note: l.tip ?? '' }));
+  return {
+    ...row.idea, id: `com-${row.id}`, communityId: row.id, custom: true, rating: { avg: Number(row.avg_stars), count: row.rating_count },
+    ...(recipes.length ? { recipes } : {}),
+    ...(links.some((l) => l.kind !== 'rezept') ? { extraLinks: links.filter((l) => l.kind !== 'rezept') } : {}),
+    ...(row.idea.ownRecipe && !row.idea.ownRecipeHidden ? { ownRecipe: { ...row.idea.ownRecipe, by: row.display_name || '' } } : {}),
+  };
+}
+function ownRecipeHTML(rc, { report = false } = {}) {
+  if (!rc || (!rc.ingredients && !rc.steps)) return '';
+  return `
+    <section class="panel own-recipe-view">
+      <div class="panel-head">${icon('book')}<h2>Rezept${rc.by ? ` von ${esc(rc.by)}` : ''}</h2></div>
+      ${rc.ingredients ? `<p class="label">Zutaten</p><ul class="needs">${rc.ingredients.split(/\n+/).filter(Boolean).map((x) => `<li>${icon('cart')}<span>${esc(x)}</span></li>`).join('')}</ul>` : ''}
+      ${rc.steps ? `<p class="label">So geht’s</p><p class="pre">${esc(rc.steps)}</p>` : ''}
+      ${report ? '<button type="button" class="linkish small" id="cd-report-recipe">Rezept melden</button>' : ''}
+    </section>`;
+}
+
+/** Kuratierte App-Ideen als „Von Datewell empfohlen“ (nur solange es wenig echte Dates gibt). */
+function curatedPicks() {
+  const pool = allIdeas().filter((i) => i.always && !i.audience && !i.space && !i.custom && (!isSeasonal(i) || ideaInSeason(i, isoDate(today()))));
+  const seed = Number(isoDate(today()).replaceAll('-', '')) % 97;
+  return pool.filter((_, k) => (k * 7 + seed) % 11 === 0).slice(0, 6);
+}
+function curatedCard(i) {
+  return `
+    <article class="community-card compact curated" data-open-cur="${esc(i.id)}" role="button" tabindex="0">
+      <div class="place-body">
+        <div class="row between top"><span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span><h3 class="grow">${esc(i.title)}</h3></div>
+        <p class="muted small">Von Datewell empfohlen · ${esc(fmtEuro(i.cost ?? 0))}</p>
+        <p class="teaser">${esc(i.teaser ?? '')}</p>
+      </div>
+    </article>`;
 }
 
 function renderCommunity(head) {
@@ -2205,6 +2265,20 @@ function renderCommunity(head) {
   const center = discoverCenter();
   let list = (d.community ?? []).map((r) => ({ ...r, km: center && r.lat != null ? distanceKm(center, { lat: r.lat, lon: r.lon }) : null }));
   if (d.mood) list = list.filter((r) => (r.moods ?? []).includes(d.mood));
+  // In der Nähe: vorbei ist vorbei; zu wenig im Umkreis → Region → ganz Deutschland
+  let nearHint = '';
+  if (d.sort === 'nah') {
+    list = list.filter((r) => comSuggestable(r.idea));
+    const rad = feedRadiusKm() || 40;
+    const within = (km) => list.filter((r) => r.km != null && r.km <= km);
+    if (within(rad).length >= 5) list = within(rad);
+    else if (within(150).length >= 5) {
+      list = within(150);
+      nearHint = 'In eurer Nähe gibt’s noch wenig – hier Dates aus der Region.';
+    } else if (list.length) nearHint = 'In eurer Nähe gibt’s noch wenig – hier Dates aus ganz Deutschland.';
+  }
+  // Solange es wenig echte Dates gibt: Empfehlungen von Datewell (klar gekennzeichnet)
+  const curated = (d.community ?? []).length < 10 && !d.mood ? curatedPicks() : [];
   list.sort((a, b) => d.sort === 'neu' ? b.created_at.localeCompare(a.created_at)
     : d.sort === 'nah' ? (a.km ?? 1e9) - (b.km ?? 1e9)
       : (b.avg_stars - a.avg_stars) || (b.rating_count - a.rating_count) || (b.uses - a.uses));
@@ -2218,12 +2292,12 @@ function renderCommunity(head) {
         ${img ? `<div class="cc-img"><img src="${esc(img)}" alt="" loading="lazy">${r.mine ? '<span class="cc-mine">Euer Date</span>' : ''}</div>` : ''}
         <div class="place-body">
           <div class="row between top">${img ? '' : `<span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span>`}<h3 class="grow">${esc(i.title)}${!img && r.mine ? ' <span class="cc-mine inline">Euer Date</span>' : ''}</h3>${comScore(r)}</div>
-          <p class="muted small">${[comBy(r), r.city, r.km != null ? fmtKm(r.km) : '', fmtEuro(i.cost ?? 0), r.uses ? `${r.uses}× übernommen` : ''].filter(Boolean).map(esc).join(' · ')}</p>
+          <p class="muted small">${[comBy(r), r.city, r.did_count ? `${r.did_count}× nachgemacht` : '', r.want_count ? `${r.want_count} ${r.want_count === 1 ? 'Paar will' : 'Paare wollen'} das auch` : '', r.km != null ? fmtKm(r.km) : '', fmtEuro(i.cost ?? 0), r.uses ? `${r.uses}× übernommen` : ''].filter(Boolean).map(esc).join(' · ')}</p>
           <p class="teaser">${esc(i.teaser ?? '')}</p>
           <p class="flow">${(i.steps ?? []).map((s) => esc(s.t)).join('<span aria-hidden="true"> → </span>')}</p>
           <div class="row gap wrap">
             <button class="btn primary sm" data-adopt="${r.id}">${icon('sparkle')}Übernehmen</button>
-            ${favBtn(communityIdea(r), 'labelled')}
+            ${r.mine ? '' : `<button class="btn sm ${wantsIt(r.id) ? 'on' : ''}" data-want="${r.id}" aria-pressed="${wantsIt(r.id)}">${icon('heart')}${wantsIt(r.id) ? 'Wollen wir auch ✓' : 'Wollen wir auch!'}</button>`}
             ${r.mine ? '' : `<button class="icon-btn small more-btn" data-cmenu="${r.id}" aria-label="Mehr">⋯</button>`}
           </div>
           ${mine ? `<p class="muted small">Eure Bewertung: ${'★'.repeat(mine.stars)}</p>` : ''}
@@ -2243,7 +2317,7 @@ function renderCommunity(head) {
       ${chips('csort', [['beste', 'Beste'], ['nah', 'In der Nähe'], ['neu', 'Neu']], d.sort, 'seg')}
       ${d.cLoading ? skeletons(2, 'card')
         : d.cError ? `<div class="empty"><p>${esc(d.cError)}</p></div>`
-          : list.length ? `<div class="places">${list.map(card).join('')}</div>`
+          : list.length || curated.length ? `${nearHint ? `<p class="muted small">${esc(nearHint)}</p>` : ''}<div class="places">${list.map(card).join('')}${curated.map(curatedCard).join('')}</div>`
             : '<div class="empty"><p>Noch keine geteilten Ideen. Teilt euer nächstes Date über „Mit der Community teilen“ – ihr seid die Ersten!</p></div>'}`}`;
 
   bindDiscoverTabs();
@@ -2257,6 +2331,11 @@ function renderCommunity(head) {
     render();
   });
   const row = (id) => d.community.find((r) => r.id === id);
+  on('[data-want]', 'click', (_, el) => toggleWant(row(el.dataset.want), el));
+  on('[data-open-cur]', 'click', (_, el) => {
+    const idea = ideaById(el.dataset.openCur);
+    if (idea) planIdeaNow(idea, el);
+  });
   // Ganze Karte öffnet die Detailseite (außer Knöpfe)
   on('[data-open-com]', 'click', (e, el) => {
     if (e.target.closest('button, a, input, label')) return;
@@ -2291,6 +2370,28 @@ function renderCommunity(head) {
   });
   on('[data-creport]', 'click', (_, el) => openReportSheet(el.dataset.creport));
   on('[data-go-com]', 'click', (_, el) => go('cdate', el.dataset.goCom));
+  on('[data-edit-links]', 'click', (_, el) => {
+    const r = (d.cMine ?? []).find((x) => x.id === el.dataset.editLinks);
+    if (!r) return;
+    const links = (r.idea.links ?? []).filter((l) => l.status !== 'broken').map((l) => ({ ...l }));
+    openSheet('Links bearbeiten', `<div class="link-editor" id="ed-links"></div><button type="button" class="btn primary big" id="ed-save">Speichern</button>`, (sh) => {
+      bindLinkEditor(sh.querySelector('#ed-links'), links);
+      sh.querySelector('#ed-save').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+        const lp = linksProblem(links);
+        if (lp) return toast(lp);
+        try {
+          await community.api.updateIdea(r.id, (idea) => ({ ...idea, links: cleanLinks(links) }));
+          closeSheet();
+          toast('Gespeichert');
+          d.cMine = null;
+          d.community = null;
+          loadMyCommunity();
+        } catch (err) {
+          toast(err.message);
+        }
+      }));
+    });
+  });
   on('[data-cmenu]', 'click', (_, el) => {
     const id = el.dataset.cmenu;
     const r = row(id);
@@ -2345,6 +2446,129 @@ function renderCommunity(head) {
   syncCommunityNames();
 }
 
+/* --- Links an geteilten Dates ------------------------------------------------- */
+
+const LINK_KINDS = [['rezept', 'Rezept', 'book'], ['event', 'Veranstaltung', 'calendar'], ['ort', 'Ort', 'pin'], ['tickets', 'Tickets', 'bookmark'], ['sonst', 'Sonstiges', 'external']];
+const linkKind = (k) => LINK_KINDS.find(([v]) => v === k) ?? LINK_KINDS[4];
+const isoToday = () => isoDate(today());
+/** Veranstaltung vorbei? (bei „jedes Jahr“ nur für dieses Jahr) */
+const linkOver = (l) => l.kind === 'event' && !!(l.dateTo || l.date) && (l.dateTo || l.date) < isoToday();
+function eventLine(l) {
+  if (l.kind !== 'event' || !l.date) return '';
+  if (linkOver(l)) return l.yearly ? `Vermutlich wieder im ${MONTHS[Number(l.date.slice(5, 7)) - 1]}` : 'Diese Veranstaltung ist vorbei';
+  return `${fmtShort(l.date)}${l.dateTo && l.dateTo !== l.date ? `–${fmtShort(l.dateTo)}` : ''}${l.time ? `, ${l.time} Uhr` : ''}`;
+}
+/** Geteiltes Date noch vorschlagen? Einmalige Veranstaltung vorbei → nur noch über die Suche; jährliche → im passenden Zeitraum. */
+function comSuggestable(i) {
+  const ev = (i.links ?? []).filter((l) => l.kind === 'event' && l.date);
+  if (!ev.length) return true;
+  const m = today().getMonth();
+  return ev.some((l) => {
+    if (!linkOver(l)) return true;
+    if (!l.yearly) return false;
+    const from = Number(l.date.slice(5, 7)) - 1;
+    const to = Number((l.dateTo || l.date).slice(5, 7)) - 1;
+    const prev = (from + 11) % 12; // schon einen Monat vorher vorschlagen
+    return from <= to ? (m >= from && m <= to) || m === prev : m >= from || m <= to || m === prev;
+  });
+}
+function linkCardHTML(l, { report = false, mine = false } = {}) {
+  const [, label, ic] = linkKind(l.kind);
+  const over = linkOver(l);
+  const info = [eventLine(l), l.kind === 'rezept' && l.people ? `für ${l.people} Personen` : '', l.price ?? ''].filter(Boolean).join(' · ');
+  const state = mine && l.review === 'pending' ? 'wird geprüft' : mine && l.status === 'broken' ? 'funktioniert nicht mehr' : '';
+  return `
+    <div class="link-card ${over && !l.yearly ? 'over' : ''}">
+      <a class="lc-main" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="lc-ico" aria-hidden="true">${icon(ic)}</span>
+        <span class="grow"><strong>${esc(l.title || label)}</strong><small><b>${esc(l.domain || '')}</b>${info ? ` · ${esc(info)}` : ''}${state ? ` · <em>${state}</em>` : ''}</small>${l.tip ? `<small class="lc-tip">${esc(l.tip)}</small>` : ''}</span>
+        ${icon('external')}
+      </a>
+      ${report ? `<button type="button" class="ph-flag inline" data-flag-link="${esc(l.url)}" aria-label="Link melden">${icon('alert')}</button>` : ''}
+    </div>`;
+}
+const linksSectionHTML = (links, opts) => (links?.length ? `<section class="panel"><div class="panel-head">${icon('external')}<h2>Links</h2></div><div class="link-list">${links.map((l) => linkCardHTML(l, opts)).join('')}</div></section>` : '');
+
+/** Link prüfen: auf dem Server (Weiterleitungen, Safe Browsing, Vorschau) – sonst die Grundregeln hier. */
+const SHORT_RE = /^(www\.)?(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly|rebrand\.ly|cutt\.ly|shorturl\.at|tiny\.cc|rb\.gy|t\.ly|s\.id|lnkd\.in|amzn\.to|kurzelinks\.de)$/i;
+async function checkLink(raw) {
+  let u;
+  try {
+    u = new URL(String(raw).trim().replace(/^(?!https?:\/\/)/i, 'https://'));
+  } catch {
+    throw new Error('Das ist keine gültige Adresse.');
+  }
+  if (u.protocol !== 'https:') throw new Error('Nur sichere Links (https) sind erlaubt.');
+  if (SHORT_RE.test(u.hostname)) throw new Error('Gekürzte Links sind nicht erlaubt – bitte die vollständige Adresse einfügen.');
+  for (const k of [...u.searchParams.keys()]) if (/^(utm_\w+|tag|ref|ref_|affiliate|aff|aff_id|affid|partner|awc|fbclid|gclid|msclkid|mc_cid|mc_eid|igshid)$/i.test(k)) u.searchParams.delete(k);
+  u.hash = '';
+  try {
+    return await callLinks(auth.cfg, { action: 'preview', url: u.href });
+  } catch (err) {
+    if (!err.offline) throw err;
+    return { url: u.href, domain: u.hostname.replace(/^www\./, ''), title: '', image: '' }; // Server-Funktion noch nicht eingerichtet
+  }
+}
+
+function linkEditorHTML(links) {
+  const kind = session.leKind ?? 'rezept';
+  return `
+    ${links.map((l, k) => {
+      const [, label, ic] = linkKind(l.kind);
+      return `
+      <div class="le-item">
+        <div class="row gap le-top"><span class="lc-ico" aria-hidden="true">${icon(ic)}</span><span class="grow small">${label} · <b>${esc(l.domain)}</b>${l.review === 'pending' ? ' · <em>wird geprüft</em>' : ''}</span><button type="button" class="icon-btn small" data-le-del="${k}" aria-label="Link entfernen">${icon('x')}</button></div>
+        <input class="input" data-le="${k}" data-f="title" maxlength="120" value="${esc(l.title ?? '')}" placeholder="Titel" aria-label="Titel">
+        ${l.kind === 'rezept' ? `<div class="row gap"><input class="input le-small" data-le="${k}" data-f="people" inputmode="numeric" maxlength="3" value="${esc(l.people ?? '')}" placeholder="Personen" aria-label="Personen (optional)"><input class="input grow" data-le="${k}" data-f="tip" maxlength="140" value="${esc(l.tip ?? '')}" placeholder="Tipp (optional)" aria-label="Tipp (optional)"></div>` : ''}
+        ${l.kind === 'event' ? `
+          <div class="row gap"><label class="grow"><span class="label">Von *</span><input class="input" type="date" data-le="${k}" data-f="date" value="${esc(l.date ?? '')}"></label><label class="grow"><span class="label">Bis</span><input class="input" type="date" data-le="${k}" data-f="dateTo" value="${esc(l.dateTo ?? '')}"></label></div>
+          <div class="row gap"><label class="grow"><span class="label">Uhrzeit</span><input class="input" type="time" data-le="${k}" data-f="time" value="${esc(l.time ?? '')}"></label><label class="grow"><span class="label">Preis</span><input class="input" data-le="${k}" data-f="price" maxlength="30" value="${esc(l.price ?? '')}" placeholder="z. B. 12 €"></label></div>
+          <label class="switch"><input type="checkbox" data-le="${k}" data-f="yearly" ${l.yearly ? 'checked' : ''}><span>Findet jedes Jahr statt</span></label>` : ''}
+        ${l.kind === 'ort' ? '<small class="muted">Wird mit dem Ort des Dates verknüpft – Öffnungszeiten wie gewohnt.</small>' : ''}
+      </div>`;
+    }).join('')}
+    ${links.length < 3 ? `
+      <div class="le-add">
+        ${chips('le-kind', LINK_KINDS.map(([v, l, ic]) => [v, l, ic]), kind)}
+        <div class="row gap"><input class="input grow" id="le-url" type="url" inputmode="url" autocomplete="off" placeholder="Link einfügen (https://…)"><button type="button" class="btn sm" id="le-add">Hinzufügen</button></div>
+        <small class="muted">Höchstens 3 Links. Nur vollständige, sichere Links – keine gekürzten. Bei neuen Konten prüfen wir Links, bevor andere sie sehen.</small>
+      </div>` : ''}`;
+}
+function bindLinkEditor(box, links) {
+  const draw = () => {
+    box.innerHTML = linkEditorHTML(links);
+    bindChips(box, 'le-kind', (v) => (session.leKind = v));
+    box.querySelectorAll('[data-le]').forEach((el) => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+      const l = links[Number(el.dataset.le)];
+      if (l) l[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value.trim();
+    }));
+    box.querySelectorAll('[data-le-del]').forEach((el) => el.addEventListener('click', () => {
+      links.splice(Number(el.dataset.leDel), 1);
+      draw();
+    }));
+    box.querySelector('#le-add')?.addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+      const raw = box.querySelector('#le-url').value.trim();
+      if (!raw) return toast('Bitte einen Link einfügen');
+      try {
+        const pv = await checkLink(raw);
+        if (links.some((l) => l.url === pv.url)) return toast('Diesen Link habt ihr schon');
+        links.push({ kind: session.leKind ?? 'rezept', url: pv.url, domain: pv.domain, title: pv.title ?? '', ...(pv.image ? { image: pv.image } : {}) });
+        draw();
+      } catch (err) {
+        toast(err.message);
+      }
+    }));
+  };
+  draw();
+}
+/** Links vor dem Speichern prüfen: Veranstaltungen brauchen ein Datum. */
+function linksProblem(links) {
+  if (links.some((l) => l.kind === 'event' && !l.date)) return 'Bitte bei der Veranstaltung das Datum angeben.';
+  if (links.some((l) => unsafeText(l.title, l.tip))) return 'Bitte formuliere den Text ohne anstößige Wörter';
+  return '';
+}
+const cleanLinks = (links) => links.slice(0, 3).map((l) => Object.fromEntries(Object.entries(l).filter(([k, v]) => v !== '' && v != null && k !== 'review' && k !== 'status' && k !== 'checked')));
+
 /* --- Detailseite eines geteilten Dates --------------------------------------- */
 
 const comDetail = new Map(); // id -> Zeile (auch für direkte Links)
@@ -2386,23 +2610,29 @@ RENDER.cdate = (id) => {
       <p class="eyebrow">${esc(comBy(r))}${r.mine ? ' · Euer Date' : ''}</p>
       <h1>${esc(i.title)}</h1>
       <p class="muted">${[where, fmtEuro(i.cost ?? 0), total ? fmtDuration(total) : '', i.place === 'draußen' ? 'Draußen' : 'Drinnen'].filter(Boolean).map(esc).join(' · ')}</p>
-      <div class="row gap wrap cd-stats">${comScore(r)}${r.uses ? `<span class="muted small">${r.uses}× übernommen</span>` : ''}</div>
+      <div class="row gap wrap cd-stats">${comScore(r)}${r.uses ? `<span class="muted small">${r.uses}× übernommen</span>` : ''}${r.want_count ? `<span class="muted small">${r.want_count} ${r.want_count === 1 ? 'Paar will' : 'Paare wollen'} das auch</span>` : ''}</div>
+      ${bestTime(i) ? `<p class="muted small">${icon('sun')} ${esc(bestTime(i))}</p>` : ''}
     </header>
     ${i.teaser ? `<p class="cd-teaser">${esc(i.teaser)}</p>` : ''}
     ${i.tip ? `<section class="panel idea-tip"><div class="panel-head">${icon('heart')}<h2>Unser Tipp</h2></div><p>${esc(i.tip)}</p></section>` : ''}
+    <div id="cd-chips"></div>
     <section class="panel">
       <div class="panel-head">${icon('clock')}<h2>Ablauf</h2></div>
       <ol class="cd-steps">${(i.steps ?? []).map((st) => `<li><strong>${esc(st.t)}</strong>${st.place?.name ? `<br><small class="muted">${icon('pin')}${esc(st.place.name)}${st.place.city ? `, ${esc(st.place.city)}` : ''}</small>` : ''}<small class="muted cd-min">${fmtDuration(st.min ?? 0)}</small></li>`).join('')}</ol>
     </section>
     ${(r.moods ?? []).length ? `<div class="mood-tags">${r.moods.map((m) => `<span class="tag">${esc(moodLabel(m))}</span>`).join('')}</div>` : ''}
+    ${linksSectionHTML(i.links, { report: !r.mine, mine: r.mine })}
+    ${i.ownRecipeHidden ? '' : ownRecipeHTML(i.ownRecipe ? { ...i.ownRecipe, by: r.display_name || '' } : null, { report: !r.mine })}
+    <div id="cd-did"></div>
     <section class="panel">
       <div class="panel-head">${icon('star')}<h2>Bewertungen</h2></div>
       ${mine ? `<p class="muted small">Eure Bewertung: ${'★'.repeat(mine.stars)}</p>` : ''}
       <div class="reviews" id="cd-reviews"><span class="spinner"></span></div>
     </section>
     <p class="center">${r.mine ? `<button type="button" class="linkish small danger" id="cd-del">Zurückziehen</button>` : `<button type="button" class="linkish small" id="cd-report">Melden</button>`}</p>
-    <div class="sticky-actions">
+    <div class="sticky-actions cd-actions">
       <button class="btn primary big" id="cd-adopt">${icon('sparkle')}Übernehmen</button>
+      ${r.mine ? '' : `<button class="btn big" id="cd-want" aria-pressed="${wantsIt(r.id)}">${icon('heart')}${wantsIt(r.id) ? 'Wollen wir auch ✓' : 'Wollen wir auch!'}</button>`}
     </div>`;
   bindBack();
   $('#cd-adopt').addEventListener('click', (e) => {
@@ -2411,6 +2641,22 @@ RENDER.cdate = (id) => {
   });
   $('#cd-report')?.addEventListener('click', () => openReportSheet(r.id));
   on('[data-flag-photo]', 'click', (_, el) => openReportSheet(r.id, null, { target: 'photo', ref: el.dataset.flagPhoto }));
+  on('[data-flag-link]', 'click', (_, el) => openReportSheet(r.id, null, { target: 'link', ref: el.dataset.flagLink }));
+  $('#cd-report-recipe')?.addEventListener('click', () => openReportSheet(r.id, null, { target: 'recipe', ref: '' }));
+  $('#cd-want')?.addEventListener('click', (e) => toggleWant(r, e.currentTarget));
+  // Tipp-Chips und „Nachgemacht“ nachladen
+  community.api?.details(r.id).then((x) => {
+    if (!x || current.name !== 'cdate' || current.param !== r.id) return;
+    const chipsObj = typeof x.chips === 'string' ? JSON.parse(x.chips) : x.chips ?? {};
+    const list = Object.entries(chipsObj).filter(([k]) => TIP_CHIPS.some(([v]) => v === k)).sort((a, b) => b[1] - a[1]);
+    if (list.length) $('#cd-chips').innerHTML = `<div class="tip-chips">${list.map(([k, n]) => `<span class="tip-chip">${esc(TIP_CHIPS.find(([v]) => v === k)[1])} · ${n}</span>`).join('')}</div>`;
+    const pics2 = (x.did_photos ?? []).filter(Boolean);
+    if (x.did_count) {
+      $('#cd-did').innerHTML = `<section class="panel"><div class="panel-head">${icon('users')}<h2>Von ${x.did_count} ${x.did_count === 1 ? 'Paar' : 'Paaren'} nachgemacht</h2></div>
+        ${pics2.length ? `<div class="did-row">${pics2.map((u) => `<figure class="did-pic"><img src="${esc(u)}" alt="" loading="lazy">${r.mine ? '' : `<button type="button" class="ph-flag" data-flag-did="${esc(u)}" aria-label="Foto melden">${icon('alert')}</button>`}</figure>`).join('')}</div>` : ''}</section>`;
+      $$('[data-flag-did]').forEach((b) => b.addEventListener('click', () => openReportSheet(r.id, null, { target: 'photo', ref: b.dataset.flagDid })));
+    }
+  }).catch(() => {});
   $('#cd-del')?.addEventListener('click', async (e) => {
     await withBusy(e.currentTarget, async () => {
       try {
@@ -2575,7 +2821,9 @@ function myCommunityHTML() {
       ${list.map((r) => `
         <div class="my-shared-row">
           <div class="grow"><button type="button" class="linkish strong" data-go-com="${r.id}">${esc(r.idea?.title ?? 'Date')}</button><br>
-            <small class="muted">${r.hidden ? `${icon('lock')} Ausgeblendet${r.mod_reason ? ` – ${esc(r.mod_reason)}` : ''}` : `Sichtbar${r.display_name ? ` als „${esc(r.display_name)}“` : ' ohne Namen'}`}${r.city ? ` · ${esc(r.city)}` : ''}</small>
+            <small class="muted">${r.hidden ? `${icon('lock')} Ausgeblendet${r.mod_reason ? ` – ${esc(r.mod_reason)}` : ''}` : r.pending ? `${icon('clock')} Wartet auf die Zustimmung von ${esc(partnerLabel())}` : [`${r.uses ?? 0}× übernommen`, `${r.did_count ?? 0}× nachgemacht`, r.rating_count ? `★ ${String(r.avg_stars).replace('.', ',')}` : ''].filter(Boolean).join(' · ')}</small>
+            ${(r.idea?.links ?? []).some((l) => l.status === 'broken') ? `<p class="warn-text small">Ein Link in eurem geteilten Date funktioniert nicht mehr – <button type="button" class="linkish small" data-edit-links="${r.id}">ersetzen?</button></p>` : ''}
+            ${(r.idea?.links ?? []).some((l) => l.review === 'pending') ? `<p class="muted small">${icon('clock')} Links werden geprüft</p>` : ''}
             ${r.hidden ? (r.appeal ? `<p class="muted small">Einspruch eingereicht: „${esc(r.appeal)}“ – wir melden uns.</p>` : `
               <div class="appeal"><textarea class="input" rows="2" maxlength="500" data-appeal-text="${r.id}" placeholder="Warum ist das ein Irrtum?"></textarea>
               <button type="button" class="btn sm" data-appeal="${r.id}">Einspruch einlegen</button></div>`) : ''}
@@ -2611,6 +2859,7 @@ RENDER.moderation = () => {
   const label = (v) => REPORT_REASONS.find(([k]) => k === v)?.[1] ?? v ?? '–';
   root.innerHTML = `
     ${topbar({ title: 'Moderation', sub: 'Gemeldete Inhalte und Einsprüche. Bitte zeitnah entscheiden (Ziel: innerhalb von 24 Stunden).', back: ['start', '', 'Start'] })}
+    ${community.api ? `<button type="button" class="btn" data-go="schnell">${icon('plus')}Date direkt eintragen (Start der Community)</button>` : ''}
     ${!community.api ? '<p class="muted">Nur mit Konto verfügbar.</p>'
       : m.loading ? '<div class="loading"><span class="spinner"></span>Lade Meldungen …</div>'
         : m.error ? `<p class="warn-text">${esc(m.error)}</p>`
@@ -2640,6 +2889,7 @@ RENDER.moderation = () => {
         </div>`}
       </article>`).join('')}`;
   bindBack();
+  on('[data-go]', 'click', (_, el) => go(el.dataset.go));
   on('[data-mod-item]', 'click', async (_, el) => {
     const q = m.list[Number(el.dataset.k)];
     const action = el.dataset.modItem;
@@ -2670,6 +2920,70 @@ RENDER.moderation = () => {
         render();
       } catch (e) {
         toast(e.message);
+      }
+    });
+  });
+};
+
+/* --- Schnell eintragen: eigene Dates direkt in die Community (vor dem Start) --- */
+
+RENDER.schnell = () => {
+  const links = session.quickLinks ??= [];
+  const moods = session.quickMoods ??= new Set();
+  root.innerHTML = `
+    ${topbar({ title: 'Date direkt eintragen', sub: 'Für den Start der Community: eure eigenen Dates schnell teilen – ohne sie vorher als Date anzulegen.', back: ['moderation', '', 'Moderation'] })}
+    <form class="panel form" id="q-form" novalidate>
+      <div class="field"><label class="label" for="q-title">Titel</label><input class="input" id="q-title" maxlength="60" required></div>
+      <div class="field"><label class="label" for="q-teaser">Was macht es besonders?</label><input class="input" id="q-teaser" maxlength="140"></div>
+      <div class="field"><label class="label" for="q-steps">Ablauf</label><textarea class="input" id="q-steps" rows="4" placeholder="Ein Schritt pro Zeile, z. B.
+Lichter-Safari | 60
+Kakao-Pause | 30"></textarea><small class="muted">Optional mit „| Minuten“ am Ende.</small></div>
+      <div class="row gap">
+        <div class="field grow"><label class="label" for="q-cost">Kosten für zwei (€)</label><input class="input" id="q-cost" inputmode="numeric" value="20"></div>
+        <div class="field grow"><label class="label" for="q-city">Ort (ungefähr)</label><input class="input" id="q-city" maxlength="50" value="${esc(defaultCity())}"></div>
+      </div>
+      <div class="field"><span class="label">Wo?</span>${chips('q-place', [['drinnen', 'Drinnen', 'home'], ['draußen', 'Draußen', 'sun']], session.quickPlace ?? 'drinnen', 'seg')}</div>
+      <div class="field"><span class="label">Wie weit?</span>${chips('q-reach', [[0, 'Zuhause'], [1, 'In der Stadt'], [2, 'Ausflug']], session.quickReach ?? 1, 'seg')}</div>
+      <div class="field"><span class="label">Stimmung</span><div class="chips" id="q-moods">${MOODS.map(([v, l]) => `<button type="button" class="chip" data-m="${v}" aria-pressed="${moods.has(v)}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label class="label" for="q-tip">Unser Tipp</label><input class="input" id="q-tip" maxlength="140"></div>
+      <div class="field"><span class="label">Links</span><div class="link-editor" id="q-links"></div></div>
+      <button class="btn primary big" type="submit">${icon('share')}Teilen</button>
+    </form>`;
+  bindBack();
+  bindChips(root, 'q-place', (v) => (session.quickPlace = v));
+  bindChips(root, 'q-reach', (v) => (session.quickReach = Number(v)));
+  $('#q-moods').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    moods.has(b.dataset.m) ? moods.delete(b.dataset.m) : moods.add(b.dataset.m);
+    b.setAttribute('aria-pressed', String(moods.has(b.dataset.m)));
+  });
+  bindLinkEditor($('#q-links'), links);
+  $('#q-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = $('#q-title').value.trim();
+    if (!title) return toast('Bitte einen Titel eingeben');
+    const steps = $('#q-steps').value.split('\n').map((x) => x.trim()).filter(Boolean).map((line) => {
+      const [t, m] = line.split('|').map((x) => x.trim());
+      return { t: t.slice(0, 60), min: Math.min(600, Math.max(10, Number(m) || 60)) };
+    });
+    const lp = linksProblem(links);
+    if (lp) return toast(lp);
+    const teaser = $('#q-teaser').value.trim();
+    const tip = $('#q-tip').value.trim();
+    if (unsafeText(title, teaser, tip, ...steps.map((x) => x.t))) return toast('Bitte formuliere den Text ohne anstößige Wörter');
+    const reach = session.quickReach ?? 1;
+    const idea = { title, emoji: '💞', teaser, place: session.quickPlace ?? 'drinnen', cost: Math.max(0, Math.round(Number($('#q-cost').value.replace(',', '.')) || 0)), reach, times: ['abend'], moods: [...moods], steps: steps.length ? steps : [{ t: title, min: 90 }], ...(tip ? { tip } : {}), ...(links.length ? { links: cleanLinks(links) } : {}) };
+    await withBusy(e.submitter ?? $('#q-form button[type=submit]'), async () => {
+      try {
+        await community.api.publish(idea, { city: $('#q-city').value.trim().slice(0, 50), lat: null, lon: null, displayName: displayNameFor() });
+        session.quickLinks = null;
+        session.quickMoods = null;
+        discover.community = null;
+        toast('Geteilt – das nächste?');
+        render();
+      } catch (err) {
+        toast(err.message);
       }
     });
   });
@@ -2740,6 +3054,13 @@ RENDER.teilen = (param) => {
       <div class="field"><label class="label" for="sh-teaser">Was macht das Date besonders?</label><input class="input" id="sh-teaser" maxlength="140" value="${esc(pub.teaser)}" placeholder="z. B. Perfekt für Regentage, das Café hat die beste Torte"></div>
       <div class="field"><span class="label">Stimmung</span><div class="chips" id="sh-moods">${MOODS.map(([v, l]) => `<button type="button" class="chip" data-m="${v}" aria-pressed="${draft.moods.has(v)}">${l}</button>`).join('')}</div></div>
       <div class="field"><label class="label" for="sh-tip">Unser Tipp <small class="muted">(optional)</small></label><input class="input" id="sh-tip" maxlength="140" placeholder="z. B. Unbedingt vorher reservieren"></div>
+      <div class="field"><span class="label">Links hinzufügen <small class="muted">(optional)</small></span><div class="link-editor" id="sh-links"></div></div>
+      <details class="own-recipe">
+        <summary>Eigenes Rezept eintragen</summary>
+        <p class="muted small">Bitte nur eigene Rezepte. Rezepte von anderen Seiten einfach oben verlinken.</p>
+        <div class="field"><label class="label" for="sh-ingr">Zutaten</label><textarea class="input" id="sh-ingr" rows="4" maxlength="1500" placeholder="Eine Zutat pro Zeile"></textarea></div>
+        <div class="field"><label class="label" for="sh-steps">Zubereitung</label><textarea class="input" id="sh-steps" rows="5" maxlength="3000" placeholder="So geht’s"></textarea></div>
+      </details>
       <div class="field"><label class="label" for="sh-city">Ort (ungefähr)</label><input class="input" id="sh-city" maxlength="50" value="${esc(pub.steps.find((st) => st.place?.city)?.place.city || defaultCity())}" placeholder="z. B. Landkreis Erding">
         <small class="muted">${pub.reach === 0 ? 'Ein Date zuhause: Wir zeigen nur die Region, keinen Ort auf der Karte.' : 'Wir zeigen den Landkreis oder die nächste größere Stadt – genaue Orte nur bei öffentlichen Orten wie Restaurant oder Markt.'}</small></div>
       ${kind === 'date' && shareablePhotos.length ? `
@@ -2760,6 +3081,9 @@ RENDER.teilen = (param) => {
   bindBack();
   bindLegalLinks();
   photos.hydratePhotos(root);
+  const shareLinks = session.shareLinks?.key === param ? session.shareLinks.list : [];
+  session.shareLinks = { key: param, list: shareLinks };
+  bindLinkEditor($('#sh-links'), shareLinks);
   $$('input[name=sh-mode]').forEach((r) => r.addEventListener('change', () => {
     session.shareMode = r.value;
   }));
@@ -2786,7 +3110,11 @@ RENDER.teilen = (param) => {
     const title = $('#sh-title').value.trim() || pub.title;
     const teaser = $('#sh-teaser').value.trim();
     const tipText = $('#sh-tip')?.value.trim() ?? '';
-    if (unsafeText(title, teaser, tipText, ...pub.steps.map((s) => s.t))) return toast('Bitte formuliere den Text ohne anstößige Wörter');
+    const ingr = $('#sh-ingr')?.value.trim() ?? '';
+    const how = $('#sh-steps')?.value.trim() ?? '';
+    if (unsafeText(title, teaser, tipText, ingr, how, ...pub.steps.map((s) => s.t))) return toast('Bitte formuliere den Text ohne anstößige Wörter');
+    const lp = linksProblem(shareLinks);
+    if (lp) return toast(lp);
     // Auswahl speichern (Paarname braucht die Zustimmung beider)
     store.update((st) => {
       st.settings.community = { ...(st.settings.community ?? {}), [role]: { ...(st.settings.community?.[role] ?? {}), mode: chosen, rulesAt: st.settings.community?.[role]?.rulesAt ?? Date.now() } };
@@ -2801,7 +3129,8 @@ RENDER.teilen = (param) => {
     }
     const pubPhotos = kind === 'date' ? sharedPhotoUrls(S().dates.find((x) => x.id === id) ?? {}) : [];
     const needsOk = partnerJoined();
-    const idea = { ...pub, title, teaser, moods: [...draft.moods], ...(tipText ? { tip: tipText } : {}), ...(pubPhotos.length ? { photos: pubPhotos } : {}) };
+    const idea = { ...pub, title, teaser, moods: [...draft.moods], ...(tipText ? { tip: tipText } : {}), ...(pubPhotos.length ? { photos: pubPhotos } : {}),
+      ...(shareLinks.length ? { links: cleanLinks(shareLinks) } : {}), ...(ingr || how ? { ownRecipe: { ingredients: ingr, steps: how } } : {}) };
     const loc = coarseLocation(pub, $('#sh-city').value.trim());
     await withBusy(e.submitter ?? $('#share-form button[type=submit]'), async () => {
       try {
@@ -2819,6 +3148,7 @@ RENDER.teilen = (param) => {
         });
         discover.community = null;
         discover.cMine = null;
+        session.shareLinks = null;
         session.namesSynced = displayNameFor();
         toast(needsOk ? `Gesendet – sichtbar, sobald ${partnerLabel()} zustimmt` : wanted.length ? `Geteilt – die Fotos werden öffentlich, sobald ${partnerLabel()} zustimmt` : 'Geteilt – danke!');
         go(kind === 'idea' ? 'entdecken' : 'date', kind === 'idea' ? null : id);
@@ -6636,6 +6966,7 @@ RENDER.plan = (ideaId) => {
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
     ${ideaPrepHTML(idea, plan.date, planRecipes(plan), plan.shop)}
+    ${linksSectionHTML(plan.links)}${ownRecipeHTML(plan.ownRecipe)}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
     ${ideaExtrasHTML(idea)}
     ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
@@ -6988,8 +7319,8 @@ RENDER.date = (id) => {
         ${d.failed ? `<button type="button" class="linkish small" data-date-unfail="${d.id}">Hat doch stattgefunden</button>`
           : dateState(d) === 'open' && !Object.values(ratings).some((v) => v > 0) ? `<button type="button" class="linkish small" data-date-failed="${d.id}">Hat leider nicht geklappt</button>` : ''}
       </section>
-      ${plan.communityId && community.api ? communityRateHTML(plan.communityId) : ''}` : ''}
-    ${!past ? timeline(plan) + ideaExtrasHTML(plan) : ''}
+      ${plan.communityId && community.api ? communityRateHTML(plan.communityId, d) : ''}` : ''}
+    ${!past ? timeline(plan) + ideaExtrasHTML(plan) + linksSectionHTML(plan.links) + ownRecipeHTML(plan.ownRecipe) : ''}
     ${!past && mySurprise ? prepPanel(plan, secret?.checks, 'data-check', 'Deine geheime Vorbereitung') : ''}
     ${!past && !d.surprise ? prepPanel(plan, d.checks, 'data-dcheck', 'Vorbereitung') : ''}
     ${costSummaryHTML(d)}
@@ -7728,16 +8059,18 @@ RENDER.listen = () => {
 
 /* ================================================================ Community-Bewertung im Date */
 
-function communityRateHTML(cid) {
+function communityRateHTML(cid, d = null) {
   const mine = discover.myRatings[cid];
+  const pub = d ? photoList(d).filter((ph) => ph.public && ph.url) : [];
   return `
     <section class="panel stack" id="crate">
-      <span class="label">Bewertet die Idee für andere Paare</span>
+      <span class="label">Für andere Paare: Wie war’s?</span>
       <div class="stars big" role="group" aria-label="Community-Bewertung">
         ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= (mine?.stars ?? 0) ? 'on' : ''}" data-cstar="${n}" aria-label="${n} von 5">${icon('star')}</button>`).join('')}
       </div>
-      <input class="input" id="c-comment" maxlength="300" placeholder="Kurzer Tipp für andere (optional)" value="${esc(mine?.comment ?? '')}">
-      <button class="btn" id="c-send" data-cid="${cid}">${mine ? 'Bewertung ändern' : 'Bewertung senden'}</button>
+      <div class="chips tip-pick" role="group" aria-label="Tipps">${TIP_CHIPS.map(([v, l]) => `<button type="button" class="chip" data-tchip="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
+      ${pub.length ? `<p class="small muted">Diese öffentlichen Fotos zeigen wir beim Original-Date:</p><div class="did-row">${pub.map((ph) => `<img src="${esc(ph.url)}" alt="" loading="lazy">`).join('')}</div>` : d && photos.canShare() ? '<p class="small muted">Foto dazu? Ladet unten eins hoch und macht es öffentlich – dann erscheint es beim Original.</p>' : ''}
+      <button class="btn" id="c-send" data-cid="${cid}" ${d ? `data-did="${d.id}"` : ''}>${mine ? 'Bewertung ändern' : 'Bewertung senden'}</button>
     </section>`;
 }
 
@@ -7749,13 +8082,31 @@ function bindCommunityRate() {
     stars = Number(el.dataset.cstar);
     $$('[data-cstar]', box).forEach((b) => b.classList.toggle('on', Number(b.dataset.cstar) <= stars));
   });
+  const picked = new Set();
+  on('[data-tchip]', 'click', (_, el) => {
+    const v = el.dataset.tchip;
+    picked.has(v) ? picked.delete(v) : picked.add(v);
+    // „Hatte geöffnet“ und „War geschlossen“ schließen sich aus
+    if (v === 'offen' && picked.has('offen')) picked.delete('geschlossen');
+    if (v === 'geschlossen' && picked.has('geschlossen')) picked.delete('offen');
+    $$('[data-tchip]', box).forEach((b) => b.setAttribute('aria-pressed', String(picked.has(b.dataset.tchip))));
+  });
   $('#c-send').addEventListener('click', async (e) => {
     if (!stars) return toast('Bitte Sterne wählen');
     const cid = e.currentTarget.dataset.cid;
     await withBusy(e.currentTarget, async () => {
       try {
-        await community.api.rate(cid, stars, $('#c-comment').value.trim());
-        discover.myRatings[cid] = { stars, comment: $('#c-comment').value.trim() };
+        await community.api.rate(cid, stars, '');
+        discover.myRatings[cid] = { stars, comment: '' };
+        const dateId = e.currentTarget.dataset.did;
+        const dd = dateId ? S().dates.find((x) => x.id === dateId) : null;
+        await community.api.did(cid, [...picked], dd ? sharedPhotoUrls(dd) : []).catch(() => {});
+        // „Hatte geöffnet“ / „War geschlossen“: wie „Ort war zu“ pro Ort merken
+        if (dd && (picked.has('offen') || picked.has('geschlossen'))) {
+          const plan = fullPlan(dd);
+          const places = (plan?.steps ?? []).filter((y) => y.place).map((y) => ({ name: y.place.name, lat: y.place.lat, lon: y.place.lon, date: dd.date, time: y.time }));
+          store.update((st) => (st.settings.placeReports = [...(st.settings.placeReports ?? []), ...places.map((pl) => ({ ...pl, open: picked.has('offen'), at: Date.now() }))].slice(-200)));
+        }
         discover.community = null;
         toast('Danke für eure Bewertung!');
       } catch (err) {

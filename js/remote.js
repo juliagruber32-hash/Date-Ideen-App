@@ -653,6 +653,31 @@ function communityApi(client, uid) {
       const { error } = await client.rpc('moderate_item', { i: ideaId, target, ref: ref ?? '', action, reason: reason ?? '' });
       fail(error);
     },
+    /** Inhalt eines eigenen geteilten Dates ändern (z. B. Links ersetzen). */
+    async updateIdea(ideaId, change) {
+      const { data, error } = await client.from('community_ideas').select('idea').eq('id', ideaId).single();
+      fail(error);
+      const res = await client.from('community_ideas').update({ idea: change(data.idea) }).eq('id', ideaId);
+      fail(res.error);
+    },
+    /** Nachgemacht: Tipp-Chips und öffentliche Fotos fürs Original. */
+    async did(ideaId, chips, photos) {
+      const { error } = await client.rpc('did_idea', { i: ideaId, chips, photos });
+      fail(error);
+    },
+    async want(ideaId, on) {
+      const { error } = await client.rpc('want_idea', { i: ideaId, want: on });
+      fail(error);
+    },
+    async myWants() {
+      const { data, error } = await client.rpc('my_wants');
+      return error ? [] : (data ?? []).map((x) => (typeof x === 'string' ? x : x.my_wants ?? Object.values(x)[0]));
+    },
+    async details(ideaId) {
+      const { data, error } = await client.rpc('community_details', { i: ideaId });
+      if (error) return null;
+      return Array.isArray(data) ? data[0] : data;
+    },
     async use(ideaId) {
       await client.rpc('use_idea', { i: ideaId });
     },
@@ -677,6 +702,15 @@ export async function callPlaces(cfg, body) {
   const c = await getClient(cfg);
   const { data, error } = await c.functions.invoke('places', { body });
   if (error) throw new Error(error.message || 'Server-Funktion nicht erreichbar');
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+/** Server-Funktion „links“: Link prüfen und Vorschau holen. */
+export async function callLinks(cfg, body) {
+  const c = await getClient(cfg);
+  const { data, error } = await c.functions.invoke('links', { body });
+  if (error) throw Object.assign(new Error(error.message || 'Server-Funktion nicht erreichbar'), { offline: true });
   if (data?.error) throw new Error(data.error);
   return data;
 }
