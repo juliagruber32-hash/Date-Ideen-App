@@ -1990,3 +1990,6 @@ body.ds2 .reco-ico { background: var(--sand); }
 /* Jahresrückblick: mehr Luft um die Kacheln */
 .stats-page h2 + .stat-grid { margin-top: 14px; }
 .stats-page .stat-grid + .stat-line, .stats-page .stat-grid + .who-planned { margin-top: 22px; }
+
+/* Suche: Lupe immer über dem gläsernen Eingabefeld (Safari legt Felder mit Glas-Effekt sonst darüber) */
+.search-bar > .ico, .search-bar .icon-btn { z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); color: var(--muted); }
