@@ -1957,3 +1957,36 @@ body.ds2 .cost-summary { background: var(--surface); border: 1px solid var(--lin
 .stats-page .stat-line + .who-planned, .stats-page .who-planned { margin-top: 18px; }
 .who-planned .kicker { display: block; margin-bottom: 8px; }
 @media print { .detail-bar, .topbar { display: none !important; } }
+
+/* ---------- v112 ---------- */
+/* Feste Farbe nur für Wetter- und Kälte-Hinweise */
+:root { --weather: #4f6a80; }
+.reco .mood-tag.warm { color: var(--weather); background: color-mix(in srgb, var(--weather) 12%, var(--surface)); }
+body.ds2 .banner.rain > .ico, body.ds2 .banner.cold > .ico { color: var(--weather); }
+/* Kalender: Termine neutral grau, heute als feiner Bordeaux-Ring */
+.dot.event, .dot.fixed, .dot.todo, .dot.gcal, .dot.busy { background: #6F6660; }
+.entry.event::before { background: #6F6660; }
+.entry.gcal::before { background: color-mix(in srgb, #6F6660 55%, transparent); }
+.cal-cell.sel { box-shadow: none; background: var(--sand, #E8E1D6); }
+.cal-cell.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cal-cell.has-date.sel { background: var(--accent); box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--accent-ink); }
+.cal-cell.has-date.today { box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.day-actions { display: grid; gap: 6px; justify-items: stretch; margin-top: 6px; }
+.day-actions .add-toggle { justify-self: center; }
+.add-choice { display: flex; gap: 8px; justify-content: center; }
+#find-day { justify-self: center; margin-top: 4px; }
+/* Entdecken: Hinweis klein, Karten ohne Foto kompakt */
+.empty-now { padding: 12px 14px; gap: 8px; }
+.empty-now p.small { font-size: .88rem; color: var(--muted); }
+.hero-card.compact .hc-head { display: flex; align-items: flex-start; gap: 10px; }
+.hero-card.compact .hc-head h3 { flex: 1; min-width: 0; padding-top: 2px; font-size: 1.25rem; }
+.hero-card.compact .hc-head .fav { position: static; flex: none; width: 34px; height: 34px; }
+.hero-card.compact .hc-tag { position: static; justify-self: start; }
+.hero-card.compact .hc-teaser { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mini-card.compact .mc-body { padding: 12px; gap: 6px; }
+.reco-ico { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2, #E8E1D6); color: var(--accent); }
+body.ds2 .reco-ico { background: var(--sand); }
+.reco-ico .ico { width: 18px; height: 18px; }
+/* Jahresrückblick: mehr Luft um die Kacheln */
+.stats-page h2 + .stat-grid { margin-top: 14px; }
+.stats-page .stat-grid + .stat-line, .stats-page .stat-grid + .who-planned { margin-top: 22px; }

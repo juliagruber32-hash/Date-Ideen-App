@@ -5212,7 +5212,7 @@
   {
     "id": "kuscheldecke-sterne",
     "title": "Sterne an der Decke",
-    "emoji": "✨",
+    "emoji": "🌃",
     "teaser": "Den Himmel ins Schlafzimmer holen.",
     "place": "drinnen",
     "reach": 0,
@@ -5513,7 +5513,7 @@
   {
     "id": "lichterspaziergang",
     "title": "Lichterspaziergang",
-    "emoji": "✨",
+    "emoji": "🚶",
     "teaser": "Fenster gucken, Lichterketten zählen – der Advent von draußen.",
     "place": "draußen",
     "outdoor": "kalt",
@@ -11853,7 +11853,7 @@
   {
     "id": "sterne-app",
     "title": "Euer eigenes Sternbild",
-    "emoji": "✨",
+    "emoji": "🌃",
     "teaser": "Ihr braucht kein Teleskop – nur eine Decke, eine App und eine klare Nacht.",
     "place": "draußen",
     "outdoor": "kalt",

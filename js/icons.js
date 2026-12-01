@@ -64,6 +64,7 @@ const P = {
   leaf: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 10-8.5"/>',
   mountain: '<path d="m3 19 6.5-11 4 6.5 2.5-3.5L21 19z"/>',
   paw: '<circle cx="12" cy="15.5" r="3.5"/><circle cx="6.5" cy="10" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="17.5" cy="10" r="1.8"/>',
+  tree: '<path d="M12 3 7 9.5h2.5L6 14.5h3L5.5 19.5h13L15 14.5h3l-3.5-5H17z"/><path d="M12 19.5v2"/>',
   snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
   eyeOff: '<path d="M3 3l18 18M10.6 5.7A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.2 4M6.5 6.9C3.9 8.6 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9.3 9.3 0 0 0 4.4-1.1"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4 4"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
@@ -98,9 +99,12 @@ const EMOJI_ICON = {
 };
 // Weitere Emojis der Ideen → passende Linien-Icons (sonst überall derselbe Stern)
 const EMOJI_MORE = {
-  utensils: '🧀🥘🧇🥖🍰🥗🍇🍪🍓🍛🌮🥟🥧🥕🥬🍲🍎🍔🍋🍒🍉🍅🌰🧅🍄🫐🫙🥚🟣',
+  utensils: '🫒🧀🥘🧇🥖🍰🥗🍇🍪🍓🍛🌮🥟🥧🥕🥬🍲🍎🍔🍋🍒🍉🍅🌰🧅🍄🫐🫙🥚🟣',
   cup: '🍵',
-  leaf: '🎄🍂🌾🌸🌱🪴🌼💐🪓',
+  leaf: '🍂🌾🌸🌱🪴🌼💐🪓',
+  tree: '🎄🎅⛄',
+  glass: '🍺',
+  cart: '🛒',
   snow: '🧣🛷',
   globe: '🌍🗺️🧭🌊',
   chat: '💬❓🗣️🤔💭📞📵',

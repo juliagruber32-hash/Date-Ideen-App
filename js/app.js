@@ -616,11 +616,33 @@ function dateTitle(d) {
   if (isHiddenFromMe(d)) return `Überraschung von ${nameOf(d.plannedBy)}`;
   return fullPlan(d)?.title ?? 'Überraschung';
 }
+// Eigene Dates ohne gewähltes Symbol: aus dem Titel raten (sonst ein Herz)
+const OWN_EMOJI = [
+  [/weihnachtsmarkt|christkindl|advent/i, '🎄'],
+  [/konzert|musik|oper|festival|band|jazz|tanz/i, '🎶'],
+  [/kino|film/i, '🎬'],
+  [/theater|musical|kabarett|comedy|show/i, '🎭'],
+  [/kaffee|café|cafe|kuchen/i, '☕'],
+  [/\bbar\b|cocktail|wein|drinks|bier/i, '🍷'],
+  [/essen|dinner|restaurant|brunch|frühstück|pizza|sushi|koch|grill|italiener|grieche/i, '🍝'],
+  [/museum|ausstellung|galerie/i, '🏛️'],
+  [/therme|sauna|wellness|\bspa\b|massage/i, '♨️'],
+  [/eislauf|schlittschuh|\bski|rodel|schlitten/i, '⛸️'],
+  [/wander|spazier|berg|fahrrad|radtour/i, '🥾'],
+  [/spiel|bowling|minigolf|escape/i, '🎲'],
+  [/picknick|park\b|see\b/i, '🧺'],
+  [/reise|urlaub|trip|ausflug|städtetour/i, '🌍'],
+  [/geburtstag|jahrestag|hochzeit|geschenk/i, '🎁'],
+  [/foto/i, '📸'],
+];
+const guessOwnEmoji = (text) => OWN_EMOJI.find(([re]) => re.test(text ?? ''))?.[1] ?? '';
 function dateEmoji(d) {
   if (isHiddenFromMe(d)) return '🎁';
   const plan = fullPlan(d);
-  // Symbol der Idee (bzw. ihrer Kategorie) – eigene Dates ohne Idee bekommen ein Herz
-  return plan?.emoji || ideaById(plan?.ideaId ?? d.ideaId)?.emoji || '💞';
+  const e = plan?.emoji;
+  if (plan?.own && (!e || e === '✨')) return guessOwnEmoji([plan.title, ...(plan.steps ?? []).map((x) => x.title ?? x.t ?? '')].join(' ')) || '💞';
+  // Symbol der Idee (bzw. ihrer Kategorie) – sonst ein Herz
+  return e || ideaById(plan?.ideaId ?? d.ideaId)?.emoji || '💞';
 }
 function plannerLabel(d) {
   if (d.plannedBy === 'both') return 'Zusammen geplant';
@@ -1141,7 +1163,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v111';
+const APP_VERSION = 'v112';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3054,6 +3076,7 @@ function ideaJobFor(i) {
   return mp ? { place: mp, topic: t } : t ? { topic: t } : null;
 }
 const ideaImg = (i) => i.photos?.[0] || i.image || i.steps?.find((s) => s.place?.image)?.place.image;
+const hasPhoto = (i) => !!allowedImage(ideaImg(i));
 
 /** Was gerade zur Jahreszeit passt – solange ihr noch nichts bewertet habt. */
 const SEASON_WORDS = {
@@ -3180,6 +3203,19 @@ function heroCard(i) {
     if (shownWhy.has(why)) why = '';
   }
   if (why) shownWhy.add(why);
+  if (!hasPhoto(i)) {
+    return `
+    <article class="hero-card compact" data-open-idea="${esc(i.id)}" role="button" tabindex="0">
+      <div class="hc-body">
+        <div class="hc-head"><span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span><h3>${esc(i.title)}${i.altDay ? ` <span class="hc-alt">· ${esc(altDayLabel(i.altDay, feedFilter.daytime))}</span>` : ''}</h3>${favBtn(i)}</div>
+        ${tag ? `<span class="hc-tag">${tag}</span>` : ''}
+        ${i.subtitle ? `<p class="hc-places">${icon('pin')}${esc(i.subtitle)}</p>` : ''}
+        <p class="hc-teaser">${esc(i.teaser ?? '')}</p>
+        <p class="hc-meta">${ideaMeta(i).map(esc).join(' · ')}</p>
+        ${why ? `<p class="hc-why">${icon('sparkle')}${esc(why)}</p>` : ''}
+      </div>
+    </article>`;
+  }
   return `
     <article class="hero-card" data-open-idea="${esc(i.id)}" role="button" tabindex="0">
       ${thumb(ideaImg(i), i.emoji ?? '💡', 'cover', ideaJobFor(i), i)}
@@ -3211,12 +3247,20 @@ function ideaRow(i) {
 }
 
 /** Kleine Karte im Karussell. */
-function miniCard(i) {
+function miniCard(i, opt = {}) {
   favRegistry.set(i.id, i);
+  const title = opt.title ?? i.title;
+  const meta = opt.meta ?? ideaMeta(i).slice(0, 2);
+  if (!hasPhoto(i)) {
+    return `
+    <article class="mini-card compact" data-open-idea="${esc(i.id)}" role="button" tabindex="0">
+      <div class="mc-body"><span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span><h3>${esc(title)}</h3><p class="ir-meta">${meta.map(esc).join(' · ')}</p></div>
+    </article>`;
+  }
   return `
     <article class="mini-card" data-open-idea="${esc(i.id)}" role="button" tabindex="0">
       ${thumb(ideaImg(i), i.emoji ?? '💡', 'cover', ideaJobFor(i), i)}
-      <div class="mc-body"><h3>${esc(i.title)}</h3><p class="ir-meta">${ideaMeta(i).slice(0, 2).map(esc).join(' · ')}</p></div>
+      <div class="mc-body"><h3>${esc(title)}</h3><p class="ir-meta">${meta.map(esc).join(' · ')}</p></div>
     </article>`;
 }
 
@@ -3343,7 +3387,7 @@ function renderForYou(head) {
   if (center && !d.gen && !d.genLoading && !store.inArtifact() && feedFilter.radiusKm !== 0) loadGenerated();
   if (center && eventsAvailable() && !d.events && !d.eventsLoading && !store.inArtifact()) loadEvents();
   // Persönliche Empfehlungen erst, wenn ihr schon Dates bewertet habt
-  const rated = S().dates.some((x) => Object.values(x.ratings ?? {}).some((v) => v > 0));
+  const rated = S().dates.filter((x) => Object.values(x.ratings ?? {}).some((v) => v > 0)).length >= 3;
   const recos = rated ? recommend(S().dates.map(fullPlanOrMeta), 3, { date: feedDate(), weather: discover.feedWeather }) : [];
   const season = recos.length ? null : seasonalPicks(feedDate());
   const topCommunity = (d.community ?? []).filter((r) => r.rating_count).sort((a, b) => b.avg_stars - a.avg_stars).slice(0, 3);
@@ -3408,11 +3452,9 @@ function renderForYou(head) {
     </section>
 
     <section class="stack">
-      ${secHead(`${whenLabel(feedDate(), f.daytime)}${isXmasSeason(feedDate()) ? ' · Adventszeit' : ''}`, f.day ? `<button type="button" class="linkish small" id="feed-today">Zurück zu heute</button>` : heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
+      ${secHead(whenLabel(feedDate(), f.daytime), f.day ? `<button type="button" class="linkish small" id="feed-today">Zurück zu heute</button>` : heroes.length ? `<button type="button" class="linkish small" id="mix-all">${icon('dice')}Neu mischen</button>` : '')}
       ${emptyNow ? `<div class="empty-now">
-        <p>${genOpen.length
-          ? `Für ${esc(whenLabel(feedDate(), f.daytime).replace(/^(Heute|Morgen|Übermorgen)\b/, (w) => w.toLowerCase()))} kennen wir bei euch in der Nähe keine sicheren Öffnungszeiten – unten stehen Orte zum Selbstplanen. Oder ein gemütlicher ${f.daytime === 'abend' ? 'Abend' : 'Tag'} zuhause?`
-          : `${esc(whenLabel(feedDate(), f.daytime))} hat bei euch in der Nähe kaum etwas offen. Wie wär's mit einem gemütlichen ${f.daytime === 'abend' ? 'Abend' : 'Tag'} zuhause?`}</p>
+        <p class="small">${esc(whenLabel(feedDate(), f.daytime))} ist nichts sicher geöffnet.</p>
         <div class="row wrap" style="gap:8px"><button type="button" class="btn sm soft" id="feed-home">${icon('home')}Ideen für zuhause</button>
         ${nextDay ? `<button type="button" class="btn sm soft" data-feed-day="${esc(nextDay)}">${icon('calendar')}Fertige Pläne ${esc(relDay(nextDay) ? `für ${relDay(nextDay).toLowerCase()}` : `am ${fmtDate(nextDay, { weekday: 'long' })}`)} ansehen</button>` : ''}</div>
       </div>` : ''}
@@ -3426,7 +3468,7 @@ function renderForYou(head) {
     <section class="stack">
       ${secHead('Zum Selbstplanen')}
       <p class="muted small">Schöne Orte in eurer Nähe – ohne sichere Öffnungszeiten. Bitte vorher kurz prüfen.</p>
-      <div class="mini-row">${genOpen.map(miniCard).join('')}</div>` : '<section hidden>'}
+      <div class="mini-row">${genOpen.map((g) => miniCard(g, g.mainPlace?.name && !g.subtitle?.includes(' · ') ? { title: g.mainPlace.name, meta: [g.title, ...ideaMeta(g).slice(0, 1)] } : {})).join('')}</div>` : '<section hidden>'}
     </section>
 
     ${f.radiusKm !== 0 ? areaTiles() : ''}
@@ -7260,8 +7302,10 @@ RENDER.kalender = () => {
   }
   const m = cal.month;
   const ym = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
-  const count = s.dates.filter((d) => d.date.startsWith(ym)).length;
-  const goal = s.settings.datesPerMonth;
+  const inMonth = s.dates.filter((d) => d.date.startsWith(ym));
+  const doneN = inMonth.filter((d) => dateState(d) === 'done').length;
+  const planN = inMonth.filter((d) => ['planned', 'open'].includes(dateState(d))).length;
+  const monthLine = [doneN ? `${plural(doneN, 'Date', 'Dates')} erlebt` : '', planN ? `${plural(planN, 'Date', 'Dates')} geplant` : ''].filter(Boolean).join(' · ') || 'Noch kein Date';
   const offset = (m.getDay() + 6) % 7;
   const daysInMonth = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
   const todayIso = isoDate(today());
@@ -7286,7 +7330,7 @@ RENDER.kalender = () => {
     <section class="panel cal">
       <div class="cal-nav">
         <button class="icon-btn" id="prev" aria-label="Vorheriger Monat">${icon('left')}</button>
-        <div class="center"><strong>${MONTHS[m.getMonth()]} ${m.getFullYear()}</strong><br><small class="muted">${count} von ${goal} Dates</small></div>
+        <div class="center"><strong>${MONTHS[m.getMonth()]} ${m.getFullYear()}</strong><br><small class="muted">${monthLine}</small></div>
         <button class="icon-btn" id="next" aria-label="Nächster Monat">${icon('right')}</button>
       </div>
       <div class="cal-grid head">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => `<span>${d}</span>`).join('')}</div>
@@ -7305,7 +7349,14 @@ RENDER.kalender = () => {
           ${e.date || e.poll ? `<button class="grow entry-link" ${e.date ? `data-open-date="${e.date}"` : `data-open-poll="${e.poll}"`}>${esc(e.title)}${icon('right')}</button>` : `<span class="grow">${esc(e.title)}${e.who ? ` <small class="muted">· ${esc(e.who)}</small>` : ''}</span>`}
           ${e.type === 'event' ? `<button class="icon-btn small" data-del-event="${e.id}" aria-label="Termin löschen">${icon('x')}</button>` : ''}
         </li>`).join('')}</ul>` : '<p class="muted">Noch nichts eingetragen.</p>'}
-      <button type="button" class="linkish add-toggle" id="ev-toggle" aria-expanded="${!!cal.addOpen}" ${cal.addOpen ? 'hidden' : ''}>${icon('plus')}Termin</button>
+      <div class="day-actions" ${cal.addOpen ? 'hidden' : ''}>
+        ${cal.sel >= todayIso ? `<button class="btn primary big" id="plan-here">${icon('sparkle')}Date planen</button>` : ''}
+        <button type="button" class="linkish center add-toggle" id="add-any" aria-expanded="false">${icon('plus')}Etwas eintragen</button>
+        <div class="add-choice" id="add-choice" hidden>
+          <button type="button" class="btn sm" id="ev-toggle">${icon('calendar')}Termin</button>
+          ${cal.sel >= todayIso ? `<button type="button" class="btn sm" id="own-here">${icon('heart')}Eigenes Date</button>` : ''}
+        </div>
+      </div>
       <form class="panel add-row" id="add-event" ${cal.addOpen ? '' : 'hidden'}>
         <input class="input" id="ev-title" name="title" placeholder="Termin, z. B. Yoga" required>
         <div class="row gap">
@@ -7316,8 +7367,7 @@ RENDER.kalender = () => {
           <button class="btn primary square" aria-label="Termin hinzufügen">${icon('plus')}</button>
         </div>
       </form>
-      ${cal.sel >= todayIso ? `<button class="btn soft big" id="plan-here">${icon('sparkle')}Date für diesen Tag planen</button>
-      <button class="linkish center add-toggle" id="own-here">${icon('plus')}Eigenes Date an diesem Tag eintragen</button>` : ''}
+
       ${(() => {
         const dp = S().polls.filter((p) => p.status === 'open' && p.stage === 'survey' && p.kind === 'day').sort((a, b) => b.createdAt - a.createdAt)[0];
         if (!dp || !myRole()) return '';
@@ -7325,7 +7375,7 @@ RENDER.kalender = () => {
         const theirs = !!dp.survey?.[other(myRole())];
         return `<div class="banner neutral-row">${icon('calendar')}<span class="grow"><strong>Welcher Tag passt euch?</strong><br><small class="muted">${mine && theirs ? 'Beide haben geantwortet – Ergebnis ansehen' : mine ? `Warte auf ${esc(nameOf(other(myRole())))}` : 'Deine Antwort fehlt noch'}</small></span><button class="btn sm ${mine && !theirs ? '' : 'primary'}" data-open-poll="${dp.id}">Öffnen</button></div>`;
       })()}
-      <button class="btn big" id="find-day"${lockAttr()} data-pair-lock-text="Ihr gebt beide an, wann ihr Zeit habt, und Datewell findet den passenden Tag.">${icon('vote')}Gemeinsamen Tag finden</button>
+      ${partnerJoined() ? `<button class="linkish center add-toggle" id="find-day"${lockAttr()} data-pair-lock-text="Ihr gebt beide an, wann ihr Zeit habt, und Datewell findet den passenden Tag.">${icon('vote')}Gemeinsamen Tag finden</button>` : ''}
     </section>`;
 
   bindGcalBar();
@@ -7348,9 +7398,16 @@ RENDER.kalender = () => {
     store.update((st) => (st.events = st.events.filter((e) => e.id !== el.dataset.delEvent)));
     render();
   });
-  $('#ev-toggle').addEventListener('click', (e) => {
+  $('#add-any').addEventListener('click', (e) => {
+    const box = $('#add-choice');
+    // Vergangene Tage: nur Termine – direkt das Formular
+    if (!$('#own-here')) return $('#ev-toggle').click();
+    box.hidden = !box.hidden;
+    e.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
+  });
+  $('#ev-toggle').addEventListener('click', () => {
     cal.addOpen = true;
-    e.currentTarget.hidden = true;
+    $('.day-actions').hidden = true;
     $('#add-event').hidden = false;
     $('#ev-title').focus();
   });
@@ -7363,7 +7420,7 @@ RENDER.kalender = () => {
     cal.addOpen = false;
     render();
   });
-  $('#find-day').addEventListener('click', () => {
+  $('#find-day')?.addEventListener('click', () => {
     if (!myRole()) return toast(noRoleMsg());
     go('poll', createSurvey('day'));
   });
@@ -7970,7 +8027,7 @@ RENDER.eigen = (param) => {
     Object.assign(d, {
       key: param,
       title: '',
-      emoji: '✨',
+      emoji: '',
       date: /^\d{4}-\d{2}-\d{2}$/.test(param ?? '') ? param : isoDate(today()),
       start: '19:00',
       end: '',
@@ -7987,7 +8044,7 @@ RENDER.eigen = (param) => {
     ${topbar({ title: 'Eigenes Date', sub: 'Ihr habt schon etwas vor? Tragt es hier ein.', back: ['dates', '', 'Dates'] })}
     <form class="panel form" id="own-form" novalidate>
       <div class="field"><label class="label" for="o-title">Was habt ihr vor?</label><input class="input" id="o-title" maxlength="60" required placeholder="z. B. Konzert & Dinner" value="${esc(d.title)}"></div>
-      <div class="field"><span class="label">Symbol</span>${chips('o-emoji', ['✨', ...EMOJIS.filter((e) => e !== '💡')].slice(0, 12).map((e) => [e, glyph(e)]), d.emoji, 'emoji-chips')}</div>
+      <div class="field"><span class="label">Symbol <small class="muted">(optional – sonst passend zum Titel)</small></span>${chips('o-emoji', ['✨', ...EMOJIS.filter((e) => e !== '💡')].slice(0, 12).map((e) => [e, glyph(e)]), d.emoji, 'emoji-chips')}</div>
       <div class="field"><label class="label" for="o-date">Wann?</label><input class="input" type="date" id="o-date" value="${esc(d.date)}"></div>
       <div class="row gap">
         <div class="field grow"><label class="label" for="o-start">Von</label><input class="input" type="time" id="o-start" value="${esc(d.start)}"></div>
@@ -8094,7 +8151,7 @@ RENDER.eigen = (param) => {
     const cost = Math.max(0, Math.round(Number(String(d.cost).replace(',', '.')) || 0));
     const ideaId = `eigen-${uid()}`;
     const plan = {
-      ideaId, title, subtitle: '', emoji: d.emoji, teaser: d.note.trim(), place: '', moods: [], communityId: null, cost, duration,
+      ideaId, title, subtitle: '', emoji: d.emoji || guessOwnEmoji([title, ...steps.map((x) => x.title)].join(' ')) || '💞', teaser: d.note.trim(), place: '', moods: [], communityId: null, cost, duration,
       date: d.date, daytime: toMin(start) >= 17 * 60 ? 'abend' : 'tag', start, end: endTime, steps, recipe: null, todos: [], weather: null, own: true,
       ...(d.note.trim() ? { notes: d.note.trim() } : {}),
     };
@@ -8111,7 +8168,7 @@ RENDER.eigen = (param) => {
       if (meta.plannedBy === 'a' || meta.plannedBy === 'b') s.settings.nextTurn = other(meta.plannedBy);
       if (d.saveIdea) {
         s.ideas.push({
-          id: ideaId, title, emoji: d.emoji, teaser: d.note.trim() || 'Euer eigenes Date', place: 'drinnen', cost, reach: 1,
+          id: ideaId, title, emoji: plan.emoji, teaser: d.note.trim() || 'Euer eigenes Date', place: 'drinnen', cost, reach: 1,
           times: [plan.daytime], moods: [], custom: true, createdBy: role, createdAt: Date.now(),
           steps: steps.map((x) => ({ t: x.title, min: x.min, ...(x.place ? { place: x.place } : {}) })),
           start: { [plan.daytime]: start },
