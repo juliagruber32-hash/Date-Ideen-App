@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar machen. Wetter-Anfragen gehen immer ins Netz.
-const VERSION = 'v101';
+const VERSION = 'v102';
 const SHELL = [
   './',
   'index.html',
@@ -58,6 +58,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Ortsdaten-Kacheln nicht in den App-Speicher legen: sie sind groß und werden über den normalen
+  // Browser-Cache geladen. Sonst wächst der Speicher mit jeder Gegend – iOS beendet die App dann eher.
+  if (url.pathname.includes('/katalog/')) return;
   // Netz zuerst (damit Updates sofort ankommen), Cache als Fallback offline.
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' }) // beim Server nachfragen, ob es eine neue Version gibt

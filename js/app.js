@@ -140,7 +140,19 @@ setTimeout(() => {
   render();
 }, 8000);
 
+const ROUTE_KEY = 'datewell.route';
+// Wieder öffnen, wo man war: iOS beendet Web-Apps im Hintergrund und startet sie dann auf der Startseite neu
+const RESTORABLE = new Set(['entdecken', 'dates', 'kalender', 'mehr', 'date', 'listen', 'kosten', 'idee', 'ort']);
+function rememberRoute() {
+  try {
+    if (RESTORABLE.has(current.name) || current.name === 'start') localStorage.setItem(ROUTE_KEY, JSON.stringify({ h: hashOf(current), at: Date.now() }));
+  } catch {
+    /* privat/gesperrt – egal */
+  }
+}
+
 function render(scrollTop = false) {
+  rememberRoute();
   if (current.name !== 'ort') gInfo.clear();
   setHolidayRegion(stateFromText(`${S().settings.geo?.sub ?? ''} ${S().settings.geo?.name ?? ''}`));
   if (booting && bootDone()) booting = false;
@@ -947,7 +959,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v101';
+const APP_VERSION = 'v102';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -8618,6 +8630,16 @@ function partnerHTML() {
   // Einladungslink zuerst lesen – der Router schreibt die Adresse gleich um
   const invite = readInvite();
   if (invite) history.replaceState(null, '', location.pathname);
+  // Kein Ziel in der Adresse (Neustart durch iOS)? Dann dort weitermachen, wo man vor kurzem war
+  if (!invite && !location.hash) {
+    try {
+      const last = JSON.parse(localStorage.getItem(ROUTE_KEY) ?? 'null');
+      const c = last && Date.now() - last.at < 15 * 60 * 1000 ? parseHash(last.h) : null;
+      if (c && RESTORABLE.has(c.name)) history.replaceState(null, '', last.h);
+    } catch {
+      /* egal */
+    }
+  }
   const initial = location.hash.replace('#', '');
   if (['kalender', 'dates', 'mehr', 'entdecken'].includes(initial)) current = { name: initial, param: null };
   const deep = parseHash(location.hash);
