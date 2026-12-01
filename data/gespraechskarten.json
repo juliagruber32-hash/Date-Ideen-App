@@ -1,0 +1,100 @@
+{
+  "_info": "Gesprächskarten – freigegebene Fragen (Wortlaut nicht ändern). Weitere Stapel kommen ohne App-Update über die Moderation (Tabelle talk_decks, community2.sql).",
+  "decks": [
+    {
+      "key": "kennenlernen",
+      "title": "Kennenlernen neu",
+      "subtitle": "Fragen, auf die man nach Jahren die Antwort nicht mehr sicher weiß",
+      "questions": [
+        "Was hat dich als Kind am meisten begeistert, und ist davon noch etwas übrig?",
+        "Welches Lied würdest du heute als „dein Lied“ bezeichnen?",
+        "Was kannst du richtig gut, wovon kaum jemand weiß?",
+        "Auf welchen kleinen Luxus würdest du nie verzichten wollen?",
+        "Was würdest du lernen, wenn du ein Jahr frei hättest?",
+        "Welcher Geruch erinnert dich sofort an zuhause?",
+        "Wofür hast du in letzter Zeit eine neue Meinung bekommen?",
+        "Was ist dein perfekter Sonntag, ganz ohne Verpflichtungen?",
+        "Welche Eigenschaft von deinen Eltern entdeckst du an dir selbst?",
+        "Worüber könntest du stundenlang reden?",
+        "Was war das letzte, was dich richtig überrascht hat?",
+        "Was würde dein 16-jähriges Ich über dein heutiges Leben sagen?"
+      ]
+    },
+    {
+      "key": "tiefgang",
+      "title": "Tiefgang",
+      "subtitle": "",
+      "questions": [
+        "Wann hast du dich zuletzt so richtig verstanden gefühlt, und durch wen?",
+        "Was gibt dir gerade am meisten Kraft?",
+        "Wovor hast du manchmal Angst, sprichst es aber selten aus?",
+        "Was möchtest du nicht mehr so machen wie früher?",
+        "In welchem Moment war ich für dich besonders wichtig, vielleicht ohne es zu wissen?",
+        "Was bedeutet „Zuhause“ für dich, ein Ort oder ein Gefühl?",
+        "Worauf bist du stolz, das du selten erwähnst?",
+        "Was brauchst du, wenn es dir schlecht geht, auch wenn du es nicht sagst?",
+        "Welche Entscheidung hat dein Leben am meisten verändert?",
+        "Was hast du durch unsere Beziehung über dich gelernt?",
+        "Wofür bist du gerade dankbar, ganz konkret?",
+        "Was möchtest du, dass ich nie vergesse?"
+      ]
+    },
+    {
+      "key": "lustig",
+      "title": "Lustig",
+      "subtitle": "",
+      "questions": [
+        "Was war dein peinlichster Moment, den du heute lustig findest?",
+        "Wenn wir eine Sitcom wären, wie hieße sie?",
+        "Welches Essen würdest du heimlich zu jeder Mahlzeit essen?",
+        "Welche Superkraft wäre völlig nutzlos, aber du hättest sie trotzdem gern?",
+        "Welche meiner Angewohnheiten würdest du sofort erkennen, auch mit verbundenen Augen?",
+        "Wenn du einen Tag lang ein Tier sein könntest, welches und warum?",
+        "Was war das Seltsamste, das du je gegoogelt hast?",
+        "Welcher Film beschreibt unsere Beziehung am besten, ehrlich?",
+        "Welchen Trend hast du früher mitgemacht und bereust ihn?",
+        "Was würdest du tun, wenn wir für 24 Stunden die Rollen tauschen?",
+        "Welcher Promi würde uns in der Verfilmung spielen?",
+        "Was ist das Unnötigste, das du je gekauft hast?"
+      ]
+    },
+    {
+      "key": "zukunft",
+      "title": "Zukunft",
+      "subtitle": "",
+      "questions": [
+        "Wo möchtest du in fünf Jahren an einem ganz normalen Dienstag sein?",
+        "Welche Reise wollen wir unbedingt noch zusammen machen?",
+        "Was soll in unserem Zuhause irgendwann auf keinen Fall fehlen?",
+        "Welche Tradition möchtest du mit mir neu anfangen?",
+        "Was möchtest du mit 70 über unser Leben sagen können?",
+        "Gibt es etwas, das du ausprobieren willst, dich aber noch nicht traust?",
+        "Wie sieht für dich ein richtig gutes Jahr aus?",
+        "Was sollten wir mehr machen, was weniger?",
+        "Welchen Traum hast du aufgeschoben, der noch nicht vorbei ist?",
+        "Wenn Geld keine Rolle spielt: Wie würden wir leben?",
+        "Was soll unsere Familie einmal ausmachen, egal wie sie aussieht?",
+        "Was nehmen wir uns fürs nächste Jahr gemeinsam vor?"
+      ]
+    },
+    {
+      "key": "erinnerungen",
+      "title": "Erinnerungen",
+      "subtitle": "",
+      "questions": [
+        "Woran erinnerst du dich bei unserem ersten Treffen am meisten?",
+        "Wann wusstest du, dass es mit uns etwas Ernstes wird?",
+        "Welches unserer Dates würdest du sofort wiederholen?",
+        "Welcher Moment mit mir hat dich am meisten zum Lachen gebracht?",
+        "Was war unser schönster ganz gewöhnlicher Tag?",
+        "Welches Foto von uns ist dein liebstes, und warum?",
+        "Wann waren wir das beste Team?",
+        "Was hast du am Anfang über mich gedacht, das sich als falsch herausgestellt hat?",
+        "Welche Kleinigkeit, die ich mal gesagt oder gemacht habe, hast du nie vergessen?",
+        "Was war unser größtes gemeinsames Abenteuer?",
+        "Welcher Streit war im Nachhinein eigentlich lustig?",
+        "Welcher Moment aus diesem Jahr soll in den Jahresrückblick?"
+      ]
+    }
+  ]
+}

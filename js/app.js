@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { isHiddenFromMe, myRole, nameOf, other } from './store.js';
-import { geocode, geocodeList, getWeather, manualWeather } from './weather.js';
+import { weatherNow, geocode, geocodeList, getWeather, manualWeather } from './weather.js';
 import { setAvailability } from './engine.js';
 import { agbHTML, datenschutzHTML, impressumHTML, LEGAL, legalComplete } from './legal.js';
 import { allIdeas, buildPlan, combineWishes, setPreferences, defaultStart, ideaDuration, loadIdeas, MOODS, moodLabel, REACH, recommend, rhythmStatus, dateState, setExtraIdeas, stepLinks, suggest, toICS, weatherFit, eveningFit, setAudience, setRegion, setLocality, getLocality, inSeason as ideaInSeason, isSeasonal, shopsOpenOn } from './engine.js';
@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -1535,7 +1535,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v127';
+const APP_VERSION = 'v128';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3452,7 +3452,7 @@ RENDER.moderation = () => {
   const label = (v) => REPORT_REASONS.find(([k]) => k === v)?.[1] ?? v ?? '–';
   root.innerHTML = `
     ${topbar({ title: 'Moderation', sub: 'Gemeldete Inhalte und Einsprüche. Bitte zeitnah entscheiden (Ziel: innerhalb von 24 Stunden).', back: ['start', '', 'Start'] })}
-    ${community.api ? `<div class="row gap wrap"><button type="button" class="btn" data-go="schnell">${icon('plus')}Date direkt eintragen</button><button type="button" class="btn" data-go="titelbilder">${icon('camera')}Titelbilder</button></div>` : ''}
+    ${community.api ? `<div class="row gap wrap"><button type="button" class="btn" data-go="schnell">${icon('plus')}Date direkt eintragen</button><button type="button" class="btn" data-go="titelbilder">${icon('camera')}Titelbilder</button><button type="button" class="btn" data-go="stapel">${icon('chat')}Gesprächskarten</button></div>` : ''}
     ${!community.api ? '<p class="muted">Nur mit Konto verfügbar.</p>'
       : m.loading ? '<div class="loading"><span class="spinner"></span>Lade Meldungen …</div>'
         : m.error ? `<p class="warn-text">${esc(m.error)}</p>`
@@ -3516,6 +3516,71 @@ RENDER.moderation = () => {
       }
     });
   });
+};
+
+/* --- Gesprächskarten-Stapel (nur Moderation) ----------------------------------- */
+
+RENDER.stapel = () => {
+  if (session.isMod !== true) {
+    root.innerHTML = `${topbar({ title: 'Gesprächskarten', back: ['moderation', '', 'Moderation'] })}<div class="empty"><span class="spinner"></span></div>`;
+    bindBack();
+    if (session.isMod == null && community.api) {
+      session.isMod = 'check';
+      community.api.isModerator().then((ok) => {
+        session.isMod = ok;
+        if (current.name === 'stapel') ok ? render() : go('start', null, { replace: true });
+      });
+    } else if (session.isMod === false || !community.api) go('start', null, { replace: true });
+    return;
+  }
+  const st = session.stapel ??= { list: null };
+  if (!st.list) {
+    community.api.talkDecks().then((l) => {
+      st.list = l ?? [];
+      if (current.name === 'stapel') render();
+    });
+  }
+  root.innerHTML = `
+    ${topbar({ title: 'Gesprächskarten', sub: 'Neue Stapel erscheinen sofort in der App – ohne Update. Gleicher Schlüssel ersetzt einen vorhandenen Stapel.', back: ['moderation', '', 'Moderation'] })}
+    <form class="panel form" id="tk-form" novalidate>
+      <div class="field"><label class="label" for="tk-title">Name des Stapels</label><input class="input" id="tk-title" maxlength="60" placeholder="z. B. Winter"></div>
+      <div class="field"><label class="label" for="tk-key">Schlüssel</label><input class="input" id="tk-key" maxlength="40" placeholder="z. B. winter (klein, ohne Leerzeichen)"></div>
+      <div class="field"><label class="label" for="tk-sub">Untertitel <small class="muted">(optional)</small></label><input class="input" id="tk-sub" maxlength="140"></div>
+      <div class="field"><label class="label" for="tk-q">Fragen</label><textarea class="input" id="tk-q" rows="8" placeholder="Eine Frage pro Zeile"></textarea></div>
+      <button class="btn primary big" type="submit">Speichern</button>
+    </form>
+    ${st.list?.length ? `<section class="stack"><h2 class="section-title">Zusätzliche Stapel</h2>${st.list.map((x) => `
+      <div class="ti-row"><div class="grow"><strong>${esc(x.title)}</strong><br><small class="muted">${esc(x.key)} · ${x.questions.length} Fragen${x.active === false ? ' · ausgeblendet' : ''}</small></div><button type="button" class="icon-btn small" data-tk-del="${esc(x.key)}" aria-label="Löschen">${icon('trash')}</button></div>`).join('')}</section>` : ''}`;
+  bindBack();
+  $('#tk-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = $('#tk-title').value.trim();
+    const key = ($('#tk-key').value.trim() || title).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const questions = $('#tk-q').value.split('\n').map((x) => x.trim()).filter(Boolean);
+    if (title.length < 2) return toast('Bitte einen Namen eingeben');
+    if (questions.length < 3) return toast('Bitte mindestens 3 Fragen eintragen');
+    await withBusy(e.submitter ?? $('#tk-form button[type=submit]'), async () => {
+      try {
+        await community.api.saveTalkDeck({ key, title, subtitle: $('#tk-sub').value.trim() || null, questions, active: true });
+        st.list = null;
+        talkCache = null;
+        toast('Stapel gespeichert');
+        render();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  });
+  on('[data-tk-del]', 'click', (_, el) => withBusy(el, async () => {
+    try {
+      await community.api.removeTalkDeck(el.dataset.tkDel);
+      st.list = null;
+      talkCache = null;
+      render();
+    } catch (err) {
+      toast(err.message);
+    }
+  }));
 };
 
 /* --- Titelbilder für Ideen und Sammlungen (nur Moderation) -------------------- */
@@ -6352,6 +6417,7 @@ function dateDayCard() {
       ${open ? `<p class="muted small">${open} ${open === 1 ? 'Sache' : 'Sachen'} noch vorzubereiten</p>` : tasks.length ? `<p class="muted small">${icon('check', 'inline')} Alles vorbereitet</p>` : ''}
       <div class="row gap">
         <button class="btn primary sm" data-open-date="${d.id}">${d.date === t ? 'Zum Date' : 'Vorbereiten'}</button>
+        ${FE2 && d.date === t ? `<button class="btn sm" data-talk-date="${d.id}">${icon('chat')}Gesprächskarten</button>` : ''}
         ${soon && target?.lat != null ? `<a class="btn sm" href="${esc(directionsLink(target, 'driving'))}" target="_blank" rel="noopener">${icon('route')}Route</a>` : ''}
       </div>
     </article>`;
@@ -6766,6 +6832,8 @@ RENDER.start = () => {
   });
   bindMilestone();
   if (FE2) setTimeout(tickOclock, 50);
+  on('[data-talk-date]', 'click', (_, el) => openTalk(S().dates.find((x) => x.id === el.dataset.talkDate)));
+  maybeSnow();
   $('#tip-close')?.addEventListener('click', () => {
     L().tipCommunity = true;
     store.saveLocal();
@@ -8030,6 +8098,7 @@ RENDER.date = (id) => {
           : dateState(d) === 'open' && !Object.values(ratings).some((v) => v > 0) ? `<button type="button" class="linkish small" data-date-failed="${d.id}">Hat leider nicht geklappt</button>` : ''}
       </section>
       ${plan.communityId && community.api ? communityRateHTML(plan.communityId, d) : ''}` : ''}
+    ${FE2 && !past ? `<button type="button" class="btn talk-btn" id="talk-open">${icon('chat')}Gesprächskarten</button>` : ''}
     ${!past ? timeline(plan) + ideaExtrasHTML(plan) + linksSectionHTML(plan.links) + ownRecipeHTML(plan.ownRecipe) : ''}
     ${!past && mySurprise ? prepPanel(plan, secret?.checks, 'data-check', 'Deine geheime Vorbereitung') : ''}
     ${!past && !d.surprise ? prepPanel(plan, d.checks, 'data-dcheck', 'Vorbereitung') : ''}
@@ -8052,6 +8121,7 @@ RENDER.date = (id) => {
 
   bindBack();
   $('#go-rate')?.addEventListener('click', () => $('.panel.rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  $('#talk-open')?.addEventListener('click', () => openTalk(d));
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
   on('[data-date-unfail]', 'click', () => {
     store.update((s) => {
@@ -9094,7 +9164,9 @@ function photosSectionHTML(d) {
       <div class="field">
         <label class="label" for="memory">Was war besonders?</label>
         <textarea class="input" id="memory" rows="3" maxlength="600" placeholder="Ein Satz für euren Jahresrückblick …">${esc(d.memory ?? '')}</textarea>
+        ${d.memoryProposal && !d.memory ? `<p class="small muted">Vorschlag aus den Gesprächskarten: „${esc(d.memoryProposal)}“ <button type="button" class="linkish small" id="memory-take">Übernehmen</button></p>` : ''}
       </div>
+      ${(d.questions ?? []).length ? `<div class="field"><span class="label">Gemerkte Fragen</span><ul class="kept-q">${d.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
     </section>`;
 }
 
@@ -9172,6 +9244,16 @@ function openPhotoSheet(dateId, phId) {
 function bindPhotosSection(d) {
   const sec = $('#photos-sec');
   if (!sec) return;
+  $('#memory-take')?.addEventListener('click', () => {
+    store.update((st) => {
+      const x = st.dates.find((y) => y.id === d.id);
+      if (x) {
+        x.memory = x.memoryProposal;
+        delete x.memoryProposal;
+      }
+    });
+    render();
+  });
   bindChips(sec, 'phvis', (v) => {
     L().photoDefault = v;
     store.saveLocal();
@@ -9213,6 +9295,191 @@ function bindPhotosSection(d) {
 
 /* ================================================================ Jahresrückblick (Fotobuch) */
 
+
+
+/* --- 6. Gesprächskarten ------------------------------------------------------ */
+
+let talkCache = null;
+async function talkDecks() {
+  if (talkCache) return talkCache;
+  const base = await fetch('data/gespraechskarten.json').then((r) => r.json()).catch(() => ({ decks: [] }));
+  const extra = (await community.api?.talkDecks?.().catch(() => null)) ?? [];
+  const map = new Map(base.decks.map((d) => [d.key, d]));
+  for (const d of extra) {
+    if (d.active === false) map.delete(d.key);
+    else map.set(d.key, { key: d.key, title: d.title, subtitle: d.subtitle ?? '', questions: d.questions });
+  }
+  talkCache = [...map.values()];
+  return talkCache;
+}
+/** Welcher Stapel passt zum Date? (Das Paar kann jederzeit wechseln.) */
+function talkDeckFor(d) {
+  const plan = d ? fullPlan(d) : null;
+  const idea = plan?.ideaId ? ideaById(plan.ideaId) : null;
+  const text = `${plan?.title ?? ''} ${idea?.title ?? ''} ${(plan?.steps ?? []).map((x) => x.title).join(' ')}`.toLowerCase();
+  const moods = plan?.moods ?? idea?.moods ?? [];
+  const g = glyphName(dateEmoji(d ?? {}));
+  const date = d?.date ?? isoDate(today());
+  const ann = S().settings.anniversary;
+  if (ann && ann.slice(5) === date.slice(5)) return 'erinnerungen';
+  if (/duell|wettback|quiz|karaoke|spiel/.test(text) || ['game', 'film'].includes(g)) return 'lustig';
+  if (/silvester|neujahr|jahreswechsel/.test(text) || (idea?.reach ?? plan?.reach) === 2 || /ausflug|wander|städtetrip|städtereise|tagestrip/.test(text)) return 'zukunft';
+  if (/spazier|lichter|fotoalbum|erinnerung|jahrestag/.test(text) || (date.slice(5, 7) === '12' && date.slice(8) >= '20')) return 'erinnerungen';
+  if (/kerze|candle|wellness|therme|sauna|sterne/.test(text) || g === 'leaf') return 'tiefgang';
+  // Kochen und Backen zuhause (ohne Duell), Café, Restaurant
+  if (/koch|back|pasta|café|cafe|restaurant|brunch|frühstück/.test(text) || ['utensils', 'cup'].includes(g)) return 'kennenlernen';
+  if (moods.includes('romantisch')) return 'tiefgang';
+  return 'kennenlernen';
+}
+/** Reihenfolge: gemischt, pro Paar gemerkt; im Dezember steht bei „Erinnerungen“ Frage 12 immer am Ende. */
+function talkOrder(deck) {
+  const seen = S().settings.talkSeen?.[deck.key] ?? [];
+  const n = deck.questions.length;
+  const dec = today().getMonth() === 11 && deck.key === 'erinnerungen' && n === 12;
+  const pool = [...Array(n).keys()].filter((i) => !(dec && i === 11));
+  let rest = pool.filter((i) => !seen.includes(i));
+  if (!rest.length) rest = pool; // Stapel durch: von vorn
+  const shuffled = rest.sort(() => Math.random() - 0.5);
+  return dec ? [...shuffled, 11] : shuffled;
+}
+function markTalkSeen(key, i) {
+  store.update((st) => {
+    const all = st.settings.talkSeen ?? {};
+    const list = new Set(all[key] ?? []);
+    list.add(i);
+    const deck = talkCache?.find((x) => x.key === key);
+    st.settings.talkSeen = { ...all, [key]: deck && list.size >= deck.questions.length ? [] : [...list] };
+  });
+}
+async function openTalk(d) {
+  const decks = await talkDecks();
+  if (!decks.length) return toast('Die Gesprächskarten sind gerade nicht verfügbar.');
+  let deck = decks.find((x) => x.key === (session.talkDeck ?? talkDeckFor(d))) ?? decks[0];
+  let order = talkOrder(deck);
+  let k = 0;
+  document.querySelector('.talk')?.remove();
+  const el = document.createElement('div');
+  el.className = `talk ${calmMotion() ? 'calm' : ''}`;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'Gesprächskarten');
+  document.body.append(el);
+  document.body.classList.add('story-open');
+  const draw = (dir = 0) => {
+    const i = order[k];
+    const q = deck.questions[i];
+    const memoryQ = deck.key === 'erinnerungen' && i === 11;
+    el.innerHTML = `
+      <div class="talk-top">
+        <div class="chips talk-decks">${decks.map((x) => `<button type="button" class="chip" data-talk-deck="${esc(x.key)}" aria-pressed="${x.key === deck.key}">${esc(x.title)}</button>`).join('')}</div>
+        <button type="button" class="st-close" data-talk-close aria-label="Schließen">${icon('x')}</button>
+      </div>
+      ${deck.subtitle ? `<p class="talk-sub">${esc(deck.subtitle)}</p>` : ''}
+      <div class="talk-stage"><article class="talk-card ${dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : ''}"><p>${esc(q)}</p><small>${k + 1} / ${order.length}</small></article></div>
+      <div class="talk-nav">
+        <button type="button" class="btn" data-talk-prev ${k === 0 ? 'disabled' : ''}>${icon('left')}Zurück</button>
+        <button type="button" class="btn primary" data-talk-next>${k === order.length - 1 ? 'Neu mischen' : 'Weiter'}${icon('right')}</button>
+      </div>
+      ${d ? `<button type="button" class="linkish talk-keep" data-talk-keep>${icon('bookmark')}${memoryQ && today().getMonth() === 11 ? 'Diese Frage merken – für den Jahresrückblick' : 'Diese Frage merken'}</button>` : ''}`;
+    markTalkSeen(deck.key, i);
+  };
+  const close = () => {
+    el.remove();
+    document.body.classList.remove('story-open');
+  };
+  const next = () => {
+    if (k < order.length - 1) {
+      k++;
+      draw(1);
+    } else {
+      order = talkOrder(deck);
+      k = 0;
+      draw(1);
+    }
+  };
+  const prev = () => {
+    if (k > 0) {
+      k--;
+      draw(-1);
+    }
+  };
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.matches('[data-talk-close]')) return close();
+    if (t.matches('[data-talk-next]')) return next();
+    if (t.matches('[data-talk-prev]')) return prev();
+    if (t.dataset.talkDeck) {
+      deck = decks.find((x) => x.key === t.dataset.talkDeck);
+      session.talkDeck = deck.key;
+      order = talkOrder(deck);
+      k = 0;
+      return draw();
+    }
+    if (t.matches('[data-talk-keep]')) {
+      const i = order[k];
+      const q = deck.questions[i];
+      const forBook = deck.key === 'erinnerungen' && i === 11;
+      if (forBook) {
+        // Antwort als Vorschlag für „Was war besonders?“ im Rückblick
+        const box = document.createElement('div');
+        box.className = 'talk-note';
+        box.innerHTML = `<textarea class="input" rows="3" maxlength="600" placeholder="Eure Antwort – als Vorschlag für den Jahresrückblick"></textarea><button type="button" class="btn primary" data-note-save>Speichern</button>`;
+        t.replaceWith(box);
+        box.querySelector('textarea').focus();
+        box.querySelector('[data-note-save]').addEventListener('click', () => {
+          const text = box.querySelector('textarea').value.trim();
+          store.update((st) => {
+            const x = st.dates.find((y) => y.id === d.id);
+            if (!x) return;
+            x.questions = [...new Set([...(x.questions ?? []), q])];
+            if (text) x.memoryProposal = text;
+          });
+          box.innerHTML = `<p class="muted small center">${icon('check')} Gemerkt${text ? ' – als Vorschlag für „Was war besonders?“' : ''}</p>`;
+        });
+        return;
+      }
+      store.update((st) => {
+        const x = st.dates.find((y) => y.id === d.id);
+        if (x) x.questions = [...new Set([...(x.questions ?? []), q])];
+      });
+      t.outerHTML = `<p class="muted small center">${icon('check')} In eurer Date-Erinnerung gemerkt</p>`;
+    }
+  });
+  // Wischen
+  let x0 = null;
+  el.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? x0) - x0;
+    x0 = null;
+    if (dx < -50) next();
+    else if (dx > 50) prev();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+  draw();
+}
+
+/* --- 9. Wetter-Effekte: feiner Schnee auf der Startseite, wenn es gerade schneit --- */
+function maybeSnow() {
+  if (!FE2 || L().wxFx === false || calmMotion() || session.snowDone) return;
+  const c = discoverCenter();
+  if (!c || store.inArtifact()) return;
+  session.snowDone = true; // höchstens einmal pro Öffnen
+  weatherNow(c).then((w) => {
+    if (!w?.snow || current.name !== 'start') return;
+    const box = document.createElement('div');
+    box.className = 'snow';
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = Array.from({ length: 24 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;--s:${(2 + Math.random() * 3).toFixed(1)}px;--d:${(7 + Math.random() * 6).toFixed(1)}s;--w:${(Math.random() * 3).toFixed(1)}s;--x:${(Math.random() * 30 - 15).toFixed(0)}px"></i>`).join('');
+    document.body.append(box);
+    setTimeout(() => box.classList.add('stop'), 20_000); // nach 20 s still
+    setTimeout(() => box.remove(), 22_000);
+  }).catch(() => {});
+}
 
 /* --- 7. Jahresrückblick als Story ------------------------------------------- */
 
@@ -9836,6 +10103,7 @@ RENDER.mehr = (section) => {
       srow('data-section="kalender"', 'calendar', 'Kalender', v.kalender),
       srow('data-section="mitteilungen"', 'bell', 'Mitteilungen', v.mitteilungen),
       ...(community.api ? [srow('data-section="community"', 'globe', 'Community', v.community)] : []),
+      ...(FE2 ? [toggle('id="set-wxfx"', 'Wetter-Effekte', L().wxFx !== false, { sub: 'Feiner Schnee auf der Startseite, wenn es bei euch gerade schneit.' })] : []),
     ])}
     ${sgroup('Datewell', [
       srow('data-feedback="text"', 'chat', 'Feedback geben'),
@@ -9847,6 +10115,10 @@ RENDER.mehr = (section) => {
       srow('data-section="daten"', 'doc', 'Daten & Rechtliches'),
     ])}
     <p class="signature"><span class="logo">Date<i>well</i></span> · <i>For the moments that matter.</i><br><small>Version ${APP_RELEASE} (${APP_VERSION})</small></p>`;
+  $('#set-wxfx')?.addEventListener('change', (e) => {
+    L().wxFx = e.target.checked;
+    store.saveLocal();
+  });
   bindBack();
   on('[data-section]', 'click', (_, el) => go('mehr', el.dataset.section));
   on('[data-go]', 'click', (_, el) => go(el.dataset.go));

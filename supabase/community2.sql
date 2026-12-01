@@ -518,6 +518,26 @@ begin
 exception when others then null;
 end $$;
 
+-- ------------------------------------------------------------ Gesprächskarten: weitere Stapel ohne App-Update
+-- Die freigegebenen Grundstapel liegen in data/gespraechskarten.json. Neue Stapel legt die Moderation hier an
+-- (in der App: Moderation → Gesprächskarten). Gleicher Schlüssel = ersetzt den Stapel aus der Datei.
+create table if not exists public.talk_decks (
+  key text primary key check (key ~ '^[a-z0-9-]{2,40}$'),
+  title text not null check (char_length(title) between 2 and 60),
+  subtitle text check (subtitle is null or char_length(subtitle) <= 140),
+  questions text[] not null check (array_length(questions, 1) between 3 and 60),
+  active boolean not null default true,
+  sort int not null default 100,
+  updated_at timestamptz not null default now()
+);
+alter table public.talk_decks enable row level security;
+drop policy if exists "stapel lesen" on public.talk_decks;
+create policy "stapel lesen" on public.talk_decks for select using (true);
+drop policy if exists "stapel schreiben" on public.talk_decks;
+create policy "stapel schreiben" on public.talk_decks for all to authenticated using (public.is_moderator()) with check (public.is_moderator());
+grant select on public.talk_decks to anon, authenticated;
+grant insert, update, delete on public.talk_decks to authenticated;
+
 -- ------------------------------------------------------------ Monatlicher Link-Check (Server-Funktion „links-cron“, am 1. um 5:23 Uhr)
 -- Braucht pg_cron/pg_net; das cron-Geheimnis kommt aus dem Vault (siehe oben).
 do $$

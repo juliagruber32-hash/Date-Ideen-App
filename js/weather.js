@@ -169,3 +169,15 @@ export function manualWeather(kind) {
   if (kind === 'rain') return { known: true, manual: true, icon: '🌧️', label: 'Regen', temp: null, prob: 100, wet: true, rain: true, cold: false, clear: false };
   return { known: false, manual: true, reason: 'Wetter offen' };
 }
+
+/** Wetter in dieser Stunde am Ort: { snow, rain, code } – für die kleinen Wetter-Effekte auf der Startseite. */
+export async function weatherNow(geo) {
+  if (!geo) return null;
+  const data = await fetchForecast(geo);
+  const n = new Date();
+  const key = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}T${String(n.getHours()).padStart(2, '0')}`;
+  const i = data.hourly.time.findIndex((t) => t.startsWith(key));
+  if (i < 0) return null;
+  const code = data.hourly.weather_code[i];
+  return { code, snow: (code >= 71 && code <= 77) || code === 85 || code === 86, rain: code >= 51 && code <= 67 };
+}

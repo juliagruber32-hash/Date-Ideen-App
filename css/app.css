@@ -2374,3 +2374,40 @@ body.story-open { overflow: hidden; }
 @keyframes pola-fall { from { transform: translateY(-40px) rotate(calc(var(--rot) * -2)); opacity: 0; } to { transform: rotate(var(--rot)); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .photo.pola.fall { animation: mo-in .4s ease-out both; } }
 .mm-card.r { pointer-events: none; }
+
+/* Gesprächskarten */
+.talk-btn { width: 100%; margin: 4px 0 12px; }
+.talk { position: fixed; inset: 0; z-index: 95; background: #F3EFE8; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 10px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px)); animation: mo-in .3s ease-out both; }
+.talk-top { display: flex; align-items: flex-start; gap: 8px; }
+.talk-top .st-close { position: static; flex: none; background: #E8E1D6; color: #2A2422; }
+.talk-decks { flex: 1; display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.talk-decks .chip { white-space: nowrap; }
+.talk-sub { margin: 0; color: #6F6660; font-size: .88rem; font-style: italic; }
+.talk-stage { display: grid; place-items: center; }
+.talk-card { width: 100%; max-width: 440px; min-height: 52vh; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 28px 24px; border-radius: 20px; background: #FBF9F6; border: 1px solid #DDD5C9; box-shadow: 0 14px 34px rgb(42 36 34 / 10%); text-align: center; }
+.talk-card p { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 2rem; line-height: 1.2; color: #2A2422; hyphens: none; }
+.talk-card small { color: #6F6660; }
+.talk-card.in-r { animation: talk-r .45s cubic-bezier(.22,.8,.3,1) both; }
+.talk-card.in-l { animation: talk-l .45s cubic-bezier(.22,.8,.3,1) both; }
+@keyframes talk-r { from { transform: translateX(40px) rotate(2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes talk-l { from { transform: translateX(-40px) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.talk.calm .talk-card.in-r, .talk.calm .talk-card.in-l { animation: mo-in .3s ease-out both; }
+.talk-nav { display: flex; gap: 10px; }
+.talk-nav .btn { flex: 1; }
+.talk-keep { justify-self: center; }
+.talk-note { display: grid; gap: 8px; }
+.kept-q { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-family: var(--font-display); font-size: 1.05rem; }
+
+/* Wetter-Effekte: feiner Schnee oben auf der Startseite */
+.snow { position: fixed; left: 0; right: 0; top: 0; height: 46vh; z-index: 6; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); transition: opacity 2s ease; }
+.snow.stop { opacity: 0; }
+.snow i { position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #FFFFFF; opacity: .75; box-shadow: 0 0 2px rgb(111 102 96 / 35%); animation: snow-fall var(--d) linear var(--w) infinite; }
+@keyframes snow-fall { from { transform: translate(0, -10px); } to { transform: translate(var(--x), 46vh); } }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+.talk { grid-template-columns: minmax(0, 1fr); }
+.talk-decks { flex-wrap: wrap; overflow: visible; min-width: 0; }
+.talk-top { min-width: 0; }
+.talk { display: flex; flex-direction: column; }
+.talk-stage { flex: 1; min-height: 0; }
+.talk-card { min-height: 0; height: 100%; max-height: 62vh; }
+.talk-nav .btn { flex: 1; min-height: 0; height: auto; }

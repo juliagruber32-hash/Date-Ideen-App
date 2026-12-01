@@ -610,6 +610,19 @@ function communityApi(client, uid) {
       fail(error);
       if (old) await client.storage.from('idea-images').remove([old]).catch(() => {});
     },
+    /** Zusätzliche Gesprächskarten-Stapel (lesen alle, schreiben nur die Moderation). */
+    async talkDecks() {
+      const { data, error } = await client.from('talk_decks').select('key,title,subtitle,questions,active,sort').order('sort');
+      return error ? null : data;
+    },
+    async saveTalkDeck(deck) {
+      const { error } = await client.from('talk_decks').upsert({ ...deck, updated_at: new Date().toISOString() });
+      fail(error);
+    },
+    async removeTalkDeck(key) {
+      const { error } = await client.from('talk_decks').delete().eq('key', key);
+      fail(error);
+    },
     async isModerator() {
       const { data, error } = await client.rpc('is_moderator');
       return !error && data === true;
