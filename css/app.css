@@ -2024,3 +2024,6 @@ body.ds2 .reco-ico { background: var(--sand); }
 @media (prefers-reduced-motion: reduce) {
   #splash .logo { -webkit-mask-image: none; mask-image: none; opacity: 0; animation: sp-name .3s ease forwards; }
 }
+/* Schrift langsamer schreiben */
+#splash .logo { animation: sp-write 1.25s cubic-bezier(.4,.1,.5,1) .85s forwards; }
+#splash .sp-tag { animation-delay: 2s; }
