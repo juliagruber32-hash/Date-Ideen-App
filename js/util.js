@@ -55,7 +55,7 @@ export function fmtDuration(min) {
   return `ca. ${String(h).replace('.', ',')} Std.`;
 }
 
-export const fmtEuro = (n) => (n === 0 ? 'kostenlos' : `ca. ${n} €`);
+export const fmtEuro = (n) => (n === 0 ? 'kostenlos' : `ca.\u00a0${n}\u00a0€`); // feste Leerzeichen: „ca. 25 €“ bricht nicht um
 
 export function addMinutes(hhmm, min) {
   const [h, m] = hhmm.split(':').map(Number);

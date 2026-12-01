@@ -257,7 +257,7 @@ function render(scrollTop = false) {
   document.body.classList.toggle('auth-screen', current.name === 'konto' || !!obStep);
   document.body.classList.remove('intro-screen', 'to-cream');
   // Neues Design – Vorschau, noch nicht freigegeben: nur mit „#…?ds2“ bzw. gespeicherter Vorschau sichtbar
-  document.body.classList.toggle('ds2', current.name === 'start' && DS2_PREVIEW);
+  document.body.classList.toggle('ds2', DS2_PREVIEW);
   setThemeColor(appBg());
   formDirty = false;
   pendingRender = false;
@@ -621,7 +621,7 @@ function inviteCard() {
   if (st.notice?.type === 'getrennt') notes.push(['getrennt', `Die Verbindung mit ${st.notice.name || 'deinem Partner'} wurde getrennt.`]);
   if (st.notice?.type === 'getrennt-selbst') notes.push(['getrennt', `Ihr seid nicht mehr verbunden. Eure vergangenen Dates findest du weiter unter „Dates“.`]);
   if (st.pairNotice && st.pairNotice.by !== myRole()) notes.push(['pair', st.pairNotice.text]);
-  if (session.inviteError) notes.push(['invite', session.inviteError]);
+  if (session.inviteError && !/eigener Code/.test(session.inviteError)) notes.push(['invite', session.inviteError]);
   const noteHTML = notes.map(([k, t]) => `<div class="banner neutral-row note-${k}">${icon('users')}<span class="grow">${esc(t)}</span><button type="button" class="icon-btn small" data-dismiss-note="${k}" aria-label="Ausblenden">${icon('x')}</button></div>`).join('');
   const state = coupleState();
   if (state === 'verbunden' || !canInvite()) return noteHTML;
@@ -630,8 +630,8 @@ function inviteCard() {
     return `${noteHTML}
     <section class="invite-row">
       <span class="invite-ico">${icon('clock')}</span>
-      <span class="grow"><strong>${esc(p || 'Dein Lieblingsmensch')} ist noch nicht dabei</strong><button type="button" class="code-chip" id="invite-code" aria-label="Code ${esc(partnerState.invite.code)} kopieren" aria-live="polite">Code ${esc(partnerState.invite.code)}</button></span>
-      <button type="button" class="btn sm" id="invite-remind">Erinnern</button>
+      <span class="grow"><strong>${esc(p || 'Dein Lieblingsmensch')} ist noch nicht dabei</strong><span class="invite-sub">Code <button type="button" class="code-chip" id="invite-code" aria-label="Code ${esc(partnerState.invite.code)} kopieren" aria-live="polite">${esc(partnerState.invite.code)}</button></span></span>
+      <button type="button" class="btn sm ${L().inviteShared ? '' : 'primary'}" id="invite-remind">${L().inviteShared ? 'Erinnern' : 'Einladen'}</button>
     </section>`;
   }
   return `${noteHTML}
@@ -642,7 +642,11 @@ function inviteCard() {
     </section>`;
 }
 function bindInviteCard() {
-  $('#invite-remind')?.addEventListener('click', () => shareInvite(partnerState.invite));
+  $('#invite-remind')?.addEventListener('click', () => {
+    shareInvite(partnerState.invite);
+    L().inviteShared = true;
+    store.saveLocal();
+  });
   $('#invite-code')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     try {
@@ -2985,8 +2989,9 @@ function seasonalPicks(iso) {
  * und einem Hinweis, wenn die Läden an dem Tag zu haben (Sonntag, Feiertag) oder nur bis mittags offen sind.
  */
 /** Grundzutaten, die fast jeder zuhause hat – stehen getrennt und kommen nicht auf die Einkaufsliste. */
-const BASIC_RE = /^(etwas |1 prise |eine prise |ein paar |\d+\s*(el|tl|prise|g|ml)\s+)?(salz|pfeffer|salz (und|&) pfeffer|zucker|(oliven|raps|sonnenblumen|pflanzen)?öl|wasser|essig)\b/i;
-const isBasic = (x) => BASIC_RE.test(String(x).trim());
+// Salz, Pfeffer, Öl, Essig, Wasser (auch „1 EL Öl“); Zucker nur ohne Mengenangabe – „Zucker (100 g)“ fürs Backen kauft man ggf.
+const BASIC_RE = /^(etwas |1 prise |eine prise |ein paar |\d+\s*(el|tl|prise)\s+)?(salz|pfeffer|salz (und|&) pfeffer|(oliven|raps|sonnenblumen|pflanzen)?öl|wasser|essig)\b/i;
+const isBasic = (x) => BASIC_RE.test(String(x).trim()) || /^zucker$/i.test(String(x).trim());
 /** Rezept-Link mit Quelle – nur bei echtem, eingetragenem Rezept. */
 const recipeLinkHTML = (r) => (r?.url ? `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}Rezept: ${esc(r.name)}${icon('external')}</a>${r.source ? `<small class="muted"> von ${esc(r.source)}</small>` : ''}</p>` : '');
 function ideaPrepHTML(idea, date, recipe = null) {
@@ -3318,7 +3323,7 @@ function renderForYou(head) {
         <div class="row wrap" style="gap:8px"><button type="button" class="btn sm soft" id="feed-home">${icon('home')}Ideen für zuhause</button>
         ${nextDay ? `<button type="button" class="btn sm soft" data-feed-day="${esc(nextDay)}">${icon('calendar')}Fertige Pläne ${esc(relDay(nextDay) ? `für ${relDay(nextDay).toLowerCase()}` : `am ${fmtDate(nextDay, { weekday: 'long' })}`)} ansehen</button>` : ''}</div>
       </div>` : ''}
-      ${heroes.length && myRole() ? `<button type="button" class="match-inline" id="start-match"${lockAttr()} data-pair-lock-text="Beim Date-Match wischt ihr beide und seht, worauf ihr gemeinsam Lust habt.">${icon('heart')}<span><strong>Date-Match</strong> · Gemeinsam wischen – findet heraus, worauf ihr beide Lust habt</span>${icon('right')}</button>` : ''}
+      ${heroes.length && myRole() && partnerJoined() ? `<button type="button" class="match-inline" id="start-match"${lockAttr()} data-pair-lock-text="Beim Date-Match wischt ihr beide und seht, worauf ihr gemeinsam Lust habt.">${icon('heart')}<span><strong>Date-Match</strong> · Gemeinsam wischen – findet heraus, worauf ihr beide Lust habt</span>${icon('right')}</button>` : ''}
       ${allBusy && !heroes.length ? `<div class="hero-row">${skeletons(2, 'hero')}</div>`
         : heroes.length ? `<div class="hero-row">${heroes.map(heroCard).join('')}</div>${genBusy ? '<p class="muted small"><span class="spinner tiny"></span> Stelle zusätzlich Dates aus euren Orten zusammen …</p>' : ''}`
           : '<p class="muted">Gerade passt nichts – lockert die Filter oben.</p>'}
@@ -3658,8 +3663,9 @@ function recommendationsHTML() {
       <div class="reco-row">
         ${recos.map(({ idea, reason, warm }) => `
           <button class="reco ${over(idea) ? 'is-special' : ''}" data-reco="${idea.id}">
-            <span class="reco-media">${ideaThumb(idea, 'wide reco-img')}${over(idea) ? '<span class="reco-badge">Etwas Besonderes</span>' : ''}</span>
-            <strong class="reco-title">${esc(idea.title)}</strong>
+            ${ideaImg(idea) ? `<span class="reco-media">${ideaThumb(idea, 'wide reco-img')}${over(idea) ? '<span class="reco-badge">Etwas Besonderes</span>' : ''}</span>
+            <strong class="reco-title">${esc(idea.title)}</strong>`
+              : `<span class="reco-head"><span class="reco-ico" aria-hidden="true">${glyph(idea.emoji ?? '💡')}</span><strong class="reco-title">${esc(idea.title)}</strong></span>`}
             <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaTotalMin(idea))}</small>
             ${over(idea) ? `<span class="mood-tag special">über eurem Budget</span>` : warm ? `<span class="mood-tag warm">${icon('snow')}Warm anziehen</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
           </button>`).join('')}
@@ -5145,6 +5151,7 @@ function inboxItems() {
     if (!latestSurvey[k] || p.createdAt > latestSurvey[k].createdAt) latestSurvey[k] = p;
   }
   delete latestSurvey.day; // „Welcher Tag passt?“ gibt es nur im Kalender
+  if (!partnerJoined()) for (const k of Object.keys(latestSurvey)) delete latestSurvey[k]; // gemeinsame Umfragen erst zu zweit
   for (const p of Object.values(latestSurvey)) {
     const mine = !!p.survey?.[role];
     const theirs = !!p.survey?.[other(role)];
@@ -5157,7 +5164,7 @@ function inboxItems() {
       </article>`);
   }
 
-  for (const p of s.polls.filter((x) => x.status === 'open' && x.kind === 'swipe')) {
+  for (const p of s.polls.filter((x) => partnerJoined() && x.status === 'open' && x.kind === 'swipe')) {
     const m = matchState(p);
     const label = m.matches.length ? `${m.matches.length} ${m.matches.length === 1 ? 'Match' : 'Matches'} – jetzt planen` : !m.mineDone ? `${p.createdBy === role ? 'Wisch weiter' : `${esc(nameOf(p.createdBy))} hat gestartet – wisch mit`} (${m.mine}/${p.deck.length})` : `Warte auf ${esc(nameOf(other(role)))} (${m.theirs}/${p.deck.length})`;
     items.push(`
@@ -5330,7 +5337,7 @@ RENDER.start = () => {
     </section>` : ''}
 
     ${inviteCard()}
-    ${role && !pairLocked() && !S().polls.some((x) => x.kind === 'swipe' && x.status === 'open') ? `
+    ${role && partnerJoined() && !pairLocked() && !S().polls.some((x) => x.kind === 'swipe' && x.status === 'open') ? `
     <button class="match-teaser" id="start-match">
       <span class="mt-ico">${icon('heart')}</span>
       <span class="grow"><strong>Date-Match</strong><br><small>Gemeinsam wischen – ihr wischt beide auf eurem eigenen Handy.</small></span>
@@ -5341,7 +5348,7 @@ RENDER.start = () => {
 
     ${recommendationsHTML()}
     ${(today().getMonth() === 11 && today().getDate() >= 20) || (today().getMonth() === 0 && today().getDate() <= 20) ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Euer Jahresrückblick ist da</strong><br><small class="muted">Alle Dates ${today().getMonth() === 0 ? today().getFullYear() - 1 : today().getFullYear()} als Fotobuch</small></span>${icon('right')}</button>` : ''}
-    ${role && !L().tipCommunity && S().settings.onboarded?.[role] ? `<div class="banner neutral-row tip">${icon('sparkle')}<span class="grow">Tipp: Unter <strong>Entdecken → Community</strong> findet ihr Ideen von anderen Paaren.</span><button type="button" class="icon-btn small" id="tip-close" aria-label="Ausblenden">${icon('x')}</button></div>` : ''}`;
+    ${role && !L().tipCommunity && S().settings.onboarded?.[role] && !inbox.length && !inviteCard() ? `<div class="banner neutral-row tip">${icon('sparkle')}<span class="grow">Tipp: Unter <strong>Entdecken → Community</strong> findet ihr Ideen von anderen Paaren.</span><button type="button" class="icon-btn small" id="tip-close" aria-label="Ausblenden">${icon('x')}</button></div>` : ''}`;
 
   const formHTML = `
     ${topbar({ title: '', back: ['start', '', 'Start'] })}
@@ -7727,7 +7734,7 @@ RENDER.rueckblick = (param) => {
           <span class="page-month">${MONTHS[Number(d.date.slice(5, 7)) - 1]}</span>
           <span class="page-no">${String(i + 1).padStart(2, '0')}</span>
         </header>
-        ${photoLayout(list) || `<div class="page-emoji" aria-hidden="true">${glyph(plan.emoji ?? '💞')}</div>`}
+        ${photoLayout(list)}
         <div class="page-text">
           <h2>${esc(plan.title ?? 'Unser Date')}</h2>
           <p class="page-meta">${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}${stops.length ? ` · ${stops.map(esc).join(' → ')}` : ''}</p>
@@ -7740,12 +7747,13 @@ RENDER.rueckblick = (param) => {
   root.innerHTML = `
     <div class="no-print">
       ${topbar({ title: 'Jahresrückblick', sub: 'Euer Fotobuch mit allen Dates des Jahres.', back: ['dates', '', 'Unsere Dates'] })}
-      ${chips('year', bookYears().map((y) => [y, String(y)]), year)}
+      ${bookYears().length > 1 ? `<div class="year-pick">${chips('year', bookYears().map((y) => [y, String(y)]), year)}</div>` : ''}
       ${entries.length ? `
         <div class="row gap wrap">
           ${canPrint ? `<button class="btn primary grow" id="print">${icon('download')}Als PDF speichern</button>` : ''}
         </div>
-        <p class="muted small">${canPrint ? 'Im Druckdialog „Als PDF sichern“ wählen (iPhone: Teilen → Drucken → mit zwei Fingern aufziehen → Teilen).' : 'Als PDF speichern geht in der Webseiten-Version.'} ${allPhotos.length ? '' : 'Tipp: Ladet Fotos zu euren Dates hoch, dann wird das Buch noch schöner.'}</p>` : ''}
+        ${canPrint ? `<details class="howto"><summary>So geht’s</summary><p class="muted small">Im Druckdialog „Als PDF sichern“ wählen. Auf dem iPhone: Teilen → Drucken → mit zwei Fingern auf die Vorschau aufziehen → Teilen.</p></details>` : '<p class="muted small">Als PDF speichern geht in der Webseiten-Version.</p>'}
+        ${allPhotos.length ? '' : '<p class="muted small">Tipp: Ladet Fotos zu euren Dates hoch, dann wird das Buch noch schöner.</p>'}` : ''}
     </div>
 
     ${!entries.length ? `<div class="empty"><p>Für ${year} gibt es noch keine vergangenen Dates. Euer Buch füllt sich mit jedem Date.</p></div>` : `
@@ -7773,7 +7781,8 @@ RENDER.rueckblick = (param) => {
           <span class="kicker">Wer hat geplant?</span>
           ${[['a', nameOf('a')], ['b', nameOf('b')], ['both', 'Zusammen']].map(([k, label]) => `
             <div class="wp-row"><span>${esc(label)}</span><span class="wp-bar"><span style="width:${Math.round((planned[k] / maxPlanned) * 100)}%"></span></span><strong>${planned[k]}</strong></div>`).join('')}
-          ${surprises ? `<p class="stat-line">${surprises} ${surprises === 1 ? 'Überraschung' : 'Überraschungen'} – ${planned.a === planned.b ? 'ihr überrascht euch gleich gern' : `${esc(nameOf(planned.a > planned.b ? 'a' : 'b'))} hat öfter geplant`}.</p>` : ''}
+          ${surprises ? `<p class="stat-line">${surprises === 1 ? 'Eine Überraschung' : `${surprises} Überraschungen`} gab es dieses Jahr.</p>` : ''}
+          ${entries.length >= 3 ? `<p class="stat-line">${planned.a === planned.b ? 'Ihr habt gleich oft geplant.' : `${esc(nameOf(planned.a > planned.b ? 'a' : 'b'))} hat öfter geplant.`}</p>` : ''}
         </div>
         ${best && avgRating(best.d) ? `<p class="stat-line">Euer Highlight: <strong>${esc(best.plan.title)}</strong> im ${MONTHS[Number(best.d.date.slice(5, 7)) - 1]}</p>` : ''}
       </section>

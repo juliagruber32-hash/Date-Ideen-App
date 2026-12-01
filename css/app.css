@@ -24,7 +24,7 @@
   --sage: #85877e;
 
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --font-label: "Italiana", "Cormorant Garamond", Georgia, serif;
+  --font-label: "Cormorant Garamond", Georgia, serif;
   --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --r-lg: 16px;
@@ -1330,7 +1330,7 @@ details[open] > summary::after { transform: rotate(90deg); }
 
 /* Einstellungen wie in einer iOS-App: Gruppen, einzeilige Zeilen, Werte rechts */
 .sgroup { display: grid; gap: 6px; margin: 0 0 18px; }
-.sgroup-title { font-family: 'Italiana', serif; font-weight: 400; font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); opacity: .75; margin: 0 4px; }
+.sgroup-title { font-family: var(--font-display); font-weight: 400; font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); opacity: .75; margin: 0 4px; }
 .sgroup-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .srow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 14px; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
 .srow + .srow, .sgroup-card > * + * { border-top: 1px solid var(--line); }
@@ -1473,7 +1473,7 @@ details[open] > summary::after { transform: rotate(90deg); }
 .stack > .row.between .section-title { min-width: 0; }
 .stack > .row.between .linkish { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 4px; }
 .stack > .row.between .linkish .ico { width: 15px; height: 15px; }
-.reco .reco-title { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.reco .reco-title { overflow-wrap: normal; hyphens: none; -webkit-hyphens: none; }
 .reco .mood-tag { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .74rem; }
 .reco .mood-tag.warm { padding: 3px 9px; }
 .reco .mood-tag.warm .ico { width: 12px; height: 12px; }
@@ -1767,3 +1767,93 @@ body.ds2 .thumb { background: var(--sand) !important; color: var(--accent); }
 body.ds2 .thumb.noimg[data-tone] { color: var(--accent); }
 body.ds2 .thumb.noimg[data-tone]::before { display: none; }
 body.ds2 .thumb .thumb-emoji .ico { opacity: .75; }
+
+/* Überall: moderne Ziffern, keine Silbentrennung in Titeln */
+body { font-variant-numeric: lining-nums; }
+h1, h2, h3, h4, strong, .logo, .reco-title, .rc-title, .hc-body h3, .mini-card h3, .place-body h3 { hyphens: none; -webkit-hyphens: none; }
+
+/* ---------- Neues Design auf allen Seiten (body.ds2) ---------- */
+/* Labels in Cormorant – auch die Monatskarte */
+body.ds2 .main-card .mc-status .kicker { font-family: var(--font-display); font-weight: 500; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* Einladungskarte: Code als schlichter Text-Knopf */
+body.ds2 .invite-sub { color: var(--muted); font-size: .86rem; }
+body.ds2 .invite-sub .code-chip { display: inline; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; letter-spacing: .02em; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* Empfehlungen ohne Foto: kompakt, Icon neben dem Titel */
+body.ds2 .reco-head { display: flex; align-items: flex-start; gap: 10px; width: 100%; }
+body.ds2 .reco-ico { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--sand); color: var(--accent); }
+body.ds2 .reco-ico .ico { width: 18px; height: 18px; }
+body.ds2 .reco .reco-title { min-height: 0; padding-top: 2px; }
+/* Karten und Flächen */
+body.ds2 .hero-card, body.ds2 .mini-card, body.ds2 .place, body.ds2 .feed-card, body.ds2 .tl-body, body.ds2 .list-card, body.ds2 .surprise-card,
+body.ds2 .ctx-strip, body.ds2 .filter-panel, body.ds2 .match-inline, body.ds2 .empty-now, body.ds2 .area-tile, body.ds2 .cat-tile {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: none;
+}
+body.ds2 .empty { border-radius: 16px; }
+body.ds2 .seg-tabs { background: var(--sand); border-radius: 12px; }
+body.ds2 .seg-tabs button { border-radius: 10px; color: var(--muted); }
+body.ds2 .seg-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
+body.ds2 .chip { border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+body.ds2 .chip[aria-pressed="true"], body.ds2 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+body.ds2 .filter-chip { border-radius: 10px; }
+body.ds2 .input, body.ds2 select.input, body.ds2 textarea.input { border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+body.ds2 .hc-tag { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; }
+body.ds2 .fav { background: var(--sand); }
+body.ds2 .fav.on { background: var(--sand); color: var(--accent); }
+body.ds2 .match-inline .ico { color: var(--accent); }
+/* Planer */
+body.ds2 .idea-twist { background: var(--sand); border-color: var(--line); }
+body.ds2 .prep-tag { background: var(--sand); color: var(--ink); border-radius: 10px; }
+body.ds2 .timeline li::before { box-shadow: 0 0 0 4px var(--bg); }
+body.ds2 .banner, body.ds2 .banner.warn, body.ds2 .banner.sun, body.ds2 .banner.rain, body.ds2 .banner.cold, body.ds2 .banner.special, body.ds2 .banner.secret, body.ds2 .banner.neutral {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; color: var(--ink);
+}
+body.ds2 .banner > .ico { color: var(--accent); }
+body.ds2 .conflicts { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+body.ds2 .plan-block { border-radius: 12px; }
+body.ds2 .pill { background: var(--sand); border-radius: 10px; color: var(--ink); }
+body.ds2 .idea-emoji, body.ds2 .plan-emoji { background: var(--sand); color: var(--accent); border-radius: 12px; }
+body.ds2 .sticky-actions .btn:disabled { background: var(--sand); color: var(--muted); border-color: var(--sand); }
+/* Dates & Kosten */
+body.ds2 .date-item .idea-emoji { border-radius: 10px; }
+body.ds2 .tag .ico { color: var(--accent); }
+/* Einstellungen */
+body.ds2 .sgroup-title { color: var(--muted); }
+body.ds2 .ios-switch:checked { background: var(--accent); }
+/* Jahresrückblick */
+.year-pick .chips { gap: 6px; }
+body.ds2 .year-pick .chip { background: none; border: 1px solid var(--line); color: var(--ink); padding: 5px 12px; font-weight: 600; }
+body.ds2 .year-pick .chip[aria-pressed="true"] { background: none; border-color: var(--accent); color: var(--accent); }
+.howto { font-size: .9rem; }
+.howto > summary { cursor: pointer; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; display: inline-block; }
+.howto > summary::-webkit-details-marker { display: none; }
+.howto p { margin-top: 6px; }
+.page, .stat-grid strong, .cover h1, .page-no, .page-head { font-variant-numeric: lining-nums tabular-nums; }
+@media screen {
+  /* Am Bildschirm wächst die Statistik-Seite mit – nichts wird abgeschnitten */
+  .stats-page { aspect-ratio: auto; justify-content: flex-start; }
+  /* Date ohne Foto: kompakte Karte ohne Bildfläche */
+  .date-page.nophoto { aspect-ratio: auto; }
+}
+body.ds2 .page { border-radius: 16px; box-shadow: none; border: 1px solid var(--line); --paper: #FBF9F6; --ink-p: #2A2422; --muted-p: #6F6660; --accent-p: #5A2D36; }
+body.ds2 .stat-grid div { background: var(--sand); border-radius: 12px; }
+body.ds2 .cover, body.ds2 .cover-text { background: #5A2D36; }
+body.ds2 .cover-collage.n0 { background: #5A2D36; }
+body.ds2 .end-page { background: var(--sand); }
+body.ds2 .wp-bar > span { background: var(--accent); }
+/* Feinschliff neues Design */
+.tl-more > summary::after { display: inline-block; }
+body.ds2 .reco-row { grid-auto-columns: minmax(210px, 1fr); }
+body.ds2 .reco .reco-title { -webkit-line-clamp: 3; font-size: 1.05rem; line-height: 1.2; }
+/* Ohne Foto keine großen Bildflächen: flache Kopfzeile mit Icon */
+body.ds2 .hero-card .thumb.noimg { aspect-ratio: auto; height: 96px; }
+body.ds2 .mini-card .thumb.noimg { aspect-ratio: auto; height: 64px; }
+body.ds2 .thumb.noimg .thumb-emoji { color: var(--accent); opacity: .8; }
+body.ds2 .thumb.noimg .thumb-emoji .ico { width: 26px; height: 26px; }
+@media screen {
+  /* Fotobuch am Bildschirm: Deckblatt und Schluss ohne Fotos kompakt */
+  .page.cover:has(.cover-collage.n0) { aspect-ratio: auto; }
+  .page.cover .cover-collage.n0 { display: none; }
+  .page.cover:has(.cover-collage.n0) .cover-text { padding: 28px 24px; }
+  .end-page { aspect-ratio: auto; padding: 32px 24px; }
+}
+body.ds2 .thumb.noimg[data-tone] .thumb-emoji .ico, body.ds2 .thumb.noimg .thumb-emoji .ico { color: var(--accent); opacity: .85; stroke-width: 1.4; }
