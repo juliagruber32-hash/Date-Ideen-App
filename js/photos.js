@@ -87,6 +87,15 @@ export async function photoUrl(photo) {
   return null;
 }
 
+/** Sichtbarkeit eines Fotos ändern (nur mit Konto). Gibt den neuen Eintrag zurück. */
+export async function setPhotoPublic(photo, isPublic, dateId) {
+  if (!remote || photo.local) throw new Error('Fotos auf diesem Gerät können nicht geteilt werden.');
+  if (!!photo.public === !!isPublic) return photo;
+  const { bucket, path } = await remote.move(photo, !!isPublic, dateId);
+  const { url: _old, ...rest } = photo;
+  return { ...rest, bucket, path, public: !!isPublic, ...(isPublic ? { url: remote.publicUrl(path) } : {}) };
+}
+
 export async function deletePhoto(photo) {
   if (photo.local) return localDelete(photo.id).catch(() => {});
   if (remote && photo.path) return remote.remove(photo);

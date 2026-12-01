@@ -452,6 +452,18 @@ function photoApi(client, uid, coupleId) {
       const { error } = await client.storage.from(photo.bucket).remove([photo.path]);
       if (error) throw new Error('Löschen fehlgeschlagen');
     },
+    /** Sichtbarkeit eines vorhandenen Fotos ändern: in den anderen Speicher kopieren, dann das Original löschen. */
+    async move(photo, toPublic, dateId) {
+      const { data: blob, error } = await client.storage.from(photo.bucket).download(photo.path);
+      if (error || !blob) throw new Error('Das Foto konnte gerade nicht geladen werden. Bitte versuch es noch einmal.');
+      const up = await this.upload(blob, { dateId, isPublic: toPublic });
+      const rm = await client.storage.from(photo.bucket).remove([photo.path]);
+      if (rm.error || (Array.isArray(rm.data) && !rm.data.length)) {
+        await client.storage.from(up.bucket).remove([up.path]).catch(() => {});
+        throw new Error(toPublic ? 'Das Foto konnte nicht verschoben werden.' : 'Nur wer das Foto hochgeladen hat, kann es wieder privat machen.');
+      }
+      return up;
+    },
   };
 }
 
@@ -591,6 +603,21 @@ function communityApi(client, uid) {
     async rate(ideaId, stars, comment) {
       const { error } = await client.from('community_ratings').upsert({ idea_id: ideaId, user_id: uid, stars, comment: comment || null });
       fail(error);
+    },
+    /** Ein geteiltes Date (für die Detailseite, auch per Link). */
+    async get(id) {
+      const { data, error } = await client.from('community_feed').select('*').eq('id', id).maybeSingle();
+      fail(error);
+      return data;
+    },
+    /** Öffentliche Fotos eines geteilten Dates festlegen (Titelbild zuerst). */
+    async setPhotos(ideaId, urls) {
+      const { data, error } = await client.from('community_ideas').select('idea').eq('id', ideaId).single();
+      fail(error);
+      const idea = { ...data.idea, photos: urls.slice(0, 12) };
+      if (!urls.length) delete idea.photos;
+      const res = await client.from('community_ideas').update({ idea }).eq('id', ideaId);
+      fail(res.error);
     },
     async addPhoto(ideaId, url) {
       const { data, error } = await client.from('community_ideas').select('idea').eq('id', ideaId).single();

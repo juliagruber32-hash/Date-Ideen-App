@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -873,7 +873,7 @@ function calendarButtons() {
 
 function bindCalendarButtons(plan) {
   const evt = calendarEvent(plan);
-  $('#cal-google').addEventListener('click', async (e) => {
+  $('#cal-google')?.addEventListener('click', async (e) => {
     if (gcal.isConnected()) {
       await withBusy(e.currentTarget, async () => {
         try {
@@ -887,7 +887,7 @@ function bindCalendarButtons(plan) {
       window.open(gcal.templateLink(evt), '_blank', 'noopener');
     }
   });
-  $('#cal-ics').addEventListener('click', () => saveFile(`date-${plan.date}.ics`, toICS(plan), 'text/calendar'));
+  $('#cal-ics')?.addEventListener('click', () => saveFile(`date-${plan.date}.ics`, toICS(plan), 'text/calendar'));
 }
 
 /** Blatt, das von unten einfährt. Gibt das Element zurück; close() schließt es. */
@@ -1163,7 +1163,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v118';
+const APP_VERSION = 'v119';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2190,6 +2190,12 @@ async function loadCommunity() {
   if (current.name === 'entdecken' && discover.tab === 'community') render();
 }
 
+/** Titelbild eines geteilten Dates: erstes öffentliches Foto, sonst ein Ortsfoto. */
+const comCover = (i) => [i.photos?.[0], i.image, i.steps?.find((s) => s.place?.image)?.place.image].find((u) => u && (i.photos?.includes(u) || allowedImage(u))) ?? '';
+/** Bewertung: Durchschnitt und Anzahl – unter 3 Bewertungen „Neu“. */
+const comScore = (r) => (r.rating_count >= 3 ? `<span class="score">${icon('star')}${String(r.avg_stars).replace('.', ',')}<small class="muted"> (${r.rating_count})</small></span>` : '<span class="cc-new">Neu</span>');
+const comBy = (r) => (r.display_name ? `von ${r.display_name}` : 'Von einem Paar');
+
 function communityIdea(row) {
   return { ...row.idea, id: `com-${row.id}`, communityId: row.id, custom: true, rating: { avg: Number(row.avg_stars), count: row.rating_count } };
 }
@@ -2205,25 +2211,22 @@ function renderCommunity(head) {
 
   const card = (r) => {
     const i = r.idea;
-    const img = i.photos?.[0] || i.image || i.steps?.find((s) => s.place?.image)?.place.image;
+    const img = comCover(i);
     const mine = d.myRatings[r.id];
     return `
-      <article class="community-card">
-        ${ideaThumb(i, 'wide')}
+      <article class="community-card ${img ? 'has-img' : 'compact'}" data-open-com="${r.id}" role="button" tabindex="0" aria-label="${esc(i.title)} öffnen">
+        ${img ? `<div class="cc-img"><img src="${esc(img)}" alt="" loading="lazy">${r.mine ? '<span class="cc-mine">Euer Date</span>' : ''}</div>` : ''}
         <div class="place-body">
-          <div class="row between top"><h3>${esc(i.title)}</h3>${r.rating_count ? `<span class="score">${icon('star')}${String(r.avg_stars).replace('.', ',')}<small class="muted"> (${r.rating_count})</small></span>` : '<small class="muted">neu</small>'}</div>
+          <div class="row between top">${img ? '' : `<span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span>`}<h3 class="grow">${esc(i.title)}${!img && r.mine ? ' <span class="cc-mine inline">Euer Date</span>' : ''}</h3>${comScore(r)}</div>
           <p class="muted small">${[r.display_name ? `von ${r.display_name}` : r.city ? `Ein Paar aus ${r.city}` : 'Ein Paar', r.display_name ? r.city : '', r.km != null ? fmtKm(r.km) : '', fmtEuro(i.cost ?? 0), r.uses ? `${r.uses}× übernommen` : ''].filter(Boolean).map(esc).join(' · ')}</p>
           <p class="teaser">${esc(i.teaser ?? '')}</p>
           <p class="flow">${(i.steps ?? []).map((s) => esc(s.t)).join('<span aria-hidden="true"> → </span>')}</p>
-          ${(r.moods ?? []).length ? `<div class="mood-tags">${r.moods.map((m) => `<span class="tag">${esc(moodLabel(m))}</span>`).join('')}</div>` : ''}
           <div class="row gap wrap">
             <button class="btn primary sm" data-adopt="${r.id}">${icon('sparkle')}Übernehmen</button>
             ${favBtn(communityIdea(r), 'labelled')}
-            <button class="btn sm ghost" data-creviews="${r.id}">Bewertungen</button>
-            ${r.mine ? `<button class="btn sm ghost danger" data-cdel="${r.id}">Zurückziehen</button>` : `<button class="icon-btn small more-btn" data-cmenu="${r.id}" aria-label="Mehr">⋯</button>`}
+            ${r.mine ? '' : `<button class="icon-btn small more-btn" data-cmenu="${r.id}" aria-label="Mehr">⋯</button>`}
           </div>
           ${mine ? `<p class="muted small">Eure Bewertung: ${'★'.repeat(mine.stars)}</p>` : ''}
-          <div class="reviews" id="rev-${r.id}" hidden></div>
         </div>
       </article>`;
   };
@@ -2254,6 +2257,14 @@ function renderCommunity(head) {
     render();
   });
   const row = (id) => d.community.find((r) => r.id === id);
+  // Ganze Karte öffnet die Detailseite (außer Knöpfe)
+  on('[data-open-com]', 'click', (e, el) => {
+    if (e.target.closest('button, a, input, label')) return;
+    go('cdate', el.dataset.openCom);
+  });
+  on('[data-open-com]', 'keydown', (e, el) => {
+    if (e.key === 'Enter' && e.target === el) go('cdate', el.dataset.openCom);
+  });
   on('[data-adopt]', 'click', (_, el) => {
     const r = row(el.dataset.adopt);
     community.api.use(r.id).catch(() => {});
@@ -2279,6 +2290,7 @@ function renderCommunity(head) {
     }
   });
   on('[data-creport]', 'click', (_, el) => openReportSheet(el.dataset.creport));
+  on('[data-go-com]', 'click', (_, el) => go('cdate', el.dataset.goCom));
   on('[data-cmenu]', 'click', (_, el) => {
     const id = el.dataset.cmenu;
     const r = row(id);
@@ -2332,6 +2344,101 @@ function renderCommunity(head) {
   }
   syncCommunityNames();
 }
+
+/* --- Detailseite eines geteilten Dates --------------------------------------- */
+
+const comDetail = new Map(); // id -> Zeile (auch für direkte Links)
+
+RENDER.cdate = (id) => {
+  const d = discover;
+  const r = (d.community ?? []).find((x) => x.id === id) ?? comDetail.get(id);
+  if (!r) {
+    root.innerHTML = `${topbar({ title: '', back: ['entdecken', '', 'Community'] })}<div class="empty"><span class="spinner"></span></div>`;
+    bindBack();
+    if (community.api && !comDetail.has(id)) {
+      comDetail.set(id, null);
+      community.api.get(id).then((row) => {
+        if (row) comDetail.set(id, row);
+        else comDetail.delete(id);
+        if (current.name === 'cdate' && current.param === id) {
+          if (!row) {
+            toast('Dieses Date gibt es nicht mehr');
+            go('entdecken');
+          } else render();
+        }
+      }).catch(() => comDetail.delete(id));
+    }
+    return;
+  }
+  discover.tab = 'community';
+  const i = r.idea;
+  const pics = (i.photos ?? []).filter(Boolean);
+  const idea = communityIdea(r);
+  favRegistry.set(idea.id, idea);
+  const mine = d.myRatings?.[r.id];
+  const total = (i.steps ?? []).reduce((a, x) => a + (x.min ?? 0), 0);
+  const where = r.city || (i.reach === 0 ? 'Zuhause' : '');
+  root.innerHTML = `
+    ${topbar({ title: '', back: ['entdecken', '', 'Community'], actions: `${favBtn(idea)}<button type="button" class="share-btn" id="cd-share" aria-label="Teilen">${icon('share')}</button>` })}
+    ${pics.length ? `<div class="cd-gallery" aria-label="Fotos">${pics.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>${pics.length > 1 ? `<p class="muted small center">${pics.length} Fotos · wischen</p>` : ''}`
+      : `<div class="cd-noimg"><span class="reco-ico big" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span></div>`}
+    <header class="cd-head">
+      <p class="eyebrow">${esc(comBy(r))}${r.mine ? ' · Euer Date' : ''}</p>
+      <h1>${esc(i.title)}</h1>
+      <p class="muted">${[where, fmtEuro(i.cost ?? 0), total ? fmtDuration(total) : '', i.place === 'draußen' ? 'Draußen' : 'Drinnen'].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="row gap wrap cd-stats">${comScore(r)}${r.uses ? `<span class="muted small">${r.uses}× übernommen</span>` : ''}</div>
+    </header>
+    ${i.teaser ? `<p class="cd-teaser">${esc(i.teaser)}</p>` : ''}
+    ${i.tip ? `<section class="panel idea-tip"><div class="panel-head">${icon('heart')}<h2>Unser Tipp</h2></div><p>${esc(i.tip)}</p></section>` : ''}
+    <section class="panel">
+      <div class="panel-head">${icon('clock')}<h2>Ablauf</h2></div>
+      <ol class="cd-steps">${(i.steps ?? []).map((st) => `<li><strong>${esc(st.t)}</strong>${st.place?.name ? `<br><small class="muted">${icon('pin')}${esc(st.place.name)}${st.place.city ? `, ${esc(st.place.city)}` : ''}</small>` : ''}<small class="muted cd-min">${fmtDuration(st.min ?? 0)}</small></li>`).join('')}</ol>
+    </section>
+    ${(r.moods ?? []).length ? `<div class="mood-tags">${r.moods.map((m) => `<span class="tag">${esc(moodLabel(m))}</span>`).join('')}</div>` : ''}
+    <section class="panel">
+      <div class="panel-head">${icon('star')}<h2>Bewertungen</h2></div>
+      ${mine ? `<p class="muted small">Eure Bewertung: ${'★'.repeat(mine.stars)}</p>` : ''}
+      <div class="reviews" id="cd-reviews"><span class="spinner"></span></div>
+    </section>
+    <p class="center">${r.mine ? `<button type="button" class="linkish small danger" id="cd-del">Zurückziehen</button>` : `<button type="button" class="linkish small" id="cd-report">Melden</button>`}</p>
+    <div class="sticky-actions">
+      <button class="btn primary big" id="cd-adopt">${icon('sparkle')}Übernehmen</button>
+    </div>`;
+  bindBack();
+  $('#cd-adopt').addEventListener('click', (e) => {
+    community.api?.use(r.id).catch(() => {});
+    planIdeaNow(idea, e.currentTarget);
+  });
+  $('#cd-report')?.addEventListener('click', () => openReportSheet(r.id));
+  $('#cd-del')?.addEventListener('click', async (e) => {
+    await withBusy(e.currentTarget, async () => {
+      try {
+        await community.api.remove(r.id);
+        toast('Date zurückgezogen');
+        d.community = null;
+        d.cMine = null;
+        go('entdecken');
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  });
+  $('#cd-share').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}#cdate/${r.id}`;
+    if (navigator.share) return navigator.share({ title: i.title, url }).catch(() => {});
+    await navigator.clipboard?.writeText(url).catch(() => {});
+    toast('Link kopiert');
+  });
+  community.api?.reviews(r.id).then((reviews) => {
+    const box = $('#cd-reviews');
+    if (!box) return;
+    box.innerHTML = reviews.length ? reviews.map((v) => `<p><span class="gold">${'★'.repeat(v.stars)}</span> ${esc(v.comment ?? '')} <small class="muted">${fmtShort(v.created_at.slice(0, 10))}</small>${v.id && v.comment && !v.mine ? ` <button type="button" class="linkish small" data-rreport="${v.id}">Melden</button>` : ''}</p>`).join('') : '<p class="muted small">Noch keine Bewertungen.</p>';
+    box.querySelectorAll('[data-rreport]').forEach((btn) => btn.addEventListener('click', () => openReportSheet(r.id, btn.dataset.rreport)));
+  }).catch(() => {
+    const box = $('#cd-reviews');
+    if (box) box.innerHTML = '';
+  });
+};
 
 /* --- Community: Anzeigename, Paarname mit Zustimmung, Melden, Blockieren ------- */
 
@@ -2461,7 +2568,7 @@ function myCommunityHTML() {
       <summary><strong>Eure geteilten Dates</strong> <span class="muted small">(${list.length})</span></summary>
       ${list.map((r) => `
         <div class="my-shared-row">
-          <div class="grow"><strong>${esc(r.idea?.title ?? 'Date')}</strong><br>
+          <div class="grow"><button type="button" class="linkish strong" data-go-com="${r.id}">${esc(r.idea?.title ?? 'Date')}</button><br>
             <small class="muted">${r.hidden ? `${icon('lock')} Ausgeblendet${r.mod_reason ? ` – ${esc(r.mod_reason)}` : ''}` : `Sichtbar${r.display_name ? ` als „${esc(r.display_name)}“` : ' ohne Namen'}`}${r.city ? ` · ${esc(r.city)}` : ''}</small>
             ${r.hidden ? (r.appeal ? `<p class="muted small">Einspruch eingereicht: „${esc(r.appeal)}“ – wir melden uns.</p>` : `
               <div class="appeal"><textarea class="input" rows="2" maxlength="500" data-appeal-text="${r.id}" placeholder="Warum ist das ein Irrtum?"></textarea>
@@ -2569,7 +2676,11 @@ RENDER.teilen = (param) => {
     const plan = fullPlan(d);
     if (!plan) return null;
     const idea = allIdeas().find((i) => i.id === plan.ideaId);
-    return { ...plan, steps: idea?.steps?.map((st) => ({ ...st })) ?? plan.steps.map((s) => ({ t: s.title, min: s.min, place: s.place })), times: idea?.times, reach: idea?.reach };
+    // Ablauf genau wie im Date (ohne Wege); Extras der Idee (Suche, Link) bleiben, wenn die Schritte zusammenpassen
+    const own = plan.steps.filter((x) => !x.travel && !/^(anfahrt|weg zu|heimweg|rückfahrt)/i.test(x.title ?? '')).map((x) => ({ t: x.title, min: x.min, place: x.place }));
+    const cat = idea?.steps ?? [];
+    const steps = cat.length === own.length ? own.map((x, k) => ({ ...cat[k], t: x.t, min: x.min, ...(x.place ? { place: x.place } : {}) })) : own;
+    return { ...plan, steps, times: idea?.times, reach: idea?.reach };
   })();
   if (!src || !community.api) {
     toast('Teilen geht nur mit Konto und Internetverbindung');
@@ -2585,6 +2696,8 @@ RENDER.teilen = (param) => {
   const mode = session.shareMode ?? prefs.mode ?? 'vorname';
   const pairState = pair?.name ? (pairAgreed() ? 'ok' : pair.consent?.[partner] === false ? 'nein' : 'wartet') : null;
   const shownAs = displayNameFor();
+  const shareDate = kind === 'date' ? S().dates.find((x) => x.id === id) : null;
+  const shareablePhotos = shareDate && photos.canShare() ? photoList(shareDate).filter((ph) => !ph.local) : [];
 
   const nameChooser = `
     <div class="field"><span class="label">Wie sollen andere euch sehen?</span>
@@ -2610,6 +2723,10 @@ RENDER.teilen = (param) => {
       <div class="field"><span class="label">Stimmung</span><div class="chips" id="sh-moods">${MOODS.map(([v, l]) => `<button type="button" class="chip" data-m="${v}" aria-pressed="${draft.moods.has(v)}">${l}</button>`).join('')}</div></div>
       <div class="field"><label class="label" for="sh-city">Stadt oder Region</label><input class="input" id="sh-city" maxlength="50" value="${esc(defaultCity())}" placeholder="z. B. München">
         <small class="muted">${pub.reach === 0 ? 'Ein Date zuhause: Wir zeigen nur die Region, keinen Ort auf der Karte.' : 'Wir zeigen nur die Stadt – nie euren Startpunkt oder eure Adresse.'}</small></div>
+      ${kind === 'date' && shareablePhotos.length ? `
+      <div class="field"><span class="label">Welche Fotos sollen andere sehen?</span>
+        <div class="share-photos">${shareablePhotos.map((ph) => `<label class="share-photo"><input type="checkbox" data-share-ph="${ph.id}" ${ph.public ? 'checked' : ''}>${photoImg(ph)}<span class="tick">${icon('check')}</span></label>`).join('')}</div>
+        <small class="muted">Achtet darauf, dass keine anderen Personen erkennbar sind. Das erste Foto ist das Titelbild.</small></div>` : ''}
       <div class="panel inset"><strong>So sehen es andere</strong><p class="flow">${pub.steps.map((s) => esc(s.t) + (s.place ? ` <small class="muted">(${esc(s.place.name)})</small>` : '')).join(' → ')}</p><p class="muted small">${fmtEuro(pub.cost)} für zwei · ${firstTime ? 'von euch' : shownAs ? `von „${esc(shownAs)}“` : 'ohne Namen'}</p></div>
       ${firstTime ? `
       <section class="first-share">
@@ -2623,6 +2740,7 @@ RENDER.teilen = (param) => {
 
   bindBack();
   bindLegalLinks();
+  photos.hydratePhotos(root);
   $$('input[name=sh-mode]').forEach((r) => r.addEventListener('change', () => {
     session.shareMode = r.value;
     $('#sh-pair-field').hidden = r.value !== 'paar';
@@ -2657,7 +2775,12 @@ RENDER.teilen = (param) => {
       }
     });
     session.shareMode = null;
-    const pubPhotos = kind === 'date' ? photoList(S().dates.find((x) => x.id === id) ?? {}).filter((ph) => ph.public && ph.url).map((ph) => ph.url) : [];
+    // Gewählte Fotos öffentlich machen, abgewählte wieder privat
+    for (const ph of shareablePhotos) {
+      const want = !!$(`[data-share-ph="${ph.id}"]`)?.checked;
+      if (want !== !!ph.public) await changePhotoVisibility(id, ph.id, want).catch((err) => toast(err.message));
+    }
+    const pubPhotos = kind === 'date' ? sharedPhotoUrls(S().dates.find((x) => x.id === id) ?? {}) : [];
     const idea = { ...pub, title, teaser, moods: [...draft.moods], ...(pubPhotos.length ? { photos: pubPhotos } : {}) };
     const loc = coarseLocation(pub, $('#sh-city').value.trim());
     await withBusy(e.submitter ?? $('#share-form button[type=submit]'), async () => {
@@ -6811,7 +6934,7 @@ RENDER.date = (id) => {
     ${past || new Date() >= new Date(`${d.date}T${d.start || '00:00'}:00`) || Object.keys(d.photos ?? {}).length ? photosSectionHTML(d) : ''}
     ${past ? timeline(plan) : ''}
     <div class="actions">
-      ${calendarButtons()}
+      ${!past ? calendarButtons() : !ratings[role] && !d.failed ? `<button class="btn primary" id="go-rate">${icon('heart')}Bewerten</button>` : !photoList(d).length ? `<label class="btn primary" for="ph-input">${icon('camera')}Fotos hinzufügen</label>` : ''}
       <button class="btn" data-go-cost="${d.id}">${icon('wallet')}Ausgabe eintragen</button>
       ${mySurprise ? `<button class="btn" id="reveal">${icon('eye')}Überraschung jetzt auflösen</button>` : ''}
       ${community.api && !d.surprise && !plan.communityId ? (d.sharedId ? `<p class="muted small center">${icon('check')} Mit der Community geteilt</p>` : `<button class="btn" data-share-date="${d.id}">${icon('share')}Mit der Community teilen</button>`) : ''}
@@ -6825,6 +6948,7 @@ RENDER.date = (id) => {
       </section>` : ''}`;
 
   bindBack();
+  $('#go-rate')?.addEventListener('click', () => $('.panel.rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
   on('[data-date-unfail]', 'click', () => {
     store.update((s) => {
@@ -7761,9 +7885,28 @@ RENDER.kosten = (param) => {
 
 /* ================================================================ Fotos & Erinnerung am Date */
 
-const photoList = (d) => Object.values(d.photos ?? {}).sort((a, b) => a.at - b.at);
+const photoList = (d) => Object.values(d.photos ?? {}).sort((a, b) => (b.id === d.coverPhoto) - (a.id === d.coverPhoto) || a.at - b.at);
 const photoImg = (ph, cls = '') => `<img class="${cls}" data-photo="${esc(JSON.stringify(ph))}" alt="" loading="lazy">`;
-let uploadVisibility = 'privat';
+/** Voreinstellung für neue Fotos (pro Gerät) – bestehende Fotos ändert man einzeln. */
+const photoDefault = () => (L().photoDefault === 'public' ? 'public' : 'privat');
+/** Öffentliche Foto-Adressen eines Dates, Titelbild zuerst. */
+const sharedPhotoUrls = (d) => photoList(d).filter((ph) => ph.public && ph.url).map((ph) => ph.url);
+function syncSharedPhotos(dateId) {
+  const d = S().dates.find((x) => x.id === dateId);
+  if (d?.sharedId && community.api) community.api.setPhotos(d.sharedId, sharedPhotoUrls(d)).catch(() => {});
+}
+async function changePhotoVisibility(dateId, phId, toPublic) {
+  const d = S().dates.find((x) => x.id === dateId);
+  const ph = d?.photos?.[phId];
+  if (!ph) return;
+  const moved = await photos.setPhotoPublic(ph, toPublic, dateId);
+  store.update((s) => {
+    const x = s.dates.find((y) => y.id === dateId);
+    if (x?.photos?.[phId]) x.photos = { ...x.photos, [phId]: moved };
+  });
+  syncSharedPhotos(dateId);
+}
+const visBadge = (ph) => `<span class="photo-badge">${icon(ph.public ? 'eye' : 'lock')}${ph.public ? 'Öffentlich' : 'Nur ihr'}</span>`;
 
 function photosSectionHTML(d) {
   const list = photoList(d);
@@ -7772,15 +7915,15 @@ function photosSectionHTML(d) {
     <section class="panel stack" id="photos-sec">
       <div class="panel-head">${icon('camera')}<h2>Fotos & Erinnerung</h2></div>
       ${list.length ? `<div class="photo-grid">${list.map((ph) => `
-        <figure class="photo">
+        <button type="button" class="photo" data-ph-menu="${ph.id}" aria-label="Foto: ${ph.public ? 'öffentlich' : 'nur ihr'} – antippen für Optionen">
           ${photoImg(ph)}
-          <span class="photo-badge">${ph.public ? 'Öffentlich' : 'Nur ihr'}</span>
-          ${ph.by === myRole() || !ph.by ? `<button class="photo-del" data-del-photo="${ph.id}" aria-label="Foto löschen">${icon('x')}</button>` : ''}
-        </figure>`).join('')}</div>` : '<p class="muted small">Haltet den Moment fest – die Fotos landen auch in eurem Jahresrückblick.</p>'}
-      ${shareable ? chips('phvis', [['privat', 'Nur wir zwei', 'lock'], ['public', 'Öffentlich', 'users']], uploadVisibility, 'seg') : '<p class="muted small">Fotos bleiben auf diesem Gerät. Mit Konto seht ihr sie beide.</p>'}
+          ${visBadge(ph)}
+          ${ph.id === d.coverPhoto ? `<span class="photo-cover">${icon('star')}Titelbild</span>` : ''}
+        </button>`).join('')}</div>` : '<p class="muted small">Haltet den Moment fest – die Fotos landen auch in eurem Jahresrückblick.</p>'}
       <label class="btn soft" for="ph-input">${icon('camera')}Fotos hinzufügen</label>
       <input type="file" id="ph-input" accept="image/*" multiple hidden>
-      ${uploadVisibility === 'public' && shareable ? '<p class="muted small">Öffentliche Fotos können andere Paare in der Community sehen.</p>' : ''}
+      ${shareable ? `<div class="field ph-default"><span class="label">Neue Fotos standardmäßig</span>${chips('phvis', [['privat', 'Nur wir zwei', 'lock'], ['public', 'Öffentlich', 'eye']], photoDefault(), 'seg')}
+        <small class="muted">Gilt nur für neue Fotos. Bestehende Fotos antippen, um sie einzeln zu ändern.</small></div>` : '<p class="muted small">Fotos bleiben auf diesem Gerät. Mit Konto seht ihr sie beide.</p>'}
       <div class="field">
         <label class="label" for="memory">Was war besonders?</label>
         <textarea class="input" id="memory" rows="3" maxlength="600" placeholder="Ein Satz für euren Jahresrückblick …">${esc(d.memory ?? '')}</textarea>
@@ -7788,12 +7931,74 @@ function photosSectionHTML(d) {
     </section>`;
 }
 
+/** Glas-Sheet für ein Foto: Sichtbarkeit, Titelbild, Löschen. */
+function openPhotoSheet(dateId, phId) {
+  const d = S().dates.find((x) => x.id === dateId);
+  const ph = d?.photos?.[phId];
+  if (!ph) return;
+  const canVis = photos.canShare() && !ph.local;
+  const canDel = ph.by === myRole() || !ph.by;
+  openSheet('Foto', `
+    <div class="ph-sheet-img">${photoImg(ph)}</div>
+    ${canVis ? `<div class="field"><span class="label">Wer sieht das Foto?</span>${chips('ph-one', [['privat', 'Nur wir zwei', 'lock'], ['public', 'Öffentlich', 'eye']], ph.public ? 'public' : 'privat', 'seg')}
+      <small class="muted" id="ph-one-hint">${ph.public ? 'Andere Paare sehen es in der Community, wenn ihr das Date teilt.' : 'Achtet beim Öffentlich-Machen darauf, dass keine anderen Personen erkennbar sind.'}</small></div>` : '<p class="muted small">Dieses Foto liegt nur auf diesem Gerät und kann nicht geteilt werden.</p>'}
+    ${ph.id !== d.coverPhoto ? `<button type="button" class="btn big" data-ph-cover>${icon('star')}Als Titelbild</button>` : `<p class="muted small">${icon('star')} Das ist euer Titelbild.</p>`}
+    ${canDel ? `<button type="button" class="btn big ghost danger" data-ph-del>${icon('trash')}Löschen</button>` : ''}`, (sh) => {
+    photos.hydratePhotos(sh);
+    bindChips(sh, 'ph-one', async (v) => {
+      const seg = sh.querySelector('[data-group="ph-one"]') ?? sh;
+      seg.classList.add('busy');
+      try {
+        await changePhotoVisibility(dateId, phId, v === 'public');
+        toast(v === 'public' ? 'Foto ist jetzt öffentlich' : 'Foto ist jetzt nur für euch');
+        closeSheet();
+        render();
+      } catch (err) {
+        toast(err.message);
+        closeSheet();
+        render();
+      }
+    });
+    sh.querySelector('[data-ph-cover]')?.addEventListener('click', () => {
+      store.update((s) => {
+        const x = s.dates.find((y) => y.id === dateId);
+        if (x) x.coverPhoto = phId;
+      });
+      syncSharedPhotos(dateId);
+      closeSheet();
+      render();
+    });
+    sh.querySelector('[data-ph-del]')?.addEventListener('click', async (e) => {
+      const el = e.currentTarget;
+      if (!el.dataset.armed) {
+        el.dataset.armed = '1';
+        el.innerHTML = `${icon('trash')}Wirklich löschen?`;
+        return;
+      }
+      await photos.deletePhoto(ph).catch(() => {});
+      store.update((s) => {
+        const x = s.dates.find((y) => y.id === dateId);
+        if (x?.photos) {
+          const { [phId]: _gone, ...rest } = x.photos;
+          x.photos = rest;
+          if (x.coverPhoto === phId) delete x.coverPhoto;
+        }
+      });
+      syncSharedPhotos(dateId);
+      closeSheet();
+      render();
+    });
+  });
+}
+
 function bindPhotosSection(d) {
   const sec = $('#photos-sec');
   if (!sec) return;
   bindChips(sec, 'phvis', (v) => {
-    uploadVisibility = v;
+    L().photoDefault = v;
+    store.saveLocal();
   });
+  on('[data-ph-menu]', 'click', (_, el) => openPhotoSheet(d.id, el.dataset.phMenu));
   photos.hydratePhotos(sec);
   $('#ph-input').addEventListener('change', async (e) => {
     const files = [...e.target.files].slice(0, 12);
@@ -7805,12 +8010,12 @@ function bindPhotosSection(d) {
     for (const file of files) {
       label.innerHTML = `<span class="spinner"></span> ${++done}/${files.length}`;
       try {
-        const ph = await photos.savePhoto(file, { dateId: d.id, isPublic: uploadVisibility === 'public', by: myRole() });
+        const ph = await photos.savePhoto(file, { dateId: d.id, isPublic: photoDefault() === 'public', by: myRole() });
         store.update((s) => {
           const x = s.dates.find((y) => y.id === d.id);
           if (x) x.photos = { ...(x.photos ?? {}), [ph.id]: ph };
         });
-        if (ph.public && d.sharedId && community.api) community.api.addPhoto(d.sharedId, ph.url).catch(() => {});
+        if (ph.public) syncSharedPhotos(d.id);
       } catch (err) {
         toast(err.message);
       }
@@ -7818,27 +8023,7 @@ function bindPhotosSection(d) {
     toast(`${done} Foto${done > 1 ? 's' : ''} gespeichert`);
     render();
   });
-  on('[data-del-photo]', 'click', async (_, el) => {
-    const ph = d.photos?.[el.dataset.delPhoto];
-    if (!ph) return;
-    if (!el.dataset.armed) {
-      el.dataset.armed = '1';
-      el.classList.add('armed');
-      return setTimeout(() => {
-        delete el.dataset.armed;
-        el.classList.remove('armed');
-      }, 3000);
-    }
-    await photos.deletePhoto(ph).catch(() => {});
-    store.update((s) => {
-      const x = s.dates.find((y) => y.id === d.id);
-      if (x?.photos) {
-        const { [ph.id]: _gone, ...rest } = x.photos;
-        x.photos = rest;
-      }
-    });
-    render();
-  });
+  // Löschen, Sichtbarkeit und Titelbild: über das Foto-Sheet
   $('#memory').addEventListener('change', (e) => {
     store.update((s) => {
       const x = s.dates.find((y) => y.id === d.id);
