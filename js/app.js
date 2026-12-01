@@ -1552,7 +1552,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v134';
+const APP_VERSION = 'v135';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -9012,13 +9012,17 @@ function costSummaryHTML(d) {
   return `<div class="banner neutral-row">${icon('wallet')}<span class="grow"><strong>Ausgaben: ${euro(total)}</strong>${secret ? `<br><small class="muted">davon ${euro(secret)} geheim – nur du siehst das</small>` : ''}</span></div>`;
 }
 
-const datesTabs = (active) => `
+const datesTabs = (active) => FE2 ? `
+  <nav class="al-seg" role="tablist" aria-label="Ansicht">${[['album', 'Album'], ['liste', 'Liste'], ['karte', 'Karte'], ['kosten', 'Kosten']].map(([k, l]) => `<button role="tab" data-dseg="${k === 'kosten' ? 'kosten' : 'dates'}" data-dview="${k}" aria-selected="${active === k || (active === 'dates' && k === (session.datesView ?? 'album'))}">${l}</button>`).join('')}</nav>` : `
   <nav class="seg-tabs" role="tablist">
     <button role="tab" data-dseg="dates" aria-selected="${active === 'dates'}">${icon('album')}Dates</button>
     <button role="tab" data-dseg="kosten" aria-selected="${active === 'kosten'}">${icon('wallet')}Kosten</button>
   </nav>`;
 function bindDatesTabs() {
-  on('[data-dseg]', 'click', (_, el) => go(el.dataset.dseg));
+  on('[data-dseg]', 'click', (_, el) => {
+    if (el.dataset.dview && el.dataset.dview !== 'kosten') session.datesView = el.dataset.dview;
+    go(el.dataset.dseg);
+  });
 }
 
 RENDER.kosten = (param) => {
@@ -9868,7 +9872,257 @@ RENDER.rueckblick = (param) => {
 
 /* ================================================================ 6. Unsere Dates */
 
+
+/* ================================================================ Unsere Dates als Erinnerungsalbum (Vorschau ?ds2) */
+
+/** Orte eines Dates (für Karte und Wege) – nichts verraten, solange es eine Überraschung ist */
+function datePlaces(d) {
+  if (isHiddenFromMe(d)) return [];
+  const plan = fullPlan(d);
+  return (plan?.steps ?? []).map((x) => x.place).filter((pl) => pl?.lat != null && pl?.lon != null);
+}
+/** Gemeinsame Wege in km: von zuhause über alle Orte und zurück (nur, wenn Orte bekannt sind) */
+function dateKm(d) {
+  const pts = datePlaces(d);
+  if (!pts.length) return 0;
+  const home = S().settings.geo;
+  const route = home?.lat != null ? [home, ...pts, home] : pts;
+  let km = 0;
+  for (let i = 1; i < route.length; i++) km += distanceKm(route[i - 1], route[i]);
+  return km;
+}
+const alRot = (id) => {
+  const h = [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 17);
+  return (h % 2 ? -2 : 1.5) + ((h % 7) - 3) / 10;
+};
+const dateIsPast = (d) => d.date < isoDate(today()) || dateIsOver(d);
+
+async function addPhotosTo(dateId, files) {
+  const d = S().dates.find((x) => x.id === dateId);
+  if (!d || !files.length) return;
+  let done = 0;
+  toast('Foto wird gespeichert …');
+  for (const file of files.slice(0, 12)) {
+    try {
+      const ph = await photos.savePhoto(file, { dateId, isPublic: false, by: myRole() });
+      store.update((st) => {
+        const x = st.dates.find((y) => y.id === dateId);
+        if (x) x.photos = { ...(x.photos ?? {}), [ph.id]: ph };
+      });
+      done++;
+      if (photoDefault() === 'public' && !ph.local) requestConsent({ kind: 'photo', dateId, phIds: [ph.id], title: dateTitle(d) });
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+  if (done) toast(done === 1 ? 'Foto eingeklebt' : `${done} Fotos eingeklebt`);
+  render();
+}
+
+function albumYearCard(year, { collage = true } = {}) {
+  const list = S().dates.filter((d) => d.date.startsWith(String(year)) && dateIsPast(d) && !d.failed);
+  const pics = list.flatMap((d) => photoList(d)).slice(0, 4);
+  const tiles = collage ? [...pics.map((ph) => `<span class="al-yc-ph">${photoImg(ph)}</span>`), ...Array.from({ length: Math.max(0, 4 - pics.length) }, () => '<span class="al-yc-ph empty"></span>')].join('') : '';
+  const story = storyAvailable(year);
+  return `
+    <button type="button" class="al-year" data-al-year="${year}" data-story="${story ? 1 : 0}">
+      ${collage ? `<span class="al-yc">${tiles}</span>` : ''}
+      <span class="al-yc-t"><strong>Euer Jahr ${year}</strong><small>${story ? 'Jetzt ansehen · als Story' : 'Euer Fotobuch ansehen'}</small></span>
+      ${icon('right')}
+    </button>`;
+}
+
+function albumNextHTML(upcoming) {
+  if (!upcoming.length) {
+    const pool = session.fe2Pool?.length ? session.fe2Pool : allIdeas().filter((i) => (i.times ?? []).includes('abend') && !i.booking && ideaAvailable(i));
+    const pick = pool.length ? pool[(session.fe2Pick ?? daysBetween(new Date(2026, 0, 1), today())) % pool.length] : null;
+    if (!pick) return `<div class="al-none"><p class="muted">Noch nichts geplant.</p><button class="btn primary" data-go-neu>Date planen</button></div>`;
+    favRegistry.set(pick.id, pick);
+    return `
+      <article class="al-reco">
+        ${fe2Img(pick, 'al-reco-img')}
+        <div class="grow"><small>Heute Abend für euch</small><strong>${esc(pick.title)}</strong><span class="muted small">${esc([fmtEuro(pick.cost ?? 0), fmtDuration(ideaTotalMin(pick))].join(' · '))}</span></div>
+        <button class="btn primary sm" data-feed-plan="${esc(pick.id)}">Planen</button>
+      </article>`;
+  }
+  const [d, ...rest] = upcoming;
+  const days = daysBetween(today(), parseISO(d.date));
+  const chip = days <= 0 ? 'heute' : days === 1 ? 'morgen' : `noch ${days} Tage`;
+  const when = `${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(d.start)} Uhr`;
+  const idea = d.ideaId ? ideaById(d.ideaId) : null;
+  const main = isHiddenFromMe(d) ? `
+    <button type="button" class="al-env" data-open-date="${d.id}">
+      <span class="al-env-art" aria-hidden="true"><span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span><span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span>${icon('rings')}</span></span>
+      <span class="al-env-t"><small>Überraschung von ${esc(nameOf(d.plannedBy))} · ${chip}</small><strong>${when}</strong>${d.hint ? `<span class="muted small">${esc(d.hint)}</span>` : ''}</span>
+    </button>` : `
+    <article class="al-next" data-open-date="${d.id}">
+      <div class="al-next-media">${idea ? fe2Img(idea, 'wide') : fe2Ph(dateEmoji(d), 'wide')}<span class="fe2-label">${chip}</span></div>
+      <div class="al-next-body">
+        <h2>${esc(dateTitle(d))}</h2>
+        <p class="fe2-meta">${when}</p>
+        <button class="btn" data-prep="${d.id}">Vorbereiten</button>
+      </div>
+    </article>`;
+  return `${main}
+    ${rest.length ? `<div class="al-after">${rest.slice(0, 3).map((x, i) => `<button type="button" class="al-after-row" data-open-date="${x.id}"><span>${i === 0 ? 'Danach' : 'Später'}: <b>${esc(isHiddenFromMe(x) ? 'Überraschung' : dateTitle(x))}</b></span><small>${esc(fmtShort(x.date))}</small></button>`).join('')}
+      ${upcoming.length > 4 ? `<button type="button" class="linkish small" data-al-view="liste">Alle geplanten (${upcoming.length})</button>` : ''}</div>` : ''}`;
+}
+
+function albumHTML(past) {
+  const list = past.filter((d) => !d.failed);
+  if (!list.length) {
+    return `<div class="al-empty"><div class="al-pola dashed"><p>Hier entsteht euer Album.</p><small>Nach eurem ersten Date klebt ihr hier das erste Foto ein.</small></div><button class="btn primary" data-go-neu>Date planen</button></div>`;
+  }
+  const months = new Map();
+  for (const d of list) {
+    const k = d.date.slice(0, 7);
+    if (!months.has(k)) months.set(k, []);
+    months.get(k).push(d);
+  }
+  const tile = (d) => {
+    const ph = photoList(d)[0];
+    const r = avgRating(d);
+    return `
+      <div class="al-pola" style="--rot:${alRot(d.id).toFixed(1)}deg">
+        ${ph ? `<button type="button" class="al-pic" data-open-date="${d.id}" aria-label="${esc(dateTitle(d))} öffnen">${photoImg(ph)}</button>`
+          : `<label class="al-pic add">${icon('camera')}<span>Foto hinzufügen</span><input type="file" accept="image/*" multiple hidden data-al-add="${d.id}"></label>`}
+        <button type="button" class="al-cap" data-open-date="${d.id}">
+          <strong>${esc(dateTitle(d))}</strong>
+          <small>${esc(fmtDate(d.date, { day: 'numeric', month: 'short' }))} · ${r ? `<span class="al-heart">♥ ${r.toFixed(1).replace('.', ',')}</span>` : '<span class="al-rate" data-al-rate="1">bewerten</span>'}</small>
+        </button>
+      </div>`;
+  };
+  return [...months].map(([k, ds]) => {
+    const withMem = ds.filter((d) => d.memory?.trim()).sort((a, b) => avgRating(b) - avgRating(a))[0];
+    const quote = withMem ? `<blockquote class="al-quote">„${esc(withMem.memory.trim())}“</blockquote>` : '';
+    const tiles = ds.map(tile);
+    const at = Math.min(2, tiles.length);
+    return `
+      <section class="al-month">
+        <h2 class="al-mlabel">${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}</h2>
+        <div class="al-grid">${tiles.slice(0, at).join('')}${quote}${tiles.slice(at).join('')}</div>
+      </section>`;
+  }).join('');
+}
+
+function albumListHTML(upcoming, past) {
+  const item = (d, isPast) => {
+    const avg = avgRating(d);
+    return `
+      <button class="date-item ${d.failed ? 'failed' : ''}" data-open-date="${d.id}">
+        <span class="idea-emoji" aria-hidden="true">${glyph(isHiddenFromMe(d) ? '🎁' : dateEmoji(d))}</span>
+        <span class="grow">
+          <strong>${esc(isHiddenFromMe(d) ? 'Überraschung' : dateTitle(d))}</strong>
+          <small class="muted">${relDay(d.date) ?? fmtShort(d.date)} · ${d.start} Uhr${d.failed ? ' · hat leider nicht geklappt' : ` · ${esc(plannerLabel(d))}`}</small>
+        </span>
+        ${isPast ? (d.failed ? '' : avg ? `<span class="score">${icon('heart')}${avg.toFixed(1).replace('.', ',')}</span>` : '<small class="muted">bewerten</small>') : icon('right', 'chev')}
+      </button>`;
+  };
+  return `
+    ${upcoming.length ? `<p class="al-label">Geplant</p><div class="list-card">${upcoming.map((d) => item(d, false)).join('')}</div>` : ''}
+    ${past.length ? `<p class="al-label">Erlebt</p><div class="list-card">${past.map((d) => item(d, true)).join('')}</div>` : '<p class="muted">Hier sammeln sich eure vergangenen Dates.</p>'}`;
+}
+
+function drawDatesMap(all) {
+  const slot = $('#al-map');
+  if (!slot) return;
+  loadLeaflet().then((Lf) => {
+    if (!document.body.contains(slot)) return;
+    const map = Lf.map(slot, { zoomControl: true, scrollWheelZoom: false });
+    Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: MAP_ATTR }).addTo(map);
+    const pts = [];
+    for (const d of all) {
+      const pl = datePlaces(d)[0];
+      if (!pl) continue;
+      const done = dateIsPast(d);
+      const ph = photoList(d)[0];
+      const mk = Lf.marker([pl.lat, pl.lon], { icon: Lf.divIcon({ className: `al-pin ${done ? 'done' : 'plan'}`, html: '<span></span>', iconSize: [22, 22], iconAnchor: [11, 11] }), title: dateTitle(d) }).addTo(map);
+      mk.bindPopup(`<div class="al-pop">${ph ? photoImg(ph) : ''}<strong>${esc(dateTitle(d))}</strong><small>${esc(fmtShort(d.date))}</small><a href="#" data-pop-open="${d.id}">Öffnen</a></div>`);
+      mk.on('popupopen', (e) => {
+        const el = e.popup.getElement();
+        if (el) photos.hydratePhotos(el);
+        el?.querySelector('[data-pop-open]')?.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          go('date', d.id);
+        });
+      });
+      pts.push([pl.lat, pl.lon]);
+    }
+    if (pts.length === 1) map.setView(pts[0], 13);
+    else if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
+    else if (S().settings.geo?.lat != null) map.setView([S().settings.geo.lat, S().settings.geo.lon], 11);
+    setTimeout(() => map.invalidateSize(), 300);
+  }).catch(() => slot.replaceWith(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Die Karte lädt gerade nicht.' })));
+}
+
+function renderDatesAlbum() {
+  const s = S();
+  const view = session.datesView ?? 'album';
+  const upcoming = s.dates.filter((d) => !dateIsPast(d) && !d.failed).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start));
+  const past = s.dates.filter((d) => dateIsPast(d) || d.failed).sort((x, y) => (y.date + y.start).localeCompare(x.date + x.start));
+  const lived = past.filter((d) => !d.failed);
+  const first = [...lived].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const km = Math.round(lived.reduce((a, d) => a + dateKm(d), 0));
+  const since = first ? `seit ${MONTHS[Number(first.date.slice(5, 7)) - 1]}${first.date.slice(0, 4) !== String(today().getFullYear()) ? ` ${first.date.slice(0, 4)}` : ''}` : '';
+  const stats = lived.length ? [`${lived.length} ${lived.length === 1 ? 'Date' : 'Dates'}`, since, km ? `${km} km gemeinsam` : ''].filter(Boolean).join(' · ') : '';
+  // Jahresrückblick: 1. Dezember bis 15. Januar oben, sonst unten
+  const t = today();
+  const season = t.getMonth() === 11 || (t.getMonth() === 0 && t.getDate() <= 15);
+  const seasonYear = t.getMonth() === 0 ? t.getFullYear() - 1 : t.getFullYear();
+  const years = [...new Set(lived.map((d) => Number(d.date.slice(0, 4))))].sort((a, b) => b - a);
+  const top = season && years.includes(seasonYear) ? albumYearCard(seasonYear) : '';
+  const bottomYears = years.filter((y) => !(top && y === seasonYear));
+  const mapDates = s.dates.filter((d) => !d.failed && !isHiddenFromMe(d));
+  const home = mapDates.filter((d) => !datePlaces(d).length).length;
+  const VIEWS = [['album', 'Album'], ['liste', 'Liste'], ['karte', 'Karte'], ['kosten', 'Kosten']];
+
+  root.innerHTML = `
+    <header class="al-head">
+      <div><h1>Unsere Dates</h1>${stats ? `<p class="al-stats">${esc(stats)}</p>` : ''}</div>
+      <button type="button" class="al-plus" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button>
+    </header>
+    <nav class="al-seg" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" data-al-view="${k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
+    ${view === 'album' ? `
+      <section class="al-sec"><p class="al-label">Als Nächstes</p>${albumNextHTML(upcoming)}</section>
+      ${top ? `<section class="al-sec">${top}</section>` : ''}
+      <section class="al-sec al-album">${albumHTML(past)}</section>
+      ${bottomYears.length ? `<section class="al-sec"><p class="al-label">Jahresrückblicke</p>${bottomYears.map((y, i) => albumYearCard(y, { collage: i === 0 })).join('')}</section>` : ''}`
+    : view === 'liste' ? `<section class="al-sec">${albumListHTML(upcoming, past)}</section>`
+      : `<section class="al-sec"><div class="al-map" id="al-map"></div>
+        <p class="al-legend"><span><i class="al-dot done"></i>Erlebt</span><span><i class="al-dot plan"></i>Geplant</span></p>
+        ${home ? `<p class="muted center">+ ${home} ${home === 1 ? 'Date' : 'Dates'} zuhause</p>` : ''}</section>`}`;
+
+  on('[data-al-view]', 'click', (_, el) => {
+    if (el.dataset.alView === 'kosten') return go('kosten');
+    session.datesView = el.dataset.alView;
+    render();
+    scrollTo(0, 0);
+  });
+  on('[data-go-own]', 'click', () => go('eigen'));
+  on('[data-go-neu]', 'click', () => go('neu'));
+  on('[data-open-date]', 'click', (e, el) => {
+    if (e.target.closest('[data-prep]')) return;
+    const rate = e.target.closest('[data-al-rate]');
+    go('date', el.dataset.openDate);
+    if (rate) setTimeout(() => $('.panel.rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+  });
+  on('[data-prep]', 'click', (_, el) => go('date', el.dataset.prep));
+  on('[data-feed-plan]', 'click', (_, el) => {
+    const idea = favRegistry.get(el.dataset.feedPlan) ?? ideaById(el.dataset.feedPlan);
+    if (idea) planIdeaNow(idea, el);
+  });
+  on('[data-al-year]', 'click', (_, el) => (el.dataset.story === '1' ? openStory(Number(el.dataset.alYear)) : go('rueckblick', el.dataset.alYear)));
+  $$('[data-al-add]').forEach((inp) => inp.addEventListener('change', (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    addPhotosTo(inp.dataset.alAdd, files);
+  }));
+  photos.hydratePhotos(root);
+  if (view === 'karte') drawDatesMap(mapDates);
+}
+
 RENDER.dates = () => {
+  if (FE2) return renderDatesAlbum();
   const s = S();
   const t = isoDate(today());
   const upcoming = s.dates.filter((d) => d.date >= t).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start));

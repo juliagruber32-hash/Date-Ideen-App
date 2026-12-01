@@ -2552,3 +2552,87 @@ body.form-mode .view { padding-bottom: calc(140px + env(safe-area-inset-bottom, 
 .own2-start span { color: #6F6660; }
 .own2-start b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .own2-start small { margin-left: auto; color: var(--accent); font-weight: 600; }
+
+/* ================================================================ Unsere Dates als Album (Vorschau) */
+.al-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-top: 6px; }
+.al-head h1 { font-family: var(--font-display); font-weight: 500; font-size: 2.3rem; line-height: 1.05; margin: 0; }
+.al-stats { margin: 6px 0 0; color: #6F6660; font-size: .9rem; }
+.al-plus { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #5A2D36; color: #F3EFE8; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px rgb(90 45 54 / 25%); }
+.al-plus .ico { width: 22px; height: 22px; }
+.al-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 14px; background: rgb(232 225 214 / 70%); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgb(221 213 201 / 70%); }
+.al-seg button { border: 0; background: none; padding: 9px 4px; border-radius: 11px; font: inherit; font-weight: 600; font-size: .88rem; color: #6F6660; cursor: pointer; transition: background .2s, color .2s; }
+.al-seg button[aria-selected="true"] { background: #FBF9F6; color: var(--ink); box-shadow: 0 2px 8px rgb(42 36 34 / 10%); }
+.al-sec { display: grid; gap: 12px; }
+.al-label { margin: 0; font-family: var(--font-display); letter-spacing: .16em; text-transform: uppercase; font-size: .82rem; color: #6F6660; }
+.al-next { border-radius: 18px; overflow: hidden; background: #FBF9F6; border: 1px solid var(--line); cursor: pointer; }
+.al-next-media { position: relative; height: 170px; }
+.al-next-media > div { height: 100%; border-radius: 0; }
+.al-next-body { padding: 14px 16px 16px; display: grid; gap: 6px; justify-items: start; }
+.al-next-body h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.55rem; line-height: 1.15; margin: 0; }
+.al-next-body .fe2-meta { margin: 0 0 4px; }
+.al-env { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px; border-radius: 18px; background: #FBF9F6; border: 1px solid var(--line); text-align: left; cursor: pointer; color: var(--ink); }
+.al-env-art { position: relative; flex: none; width: 108px; aspect-ratio: 3 / 2; }
+.al-env-art .env-seal { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.al-env-art .env-seal .ico { width: 15px; height: 15px; }
+.al-env-t { display: grid; gap: 3px; min-width: 0; }
+.al-env-t small { color: #6F6660; font-size: .82rem; }
+.al-env-t strong { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.2; }
+.al-after { display: grid; gap: 2px; justify-items: stretch; }
+.al-after-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: #6F6660; text-align: left; cursor: pointer; }
+.al-after-row b { color: var(--ink); font-weight: 600; }
+.al-after-row small { flex: none; }
+.al-after .linkish { justify-self: start; margin-top: 6px; }
+.al-reco { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: #FBF9F6; border: 1px solid var(--line); }
+.al-reco .al-reco-img { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; }
+.al-reco .al-reco-img .ico { width: 26px; height: 26px; }
+.al-reco .grow { display: grid; gap: 1px; min-width: 0; }
+.al-reco small { color: #6F6660; font-size: .78rem; }
+.al-reco strong { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; line-height: 1.2; }
+.al-none { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.al-year { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border: 0; border-radius: 18px; background: #5A2D36; color: #F3EFE8; text-align: left; cursor: pointer; }
+.al-year + .al-year { background: #E8E1D6; color: var(--ink); }
+.al-year > .ico { flex: none; width: 18px; height: 18px; opacity: .8; }
+.al-yc { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 64px; height: 64px; transform: rotate(-3deg); }
+.al-yc-ph { display: block; overflow: hidden; border-radius: 3px; background: #E8E1D6; box-shadow: 0 0 0 2px #FBF9F6; }
+.al-yc-ph.empty { background: #D9CFC2; }
+.al-yc-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.al-yc-t { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.al-yc-t strong { font-family: var(--font-display); font-weight: 500; font-size: 1.4rem; line-height: 1.1; }
+.al-yc-t small { font-size: .84rem; opacity: .8; }
+.al-month { display: grid; gap: 12px; margin-bottom: 10px; }
+.al-mlabel { margin: 6px 0 0; font-family: var(--font-display); font-weight: 500; letter-spacing: .18em; text-transform: uppercase; font-size: .9rem; color: #6F6660; }
+.al-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 16px; padding: 4px 4px 8px; }
+.al-pola { background: #FFFFFF; padding: 7px 7px 10px; border-radius: 3px; box-shadow: 0 6px 16px rgb(42 36 34 / 14%); transform: rotate(var(--rot, 0deg)); display: grid; gap: 8px; min-width: 0; }
+.al-pic { display: block; width: 100%; aspect-ratio: 1; border: 0; padding: 0; background: #E8E1D6; border-radius: 1px; overflow: hidden; cursor: pointer; }
+.al-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.al-pic.add { display: grid; place-content: center; justify-items: center; gap: 6px; color: #5A2D36; font-size: .82rem; font-weight: 600; }
+.al-pic.add .ico { width: 22px; height: 22px; }
+.al-cap { display: grid; gap: 2px; border: 0; background: none; padding: 0 2px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; min-width: 0; }
+.al-cap strong { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.al-cap small { color: #6F6660; font-size: .8rem; }
+.al-heart { color: #5A2D36; }
+.al-rate { color: #5A2D36; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.al-quote { grid-column: 1 / -1; margin: 2px 12px; text-align: center; font-family: var(--font-display); font-style: italic; font-size: 1.2rem; line-height: 1.35; color: #5A2D36; }
+.al-empty { display: grid; justify-items: center; gap: 16px; padding: 10px 0; }
+.al-pola.dashed { width: min(70vw, 240px); aspect-ratio: 4 / 5; background: #FBF9F6; border: 2px dashed #CFC5B8; box-shadow: none; transform: rotate(-2deg); place-content: center; text-align: center; padding: 20px; }
+.al-pola.dashed p { margin: 0; font-family: var(--font-display); font-size: 1.35rem; }
+.al-pola.dashed small { color: #6F6660; }
+.date-item.failed { opacity: .5; }
+.al-map { height: 380px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #E8E1D6; }
+.al-map .leaflet-tile-pane { filter: grayscale(.7) sepia(.25) brightness(1.04) contrast(.85); }
+.al-pin span { display: block; width: 18px; height: 18px; margin: 2px; border-radius: 50%; box-shadow: 0 2px 6px rgb(42 36 34 / 30%); }
+.al-pin.done span { background: #5A2D36; border: 3px solid #FBF9F6; }
+.al-pin.plan span { background: #FBF9F6; border: 4px solid #5A2D36; }
+.al-pop { display: grid; gap: 3px; width: 150px; }
+.al-pop img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; }
+.al-pop strong { font-family: var(--font-display); font-size: 1.05rem; }
+.al-legend { display: flex; gap: 14px; margin: 0; color: #6F6660; font-size: .84rem; }
+.al-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.al-dot { width: 11px; height: 11px; border-radius: 50%; }
+.al-dot.done { background: #5A2D36; }
+.al-dot.plan { border: 3px solid #5A2D36; box-sizing: border-box; }
+.al-yc { grid-template-rows: 1fr 1fr; overflow: visible; }
+.al-yc-ph { position: relative; width: 100%; height: 100%; min-height: 0; min-width: 0; }
+.al-yc-ph img { position: absolute; inset: 0; border-radius: 0; }
+.al-year .al-yc { grid-template-columns: 30px 30px; grid-template-rows: 30px 30px; width: 63px; height: 63px; }
+.al-year .al-yc-ph { width: 30px !important; height: 30px !important; max-width: none; border-radius: 3px !important; padding: 0 !important; }
