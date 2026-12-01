@@ -183,12 +183,12 @@ function splashFinish() {
     name.style.transition = `transform ${dur}ms ${ease}`;
     splash.classList.remove('sp-wait');
     splash.classList.add('sp-out');
-    splash.style.transitionDuration = `${dur}ms`;
+    splash.querySelector('.sp-bg').style.transitionDuration = `${dur}ms`;
     void name.offsetWidth;
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      mark.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${b.width / a.width})`;
+      mark.style.transform = `translate3d(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px, 0) scale(${b.width / a.width})`;
       // Linke Kante auf die linke Kante im Kopf, Mitte auf Mitte (Ursprung links)
-      name.style.transform = `translate(${bn.left - an.left}px, ${bn.top + bn.height / 2 - (an.top + an.height / 2)}px) scale(${sc})`;
+      name.style.transform = `translate3d(${bn.left - an.left}px, ${bn.top + bn.height / 2 - (an.top + an.height / 2)}px, 0) scale(${sc})`;
     }));
     setTimeout(done, dur + 80);
   }, wait);
@@ -1034,7 +1034,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v107';
+const APP_VERSION = 'v108';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
