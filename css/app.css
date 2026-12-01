@@ -2445,3 +2445,19 @@ body.story-open { overflow: hidden; }
 .add-choice { justify-content: flex-start; }
 .day-actions .add-toggle, #find-day { justify-self: start; }
 .cal-connect { margin-top: 22px; }
+
+/* ---------- Startseite (Vorschau): Slogan, der beim Scrollen in die Kopfzeile wandert ---------- */
+body.fe2 .hello .slogan { margin: 14px 0 4px; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 1.22rem; line-height: 1.2; letter-spacing: 0; text-transform: none; color: #5A2D36;
+  opacity: calc(1 - var(--hs1, 0)); transform: translateY(calc(var(--hs1, 0) * -14px)); will-change: transform, opacity; }
+body.fe2 .home-head .brand-text { position: relative; display: block; transform: translateY(calc(var(--hs2, 0) * -7px)); }
+body.fe2 .home-head .brand-mark { transform: translateY(calc(var(--hs2, 0) * -2px)); }
+body.fe2 .home-head .head-slogan { position: absolute; left: 2px; top: 100%; white-space: nowrap; font-family: var(--font-display); font-style: italic; font-size: 12px; line-height: 1.1; color: #6F6660;
+  opacity: var(--hs2, 0); transform: translateY(calc((1 - var(--hs2, 0)) * 6px)); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.fe2 .hello .slogan, body.fe2 .home-head .head-slogan, body.fe2 .home-head .brand-text, body.fe2 .home-head .brand-mark { transform: none; }
+}
+/* Slogan ca. 14 px unter der Kopfzeile (Abstand der Seite ist 22 px) */
+body.fe2 .home-head + .hello { margin-top: -22px; padding-top: 0; gap: 0; }
+body.fe2 .home-head .head-slogan { top: calc(100% - 3px); }
+body.fe2 .home-head .brand-text { transform: translateY(calc(var(--hs2, 0) * -8px)); }
+body.fe2 .home-head { overflow: clip; }

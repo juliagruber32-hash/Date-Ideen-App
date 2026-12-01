@@ -287,6 +287,7 @@ function render(scrollTop = false) {
   }
   (obStep ? RENDER.onboarding : RENDER[current.name] ?? RENDER.start)(current.param);
   if (FE2 && !obStep && splashState === 'done') setTimeout(maybeMoments, 350);
+  headSlogan();
   offlineNote();
   enhanceDateInputs();
   hydrateMedia();
@@ -346,8 +347,18 @@ tabbar.addEventListener('pointercancel', () => {
 });
 // Beim Runterscrollen kompakt, beim Hochscrollen wieder normal; Kopfzeile gläsern, sobald gescrollt wird
 let lastY = 0;
+/** Startseite (Vorschau): Slogan wandert wie ein iOS-„Large Title“ in die Kopfzeile – direkt an der Scrollposition. */
+function headSlogan() {
+  if (!FE2) return;
+  const y = current?.name === 'start' ? scrollY : 0;
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const st = document.body.style;
+  st.setProperty('--hs1', clamp((y - 10) / 20).toFixed(3)); // großer Slogan geht
+  st.setProperty('--hs2', clamp((y - 16) / 20).toFixed(3)); // kleiner Slogan kommt (leicht versetzt)
+}
 addEventListener('scroll', () => {
   const y = scrollY;
+  headSlogan();
   document.body.classList.toggle('scrolled', y > 8);
   if (y > lastY + 6 && y > 120) document.body.classList.add('tabs-compact');
   else if (y < lastY - 6 || y < 40) document.body.classList.remove('tabs-compact');
@@ -1535,7 +1546,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v129';
+const APP_VERSION = 'v130';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6721,11 +6732,11 @@ RENDER.start = () => {
   const turnMine = np === role;
   const homeHTML = `
     <header class="home-head">
-      <div class="brand">${icon('rings', 'brand-mark')}<span class="logo">Date<i>well</i></span></div>
+      <div class="brand">${icon('rings', 'brand-mark')}${FE2 ? '<span class="brand-text"><span class="logo">Date<i>well</i></span><span class="head-slogan" aria-hidden="true">For the moments that matter.</span></span>' : '<span class="logo">Date<i>well</i></span>'}</div>
       <div class="row gap">${syncChip()}${settingsButton()}</div>
     </header>
     <section class="hello">
-      <p class="eyebrow">${(store.syncInfo().backend === 'supabase' ? partnerJoined() : hasNames) ? `${esc(nameOf('a'))} & ${esc(nameOf('b'))}` : 'Zeit zu zweit'}</p>
+      ${FE2 ? '<p class="slogan">For the moments that matter.</p>' : `<p class="eyebrow">${(store.syncInfo().backend === 'supabase' ? partnerJoined() : hasNames) ? `${esc(nameOf('a'))} & ${esc(nameOf('b'))}` : 'Zeit zu zweit'}</p>`}
       <h1>${role && S().settings[myNameKey(role)]?.trim() ? `${greeting()}, ${esc(nameOf(role))}.` : 'Willkommen bei Datewell.'}</h1>
     </section>
 
