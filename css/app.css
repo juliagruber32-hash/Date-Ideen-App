@@ -1711,3 +1711,59 @@ html.splashing .tabbar { opacity: 0; }
 }
 
 .needs.basics { opacity: .7; }
+
+/* =====================================================================
+   Neues Design (erwachsener, ohne Rosa) – zunächst nur auf der Startseite (body.ds2)
+   Creme, Karte, Sand, Linie, Tinte, Bordeaux als einzige Akzentfarbe.
+   ===================================================================== */
+body.ds2 {
+  --bg: #F3EFE8; --surface: #FBF9F6; --surface-2: #E8E1D6; --sand: #E8E1D6; --line: #DDD5C9;
+  --ink: #2A2422; --muted: #6F6660; --accent: #5A2D36; --accent-ink: #F3EFE8;
+  --accent-soft: #E8E1D6; --ok-soft: #E8E1D6; --ok: #5A2D36; --gold-soft: #E8E1D6; --sky-soft: #E8E1D6;
+  --r-lg: 16px; --r-md: 16px; --r-sm: 10px;
+  background: var(--bg); color: var(--ink);
+}
+/* Zahlen überall modern, Titel ohne Silbentrennung */
+body.ds2 { font-variant-numeric: lining-nums; }
+body.ds2 h1, body.ds2 h2, body.ds2 h3, body.ds2 strong, body.ds2 .reco-title, body.ds2 .rc-title, body.ds2 .logo { hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: normal; }
+body.ds2 .reco .reco-title { hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; }
+/* Karten: hell, 1-px-Linie, 16 px Radius, ohne Schatten */
+body.ds2 .dateday, body.ds2 .rate-card, body.ds2 .main-card, body.ds2 .invite-row, body.ds2 .inbox-item, body.ds2 .match-teaser,
+body.ds2 .reco, body.ds2 .book-teaser, body.ds2 .banner.neutral-row, body.ds2 .panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: none; color: var(--ink);
+}
+/* Nächstes Date: helle Karte, schmaler Bordeaux-Streifen links */
+body.ds2 .dateday { position: relative; overflow: hidden; padding: 18px 18px 18px 22px; }
+body.ds2 .dateday::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+body.ds2 .dateday .eyebrow { color: var(--muted); opacity: 1; }
+body.ds2 .dateday h2 { color: var(--ink); }
+body.ds2 .dateday .muted, body.ds2 .dateday .dd-next { color: var(--muted); opacity: 1; }
+/* Icon-Hintergründe: Sand */
+body.ds2 .inbox-ico, body.ds2 .invite-ico, body.ds2 .mt-ico, body.ds2 .inbox-item.accent .inbox-ico, body.ds2 .inbox-item.gift .inbox-ico { background: var(--sand); color: var(--accent); border-radius: 10px; }
+/* Knöpfe – nur drei Arten, Radius 10 px */
+body.ds2 .btn { border-radius: 10px; }
+body.ds2 .btn.primary, body.ds2 .dateday .btn.primary { background: var(--accent); border: 1px solid var(--accent); color: var(--accent-ink); }
+body.ds2 .btn:not(.primary):not(.ghost), body.ds2 .dateday .btn:not(.primary) { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+body.ds2 .btn.ghost, body.ds2 .linkish { background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+body.ds2 .oclock-cta { background: var(--accent); border-radius: 16px; box-shadow: none; }
+body.ds2 .oclock-cta.soft { background: var(--accent); color: var(--accent-ink); }
+body.ds2 .oclock-cta.soft .cta-text small { color: color-mix(in srgb, var(--accent-ink) 80%, transparent); }
+body.ds2 .chip, body.ds2 .tag, body.ds2 .mood-tag, body.ds2 .code-chip { border-radius: 10px; }
+body.ds2 .mood-tag, body.ds2 .tag, body.ds2 .tag.ok, body.ds2 .main-card .tag:not(.ok):not(.warn) { background: var(--sand); color: var(--ink); }
+body.ds2 .tag.warn { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+/* Monatskarte */
+body.ds2 .main-card .mc-status .kicker { color: var(--muted); font-family: var(--font-body); }
+body.ds2 .main-card .mc-done { color: var(--ink); }
+/* Bewertung: Herzen als ruhige Umriss-Kreise */
+body.ds2 .rc-heart { background: var(--surface); border: 1px solid var(--line); color: var(--accent); }
+body.ds2 .rc-heart:active { background: var(--accent); color: var(--accent-ink); }
+/* Empfehlungen: Bildfläche in Sand statt Rosa/Mauve */
+body.ds2 .reco .thumb, body.ds2 .reco-media { background: var(--sand); }
+body.ds2 .reco .thumb .ico, body.ds2 .reco-media .ico { color: var(--accent); }
+body.ds2 .book-teaser .muted { color: var(--muted); }
+body.ds2 .book-teaser > .ico { color: var(--accent); }
+body.ds2 .tabbar { background: var(--surface); border-top: 1px solid var(--line); }
+body.ds2 .thumb { background: var(--sand) !important; color: var(--accent); }
+body.ds2 .thumb.noimg[data-tone] { color: var(--accent); }
+body.ds2 .thumb.noimg[data-tone]::before { display: none; }
+body.ds2 .thumb .thumb-emoji .ico { opacity: .75; }

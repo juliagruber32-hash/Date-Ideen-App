@@ -128,6 +128,14 @@ try {
 
 // Beim Öffnen: ruhiger Startbildschirm, bis klar ist, wer angemeldet ist und wer du im Paar bist.
 // Sonst blitzt kurz der alte Zwischenstand auf (z. B. „Wer bist du?“).
+const DS2_PREVIEW = (() => {
+  try {
+    if (/[?&]ds2\b/.test(location.search)) localStorage.setItem('datewell.ds2', '1');
+    return localStorage.getItem('datewell.ds2') === '1';
+  } catch {
+    return false;
+  }
+})();
 let booting = true;
 
 /* Start-Animation: die Ringe finden sich, dann wandern Logo und Name in den Kopf der Startseite.
@@ -248,6 +256,8 @@ function render(scrollTop = false) {
   const obStep = !auth.needed && !OPEN_ROUTES.has(current.name) ? onboardingStep() : null;
   document.body.classList.toggle('auth-screen', current.name === 'konto' || !!obStep);
   document.body.classList.remove('intro-screen', 'to-cream');
+  // Neues Design – Vorschau, noch nicht freigegeben: nur mit „#…?ds2“ bzw. gespeicherter Vorschau sichtbar
+  document.body.classList.toggle('ds2', current.name === 'start' && DS2_PREVIEW);
   setThemeColor(appBg());
   formDirty = false;
   pendingRender = false;
