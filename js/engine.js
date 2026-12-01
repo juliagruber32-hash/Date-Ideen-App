@@ -18,14 +18,23 @@ export async function loadIdeas() {
   if (!ideasCache) {
     const res = await fetch('data/ideas.json');
     const list = await res.json();
-    // Echte Rezepte (direkter Link, Quelle, Zutaten für 2 Portionen) – getrennt gepflegt und monatlich geprüft
-    const recipes = await fetch('data/recipes.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    // Echte Rezepte (direkter Link, Quelle, Zutaten) – jedes nur einmal gespeichert, mit Ideen verknüpft, monatlich geprüft
+    const data = await fetch('data/recipes.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const lib = data.recipes ?? {};
+    const links = data.ideas ?? {};
+    const resolve = (key) => (links[key] ?? [])
+      .map((e) => (typeof e === 'string' ? { r: e } : e))
+      .map((e) => {
+        const r = lib[e.r];
+        return r?.url && !HIDDEN_RECIPE.has(r.status) ? { ...r, key: e.r, label: e.label ?? '', choose: e.choose ?? '', optional: !!e.optional } : null;
+      })
+      .filter(Boolean);
     for (const idea of list) {
-      const r = recipes[idea.id];
-      if (r?.url && !HIDDEN_RECIPE.has(r.status)) idea.recipe = r;
+      const rs = resolve(idea.id);
+      if (rs.length) idea.recipes = rs;
       (idea.variants ?? []).forEach((v, k) => {
-        const rv = recipes[`${idea.id}#${k}`];
-        if (rv?.url && !HIDDEN_RECIPE.has(rv.status)) v.recipe = rv;
+        const rv = resolve(`${idea.id}#${k}`);
+        if (rv.length) v.recipes = rv;
       });
     }
     ideasCache = list;
@@ -449,9 +458,8 @@ export function stepLinks(step, idea, opts) {
   return links;
 }
 
-export function ingredientsFor(idea, vegan) {
-  if (!idea.recipe) return [];
-  return idea.recipe.ingredients.map((x) => (typeof x === 'string' ? x : vegan ? x.vegan : x.std));
+export function ingredientsFor(recipe, vegan) {
+  return (recipe?.ingredients ?? []).map((x) => (typeof x === 'string' ? x : vegan ? x.vegan : x.std));
 }
 
 /** Fertiger Plan, wie er gespeichert und angezeigt wird. */
@@ -472,7 +480,7 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     ...(idea.twist ? { twist: idea.twist } : {}),
     ...(idea.tip ? { tip: idea.tip } : {}),
     ...(idea.noalc ? { noalc: idea.noalc } : {}),
-    ...(idea.shop?.length && idea.always ? { shop: idea.shop } : {}),
+    ...(idea.shop?.length && (idea.always || idea.keepShop || idea.recipes?.length) ? { shop: idea.shop } : {}),
     ...(idea.ready?.length ? { ready: idea.ready } : {}),
     subtitle: idea.subtitle ?? '',
     emoji: idea.emoji,
@@ -487,7 +495,8 @@ export function buildPlan(idea, { date, daytime, start }, settings, weather) {
     start: steps[0].time,
     end: t,
     steps,
-    recipe: idea.recipe ? { name: idea.recipe.name, url: idea.recipe.url ?? '', source: idea.recipe.source ?? '', servings: idea.recipe.servings ?? '', scaled: idea.recipe.scaled !== false, ingredients: ingredientsFor(idea, settings.vegan) } : null,
+    // Mehrere Rezepte möglich (Teig + Belag, „sucht euch eins aus“, optional)
+    ...(idea.recipes?.length ? { recipes: idea.recipes.map((r) => ({ name: r.name, url: r.url ?? '', source: r.source ?? '', servings: r.servings ?? '', scaled: r.scaled !== false, label: r.label ?? '', choose: r.choose ?? '', optional: !!r.optional, note: r.note ?? '', ingredients: ingredientsFor(r, settings.vegan) })) } : {}),
     todos: idea.steps.filter((s) => s.todo).map((s) => s.todo),
     weather: weather?.known ? { icon: weather.icon, label: weather.label, temp: weather.temp } : null,
   };

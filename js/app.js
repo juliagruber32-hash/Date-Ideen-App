@@ -1163,7 +1163,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v117';
+const APP_VERSION = 'v118';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3108,13 +3108,34 @@ function seasonalPicks(iso) {
 // Salz, Pfeffer, Öl, Essig, Wasser (auch „1 EL Öl“); Zucker nur ohne Mengenangabe – „Zucker (100 g)“ fürs Backen kauft man ggf.
 const BASIC_RE = /^(etwas |1 prise |eine prise |ein paar |\d+\s*(el|tl|prise)\s+)?(salz|pfeffer|salz (und|&) pfeffer|(oliven|raps|sonnenblumen|pflanzen)?öl|wasser|essig)\b/i;
 const isBasic = (x) => BASIC_RE.test(String(x).trim()) || /^zucker$/i.test(String(x).trim());
-/** Rezept-Link mit Quelle – nur bei echtem, eingetragenem Rezept. */
-const recipeLinkHTML = (r) => (r?.url ? `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}Rezept: ${esc(r.name)}${icon('external')}</a>${r.source ? `<small class="muted"> von ${esc(r.source)}</small>` : ''}</p>` : '');
-function ideaPrepHTML(idea, date, recipe = null) {
-  // Mit Rezept (oder Variante mit Material): dessen Zutaten – auf 2 Portionen umgerechnet
-  const shop = recipe?.ingredients?.length ? recipe.ingredients : idea.shop ?? [];
+/** Rezepte eines Plans (ältere Pläne hatten genau ein „recipe“). */
+const planRecipes = (p) => p?.recipes ?? (p?.recipe?.url ? [p.recipe] : []);
+/** Zutaten zum Einkaufen: nur feste Rezepte (nicht „sucht euch eins aus“, nicht optional). */
+const recipeIngredients = (list) => list.filter((r) => !r.choose && !r.optional).flatMap((r) => r.ingredients ?? []);
+/** Ein Rezept-Link mit Quelle; Mengenhinweis nur, wenn die Zutaten eingetragen sind. */
+const recipeLine = (r) => {
+  const amount = !r.ingredients?.length ? '' : r.scaled === false ? ` · Originalmenge${r.servings ? ` (${r.servings})` : ''}` : ' · für 2 Personen';
+  return `<p class="recipe-link"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${icon('book')}${r.label ? `${esc(r.label)}: ` : 'Rezept: '}${esc(r.name)}${icon('external')}</a><small class="muted"> ${r.source ? `von ${esc(r.source)}` : ''}${amount}</small>${r.note ? `<small class="recipe-note">${esc(r.note)}</small>` : ''}</p>`;
+};
+/** Alle Rezepte – Gruppen zum Aussuchen mit Überschrift. */
+function recipesHTML(list) {
+  const out = [];
+  const seen = new Set();
+  for (const r of list.filter((x) => x?.url)) {
+    if (r.choose) {
+      if (seen.has(r.choose)) continue;
+      seen.add(r.choose);
+      out.push(`<div class="recipe-choose"><p class="label">${esc(r.choose)}</p>${list.filter((x) => x.choose === r.choose).map(recipeLine).join('')}</div>`);
+    } else out.push(recipeLine(r));
+  }
+  return out.join('');
+}
+function ideaPrepHTML(idea, date, recipes = [], shopList = null) {
+  // Mit eingetragenen Rezept-Zutaten: diese (auf 2 Portionen umgerechnet) – sonst die Einkaufsliste der Idee ohne Mengen
+  const ingr = recipeIngredients(recipes);
+  const shop = ingr.length ? ingr : shopList ?? idea.shop ?? [];
   const ready = idea.ready ?? [];
-  if (!shop.length && !ready.length && !recipe?.url) return '';
+  if (!shop.length && !ready.length && !recipes.length) return '';
   const md = (date ?? '').slice(5);
   const shopNote = !shop.length ? ''
     : md === '12-24' || md === '12-31' ? `Am ${md === '12-24' ? 'Heiligabend' : 'Silvestertag'} haben die Läden nur bis mittags offen – am besten vorher besorgen.`
@@ -3123,12 +3144,11 @@ function ideaPrepHTML(idea, date, recipe = null) {
   // Grundzutaten (Salz, Pfeffer, Öl, Zucker …) getrennt: die habt ihr sicher zuhause
   const basics = shop.filter(isBasic);
   const buy = shop.filter((x) => !isBasic(x));
-  const amount = !recipe?.url ? '' : recipe.scaled === false ? ` · Originalmenge${recipe.servings ? ` (${recipe.servings})` : ''}` : ' · für 2 Personen';
   return `
     <section class="panel prep-box">
       <div class="panel-head">${icon('cart')}<h2>Vorbereitung</h2>${idea.cost ? `<span class="prep-cost">${esc(fmtEuro(idea.cost))}</span>` : ''}</div>
-      ${recipeLinkHTML(recipe)}
-      ${buy.length ? `<p class="prep-tag">Braucht Einkauf${amount}</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${buy.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
+      ${recipesHTML(recipes)}
+      ${buy.length ? `<p class="prep-tag">Braucht Einkauf</p>${shopNote ? `<p class="muted small">${icon('clock')}${esc(shopNote)}</p>` : ''}<ul class="needs">${buy.map((x) => li(x, 'cart')).join('')}</ul>` : ''}
       ${basics.length ? `<p class="label">Habt ihr sicher zuhause</p><ul class="needs basics">${basics.map((x) => li(x, 'check')).join('')}</ul>` : ''}
       ${ready.length ? `${shop.length ? '<p class="label">Außerdem bereitlegen</p>' : ''}<ul class="needs">${ready.map((x) => li(x, 'check')).join('')}</ul>` : ''}
     </section>`;
@@ -5093,9 +5113,9 @@ function prepTasks(plan, { secret = false } = {}) {
   for (const t of plan.todos ?? []) add(t);
   // Kleidung & Wetter gehören bei Überraschungen in den Hinweis für beide, nicht in die geheime Vorbereitung
   if (!secret) for (const x of wearHint(plan.weather).split(' · ').filter(Boolean)) add(x);
-  for (const x of plan.recipe?.ingredients ?? []) add(`Besorgen: ${x}`);
-  for (const x of plan.shop ?? []) add(`Besorgen: ${x}`);
-  for (const x of plan.ready ?? []) add(`Bereitlegen: ${x}`);
+  const ingr = recipeIngredients(planRecipes(plan));
+  for (const x of (ingr.length ? ingr : plan.shop ?? []).filter((y) => !isBasic(y))) add(`Besorgen: ${x}`);
+  for (const x of plan.ready ?? []) add(/^am vortag/i.test(x) ? x : `Bereitlegen: ${x}`);
   return out;
 }
 
@@ -5147,11 +5167,13 @@ function dateDayCard() {
   const stations = plan.steps.filter((x) => !/^(weg|anfahrt|heimweg|rückfahrt)/i.test(x.title ?? ''));
   const open = tasks.filter((x) => !checks?.[x.text]).length;
   const target = (next ?? plan.steps.find((x) => x.place))?.place;
+  const dayBefore = d.date === tm ? (plan.ready ?? []).filter((x) => /^am vortag/i.test(x)) : [];
   return `
     <article class="dateday">
       <p class="eyebrow">${when}, ${soon ? `${esc(plan.start)}–${esc(plan.end)}` : esc(plan.start)} Uhr${left}</p>
       <h2>${esc(plan.title)}</h2>
       ${next && stations.length > 1 && next.title !== plan.title ? `<p class="dd-next">${icon('clock')}<span>Als Nächstes · <strong>${esc(next.time)}</strong> ${esc(next.title)}</span></p>` : ''}
+      ${dayBefore.map((x) => `<p class="dd-next">${icon('bell')}<span><strong>Heute dran denken:</strong> ${esc(x.replace(/^am vortag:?\s*/i, '').replace(/^den /, 'Den ').replace(/^\w/, (c) => c.toUpperCase()))}</span></p>`).join('')}
       ${open ? `<p class="muted small">${open} ${open === 1 ? 'Sache' : 'Sachen'} noch vorzubereiten</p>` : tasks.length ? `<p class="muted small">${icon('check', 'inline')} Alles vorbereitet</p>` : ''}
       <div class="row gap">
         <button class="btn primary sm" data-open-date="${d.id}">${d.date === t ? 'Zum Date' : 'Vorbereiten'}</button>
@@ -6235,8 +6257,8 @@ RENDER.plan = (ideaId) => {
   const travelMin = timed.steps.filter((x) => x.travel).reduce((a, x) => a + x.min, 0);
   const actMin = timed.steps.filter((x) => !x.travel).reduce((a, x) => a + x.min, 0);
   const variant = idea.variants?.[draft.variant ?? 0];
-  const recipe = variant?.recipe ?? (variant?.materials?.length ? { name: variant.name, url: '', ingredients: variant.materials } : idea.recipe);
-  const plan = buildPlan({ ...idea, steps: timed.steps, recipe }, { ...ctx, start: draft.start }, S().settings, session.weather);
+  const recipes = variant?.recipes ?? idea.recipes ?? [];
+  const plan = buildPlan({ ...idea, steps: timed.steps, recipes, ...(variant?.materials?.length ? { shop: variant.materials, keepShop: true } : {}) }, { ...ctx, start: draft.start }, S().settings, session.weather);
   lastPlan = plan;
   if (variant) plan.title = `${idea.title}: ${variant.name}`;
   if (idea.generated && !idea.event) {
@@ -6428,7 +6450,7 @@ RENDER.plan = (ideaId) => {
     </section>` : ''}
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
-    ${ideaPrepHTML(idea, plan.date, plan.recipe)}
+    ${ideaPrepHTML(idea, plan.date, planRecipes(plan), plan.shop)}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
     ${ideaExtrasHTML(idea)}
     ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
@@ -6795,11 +6817,11 @@ RENDER.date = (id) => {
       ${community.api && !d.surprise && !plan.communityId ? (d.sharedId ? `<p class="muted small center">${icon('check')} Mit der Community geteilt</p>` : `<button class="btn" data-share-date="${d.id}">${icon('share')}Mit der Community teilen</button>`) : ''}
       <button class="btn ghost danger" id="del">${icon('trash')}Date löschen</button>
     </div>
-    ${!past && (plan.recipe?.ingredients?.length || plan.shop?.length) && (!d.surprise || mySurprise) ? `
+    ${!past && (planRecipes(plan).length || plan.shop?.length) && (!d.surprise || mySurprise) ? `
       <section class="panel recipe-box">
-        <div class="panel-head">${icon('cart')}<h2>${plan.recipe?.url ? 'Rezept & Einkauf' : 'Einkauf'}</h2></div>
-        ${recipeLinkHTML(plan.recipe)}
-        <button class="btn sm" id="shop">${icon('cart')}Zutaten auf die Einkaufsliste</button>
+        <div class="panel-head">${icon('cart')}<h2>${planRecipes(plan).length ? (planRecipes(plan).length > 1 ? 'Rezepte & Einkauf' : 'Rezept & Einkauf') : 'Einkauf'}</h2></div>
+        ${recipesHTML(planRecipes(plan))}
+        ${recipeIngredients(planRecipes(plan)).length || plan.shop?.length ? `<button class="btn sm" id="shop">${icon('cart')}Zutaten auf die Einkaufsliste</button>` : ''}
       </section>` : ''}`;
 
   bindBack();
@@ -6839,7 +6861,8 @@ RENDER.date = (id) => {
     let added = 0;
     store.update((s) => {
       const have = new Set(s.shopping.filter((x) => !x.done).map((x) => x.text.toLowerCase()));
-      for (const text of (plan.recipe?.ingredients?.length ? plan.recipe.ingredients : plan.shop ?? []).filter((x) => !isBasic(x))) {
+      const ingr = recipeIngredients(planRecipes(plan));
+      for (const text of (ingr.length ? ingr : plan.shop ?? []).filter((x) => !isBasic(x))) {
         if (have.has(text.toLowerCase())) continue;
         s.shopping.push({ id: uid(), text, done: false, createdAt: Date.now() });
         added++;

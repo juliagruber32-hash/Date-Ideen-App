@@ -183,7 +183,7 @@
       {
         "t": "Nudelteig zubereiten",
         "min": 45,
-        "note": "Mehl auf die Arbeitsfläche, Eier in die Mitte, mit der Gabel verrühren, 10 Minuten kneten, 30 Minuten ruhen lassen. Dünn ausrollen, in Streifen schneiden."
+        "note": "Teig nach Rezept kneten, ruhen lassen und formen."
       },
       {
         "t": "Sauce kochen & Tisch decken",
@@ -193,7 +193,7 @@
       {
         "t": "Candle-Light-Dinner zuhause",
         "min": 75,
-        "note": "Nudeln 2–3 Minuten kochen, in der Sauce schwenken. Frage: Wohin in Italien würdest du mit mir reisen?"
+        "note": "Pasta nach Rezept garen und anrichten. Frage: Wohin in Italien würdest du mit mir reisen?"
       }
     ],
     "moods": [
@@ -206,9 +206,9 @@
         "name": "Tagliatelle mit Tomatensauce",
         "text": "Klassisch: Teig kneten, ausrollen, in Streifen schneiden.",
         "materials": [
-          "400 g Hartweizengrieß",
-          "4 Eier (vegan: Olivenöl & Wasser)",
-          "2 Dosen Tomaten",
+          "Hartweizengrieß",
+          "Eier (vegan: Olivenöl & Wasser)",
+          "Tomaten",
           "Knoblauch",
           "Frisches Basilikum",
           "Parmesan",
@@ -221,10 +221,10 @@
         "name": "Ravioli mit Ricotta-Spinat",
         "text": "Etwas aufwendiger – aber genau richtig, um zusammen zu werkeln.",
         "materials": [
-          "400 g Mehl (Type 00)",
-          "4 Eier",
-          "250 g Ricotta",
-          "200 g Blattspinat",
+          "Mehl (Type 00)",
+          "Eier",
+          "Ricotta",
+          "Blattspinat",
           "Butter & Salbei",
           "Parmesan",
           "Weißwein",
@@ -236,9 +236,9 @@
         "name": "Gnocchi mit Salbeibutter",
         "text": "Kartoffeln kochen, kneten, rollen – geht auch ohne Nudelmaschine.",
         "materials": [
-          "1 kg mehligkochende Kartoffeln",
-          "250 g Mehl",
-          "1 Ei",
+          "Mehligkochende Kartoffeln",
+          "Mehl",
+          "Eier",
           "Butter",
           "Frischer Salbei",
           "Parmesan",
@@ -249,15 +249,8 @@
       }
     ],
     "shop": [
-      "400 g Mehl (Tipo 00 oder Hartweizengrieß)",
-      "4 Eier",
-      "Zutaten für die Sauce (z. B. Tomaten, Knoblauch, Basilikum oder Butter, Salbei, Parmesan)",
-      "Hartweizengrieß",
-      "Eier",
-      "Dosentomaten",
-      "Knoblauch",
-      "Basilikum",
-      "Parmesan",
+      "Zutaten für den Teig (siehe Rezept)",
+      "Zutaten für die Sauce (siehe Rezept)",
       "Rotwein (optional)"
     ],
     "twist": "Ein paar Nudeln werden zu Buchstaben geschnitten – jeder versteckt eine Botschaft auf dem Teller des anderen.",
@@ -740,7 +733,7 @@
       {
         "t": "Teig ansetzen",
         "min": 20,
-        "note": "500 g Mehl, 1 Päckchen Trockenhefe, 325 ml warmes Wasser, Salz, Öl – kneten."
+        "note": "Teig nach dem Grundrezept ansetzen."
       },
       {
         "t": "Gehzeit: Musik & Aperitif",
@@ -750,7 +743,7 @@
       {
         "t": "Belegen, backen, bewerten",
         "min": 60,
-        "note": "Jeder belegt seine Pizza mit den geheimen Zutaten. Bewertung: Geschmack, Optik, Mut."
+        "note": "Jeder belegt seine Pizza mit den geheimen Zutaten, gebacken wird nach Rezept. Bewertung: Geschmack, Optik, Mut."
       }
     ],
     "moods": [
@@ -763,10 +756,10 @@
         "name": "Pizza-Wettbacken",
         "text": "Jeder belegt eine Pizza geheim, die andere Person bewertet in drei Kategorien.",
         "materials": [
-          "500 g Mehl (Type 00)",
-          "1 Würfel Hefe",
+          "Mehl (Type 00)",
+          "Hefe",
           "Passierte Tomaten",
-          "2 Mozzarella",
+          "Mozzarella",
           "Belag nach Wahl (Pilze, Paprika, Salami, Rucola)",
           "Oregano",
           "Bewertungskarten & Stift"
@@ -777,7 +770,7 @@
         "name": "Pizza aus vier Ländern",
         "text": "Jede Pizza bekommt einen Länder-Belag: Italien, Mexiko, Griechenland, Bayern.",
         "materials": [
-          "500 g Mehl",
+          "Mehl",
           "Hefe",
           "Passierte Tomaten",
           "Mozzarella",
@@ -790,16 +783,10 @@
       }
     ],
     "shop": [
-      "500 g Mehl, Hefe, Olivenöl",
+      "Zutaten für den Teig (siehe Rezept)",
       "Passierte Tomaten",
       "Mozzarella",
-      "Belag nach Wahl (jeder kauft heimlich zwei Zutaten)",
-      "Mehl (Type 00)",
-      "Hefe",
-      "Pilze",
-      "Paprika",
-      "Rucola",
-      "Oregano"
+      "Belag nach Wahl (jeder kauft heimlich zwei Zutaten)"
     ],
     "twist": "Eine Zutat muss von der Pizza des anderen „geklaut“ werden – mit Begründung.",
     "tip": "Teig lässt sich auch einfrieren.",
@@ -851,7 +838,7 @@
         "name": "Schokolade aus aller Welt",
         "text": "Tafeln aus fünf Ländern – wer erkennt die Herkunft?",
         "materials": [
-          "5 Tafeln aus verschiedenen Ländern",
+          "Tafeln aus verschiedenen Ländern",
           "Augenbinde",
           "Wasser",
           "Weißbrot zum Neutralisieren",
@@ -862,7 +849,7 @@
     ],
     "shop": [
       "Fünf Tafeln Schokolade (verschiedene Kakaoanteile, eine Sorte mit Überraschung)",
-      "5 verschiedene Tafeln Schokolade",
+      "Verschiedene Tafeln Schokolade",
       "Wasser",
       "Weißbrot zum Neutralisieren"
     ],
@@ -1726,12 +1713,12 @@
       {
         "t": "Vorbereiten",
         "min": 40,
-        "note": "Brot würfeln, Kartoffeln kochen, Käse reiben, Topf mit Knoblauch ausreiben."
+        "note": "Brot würfeln, alles fürs Fondue nach Rezept vorbereiten."
       },
       {
         "t": "Fondue genießen",
         "min": 100,
-        "note": "Käse langsam schmelzen, ständig rühren. Wer etwas verliert, schuldet einen Kuss."
+        "note": "Fondue nach Rezept langsam schmelzen und genießen. Wer etwas verliert, schuldet einen Kuss."
       }
     ],
     "moods": [
@@ -1744,12 +1731,12 @@
         "name": "Käsefondue",
         "text": "Klassisch schweizerisch – wer sein Brot verliert, muss eine Frage ehrlich beantworten.",
         "materials": [
-          "400 g Bergkäse",
-          "200 g Emmentaler",
-          "300 ml Weißwein",
+          "Bergkäse",
+          "Emmentaler",
+          "Weißwein",
           "Knoblauch",
           "Speisestärke",
-          "1 Baguette",
+          "Baguette",
           "Fonduetopf & Gabeln"
         ],
         "step": "Fondue genießen"
@@ -1758,8 +1745,8 @@
         "name": "Schokofondue",
         "text": "Zum Dessert oder als Hauptattraktion.",
         "materials": [
-          "300 g Zartbitterschokolade",
-          "200 ml Sahne",
+          "Zartbitterschokolade",
+          "Sahne",
           "Erdbeeren",
           "Bananen",
           "Äpfel",
@@ -1770,15 +1757,9 @@
       }
     ],
     "shop": [
-      "Fonduekäse (Fertigmischung oder Gruyère und Vacherin)",
+      "Zutaten fürs Fondue (siehe Rezept)",
       "Baguette, Kartoffeln, Gemüse",
-      "Weißwein oder Apfelsaft für den Käse",
-      "Bergkäse",
-      "Weißwein",
-      "Knoblauch",
-      "Baguette",
-      "Obst",
-      "Zartbitterschokolade"
+      "Obst zum Tunken"
     ],
     "twist": "Wer ein Stück verliert, muss zusätzlich eine Frage ehrlich beantworten.",
     "tip": "Die Kruste am Boden ist das Beste – teilen!",
@@ -1954,12 +1935,12 @@
       {
         "t": "Reis kochen & Zutaten schneiden",
         "min": 45,
-        "note": "Reis waschen, kochen, mit Reisessig würzen. Füllungen in Streifen schneiden."
+        "note": "Reis nach Rezept kochen und würzen, Füllungen in Streifen schneiden."
       },
       {
         "t": "Rollen & essen",
         "min": 75,
-        "note": "Reis dünn aufs Nori, Füllung drauf, mit der Matte rollen. Jeder macht eine Rolle für den anderen."
+        "note": "Nach Rezept rollen – jeder macht eine Rolle für den anderen."
       }
     ],
     "moods": [
@@ -1971,9 +1952,9 @@
         "name": "Maki & Inside-Out",
         "text": "Erst klassische Maki, dann die Königsdisziplin Inside-Out.",
         "materials": [
-          "500 g Sushi-Reis",
+          "Sushi-Reis",
           "Reisessig",
-          "10 Noriblätter",
+          "Noriblätter",
           "Lachs oder Räuchertofu",
           "Avocado",
           "Gurke",
@@ -1987,7 +1968,7 @@
         "name": "Veggie-Sushi-Abend",
         "text": "Komplett vegetarisch – bunt und einfach.",
         "materials": [
-          "500 g Sushi-Reis",
+          "Sushi-Reis",
           "Reisessig",
           "Noriblätter",
           "Avocado",
@@ -2002,18 +1983,10 @@
       }
     ],
     "shop": [
-      "Sushi-Reis, Reisessig",
-      "Noriblätter",
-      "Füllungen: Lachs (Sushi-Qualität), Gurke, Avocado, Surimi",
-      "Sojasauce, Wasabi, Ingwer",
-      "Sushi-Reis",
-      "Reisessig",
-      "Lachs",
-      "Avocado",
-      "Gurke",
-      "Sojasauce",
-      "Wasabi & Ingwer",
-      "Bambusmatte"
+      "Sushi-Reis, Reisessig, Noriblätter",
+      "Lachs in Sushi-Qualität",
+      "Gurke, Avocado",
+      "Sojasauce, Wasabi & Ingwer"
     ],
     "ready": [
       "Bambusmatte (oder Frischhaltefolie und Handtuch)"
@@ -3220,8 +3193,8 @@
       "abend": "18:30"
     },
     "shop": [
-      "Raclettekäse (400 g)",
-      "Kartoffeln (1 kg)",
+      "Raclettekäse",
+      "Kartoffeln",
       "Gewürzgurken, Silberzwiebeln",
       "Paprika, Pilze",
       "Schinken oder Räuchertofu",
@@ -3230,7 +3203,7 @@
       "Für den Nachtisch: Banane, Schokolade, Marshmallows"
     ],
     "ready": [
-      "Raclettegerät – oder ohne Gerät: Kartoffeln halbieren, mit Käse belegen und bei 200 °C etwa 10 Minuten im Ofen überbacken"
+      "Raclettegerät – oder ohne Gerät: Kartoffeln halbieren, mit Käse belegen und im Ofen überbacken, bis der Käse schmilzt"
     ],
     "steps": [
       {
@@ -3853,7 +3826,7 @@
       {
         "t": "Zwei Teige",
         "min": 15,
-        "note": "Ein süßer Teig (mit Zucker und Vanille), ein herzhafter (mit Käse und Kräutern)."
+        "note": "Waffelteig nach Rezept. Eine Hälfte bleibt süß, unter die andere kommen Käse und Kräuter."
       },
       {
         "t": "Backen",
@@ -4032,10 +4005,10 @@
     },
     "shop": [
       "Ramen-Nudeln",
-      "1 l Gemüse- oder Hühnerbrühe",
+      "Gemüse- oder Hühnerbrühe",
       "Miso-Paste, Sojasauce",
       "Ingwer, Knoblauch, Frühlingszwiebeln",
-      "2–4 Eier",
+      "Eier",
       "Pak Choi oder Spinat, Mais",
       "Nori, Sesam",
       "Optional: Hähnchen oder Tofu"
@@ -4044,12 +4017,12 @@
       {
         "t": "Die Eier",
         "min": 15,
-        "note": "6½ Minuten kochen, in Eiswasser abschrecken, schälen und in Sojasauce und Wasser (1:1) einlegen."
+        "note": "Eier wachsweich kochen, abschrecken und einlegen – wie im Rezept."
       },
       {
         "t": "Die Brühe",
         "min": 30,
-        "note": "Knoblauch und Ingwer anbraten, Brühe dazu, 2 EL Miso und 2 EL Sojasauce einrühren und köcheln lassen. Nebenbei die Toppings schnippeln."
+        "note": "Brühe nach Rezept kochen, nebenbei die Toppings schnippeln."
       },
       {
         "t": "Die Schüssel-Challenge",
@@ -4124,7 +4097,7 @@
     ],
     "always": true,
     "shop": [
-      "Zartbitter- oder Vollmilchschokolade (200 g)",
+      "Zartbitter- oder Vollmilchschokolade",
       "Etwas Sahne",
       "Obst: Erdbeeren, Banane, Apfel, Mandarinen",
       "Kekse oder Marshmallows"
@@ -4138,7 +4111,7 @@
       {
         "t": "Schmelzen",
         "min": 10,
-        "note": "Schokolade mit einem Schuss Sahne im Wasserbad schmelzen."
+        "note": "Schokolade nach Rezept schmelzen."
       },
       {
         "t": "Tunken",
@@ -4218,11 +4191,11 @@
       "abend": "18:30"
     },
     "shop": [
-      "200 g Mehl, 2 Eier, 300 ml Milch, Backpulver",
+      "Mehl, Eier, Milch, Backpulver",
       "Ahornsirup",
       "Beeren (auch TK)",
       "Orangen zum Pressen",
-      "Optional: Bacon oder Zutaten für Rührei"
+      "Zutaten fürs Kräuter-Rührei (siehe Rezept)"
     ],
     "steps": [
       {
@@ -4233,12 +4206,12 @@
       {
         "t": "Pancake-Station",
         "min": 30,
-        "note": "Teig anrühren. Jeder backt für den anderen Pancakes in Formen – Herz, Initialen, Tiere. Je abstrakter, desto besser."
+        "note": "Teig nach Rezept anrühren. Jeder backt für den anderen Pancakes in Formen – Herz, Initialen, Tiere. Je abstrakter, desto besser."
       },
       {
         "t": "Frühstück",
         "min": 30,
-        "note": "Mit frisch gepresstem Saft. Frage zum Frühstück: „Wovon hast du zuletzt geträumt?“"
+        "note": "Dazu Kräuter-Rührei nach Rezept und frisch gepresster Saft. Frage zum Frühstück: „Wovon hast du zuletzt geträumt?“"
       },
       {
         "t": "Rituale tauschen",
@@ -4359,7 +4332,7 @@
       {
         "t": "Der Teig",
         "min": 20,
-        "note": "Fertigteig ausrollen – oder schneller Teig: 300 g Mehl, 1 Päckchen Trockenhefe, 200 ml warmes Wasser, Salz, Öl."
+        "note": "Fertigteig ausrollen – oder den Teig nach Grundrezept machen."
       },
       {
         "t": "Kühlschrank-Inventur",
@@ -4369,7 +4342,7 @@
       {
         "t": "Belegen & backen",
         "min": 25,
-        "note": "Jeder belegt seine Hälfte. 250 °C, 12–15 Minuten."
+        "note": "Jeder belegt seine Hälfte, dann backen nach Rezept."
       },
       {
         "t": "Essen",
@@ -4439,25 +4412,24 @@
     ],
     "always": true,
     "shop": [
-      "500 g Mehl, 1 Würfel Hefe (oder 1 Pck. Trockenhefe)",
-      "Gemüse für die Suppe (z. B. Kartoffeln, Karotten, Lauch)",
-      "Gemüsebrühe"
+      "Zutaten fürs Brot (siehe Rezept)",
+      "Zutaten für die Suppe (siehe Rezept)"
     ],
     "steps": [
       {
-        "t": "Teig ansetzen",
+        "t": "Brot formen",
         "min": 15,
-        "note": "Mehl, Hefe, 350 ml lauwarmes Wasser, 1 TL Salz verkneten, abgedeckt gehen lassen."
+        "note": "Den Teig vom Vortag nach Rezept formen."
       },
       {
         "t": "Suppe",
         "min": 30,
-        "note": "Gemüse schnippeln, anbraten, mit Brühe 20 Minuten köcheln, nach Lust pürieren."
+        "note": "Eine der drei Suppen nach Rezept kochen – ihr sucht sie euch aus."
       },
       {
         "t": "Backen",
         "min": 40,
-        "note": "Brot formen, einschneiden, 220 °C, ca. 35 Minuten. Tisch decken, die Küche duftet."
+        "note": "Brot nach Rezept backen. Tisch decken, die Küche duftet."
       },
       {
         "t": "Essen",
@@ -4466,7 +4438,11 @@
       }
     ],
     "twist": "In den Brotteig kommt eine Überraschung, die nur einer kennt (Oliven, Nüsse, Käse). Der andere muss raten.",
-    "tip": "Die Hälfte vom Brot einfrieren – schmeckt aufgebacken wie frisch."
+    "tip": "Die Hälfte vom Brot einfrieren – schmeckt aufgebacken wie frisch.",
+    "prep": "Brotteig am Vortag nach Rezept ansetzen – er muss lange gehen.",
+    "ready": [
+      "Am Vortag den Brotteig nach Rezept ansetzen"
+    ]
   },
   {
     "id": "hoerspiel",
@@ -4571,13 +4547,13 @@
     ],
     "always": true,
     "shop": [
-      "Zutaten für zwei Desserts (jeder kauft für sich)"
+      "Zutaten für Tiramisu und Schokofondue (siehe Rezepte)"
     ],
     "steps": [
       {
         "t": "Getrennte Küche",
         "min": 30,
-        "note": "Einer arbeitet in der Küche, der andere am Esstisch – dann wird getauscht. Ideen: Tiramisu im Glas, Schoko-Mousse, Obstsalat mit Minze, Crêpes."
+        "note": "Einer arbeitet in der Küche, der andere am Esstisch – dann wird getauscht. Die Rezepte: Tiramisu im Glas und Schokofondue."
       },
       {
         "t": "Servieren",
@@ -4615,7 +4591,7 @@
       "tag": "15:00"
     },
     "shop": [
-      "4–5 Teesorten: Schwarztee, Grüntee, Rooibos, Früchtetee, Chai",
+      "Teesorten: Schwarztee, Grüntee, Rooibos, Früchtetee, Chai",
       "Kekse",
       "Getrocknete Kräuter, Blüten und Gewürze für eure Hausmischung"
     ],
@@ -4802,7 +4778,7 @@
       {
         "t": "Klassiker",
         "min": 20,
-        "note": "Virgin Mojito: Limette, Minze, Zucker zerstoßen, Eis, Soda. Ingwer-Mule: Ingwer, Limette, Ginger Ale."
+        "note": "Mojito alkoholfrei nach Rezept. Danach ein Ingwer-Mule: Ingwer, Limette, Ginger Ale."
       },
       {
         "t": "Eigene Kreation",
@@ -5025,7 +5001,7 @@
       {
         "t": "Toppings",
         "min": 30,
-        "note": "Reis kochen, Gemüse schnippeln, Tofu anbraten. Alles in Schälchen."
+        "note": "Alles nach Rezept vorbereiten und in Schälchen anrichten."
       },
       {
         "t": "Bowls bauen",
@@ -5275,7 +5251,7 @@
       {
         "t": "Teig",
         "min": 10,
-        "note": "200 g Mehl, 2 Eier, 300 ml Milch, 2 TL Backpulver, Prise Salz."
+        "note": "Teig nach Rezept anrühren."
       },
       {
         "t": "Backen & stapeln",
@@ -10611,7 +10587,7 @@
       "07-15"
     ],
     "shop": [
-      "500 g Erdbeeren",
+      "Erdbeeren",
       "Schokolade",
       "Sprudel oder Sekt",
       "Minze",
@@ -10759,7 +10735,7 @@
       "01-15"
     ],
     "shop": [
-      "1 l Apfel- oder Orangensaft",
+      "Apfel- oder Orangensaft",
       "Früchtetee",
       "Zimtstange, Nelken, Sternanis",
       "Orange",
@@ -10770,7 +10746,7 @@
       {
         "t": "Punsch kochen",
         "min": 20,
-        "note": "Saft und Tee mit Gewürzen und Orangenscheiben erhitzen – nicht kochen. Wer mag, nimmt einen Teil Rotwein."
+        "note": "Punsch nach Rezept kochen. Wer mag, gibt in die eigene Tasse einen Schuss Rotwein."
       },
       {
         "t": "Punsch-Tasting",
@@ -10968,27 +10944,22 @@
       "Kokosmilch",
       "Gemüse (Süßkartoffel, Spinat, Kichererbsen)",
       "Reis",
-      "Mehl und Joghurt fürs Fladenbrot"
+      "Naan oder Fladenbrot"
     ],
     "steps": [
       {
-        "t": "Fladenbrot-Teig",
-        "min": 15,
-        "note": "250 g Mehl, 150 g Joghurt, 1 TL Backpulver, Salz – kneten, ruhen lassen."
-      },
-      {
         "t": "Curry",
         "min": 40,
-        "note": "Zwiebel, Knoblauch, Ingwer anbraten, Currypaste, Gemüse, Kokosmilch, 20 Minuten köcheln."
+        "note": "Curry nach Rezept kochen, nebenbei Reis aufsetzen."
       },
       {
-        "t": "Brot backen",
-        "min": 20,
-        "note": "Teig in sechs Stücke, dünn ausrollen, in der heißen Pfanne ohne Öl backen."
+        "t": "Naan aufbacken",
+        "min": 10,
+        "note": "Gekauftes Naan oder Fladenbrot kurz in der Pfanne aufbacken."
       },
       {
         "t": "Essen",
-        "min": 45,
+        "min": 40,
         "note": "Mit den Händen – mit Brot tunken wie in Indien."
       }
     ],
@@ -11023,12 +10994,12 @@
       {
         "t": "Guacamole",
         "min": 15,
-        "note": "Avocado zerdrücken, Limette, Salz, Zwiebel, Tomate."
+        "note": "Guacamole nach Rezept."
       },
       {
         "t": "Füllungen",
         "min": 25,
-        "note": "Bohnen oder Hack mit Kreuzkümmel und Paprika anbraten. Toppings in Schälchen."
+        "note": "Füllung nach Rezept anbraten, Toppings in Schälchen."
       },
       {
         "t": "Taco-Bar",
@@ -11065,7 +11036,7 @@
       {
         "t": "Füllung",
         "min": 20,
-        "note": "Alles fein hacken und mit Sojasauce und Ingwer würzen."
+        "note": "Füllung nach Rezept zubereiten."
       },
       {
         "t": "Falten",
@@ -11075,7 +11046,7 @@
       {
         "t": "Dämpfen & essen",
         "min": 30,
-        "note": "Dämpfen oder in der Pfanne anbraten, dann mit Dip essen."
+        "note": "Garen nach Rezept, dann mit Dip essen."
       }
     ],
     "twist": "Eine Teigtasche bekommt eine Überraschungsfüllung (z. B. ein Stück Schokolade). Wer sie erwischt, darf sich etwas wünschen.",
@@ -11108,12 +11079,12 @@
       {
         "t": "Teig & Belag",
         "min": 20,
-        "note": "Teig dünn ausrollen, Schmand drauf, belegen."
+        "note": "Teig nach Rezept dünn ausrollen und belegen."
       },
       {
         "t": "Backen",
         "min": 15,
-        "note": "So heiß wie möglich, ca. 12 Minuten."
+        "note": "Backen nach Rezept – so heiß wie möglich."
       },
       {
         "t": "Essen",
@@ -11188,7 +11159,7 @@
       {
         "t": "Vorbereiten",
         "min": 30,
-        "note": "Einer macht Rührei und Obstsalat, der andere deckt den Tisch wie im Hotel."
+        "note": "Einer macht Rührei, Pancakes oder Waffeln nach Rezept und einen Obstsalat, der andere deckt den Tisch wie im Hotel."
       },
       {
         "t": "Brunch",
@@ -11569,7 +11540,7 @@
     "id": "pizza-teig-gehen",
     "title": "Neapolitanische Pizza",
     "emoji": "🍕",
-    "teaser": "Teig am Morgen ansetzen, am Abend so heiß wie möglich backen.",
+    "teaser": "Teig am Vortag ansetzen, am Abend so heiß wie möglich backen.",
     "place": "drinnen",
     "reach": 0,
     "cost": 10,
@@ -11581,18 +11552,18 @@
     ],
     "always": true,
     "shop": [
-      "500 g Pizzamehl (Tipo 00)",
-      "2 g Hefe",
+      "Pizzamehl (Tipo 00)",
+      "Hefe",
       "San-Marzano-Tomaten",
       "Mozzarella oder Fior di Latte",
       "Basilikum"
     ],
-    "prep": "Teig 8 Stunden vorher ansetzen (am Morgen).",
+    "prep": "Teig am Vortag nach Rezept ansetzen – er braucht 24 Stunden.",
     "steps": [
       {
         "t": "Teig ausziehen",
         "min": 20,
-        "note": "Den morgens angesetzten Teig von der Mitte nach außen mit den Fingern ausziehen – nicht rollen."
+        "note": "Den am Vortag angesetzten Teig nach Rezept ausziehen – von der Mitte nach außen, nicht rollen."
       },
       {
         "t": "Belegen",
@@ -11602,13 +11573,13 @@
       {
         "t": "Backen & essen",
         "min": 30,
-        "note": "Ofen auf Maximum, Blech mitvorheizen. 6–8 Minuten."
+        "note": "Backen nach Rezept – den Ofen so heiß wie möglich."
       }
     ],
     "twist": "Jeder versucht, die Pizza wie ein Pizzaiolo in die Luft zu werfen – mit Video.",
     "tip": "Notiert, welcher Belag euch am besten geschmeckt hat – beim nächsten Mal probiert ihr einen neuen Klassiker (Marinara, Diavola).",
     "ready": [
-      "Am Morgen den Teig ansetzen: 500 g Mehl, 325 ml Wasser, 2 g Hefe, 15 g Salz verkneten, abgedeckt 8 Stunden gehen lassen"
+      "Am Vortag den Teig nach Rezept ansetzen – er braucht 24 Stunden"
     ],
     "family": "pizza"
   },
@@ -12805,10 +12776,10 @@
       "tag": "15:00"
     },
     "shop": [
-      "Mehl (300 g)",
-      "Butter (200 g)",
-      "Zucker (100 g)",
-      "1 Ei",
+      "Mehl",
+      "Butter",
+      "Zucker (zum Backen)",
+      "Eier",
       "Puderzucker",
       "Lebensmittelfarbe",
       "Streusel",
@@ -12819,12 +12790,12 @@
       {
         "t": "Der Teig",
         "min": 20,
-        "note": "Gemeinsam einen Mürbeteig kneten: Mehl, Butter in Stückchen, Zucker und Ei rasch verkneten. Der letzte friedliche Moment des Abends."
+        "note": "Gemeinsam den Mürbeteig nach Rezept kneten. Der letzte friedliche Moment des Abends."
       },
       {
         "t": "Die Pause",
         "min": 30,
-        "note": "Der Teig kühlt in Folie im Kühlschrank. Punsch kochen, Weihnachtsplaylist an – und jeder überlegt sich heimlich sein Verzierungs-Konzept."
+        "note": "Der Teig kühlt, wie im Rezept beschrieben. Punsch kochen, Weihnachtsplaylist an – und jeder überlegt sich heimlich sein Verzierungs-Konzept."
       },
       {
         "t": "Das Duell",
@@ -12834,7 +12805,7 @@
       {
         "t": "Ab in den Ofen",
         "min": 15,
-        "note": "180 °C, etwa 10 Minuten. Zeit, die Schüsseln einzuweichen und die Siegerehrung vorzubereiten."
+        "note": "Backen nach Rezept. Zeit, die Schüsseln einzuweichen und die Siegerehrung vorzubereiten."
       },
       {
         "t": "Die Siegerehrung",
@@ -12969,30 +12940,30 @@
       "tag": "15:00"
     },
     "shop": [
-      "6 Schraubgläser, 2 Flaschen",
-      "Mandeln (200 g)",
-      "Zucker (450 g)",
+      "Schraubgläser und Flaschen",
+      "Mandeln",
+      "Zucker",
       "Zimt, Vanillezucker",
-      "Grobes Meersalz (300 g), Natron",
+      "Grobes Meersalz, Natron",
       "Lavendelöl, getrocknete Blüten",
-      "Apfelsaft (500 ml), Zimtstange",
+      "Apfelsaft, Zimtstange",
       "Etiketten und Band"
     ],
     "steps": [
       {
         "t": "Gebrannte Mandeln",
         "min": 30,
-        "note": "200 g Zucker, 100 ml Wasser und 1 TL Zimt aufkochen, Mandeln dazu und rühren, bis der Zucker trocken wird und dann glänzend karamellisiert. Auf Backpapier verteilen. Vorsicht, sehr heiß!"
+        "note": "Zucker, Wasser und Zimt aufkochen, Mandeln dazu und rühren, bis der Zucker erst trocken wird und dann glänzend karamellisiert. Auf Backpapier verteilen. Vorsicht, sehr heiß!"
       },
       {
         "t": "Badesalz",
         "min": 20,
-        "note": "Meersalz, 2 EL Natron, 10 Tropfen Öl und Blüten mischen und in Gläser schichten."
+        "note": "Meersalz, Natron, ein paar Tropfen Öl und Blüten mischen und in Gläser schichten."
       },
       {
         "t": "Bratapfel-Sirup",
         "min": 25,
-        "note": "Apfelsaft, 250 g Zucker, Zimtstange und Vanillezucker 15 Minuten köcheln lassen, heiß in saubere Flaschen füllen."
+        "note": "Apfelsaft mit Zucker, Zimtstange und Vanillezucker köcheln lassen, bis er leicht sirupartig ist, heiß in saubere Flaschen füllen."
       },
       {
         "t": "Etiketten",
@@ -13042,7 +13013,7 @@
       {
         "t": "Kochen",
         "min": 50,
-        "note": "Zwiebeln anschwitzen, Gemüse dazu, mit Brühe 20 Minuten köcheln, pürieren, abschmecken."
+        "note": "Jede Suppe nach ihrem Rezept kochen, pürieren, abschmecken."
       },
       {
         "t": "Tasting",
@@ -13186,7 +13157,7 @@
       "abend": "18:30"
     },
     "shop": [
-      "4 säuerliche Äpfel (z. B. Boskop)",
+      "Säuerliche Äpfel (z. B. Boskop)",
       "Marzipan, gehackte Nüsse, Rosinen",
       "Zimt, Butter",
       "Vanillesoße oder Vanilleeis"
@@ -13200,12 +13171,12 @@
       {
         "t": "Die Füllungs-Bar",
         "min": 15,
-        "note": "Jeder füllt zwei Äpfel nach eigenem Rezept: Marzipan, Nüsse, Rosinen, Zimt – ein Flöckchen Butter obendrauf."
+        "note": "Jeder füllt seine Äpfel – mit der Marzipan-Füllung aus dem Rezept oder einer eigenen Idee."
       },
       {
         "t": "Ab in den Ofen",
         "min": 30,
-        "note": "180 °C, ca. 25–30 Minuten. In der Zwischenzeit: eine Folge eurer Lieblingsserie oder ein Kapitel aus einem Weihnachtsbuch vorlesen."
+        "note": "Backen nach Rezept. In der Zwischenzeit: eine Folge eurer Lieblingsserie oder ein Kapitel aus einem Weihnachtsbuch vorlesen."
       },
       {
         "t": "Verkosten",
@@ -13606,9 +13577,9 @@
       "abend": "18:30"
     },
     "shop": [
-      "1 kg Spargel (weiß oder grün)",
+      "Spargel (weiß oder grün)",
       "Neue Kartoffeln",
-      "2 Eigelb, Butter, Zitrone (Hollandaise)",
+      "Eier, Butter, Zitrone (Hollandaise)",
       "Optional: Schinken oder Lachs"
     ],
     "steps": [
@@ -13620,12 +13591,12 @@
       {
         "t": "Kochen",
         "min": 25,
-        "note": "Kartoffeln kochen. Spargel in Salzwasser mit Zucker und Butter 12–15 Minuten garen."
+        "note": "Kartoffeln kochen, Spargel nach Rezept garen."
       },
       {
         "t": "Hollandaise",
         "min": 15,
-        "note": "Eigelb mit Zitrone über Wasserdampf aufschlagen, flüssige Butter langsam einrühren."
+        "note": "Hollandaise nach Rezept aufschlagen."
       },
       {
         "t": "Essen",
@@ -13673,7 +13644,7 @@
       {
         "t": "Pesto",
         "min": 20,
-        "note": "Mit Nüssen, Parmesan, Öl und Salz pürieren – jeder würzt eine Hälfte nach seinem Geschmack."
+        "note": "Pesto nach Rezept – jeder würzt eine Hälfte nach seinem Geschmack."
       },
       {
         "t": "Pasta",
@@ -13808,10 +13779,10 @@
       "abend": "18:00"
     },
     "shop": [
-      "500 g Rhabarber",
-      "Zucker, Vanillezucker",
-      "Für Streusel: Mehl, Butter, Zucker",
-      "Sprudelwasser"
+      "Rhabarber",
+      "Zutaten für den Crumble (siehe Rezept)",
+      "Rhabarbersaft und Sprudelwasser",
+      "Vanilleeis oder Sahne"
     ],
     "steps": [
       {
@@ -13820,19 +13791,19 @@
         "note": "Rhabarber schälen, in Stücke schneiden."
       },
       {
-        "t": "Streuselkuchen",
+        "t": "Crumble",
         "min": 45,
-        "note": "Rhabarber in eine Form, Streusel drüber, 180 °C ca. 35 Minuten."
+        "note": "Rhabarber-Crumble nach Rezept backen."
       },
       {
-        "t": "Sirup",
+        "t": "Schorle",
         "min": 15,
-        "note": "Schalen mit Wasser und Zucker auskochen – Sirup für Schorle."
+        "note": "Rhabarbersaft mit Sprudel mischen – die Schorle zum Kuchen."
       },
       {
         "t": "Kaffeetafel",
         "min": 15,
-        "note": "Warmer Kuchen mit Vanilleeis oder Sahne."
+        "note": "Warmer Crumble mit Vanilleeis oder Sahne."
       }
     ],
     "twist": "Wer beim Probieren des rohen Rhabarbers das Gesicht nicht verzieht, gewinnt.",
@@ -14122,7 +14093,7 @@
       {
         "t": "Happy Hour",
         "min": 40,
-        "note": "Abwechselnd Barkeeper und Gast. Bestellt wird von der Karte."
+        "note": "Abwechselnd Barkeeper und Gast. Bestellt wird von der Karte – der Mojito nach Rezept ist der Klassiker darauf."
       },
       {
         "t": "Signature-Drink",
@@ -14161,7 +14132,7 @@
       "abend": "18:30"
     },
     "shop": [
-      "Burgerbrötchen",
+      "Burgerbrötchen (oder selbst backen, siehe Rezept)",
       "Patties (Rind, Halloumi oder vegetarisch)",
       "Toppings: Käse, Salat, Tomate, Zwiebeln, Gurken, Speck",
       "Zutaten für je eine eigene Soße",
@@ -14180,7 +14151,7 @@
       {
         "t": "Grillen",
         "min": 30,
-        "note": "Patties grillen, Brötchen rösten."
+        "note": "Patties nach Rezept braten oder grillen, Brötchen rösten."
       },
       {
         "t": "Bauen",
@@ -14223,8 +14194,8 @@
       "abend": "18:00"
     },
     "shop": [
-      "4 Bananen (schnelle Variante)",
-      "400 ml Sahne und 1 Dose gezuckerte Kondensmilch (Sahne-Variante)",
+      "Bananen (schnelle Variante)",
+      "Zutaten fürs Vanilleeis (siehe Rezept)",
       "Zutaten für zwei verrückte Sorten (z. B. Basilikum, Honig, Brezel, Mango, Chili)",
       "Toppings: Schokolade, Nüsse, Beeren"
     ],
@@ -14252,10 +14223,10 @@
     ],
     "twist": "Die Gewinnersorte bekommt einen Namen – und der Verlierer muss ihn auf ein Etikett malen.",
     "tip": "Die Gewinnersorte kommt ins Rezeptbuch.",
-    "prep": "Am Vortag: Bananen in Scheiben einfrieren und die Sahne-Eismasse mindestens 4 Stunden frieren lassen.",
+    "prep": "Am Vortag: Vanilleeis nach Rezept ansetzen und Bananen einfrieren – das Eis muss mehrere Stunden gefrieren.",
     "ready": [
       "Am Vortag: Bananen in Scheiben schneiden und einfrieren",
-      "Am Vortag: Sahne steif schlagen, Kondensmilch unterheben, Masse teilen – jeder rührt heimlich seine Sorte unter – mindestens 4 Stunden ins Gefrierfach",
+      "Am Vortag: Vanilleeis nach Rezept zubereiten – jeder rührt heimlich eine eigene Zutat in seine Hälfte – und gefrieren lassen",
       "Mixer"
     ]
   },
@@ -14292,9 +14263,9 @@
     ],
     "steps": [
       {
-        "t": "Sirup",
+        "t": "Ansetzen",
         "min": 20,
-        "note": "Zuckersirup kochen (1:1), Kräuter darin ziehen lassen."
+        "note": "Limonade nach Rezept ansetzen, Kräuter darin ziehen lassen."
       },
       {
         "t": "Mischen",
@@ -14483,24 +14454,29 @@
       "abend": "19:00"
     },
     "shop": [
-      "Reife Tomaten, Gurke, Paprika, Knoblauch",
-      "Weißbrot, Olivenöl, Sherry-Essig",
-      "Für Tapas: Oliven, Manchego, Serrano oder Paprika-Mandeln"
+      "Zutaten für die Gazpacho (siehe Rezept)",
+      "Gambas, Knoblauch, Olivenöl",
+      "Für Tapas: Oliven, Manchego, Weißbrot, Tomaten"
     ],
     "steps": [
       {
         "t": "Gazpacho",
         "min": 20,
-        "note": "Gemüse grob schneiden, mit Brot, Öl, Essig pürieren, kalt stellen."
+        "note": "Gazpacho nach Rezept pürieren und kalt stellen – sie muss 2 Stunden ziehen."
+      },
+      {
+        "t": "Siesta",
+        "min": 100,
+        "note": "Während die Gazpacho zieht: Balkon, Musik, ein kühles Getränk – oder ein kurzer Spaziergang im Abendlicht."
       },
       {
         "t": "Tapas",
         "min": 25,
-        "note": "Kleine Schälchen: Oliven, Käse, Pan con Tomate."
+        "note": "Gambas al Ajillo nach Rezept, dazu kleine Schälchen: Oliven, Käse, Pan con Tomate."
       },
       {
         "t": "Abendessen",
-        "min": 45,
+        "min": 65,
         "note": "Draußen oder am offenen Fenster, spanische Musik."
       }
     ],
@@ -14644,7 +14620,7 @@
       "abend": "18:00"
     },
     "shop": [
-      "1,5 kg Äpfel",
+      "Äpfel",
       "Mehl, Butter, Zucker, Eier",
       "Zimt, Rosinen, Mandeln"
     ],
@@ -14652,7 +14628,7 @@
       {
         "t": "Teig",
         "min": 20,
-        "note": "Mürbeteig kneten, kühlen."
+        "note": "Teig nach Rezept kneten und kühlen."
       },
       {
         "t": "Äpfel",
@@ -14662,7 +14638,7 @@
       {
         "t": "Backen",
         "min": 50,
-        "note": "Kuchen 180 °C, 45 Minuten. Chips bei 100 °C mit Zimt trocknen (ca. 2 Std.)."
+        "note": "Kuchen nach Rezept backen. Für die Chips ein paar hauchdünne Apfelscheiben mit Zimt bei wenig Hitze im Ofen trocknen lassen."
       },
       {
         "t": "Kaffeetafel",
@@ -14752,15 +14728,15 @@
       "abend": "17:00"
     },
     "shop": [
-      "1,5 kg Zwetschgen",
+      "Zwetschgen",
       "Mehl, Hefe, Milch, Butter, Zucker",
       "Zimt, Sahne"
     ],
     "steps": [
       {
         "t": "Hefeteig",
-        "min": 20,
-        "note": "Teig kneten, gehen lassen."
+        "min": 80,
+        "note": "Hefeteig nach Rezept kneten und gehen lassen – das dauert, deshalb gleich zu Beginn."
       },
       {
         "t": "Zwetschgen",
@@ -14770,7 +14746,7 @@
       {
         "t": "Backen",
         "min": 30,
-        "note": "180 °C ca. 30 Minuten, mit Zimtzucker bestreuen."
+        "note": "Backen nach Rezept, mit Zimtzucker bestreuen."
       },
       {
         "t": "Kaffeetafel",
@@ -14807,7 +14783,7 @@
       "tag": "15:00"
     },
     "shop": [
-      "500 g Maronen",
+      "Maronen",
       "Optional: Butter und Salz"
     ],
     "steps": [
@@ -14819,7 +14795,7 @@
       {
         "t": "Rösten",
         "min": 25,
-        "note": "200 °C ca. 20–25 Minuten, eine Schale Wasser in den Ofen."
+        "note": "Rösten nach Rezept – bis die Schalen aufplatzen und es nach Weihnachtsmarkt duftet."
       },
       {
         "t": "Schälen & essen",
@@ -14854,7 +14830,7 @@
       "abend": "18:00"
     },
     "shop": [
-      "1 kg Zwiebeln",
+      "Zwiebeln",
       "Mehl, Hefe",
       "Schmand, Eier, Speck oder Räuchertofu",
       "Federweißer oder roter Traubensaft"
@@ -14862,8 +14838,8 @@
     "steps": [
       {
         "t": "Teig",
-        "min": 20,
-        "note": "Hefeteig kneten, gehen lassen."
+        "min": 50,
+        "note": "Hefeteig nach Rezept kneten und gehen lassen."
       },
       {
         "t": "Zwiebeln",
@@ -14873,7 +14849,7 @@
       {
         "t": "Backen",
         "min": 35,
-        "note": "Belegen, Schmand-Ei-Guss darüber, 200 °C 30 Minuten."
+        "note": "Belegen, Guss darüber und backen – nach Rezept."
       },
       {
         "t": "Essen",
@@ -14909,7 +14885,7 @@
       "abend": "18:30"
     },
     "shop": [
-      "Hokkaido-Kürbis, Ingwer, Kokosmilch",
+      "Zutaten für den Hauptgang (siehe Rezept)",
       "Würstchen und Blätterteig (Mumien)",
       "Rote Lebensmittelfarbe, Gummiwürmer"
     ],
@@ -14922,7 +14898,7 @@
       {
         "t": "Kochen",
         "min": 40,
-        "note": "Kürbissuppe, Würstchen in Blätterteig-Streifen wickeln, Augen aus Senf."
+        "note": "Mumienwürstchen nach Rezept, dazu als Hauptgang Zwiebelkuchen oder Pilzrisotto."
       },
       {
         "t": "Dinner",
@@ -15020,12 +14996,12 @@
       {
         "t": "Risotto",
         "min": 30,
-        "note": "Reis glasig anschwitzen, mit Wein oder Brühe ablöschen, Kelle für Kelle Brühe einrühren. Abwechselnd rühren."
+        "note": "Risotto nach Rezept: Kelle für Kelle Brühe einrühren. Abwechselnd rühren."
       },
       {
         "t": "Pilze & Essen",
         "min": 45,
-        "note": "Pilze scharf anbraten, unterheben, Parmesan und Butter. Sofort essen."
+        "note": "Pilze nach Rezept unterheben und sofort essen."
       }
     ],
     "twist": "Wer beim Rühren dran ist, erzählt eine Geschichte – wenn die Kelle wechselt, erzählt der andere weiter.",
@@ -15253,7 +15229,7 @@
       {
         "t": "Teig",
         "min": 25,
-        "note": "Honig, Zucker, Butter erwärmen, abkühlen, mit Mehl, Gewürz, Natron und Ei verkneten."
+        "note": "Teig nach Rezept zubereiten."
       },
       {
         "t": "Ausstechen",
@@ -15263,7 +15239,7 @@
       {
         "t": "Backen",
         "min": 15,
-        "note": "180 °C ca. 10–12 Minuten."
+        "note": "Backen nach Rezept."
       },
       {
         "t": "Verzieren",

@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FILE = new URL('../../data/recipes.json', import.meta.url);
-const UA = 'Datewell-Linkcheck/1.0 (+https://github.com/juliagruber32-hash/Date-Ideen-App)';
+const UA = process.env.LINKCHECK_UA || 'Datewell-Linkcheck/1.0 (+https://github.com/juliagruber32-hash/Date-Ideen-App)';
 const data = JSON.parse(readFileSync(FILE, 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
@@ -34,7 +34,8 @@ async function allowed(url) {
 const PAYWALL = /"isAccessibleForFree"\s*:\s*"?false|paywall|plus-artikel|jetzt weiterlesen mit|abo abschließen|mit (e&t|essen & trinken) plus|melde dich an,? um|bitte (melde dich an|einloggen)|login to (view|see) (this )?recipe/i;
 
 const report = [];
-for (const [key, r] of Object.entries(data)) {
+// Jedes Rezept nur einmal (unter „recipes“) – auch wenn mehrere Ideen es nutzen
+for (const [key, r] of Object.entries(data.recipes ?? {})) {
   if (key.startsWith('_') || !r?.url) continue;
   let status = 'ok';
   let note = '';
@@ -59,14 +60,17 @@ for (const [key, r] of Object.entries(data)) {
           status = 'paywall';
           note = 'Anmeldung oder Bezahlschranke erkannt';
         }
-        // Chefkoch: Bewertung aus den strukturierten Daten der Seite
-        if (/chefkoch\.de/.test(r.url)) {
-          const val = Number(html.match(/"ratingValue"\s*:\s*"?([\d.]+)/)?.[1] ?? 0);
-          const cnt = Number(html.match(/"rat(?:ing|e)Count"\s*:\s*"?(\d+)/)?.[1] ?? 0);
-          if (val && (val < 4 || cnt < 20)) {
-            status = status === 'ok' ? 'rating' : status;
-            note = [note, `Bewertung ${val} bei ${cnt} Stimmen (mind. 4 Sterne, 20 Bewertungen)`].filter(Boolean).join(' · ');
-          }
+        // Bewertung aus den strukturierten Daten der Seite – Chefkoch: mind. 4 Sterne und 20 Bewertungen, sonst: mind. 4 Sterne
+        const val = Number(html.match(/"ratingValue"\s*:\s*"?([\d.,]+)/)?.[1]?.replace(',', '.') ?? 0);
+        const cnt = Number(html.match(/"rat(?:ing|e)Count"\s*:\s*"?(\d+)/)?.[1] ?? 0);
+        if (val) {
+          r.rating = { value: val, count: cnt };
+          note = [note, `Bewertung ${val} (${cnt} Stimmen)`].filter(Boolean).join(' · ');
+        }
+        const chef = /chefkoch\.de/.test(r.url);
+        if (val && (val < 4 || (chef && cnt < 20))) {
+          status = status === 'ok' ? 'rating' : status;
+          note = [note, chef ? 'zu schwach bewertet (mind. 4 Sterne, 20 Bewertungen)' : 'unter 4 Sternen'].filter(Boolean).join(' · ');
         }
         if (res.url !== r.url) note = [note, `leitet weiter auf ${res.url}`].filter(Boolean).join(' · ');
       }

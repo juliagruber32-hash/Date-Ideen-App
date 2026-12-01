@@ -2027,3 +2027,9 @@ body.ds2 .reco-ico { background: var(--sand); }
 /* Schrift langsamer schreiben */
 #splash .logo { animation: sp-write 1.25s cubic-bezier(.4,.1,.5,1) .85s forwards; }
 #splash .sp-tag { animation-delay: 2s; }
+
+/* Rezepte: mehrere pro Date, Gruppe „sucht euch eins aus“, Hinweis unter dem Link */
+.recipe-link { display: grid; gap: 2px; margin: 0 0 8px; }
+.recipe-link .recipe-note { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.recipe-choose { margin: 4px 0 8px; }
+.recipe-choose > .label { margin-bottom: 4px; }

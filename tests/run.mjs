@@ -395,7 +395,19 @@ await test('Saisonale Orte und Stadt/Land', async () => {
   const SEARCH = /chefkoch\.de\/rs\/|google\.[a-z]+\/search|youtube\.com\/results/;
   for (const i of ideas) assert.ok(!SEARCH.test(JSON.stringify(i)), `${i.id}: Such-Link`);
   const recipes = JSON.parse(readFileSync(join(root, 'data/recipes.json'), 'utf8'));
-  for (const [k, r] of Object.entries(recipes)) if (!k.startsWith('_')) assert.ok(r.url && r.name && r.source && r.ingredients?.length && !SEARCH.test(r.url), `Rezept ${k} vollständig`);
+  for (const [k, r] of Object.entries(recipes.recipes)) assert.ok(r.url && r.name && r.source && Array.isArray(r.ingredients) && !SEARCH.test(r.url), `Rezept ${k} vollständig`);
+  // Jede Verknüpfung zeigt auf ein gespeichertes Rezept und auf eine echte Idee (bzw. Variante)
+  for (const [k, list] of Object.entries(recipes.ideas)) {
+    const [iid, v] = k.split('#');
+    assert.ok(by(iid) && (v == null || by(iid).variants?.[Number(v)]), `Verknüpfung ${k}: Idee fehlt`);
+    for (const e of list) assert.ok(recipes.recipes[typeof e === 'string' ? e : e.r], `Verknüpfung ${k}: Rezept fehlt`);
+  }
+  // Abläufe von Ideen mit Rezept: keine eigenen Mengen, Temperaturen oder Backzeiten
+  for (const k of Object.keys(recipes.ideas)) {
+    const i = by(k.split('#')[0]);
+    for (const st of i.steps) assert.ok(!/\d+\s*(°|g\b|ml\b|kg\b)|\d+\s*Minuten/.test(st.note ?? ''), `${i.id}: Menge im Ablauf – „${st.note}“`);
+    for (const x of i.shop ?? []) assert.ok(!/^\d|\(\d+\s*(g|ml|kg)\)/.test(x), `${i.id}: Menge in der Einkaufsliste – „${x}“`);
+  }
   for (const gone of ['casino', 'eis-selbst', 'sternegucken', 'grillen-balkon', 'kochschule-dinner']) assert.ok(!by(gone), `${gone} entfernt`);
   // Etwa jeder 3. Immer-Vorschlag saisonal
   const pool = [...Array(9)].map((_, k) => ({ id: `x${k}`, always: true })).concat([{ id: 's1', always: true, seasonKey: 'advent' }, { id: 's2', always: true, season: ['12-01', '12-31'] }]);

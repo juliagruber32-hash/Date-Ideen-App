@@ -1,3 +1,568 @@
 {
-  "_info": "Rezepte pro Idee (Schlüssel = Ideen-ID, bei Varianten „id#Nummer“). Felder: name, url (direkter Link), source (z. B. „Kitchen Stories“), servings (Original, z. B. „4 Personen“ oder „1 Blech“), scaled (false = Gebäck, Originalmenge behalten; sonst auf 2 Personen umgerechnet), ingredients, checked, status."
+  "_info": "Echte Rezepte – jedes nur einmal unter „recipes“, verknüpft unter „ideas“ (Schlüssel = Ideen-ID, bei Varianten „id#Nummer“). Eintrag in „ideas“: Rezept-Schlüssel oder {r, label, choose (Gruppe: das Paar wählt eins), optional}. Rezept-Felder: name, url (direkter Link), source, servings (Original, z. B. „4 Personen“ oder „1 Blech“), scaled (false = Gebäck/Blechkuchen, Originalmenge; sonst auf 2 Personen umgerechnet), ingredients (leer = noch nicht geliefert, dann zeigt die Idee ihre Einkaufsliste ohne Mengen), note, checked, status (vom monatlichen Link-Check).",
+  "recipes": {
+    "muerbeteig-plaetzchen": {
+      "name": "Mürbeteigplätzchen nach Omas Rezept",
+      "url": "https://www.lecker.de/muerbeteigplaetzchen-weihnachtsgebaeck-nach-grossmutters-art-10134.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "bratapfel-marzipan": {
+      "name": "Bratapfel mit Marzipan",
+      "url": "https://www.neff-home.com/at/kochen-mit-neff/the-ingredient/rezepte/bratapfel-mit-marzipan",
+      "source": "Neff",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "kinderpunsch": {
+      "name": "Kinderpunsch",
+      "url": "https://www.lecker.de/kinderpunsch-80681.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "schokofondue": {
+      "name": "Schoko-Fondue",
+      "url": "https://www.lecker.de/schokoladenfondue-mit-vollmilchschokolade-35727.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "maronen": {
+      "name": "Maronen rösten – so geht’s richtig",
+      "url": "https://www.lecker.de/maronen-roesten-so-gehts-richtig-69459.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "honiglebkuchen": {
+      "name": "Honiglebkuchen",
+      "url": "https://www.rewe.de/rezepte/honiglebkuchen/",
+      "source": "REWE",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "kaesefondue": {
+      "name": "Käsefondue",
+      "url": "https://www.lecker.de/kaesefondue-18911.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "suppe-karotte-ingwer": {
+      "name": "Karottensuppe mit Ingwer und Kokosmilch",
+      "url": "https://www.madamecuisine.de/karottensuppe-mit-ingwer-und-kokosmilch/",
+      "source": "Madame Cuisine",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "suppe-kartoffel-lauch": {
+      "name": "Lauch-Kartoffel-Suppe",
+      "url": "https://www.kuechengoetter.de/rezepte/lauch-kartoffel-suppe-88510",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "suppe-tomate": {
+      "name": "Einfache Tomatensuppe",
+      "url": "https://www.lecker.de/einfache-tomatensuppe-fuer-jeden-tag-127571.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "tagliatelle": {
+      "name": "Tagliatelle selber machen",
+      "url": "https://www.lecker.de/tagliatelle-selber-machen-129245.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "ravioli-ricotta-spinat": {
+      "name": "Ravioli mit Ricotta-Spinat-Füllung",
+      "url": "https://www.lecker.de/ravioli-mit-ricotta-spinat-fuellung-30908.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "gnocchi-salbeibutter": {
+      "name": "Gnocchi mit Salbeibutter",
+      "url": "https://www.lecker.de/gnocchi-mit-salbeibutter-201.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "pizzateig": {
+      "name": "Grundrezept Pizzateig",
+      "url": "https://www.kuechengoetter.de/rezepte/grundrezept-pizzateig-51667",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "pizza-margherita": {
+      "name": "Pizza Margherita",
+      "url": "https://www.lecker.de/pizza-margherita-62181.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": [],
+      "note": "Nur den Belag nehmen – den Teig macht ihr nach dem Grundrezept."
+    },
+    "pizzateig-neapolitanisch": {
+      "name": "Neapolitanischer Pizzateig (24 Stunden)",
+      "url": "https://www.lecker.de/neapolitanischer-pizzateig-das-24-stunden-rezept-131786.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "flammkuchen": {
+      "name": "Flammkuchen Elsässer Art",
+      "url": "https://www.kuechengoetter.de/rezepte/flammkuchen-elsaesser-art-91931",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "lachs-maki": {
+      "name": "Lachs-Maki – Sushi selber machen",
+      "url": "https://www.lecker.de/sushi-selber-machen-so-gehts-77369.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": [],
+      "note": "Fisch in Sushi-Qualität kaufen."
+    },
+    "sushi-maki": {
+      "name": "Sushi-Maki",
+      "url": "https://www.rewe.de/rezepte/sushi-maki/",
+      "source": "REWE",
+      "servings": "",
+      "scaled": true,
+      "ingredients": [],
+      "note": "Fisch in Sushi-Qualität kaufen."
+    },
+    "miso-ramen": {
+      "name": "Miso-Ramen",
+      "url": "https://www.kuechengoetter.de/rezepte/miso-ramen-96831",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "suesskartoffel-curry": {
+      "name": "Süßkartoffel-Curry mit Kichererbsen",
+      "url": "https://www.kuechengoetter.de/rezepte/suesskartoffel-curry-mit-kichererbsen-86478",
+      "source": "Küchengötter",
+      "servings": "2 Personen",
+      "scaled": true,
+      "ingredients": []
+    },
+    "tacos": {
+      "name": "Mexikanische Tacos mit Hackfleisch und Guacamole",
+      "url": "https://www.lecker.de/mexikanische-tacos-mit-hackfleisch-und-guacamole-133044.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "jiaozi": {
+      "name": "Chinesische Teigtaschen „Jiaozi“",
+      "url": "https://www.kuechengoetter.de/rezepte/chinesische-teigtaschen-jiaozi-51584",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "buddha-bowl": {
+      "name": "Buddha Bowl mit gegrilltem Tofu",
+      "url": "https://www.kuechengoetter.de/rezepte/buddha-bowl-mit-gegrilltem-tofu-96752",
+      "source": "Küchengötter",
+      "servings": "2 Portionen",
+      "scaled": true,
+      "ingredients": []
+    },
+    "brot-ohne-kneten": {
+      "name": "Brot ganz ohne Kneten",
+      "url": "https://www.kuechengoetter.de/rezepte/brot-ganz-ohne-kneten-87979",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "waffelteig": {
+      "name": "Waffelteig Grundrezept",
+      "url": "https://www.lecker.de/waffelteig-grundrezept-84256.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "pancakes": {
+      "name": "Fluffige Pancakes",
+      "url": "https://www.lecker.de/fluffige-pancakes-einfaches-rezept-77051.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "kraeuter-ruehrei": {
+      "name": "Kräuter-Rührei",
+      "url": "https://www.rewe.de/rezepte/kraeuter-ruehrei/",
+      "source": "REWE",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "tiramisu-glas": {
+      "name": "Klassisches Tiramisu im Glas",
+      "url": "https://www.lecker.de/klassisches-tiramisu-im-glas-25754.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "mojito-alkoholfrei": {
+      "name": "Mojito alkoholfrei",
+      "url": "https://www.wunderweib.de/alkoholfreie-cocktails-erfrischend-lecker-3258.html",
+      "source": "Wunderweib",
+      "servings": "",
+      "scaled": true,
+      "ingredients": [],
+      "note": "Auf der Seite stehen mehrere Drinks – ihr braucht den Abschnitt „Mojito alkoholfrei“."
+    },
+    "spargel-hollandaise": {
+      "name": "Spargel mit Sauce Hollandaise",
+      "url": "https://www.kuechengoetter.de/rezepte/spargel-mit-sauce-hollandaise-58217",
+      "source": "Küchengötter",
+      "servings": "2 Personen",
+      "scaled": true,
+      "ingredients": []
+    },
+    "baerlauchpesto": {
+      "name": "Bärlauchpesto – das klassische Rezept",
+      "url": "https://www.lecker.de/baerlauchpesto-81323.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": [],
+      "note": "Bärlauch am besten kaufen. Wer selbst sammelt, nur Blätter nehmen, die nach Knoblauch riechen – Maiglöckchen sehen ähnlich aus und sind giftig."
+    },
+    "rhabarber-crumble": {
+      "name": "Rhabarber-Crumble",
+      "url": "https://www.lecker.de/rhabarber-crumble-42888.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "burger-patties": {
+      "name": "Burger Patties",
+      "url": "https://www.rewe.de/rezepte/burger-patties/",
+      "source": "REWE",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "burgerbroetchen": {
+      "name": "Burgerbrötchen selber machen",
+      "url": "https://www.lecker.de/burgerbroetchen-selber-machen-82065.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": false,
+      "ingredients": [],
+      "note": "Optional – sonst gekaufte Buns."
+    },
+    "vanilleeis": {
+      "name": "Vanilleeis selber machen (mit oder ohne Eismaschine)",
+      "url": "https://www.lecker.de/vanilleeis-selber-machen-78965.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "zitronenlimonade": {
+      "name": "Zitronenlimonade selber machen",
+      "url": "https://www.lecker.de/zitronenlimonade-selber-machen-81546.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "mojito-rum": {
+      "name": "Mojito mit weißem Rum",
+      "url": "https://www.kuechengoetter.de/rezepte/mojito-mit-weissem-rum-52059",
+      "source": "Küchengötter",
+      "servings": "1 Drink",
+      "scaled": true,
+      "ingredients": []
+    },
+    "gazpacho": {
+      "name": "Spanische Gazpacho",
+      "url": "https://www.kuechengoetter.de/rezepte/spanische-gazpacho-37278",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": [],
+      "note": "Muss 2 Stunden im Kühlschrank ziehen."
+    },
+    "gambas-al-ajillo": {
+      "name": "Gambas in Knoblauchöl (Gambas al Ajillo)",
+      "url": "https://www.lecker.de/tapas-gambas-knoblauchoel-gambas-al-ajillo-34979.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "apfelkuchen-gedeckt": {
+      "name": "Gedeckter Apfelkuchen nach Omas Art",
+      "url": "https://www.lecker.de/gedeckter-apfelkuchen-nach-omas-art-15370.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "zwetschgendatschi": {
+      "name": "Schwäbischer Zwetschgendatschi",
+      "url": "https://www.kuechengoetter.de/rezepte/schwaebischer-zwetschgendatschi-1788",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": false,
+      "ingredients": []
+    },
+    "zwiebelkuchen": {
+      "name": "Saftiger Zwiebelkuchen – das klassische Rezept",
+      "url": "https://www.lecker.de/saftiger-zwiebelkuchen-das-klassische-rezept-63359.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": false,
+      "ingredients": [],
+      "note": "Reste schmecken auch am nächsten Tag."
+    },
+    "pilzrisotto": {
+      "name": "Risotto ai funghi – Pilzrisotto",
+      "url": "https://www.kuechengoetter.de/rezepte/risotto-ai-funghi-pilzrisotto-10170",
+      "source": "Küchengötter",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    },
+    "mumienwuerstchen": {
+      "name": "Mumienwürstchen mit Blätterteig",
+      "url": "https://www.lecker.de/mumienwuerstchen-mit-blaetterteig-72484.html",
+      "source": "Lecker",
+      "servings": "",
+      "scaled": true,
+      "ingredients": []
+    }
+  },
+  "ideas": {
+    "plaetzchen-duell": [
+      "muerbeteig-plaetzchen"
+    ],
+    "bratapfel-abend": [
+      "bratapfel-marzipan"
+    ],
+    "punsch-zuhause": [
+      "kinderpunsch"
+    ],
+    "fondue-schoko": [
+      "schokofondue"
+    ],
+    "maronen": [
+      "maronen"
+    ],
+    "lebkuchen-backen": [
+      "honiglebkuchen"
+    ],
+    "fondue#0": [
+      "kaesefondue"
+    ],
+    "fondue#1": [
+      "schokofondue"
+    ],
+    "drei-suppen": [
+      "suppe-karotte-ingwer",
+      "suppe-kartoffel-lauch",
+      "suppe-tomate"
+    ],
+    "pasta-abend#0": [
+      "tagliatelle"
+    ],
+    "pasta-abend#1": [
+      "ravioli-ricotta-spinat"
+    ],
+    "pasta-abend#2": [
+      "gnocchi-salbeibutter"
+    ],
+    "pizza-backen#0": [
+      {
+        "r": "pizzateig",
+        "label": "Teig"
+      },
+      {
+        "r": "pizza-margherita",
+        "label": "Belag"
+      }
+    ],
+    "pizza-backen#1": [
+      {
+        "r": "pizzateig",
+        "label": "Teig"
+      }
+    ],
+    "pizza-teig-gehen": [
+      "pizzateig-neapolitanisch"
+    ],
+    "pizza-resteessen": [
+      {
+        "r": "pizzateig",
+        "label": "Teig"
+      }
+    ],
+    "flammkuchen": [
+      "flammkuchen"
+    ],
+    "sushi-rollen#0": [
+      "lachs-maki"
+    ],
+    "sushi-rollen#1": [
+      "sushi-maki"
+    ],
+    "ramen": [
+      "miso-ramen"
+    ],
+    "curry-abend": [
+      "suesskartoffel-curry"
+    ],
+    "tacos": [
+      "tacos"
+    ],
+    "dumplings": [
+      "jiaozi"
+    ],
+    "sushi-alternative-bowls": [
+      "buddha-bowl"
+    ],
+    "suppe-brot": [
+      {
+        "r": "brot-ohne-kneten",
+        "label": "Brot"
+      },
+      {
+        "r": "suppe-karotte-ingwer",
+        "choose": "Suppe – sucht euch eine aus"
+      },
+      {
+        "r": "suppe-kartoffel-lauch",
+        "choose": "Suppe – sucht euch eine aus"
+      },
+      {
+        "r": "suppe-tomate",
+        "choose": "Suppe – sucht euch eine aus"
+      }
+    ],
+    "waffel-abend": [
+      "waffelteig"
+    ],
+    "pancake-turm": [
+      "pancakes"
+    ],
+    "fruehstueck-abend": [
+      "pancakes",
+      "kraeuter-ruehrei"
+    ],
+    "brunch-zuhause": [
+      "kraeuter-ruehrei",
+      "pancakes",
+      "waffelteig"
+    ],
+    "dessert-duell": [
+      {
+        "r": "tiramisu-glas",
+        "label": "Dessert 1"
+      },
+      {
+        "r": "schokofondue",
+        "label": "Dessert 2"
+      }
+    ],
+    "cocktail-mocktail": [
+      "mojito-alkoholfrei"
+    ],
+    "spargel-abend": [
+      "spargel-hollandaise"
+    ],
+    "baerlauch-pesto": [
+      "baerlauchpesto"
+    ],
+    "rhabarber": [
+      "rhabarber-crumble"
+    ],
+    "burger-duell": [
+      {
+        "r": "burger-patties",
+        "label": "Patties"
+      },
+      {
+        "r": "burgerbroetchen",
+        "label": "Brötchen (optional)",
+        "optional": true
+      }
+    ],
+    "eis-labor": [
+      "vanilleeis"
+    ],
+    "limo-labor": [
+      "zitronenlimonade"
+    ],
+    "sommer-cocktailkarte": [
+      "mojito-rum",
+      {
+        "r": "mojito-alkoholfrei",
+        "label": "Ohne Alkohol"
+      }
+    ],
+    "gazpacho-tapas": [
+      "gazpacho",
+      "gambas-al-ajillo"
+    ],
+    "apfelkuchen": [
+      "apfelkuchen-gedeckt"
+    ],
+    "zwetschgendatschi": [
+      "zwetschgendatschi"
+    ],
+    "zwiebelkuchen": [
+      "zwiebelkuchen"
+    ],
+    "pilzrisotto": [
+      "pilzrisotto"
+    ],
+    "halloween-dinner": [
+      "mumienwuerstchen",
+      {
+        "r": "zwiebelkuchen",
+        "choose": "Hauptgang – sucht euch einen aus"
+      },
+      {
+        "r": "pilzrisotto",
+        "choose": "Hauptgang – sucht euch einen aus"
+      }
+    ]
+  }
 }
