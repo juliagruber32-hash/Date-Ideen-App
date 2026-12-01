@@ -959,7 +959,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v105';
+const APP_VERSION = 'v106';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -4998,6 +4998,21 @@ async function replanFailed(id, el) {
   });
 }
 
+/** „Wie war euer …?“ – direkt bewerten mit 5 Herzen (1 Tipp speichert). */
+function rateCards() {
+  const role = myRole();
+  if (!role) return '';
+  return S().dates.filter((x) => dateState(x) === 'open' && !isHiddenFromMe(x) && !x.ratings?.[role]).slice(0, 2).map((d) => `
+    <article class="rate-card">
+      <p class="rc-title">Wie war euer ${esc(dateTitle(d))}?</p>
+      <p class="muted small">${esc(relDay(d.date) ?? fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+      <div class="rc-hearts" role="group" aria-label="Bewertung">
+        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="rc-heart" data-quick-rate="${d.id}|${n}" aria-label="${n} von 5">${icon('heart')}</button>`).join('')}
+      </div>
+      <button type="button" class="linkish small" data-date-failed="${d.id}">Hat leider nicht geklappt</button>
+    </article>`).join('');
+}
+
 function inboxItems() {
   const s = S();
   const role = myRole();
@@ -5073,15 +5088,6 @@ function inboxItems() {
       </article>`);
   }
 
-  for (const d of s.dates.filter((x) => role && dateState(x) === 'open' && !isHiddenFromMe(x) && !x.ratings?.[role]).slice(0, 2)) {
-    items.push(`
-      <article class="inbox-item accent">
-        <div class="inbox-ico">${icon('heart')}</div>
-        <div class="grow"><strong>Wie war „${esc(dateTitle(d))}“?</strong><p>${relDay(d.date) ?? fmtShort(d.date)} · Bewertet euer Date – Datewell lernt, was euch gefällt.</p>
-          <button type="button" class="linkish small" data-date-failed="${d.id}">Hat leider nicht geklappt</button></div>
-        <button class="btn primary sm" data-open-date="${d.id}">Bewerten</button>
-      </article>`);
-  }
   for (const d of s.dates.filter((x) => x.failed && !x.replanDone && daysBetween(parseISO(x.date), today()) <= 14).slice(0, 1)) {
     const sug = replanSuggestion(d);
     const day = sug ? fmtDate(sug.iso, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
@@ -5208,6 +5214,7 @@ RENDER.start = () => {
 
     ${whoAmICard()}
     ${dateDayCard()}
+    ${rateCards()}
     ${role ? `
     <section class="main-card ${r.due ? 'due' : ''} ${r.done ? 'done' : ''}">
       <div class="mc-status">
@@ -5218,7 +5225,7 @@ RENDER.start = () => {
         ${r.goal <= 4 && r.done ? `<span class="mc-dots" role="img" aria-label="${Math.min(r.thisMonth, r.goal)} von ${r.goal} Dates">${Array.from({ length: r.goal }, (_, k) => `<i class="${k < r.thisMonth ? 'on' : ''}"></i>`).join('')}</span>` : ''}
         ${r.done ? `<span class="tag ok">${icon('heart')}Geschafft</span>`
           : r.awaiting.length ? `<button type="button" class="tag" data-open-date="${r.awaiting[0].id}">${icon('heart')}Wie war’s?</button>`
-            : r.planned.length ? `<span class="tag">${icon('calendar')}${esc(fmtDate(r.planned[0].date, { weekday: 'short', day: 'numeric', month: 'short' }).replace(', ', ' '))}</span>`
+            : r.planned.length ? ''
               : r.due ? '<span class="tag warn">Date fällig</span>' : r.thisMonth ? '<span class="mc-open">Noch offen</span>' : ''}
       </div>
       ${!r.done && !r.planned.length && !r.awaiting.length && !r.thisMonth ? `<p class="mc-done">Noch kein Date im ${MONTHS[today().getMonth()]}.</p>` : ''}
@@ -5239,8 +5246,8 @@ RENDER.start = () => {
 
     ${inbox.length ? `<section class="stack"><h2 class="section-title">Für dich</h2>${inbox.join('')}</section>` : ''}
 
-    ${today().getMonth() === 11 || (today().getMonth() === 0 && today().getDate() <= 20) ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Euer Jahresrückblick ist da</strong><br><small class="muted">Alle Dates ${today().getMonth() === 0 ? today().getFullYear() - 1 : today().getFullYear()} als Fotobuch</small></span>${icon('right')}</button>` : ''}
     ${recommendationsHTML()}
+    ${(today().getMonth() === 11 && today().getDate() >= 20) || (today().getMonth() === 0 && today().getDate() <= 20) ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Euer Jahresrückblick ist da</strong><br><small class="muted">Alle Dates ${today().getMonth() === 0 ? today().getFullYear() - 1 : today().getFullYear()} als Fotobuch</small></span>${icon('right')}</button>` : ''}
     ${role && !L().tipCommunity && S().settings.onboarded?.[role] ? `<div class="banner neutral-row tip">${icon('sparkle')}<span class="grow">Tipp: Unter <strong>Entdecken → Community</strong> findet ihr Ideen von anderen Paaren.</span><button type="button" class="icon-btn small" id="tip-close" aria-label="Ausblenden">${icon('x')}</button></div>` : ''}`;
 
   const formHTML = `
@@ -5427,6 +5434,18 @@ RENDER.start = () => {
   on('[data-open-poll]', 'click', (_, el) => go('poll', el.dataset.openPoll));
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
+  on('[data-quick-rate]', 'click', (_, el) => {
+    const [id, n] = el.dataset.quickRate.split('|');
+    const role = myRole();
+    store.update((st) => {
+      const x = st.dates.find((y) => y.id === id);
+      if (!x) return;
+      x.ratings = { ...(x.ratings ?? {}), [role]: Number(n) };
+      delete x.failed;
+    });
+    toast(Number(n) >= 4 ? 'Schön! Datewell merkt sich, was euch gefällt.' : 'Danke – das hilft bei den nächsten Vorschlägen.');
+    render();
+  });
   on('[data-replan]', 'click', (_, el) => replanFailed(el.dataset.replan, el));
   on('[data-fail-reason]', 'click', (_, el) => {
     const [id, reason] = el.dataset.failReason.split('|');

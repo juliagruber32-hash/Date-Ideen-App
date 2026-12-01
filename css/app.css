@@ -1658,3 +1658,20 @@ button.tag { border: 0; font: inherit; font-size: 0.74rem; font-weight: 600; cur
 .recipe-link { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
 .recipe-link .link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .recipe-box .btn { justify-self: start; }
+
+/* Startseite ruhiger: nur „It’s date o’clock“ bleibt dunkles Bordeaux */
+.dateday { background: var(--accent-soft); color: var(--accent); box-shadow: none; border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); }
+.dateday .eyebrow, .dateday h2, .dateday .muted, .dateday .dd-next { color: var(--accent); }
+.dateday .eyebrow { opacity: .85; }
+.dateday .muted { opacity: .8; }
+.dateday .btn.primary { background: var(--accent); color: var(--accent-ink, #F3EFE8); }
+.dateday .btn:not(.primary) { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); border-color: transparent; }
+.book-teaser { background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); }
+.book-teaser .muted { color: color-mix(in srgb, var(--accent) 72%, transparent); }
+/* „Wie war euer …?“ mit Herzen direkt auf der Karte */
+.rate-card { display: grid; gap: 4px; justify-items: start; padding: 16px 18px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.rc-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; line-height: 1.2; color: var(--ink); }
+.rc-hearts { display: flex; gap: 6px; margin: 6px 0 2px; }
+.rc-heart { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--accent); cursor: pointer; }
+.rc-heart .ico { width: 22px; height: 22px; }
+.rc-heart:active { background: var(--accent); color: var(--accent-ink, #F3EFE8); }
