@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'dates', karten: 'karten', pass: 'dates', quest: 'start', ziehen: 'start', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'dates', karten: 'karten', pass: 'dates', quest: 'start', ziehen: 'start', streifen: 'start', 'streifen-neu': 'start', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -235,9 +235,9 @@ function render(scrollTop = false) {
   document.body.classList.toggle('ds2', DS2_PREVIEW);
   document.body.classList.toggle('fe2', FE2);
   document.body.dataset.page = current.name;
-  document.body.classList.remove('pg-moos', 'pg-rose', 'pg-quest', 'pg-wein');
+  document.body.classList.remove('pg-moos', 'pg-rose', 'pg-quest', 'pg-wein', 'pg-fs');
   document.body.classList.toggle('pg-olive', FE2 && current.name === 'entdecken' && discover.tab === 'fuereuch' && !discover.query);
-  document.body.classList.toggle('form-mode', FE2 && ['eigen', 'plan'].includes(current.name));
+  document.body.classList.toggle('form-mode', FE2 && ['eigen', 'plan', 'streifen', 'streifen-neu'].includes(current.name));
   setThemeColor(document.body.classList.contains('pg-olive') ? '#71774B' : appBg());
   formDirty = false;
   pendingRender = false;
@@ -1580,7 +1580,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v144';
+const APP_VERSION = 'v145';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1691,6 +1691,7 @@ function bindSharing() {
   const del = $('#delete-account');
   if (del) armed(del, async () => {
     try {
+      await deleteAllStrips().catch(() => {});
       await deleteAccount(auth.cfg);
       store.clearDeviceData();
       const c = getConfig();
@@ -6424,6 +6425,7 @@ RENDER.trennen = () => {
   w.addEventListener('input', () => ($('#tr-go').disabled = w.value.trim().toUpperCase() !== 'TRENNEN'));
   $('#tr-go').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
     try {
+      await deleteAllStrips().catch(() => {});
       const n = await partnerState.api.disconnect();
       const c = getConfig();
       saveConfig({ url: c.url, key: c.key, coupleId: n });
@@ -7298,6 +7300,396 @@ function sparkle(el) {
   setTimeout(() => box.remove(), 900);
 }
 
+
+/* ================================================================ Fotostreifen im Fotoautomaten-Stil
+   Fotos liegen in Farbe im privaten Paar-Speicher (couple-photos/<Paar>/strips/…), angezeigt werden sie schwarz-weiß. */
+const STRIP_N = 4;
+const stripsSorted = () => [...(S().strips ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || (b.createdAt ?? 0) - (a.createdAt ?? 0));
+const latestStrip = () => stripsSorted().find((x) => x.photos?.length);
+const stripLabel = (x) => `${(x.title || 'Unser Streifen').toUpperCase()}${x.date ? ` · ${x.date.slice(8, 10)}.${x.date.slice(5, 7)}.` : ''}`;
+/** Ein Feld des Streifens: Bild mit Ausschnitt (cx/cy in %, z = Zoom) */
+function stripCell(p, cls = '') {
+  if (!p) return `<span class="fs-cell empty ${cls}"></span>`;
+  const style = `object-position:${p.cx ?? 50}% ${p.cy ?? 50}%;transform-origin:${p.cx ?? 50}% ${p.cy ?? 50}%;transform:scale(${p.z ?? 1})`;
+  return p.url ? `<span class="fs-cell ${cls}"><img src="${esc(p.url)}" alt="" style="${style}"></span>`
+    : `<span class="fs-cell ${cls}"><img data-photo="${esc(JSON.stringify({ id: p.id, bucket: p.bucket, path: p.path, local: p.local }))}" alt="" style="${style}"></span>`;
+}
+/** Streifen auf der Startseite: neueste 3 Fotos – ohne Fotos gestrichelte Felder */
+function heroStripHTML() {
+  const x = latestStrip();
+  if (!x) return `<button type="button" class="v2-strip fs-strip empty" data-new-strip aria-label="Fotos für euren Streifen hinzufügen"><i class="tape"></i>${'<span class="fs-cell add"></span>'.repeat(3)}<small class="fs-add">+ Fotos</small></button>`;
+  return `<button type="button" class="v2-strip fs-strip" data-open-strip="${esc(x.id)}" aria-label="Fotostreifen ${esc(x.title ?? '')} groß ansehen"><i class="tape"></i>${x.photos.slice(0, 3).map((p) => stripCell(p)).join('')}${x.photos.length < 3 ? stripCell(null).repeat(3 - x.photos.length) : ''}<small class="fs-cap">${esc(stripLabel(x))}</small></button>`;
+}
+function bindHeroStrip() {
+  on('[data-open-strip]', 'click', (_, el) => go('streifen', el.dataset.openStrip));
+  on('[data-new-strip]', 'click', () => newStrip());
+}
+function newStrip(dateId = null) {
+  const d = dateId ? S().dates.find((x) => x.id === dateId) : doneDates().at(-1);
+  session.stripDraft = { id: uid(), dateId: d?.id ?? null, slots: [null, null, null, null], isNew: true };
+  go('streifen-neu');
+}
+
+/* --- Große Ansicht ------------------------------------------------------------ */
+RENDER.streifen = (id) => {
+  const x = (S().strips ?? []).find((y) => y.id === id);
+  if (!x) return go('start', null, { replace: true });
+  setThemeColor('#4D0E12');
+  document.body.classList.add('pg-fs');
+  root.innerHTML = `
+    <div class="fs-bigpage">
+      <button type="button" class="fs-x" id="fs-close" aria-label="Schließen">${icon('x')}</button>
+      <div class="fs-big ${calmMotion() ? 'calm' : ''}">
+        ${[0, 1, 2, 3].map((i) => stripCell(x.photos[i])).join('')}
+        <p class="script fs-bigcap">${esc(x.title || 'Unser Streifen')}</p>
+      </div>
+      <div class="fs-actions">
+        <button type="button" class="btn" id="fs-edit">Fotos tauschen</button>
+        <button type="button" class="btn" id="fs-share">${icon('share')}Teilen</button>
+      </div>
+      <button type="button" class="linkish fs-del" id="fs-del">Streifen löschen</button>
+    </div>`;
+  photos.hydratePhotos(root);
+  $('#fs-close').addEventListener('click', () => (history.length > 1 ? history.back() : go('start')));
+  $('#fs-edit').addEventListener('click', () => {
+    session.stripDraft = { id: x.id, dateId: x.dateId, slots: [0, 1, 2, 3].map((i) => (x.photos[i] ? { ...x.photos[i] } : null)), isNew: false };
+    go('streifen-neu');
+  });
+  $('#fs-share').addEventListener('click', (e) => withBusy(e.currentTarget, () => shareStrip(x)));
+  $('#fs-del').addEventListener('click', async () => {
+    if (!confirm('Diesen Streifen mit allen Fotos löschen?')) return;
+    await deleteStripFiles(x);
+    store.update((st) => (st.strips = (st.strips ?? []).filter((y) => y.id !== x.id)));
+    toast('Streifen gelöscht');
+    go('start', null, { replace: true });
+  });
+};
+async function deleteStripFiles(x, keep = []) {
+  for (const p of x.photos ?? []) if (!p.ref && !keep.includes(p.id)) await photos.deletePhoto(p).catch(() => {});
+}
+/** Beim Löschen des Kontos oder Trennen: alle Streifen-Dateien entfernen */
+async function deleteAllStrips() {
+  for (const x of S().strips ?? []) await deleteStripFiles(x);
+}
+
+/** Streifen als Bild (mit Rahmen) – schwarz-weiß wie in der App */
+async function shareStrip(x) {
+  await document.fonts?.ready;
+  const W = 600;
+  const cw = 520;
+  const ch = 422;
+  const pad = 40;
+  const H = pad + STRIP_N * (ch + 16) - 16 + 130;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#FBF7F0';
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < STRIP_N; i++) {
+    const y = pad + i * (ch + 16);
+    g.fillStyle = '#D7CAB7';
+    g.fillRect(pad, y, cw, ch);
+    const p = x.photos[i];
+    if (!p) continue;
+    try {
+      const url = p.url ?? (await photos.photoUrl(p));
+      const blob = await (await fetch(url)).blob();
+      const bmp = await createImageBitmap(blob);
+      // gleicher Ausschnitt wie in der App: object-fit cover, object-position cx/cy, Zoom um diesen Punkt
+      const sc = Math.max(cw / bmp.width, ch / bmp.height) * (p.z ?? 1);
+      const sw = cw / sc;
+      const sh = ch / sc;
+      const sx = ((p.cx ?? 50) / 100) * (bmp.width - sw);
+      const sy = ((p.cy ?? 50) / 100) * (bmp.height - sh);
+      g.drawImage(bmp, sx, sy, sw, sh, pad, y, cw, ch);
+    } catch { /* Foto nicht ladbar: Feld bleibt leer */ }
+  }
+  // Schwarz-weiß mit etwas mehr Kontrast (wie filter: grayscale(1) contrast(1.15))
+  const img = g.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const k = Math.max(0, Math.min(255, (v - 128) * 1.15 + 128));
+    d[i] = d[i + 1] = d[i + 2] = k;
+  }
+  g.putImageData(img, 0, 0);
+  g.fillStyle = '#4D0E12';
+  g.textAlign = 'center';
+  g.font = '64px "Pinyon Script", cursive';
+  g.fillText(x.title || 'Unser Streifen', W / 2, H - 58);
+  g.font = '500 18px "DM Sans", sans-serif';
+  g.fillStyle = '#6B5A50';
+  g.fillText(x.date ? `${x.date.slice(8, 10)}.${x.date.slice(5, 7)}.${x.date.slice(0, 4)} · DATEWELL` : 'DATEWELL', W / 2, H - 22);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
+  const file = new File([blob], 'datewell-fotostreifen.jpg', { type: 'image/jpeg' });
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], title: 'Unser Fotostreifen' }).catch(() => {});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* --- Streifen bearbeiten: Mediathek, Fotoautomat, Album ---------------------- */
+/** Datei aus der Mediathek: verkleinern (max. 1200 px), als JPEG ~80 % – dabei fallen alle Metadaten (EXIF, GPS) weg */
+async function stripBlobFromFile(file) {
+  const { blob, width, height } = await photos.resizeImage(file, 1200, 0.8, 'image/jpeg');
+  return { blob, width, height, url: URL.createObjectURL(blob), cx: 50, cy: 50, z: 1 };
+}
+RENDER['streifen-neu'] = () => {
+  const dr = session.stripDraft;
+  if (!dr) return go('start', null, { replace: true });
+  const lived = doneDates().slice(-24).reverse();
+  const d = dr.dateId ? S().dates.find((x) => x.id === dr.dateId) : null;
+  const albumPics = d ? photoList(d).filter((p) => !dr.slots.some((sl) => sl && sl.id === p.id)) : [];
+  const filled = dr.slots.filter(Boolean).length;
+  root.innerHTML = `
+    <header class="fs-edhead">
+      <button type="button" class="v2-wiz-x" id="fs-ed-x" aria-label="Schließen">${icon('x')}</button>
+      <p class="v2-kicker">Euer Fotostreifen</p>
+      <h1>Vier Fotos,<br>ein Moment</h1>
+    </header>
+    <label class="v2-field"><span class="v2-kicker">Zu welchem Date?</span>
+      <select class="v2-line" id="fs-date"><option value="">Ohne Date</option>${lived.map((x) => `<option value="${x.id}" ${x.id === dr.dateId ? 'selected' : ''}>${esc(dateTitle(x))} · ${esc(fmtShort(x.date))}</option>`).join('')}</select></label>
+    <div class="fs-edit">
+      <ol class="fs-slots" id="fs-slots">${dr.slots.map((p, i) => `
+        <li class="fs-slot ${p ? 'on' : ''}" data-slot="${i}">
+          ${p ? `${stripCell(p)}<button type="button" class="fs-crop" data-crop="${i}" aria-label="Ausschnitt anpassen">${icon('sliders')}</button><button type="button" class="fs-rm" data-rm="${i}" aria-label="Foto entfernen">${icon('x')}</button><span class="fs-grip" data-grip="${i}" aria-label="Verschieben" role="button" tabindex="0"><i class="grip"></i></span>`
+    : `<label class="fs-cell add" for="fs-file">+</label>`}
+        </li>`).join('')}</ol>
+      <div class="fs-tools">
+        <label class="btn" for="fs-file">${icon('album')}Aus Mediathek wählen</label>
+        <input type="file" id="fs-file" accept="image/*" multiple hidden>
+        <button type="button" class="btn" id="fs-booth">${icon('camera')}Fotoautomat</button>
+        ${albumPics.length ? `<button type="button" class="btn" id="fs-album">${icon('book')}Fotos vom Date übernehmen</button>` : ''}
+        <p class="muted small">Bis zu ${STRIP_N} Fotos. Antippen von ${icon('sliders')} passt den Ausschnitt an, am Griff zieht ihr die Reihenfolge.</p>
+      </div>
+    </div>
+    <div class="own2-save">
+      <button class="btn primary big" id="fs-save" ${filled ? '' : 'disabled'}>Streifen speichern</button>
+    </div>`;
+  photos.hydratePhotos(root);
+  const close = () => {
+    session.stripDraft = null;
+    if (history.length > 1) history.back();
+    else go('start', null, { replace: true });
+  };
+  $('#fs-ed-x').addEventListener('click', close);
+  $('#fs-date').addEventListener('change', (e) => {
+    dr.dateId = e.target.value || null;
+    render();
+  });
+  $('#fs-file').addEventListener('change', async (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    const free = dr.slots.map((p, i) => (p ? -1 : i)).filter((i) => i >= 0);
+    if (!free.length) return toast('Der Streifen ist voll – entfernt zuerst ein Foto.');
+    if (files.length > free.length) toast(`Nur ${free.length} ${free.length === 1 ? 'Foto passt' : 'Fotos passen'} noch hinein.`);
+    for (const [k, f] of files.slice(0, free.length).entries()) {
+      try {
+        dr.slots[free[k]] = await stripBlobFromFile(f);
+      } catch (err) {
+        toast(err.message || 'Dieses Foto lässt sich nicht öffnen.');
+      }
+    }
+    render();
+  });
+  $('#fs-album')?.addEventListener('click', () => {
+    for (const p of albumPics) {
+      const i = dr.slots.findIndex((x) => !x);
+      if (i < 0) break;
+      dr.slots[i] = { id: p.id, bucket: p.bucket, path: p.path, local: p.local, ref: true, cx: 50, cy: 50, z: 1 };
+    }
+    render();
+  });
+  on('[data-rm]', 'click', (_, el) => {
+    dr.slots[Number(el.dataset.rm)] = null;
+    dr.slots = [...dr.slots.filter(Boolean), ...dr.slots.filter((x) => !x)];
+    render();
+  });
+  on('[data-crop]', 'click', (_, el) => cropSheet(dr, Number(el.dataset.crop)));
+  // Reihenfolge per Ziehen
+  $$('[data-grip]').forEach((h) => h.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const li = h.closest('.fs-slot');
+    const items = $$('.fs-slot');
+    const from = Number(h.dataset.grip);
+    const y0 = e.clientY;
+    li.classList.add('dragging');
+    h.setPointerCapture(e.pointerId);
+    const move = (ev) => (li.style.transform = `translateY(${ev.clientY - y0}px)`);
+    h.addEventListener('pointermove', move);
+    h.addEventListener('pointerup', (ev) => {
+      h.removeEventListener('pointermove', move);
+      li.classList.remove('dragging');
+      li.style.transform = '';
+      const rows = items.map((x) => x.getBoundingClientRect());
+      let to = rows.findIndex((r) => ev.clientY < r.top + r.height / 2);
+      if (to < 0) to = items.length - 1;
+      else if (to > from) to -= 1;
+      const filledN = dr.slots.filter(Boolean).length;
+      to = Math.min(to, filledN - 1);
+      if (to !== from && to >= 0) {
+        const [it] = dr.slots.splice(from, 1);
+        dr.slots.splice(to, 0, it);
+        render();
+      }
+    }, { once: true });
+  }));
+  $('#fs-booth').addEventListener('click', () => openBooth(dr));
+  $('#fs-save').addEventListener('click', (e) => withBusy(e.currentTarget, async () => {
+    const d2 = dr.dateId ? S().dates.find((x) => x.id === dr.dateId) : null;
+    const old = (S().strips ?? []).find((x) => x.id === dr.id);
+    const out = [];
+    try {
+      for (const p of dr.slots.filter(Boolean)) {
+        if (p.blob) {
+          const saved = await photos.saveBlob(p.blob, `strips/${dr.id}`, { width: p.width, height: p.height });
+          out.push({ ...saved, cx: p.cx, cy: p.cy, z: p.z });
+        } else out.push({ id: p.id, bucket: p.bucket, path: p.path, local: p.local, ref: p.ref, width: p.width, height: p.height, cx: p.cx ?? 50, cy: p.cy ?? 50, z: p.z ?? 1 });
+      }
+    } catch (err) {
+      return toast(err.message || 'Die Fotos konnten nicht gespeichert werden.');
+    }
+    if (old) await deleteStripFiles(old, out.map((p) => p.id));
+    const doc = { id: dr.id, dateId: d2?.id ?? null, title: d2 ? dateTitle(d2) : 'Unser Streifen', date: d2?.date ?? isoDate(today()), photos: out, by: myRole(), createdAt: old?.createdAt ?? Date.now() };
+    store.update((st) => {
+      st.strips = [...(st.strips ?? []).filter((x) => x.id !== dr.id), doc];
+    });
+    session.stripDraft = null;
+    toast('Streifen gespeichert');
+    go('streifen', doc.id, { replace: true });
+  }));
+};
+
+/** Ausschnitt anpassen: ziehen verschiebt, Regler zoomt */
+function cropSheet(dr, i) {
+  const p = dr.slots[i];
+  if (!p) return;
+  let { cx = 50, cy = 50, z = 1 } = p;
+  openSheet('Ausschnitt', `
+    <div class="fs-cropbox" id="cropbox">${stripCell(p, 'big')}</div>
+    <div class="field"><label class="label" for="crop-z">Zoom</label><input type="range" id="crop-z" min="1" max="3" step="0.05" value="${z}"></div>
+    <button type="button" class="btn primary big" id="crop-ok">Fertig</button>`, (sh) => {
+    photos.hydratePhotos(sh);
+    const img = sh.querySelector('#cropbox img');
+    const apply = () => Object.assign(img.style, { objectPosition: `${cx}% ${cy}%`, transformOrigin: `${cx}% ${cy}%`, transform: `scale(${z})` });
+    const box = sh.querySelector('#cropbox');
+    let start = null;
+    box.addEventListener('pointerdown', (e) => {
+      start = { x: e.clientX, y: e.clientY, cx, cy };
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const r = box.getBoundingClientRect();
+      cx = Math.max(0, Math.min(100, start.cx - ((e.clientX - start.x) / r.width) * 100 / z));
+      cy = Math.max(0, Math.min(100, start.cy - ((e.clientY - start.y) / r.height) * 100 / z));
+      apply();
+    });
+    box.addEventListener('pointerup', () => (start = null));
+    sh.querySelector('#crop-z').addEventListener('input', (e) => {
+      z = Number(e.target.value);
+      apply();
+    });
+    sh.querySelector('#crop-ok').addEventListener('click', () => {
+      Object.assign(p, { cx, cy, z });
+      closeSheet();
+      render();
+    });
+  });
+}
+
+/** Fotoautomat: 4 Fotos nacheinander (bzw. so viele Felder frei sind), Countdown 3-2-1, Blitz */
+async function openBooth(dr) {
+  let free = dr.slots.map((p, i) => (p ? -1 : i)).filter((i) => i >= 0);
+  if (!free.length) free = [0, 1, 2, 3];
+  if (!navigator.mediaDevices?.getUserMedia) return toast('Die Kamera ist hier nicht verfügbar – wählt die Fotos aus der Mediathek.');
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+  } catch {
+    return toast('Ohne Kamerazugriff geht der Fotoautomat nicht. Ihr könnt ihn in den iPhone-Einstellungen für Datewell erlauben.');
+  }
+  const el = document.createElement('div');
+  el.className = 'fs-booth';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'Fotoautomat');
+  document.body.append(el);
+  const shots = [];
+  let stop = false;
+  const draw = (state = {}) => {
+    el.innerHTML = `
+      <button type="button" class="fs-x" data-booth-x aria-label="Schließen">${icon('x')}</button>
+      <p class="v2-kicker">Fotoautomat · Foto ${Math.min(shots.length + 1, free.length)} von ${free.length}</p>
+      <h2>${state.done ? 'Fertig!' : 'Bitte lächeln'}</h2>
+      <div class="fs-cam"><video playsinline muted autoplay></video><span class="fs-count" id="fs-count"></span><span class="fs-flash" id="fs-flash"></span></div>
+      <div class="fs-thumbs">${free.map((_, k) => `<span class="${shots[k] ? 'on' : k === shots.length ? 'next' : ''}">${shots[k] ? `<img src="${shots[k].url}" alt="">` : ''}</span>`).join('')}</div>
+      ${state.done ? '<div class="fs-actions"><button type="button" class="btn" data-booth-again>Nochmal</button><button type="button" class="btn primary" data-booth-keep>Behalten</button></div>' : '<p class="fs-boothhint">Alle 3 Sekunden ein Foto.</p>'}`;
+    const v = el.querySelector('video');
+    v.srcObject = stream;
+    v.play().catch(() => {});
+  };
+  const end = () => {
+    stop = true;
+    stream.getTracks().forEach((t) => t.stop());
+    el.remove();
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const snap = async () => {
+    const v = el.querySelector('video');
+    const w = v.videoWidth || 1280;
+    const h = v.videoHeight || 960;
+    const sc = Math.min(1, 1200 / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * sc);
+    c.height = Math.round(h * sc);
+    const g = c.getContext('2d');
+    g.translate(c.width, 0);
+    g.scale(-1, 1); // wie im Spiegel – so, wie man sich gerade sieht
+    g.drawImage(v, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8));
+    return { blob, width: c.width, height: c.height, url: URL.createObjectURL(blob), cx: 50, cy: 50, z: 1 };
+  };
+  const run = async () => {
+    shots.length = 0;
+    draw();
+    await sleep(700);
+    for (let k = 0; k < free.length && !stop; k++) {
+      for (const n of [3, 2, 1]) {
+        if (stop) return;
+        const cd = el.querySelector('#fs-count');
+        if (cd) {
+          cd.textContent = n;
+          cd.classList.remove('pop');
+          void cd.offsetWidth;
+          cd.classList.add('pop');
+        }
+        await sleep(1000);
+      }
+      const fl = el.querySelector('#fs-flash');
+      fl?.classList.add('go');
+      shots.push(await snap());
+      await sleep(calmMotion() ? 150 : 350);
+      draw(k === free.length - 1 ? { done: true } : {});
+      await sleep(250);
+    }
+  };
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.matches('[data-booth-x]')) end();
+    else if (t.matches('[data-booth-again]')) run();
+    else if (t.matches('[data-booth-keep]')) {
+      free.forEach((i, k) => shots[k] && (dr.slots[i] = shots[k]));
+      end();
+      render();
+    }
+  });
+  run();
+}
+
 /* ================================================================ Version 2: Startseite */
 /** Wellen-Rahmen (Briefmarke) als SVG-Pfad, wie in den Entwürfen */
 function scallopPath(w, h, r) {
@@ -7337,10 +7729,7 @@ function v2HeroHTML(role) {
           <h1 class="v2-greet" style="font-size:${size}px">${words.map(esc).join('<br>')}</h1>
           <p class="v2-slogan script">for the moments<br>that matter</p>
         </div>
-        <div class="v2-strip" aria-hidden="true"><i class="tape"></i>${(() => {
-    const pics = S().dates.flatMap((d) => photoList(d)).sort((x, y) => (y.at ?? 0) - (x.at ?? 0)).slice(0, 3);
-    return pics.length === 3 ? pics.map((ph) => `<b>${photoImg(ph)}</b>`).join('') : '<b style="background:var(--seetang)"></b><b style="background:var(--rosenholz)"></b><b style="background:var(--oliv)"></b>';
-  })()}</div>
+        ${heroStripHTML()}
       </div>
       <svg class="v2-cherries" viewBox="0 0 40 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="11" cy="26" r="6"/><circle cx="27" cy="27" r="6"/><path d="M11 20 Q16 6 26 3 M27 21 Q25 10 26 3 M26 3 q6 -2 9 2 q-5 2 -9 -2"/></g></svg>
     </header>`;
@@ -7515,10 +7904,11 @@ RENDER.start = () => {
   root.innerHTML = planMode ? formHTML : homeHTML;
   if (FE2 && !planMode) {
     bindQuestCard();
+    bindHeroStrip();
     syncRewards();
     on('[data-go-draw]', 'click', () => go('ziehen'));
     setThemeColor('#4D0E12');
-    const strip = $('.v2-strip');
+    const strip = $('.fs-strip');
     if (strip) photos.hydratePhotos(strip);
   }
   on('[data-week-day]', 'click', (_, el) => {
@@ -9772,7 +10162,7 @@ function costSummaryHTML(d) {
 }
 
 const datesTabs = (active) => FE2 ? `
-  <nav class="v2-filter" role="tablist" aria-label="Ansicht">${[['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['karte', 'Karte'], ['kosten', 'Kosten']].map(([k, l]) => `<button role="tab" class="chip" data-dseg="${k === 'kosten' ? 'kosten' : 'dates'}" data-dview="${k}" aria-pressed="${active === k}" aria-selected="${active === k}">${l}</button>`).join('')}</nav>` : `
+  <nav class="v2-filter" role="tablist" aria-label="Ansicht">${[['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['streifen', 'Streifen'], ['karte', 'Karte'], ['kosten', 'Kosten']].map(([k, l]) => `<button role="tab" class="chip" data-dseg="${k === 'kosten' ? 'kosten' : 'dates'}" data-dview="${k}" aria-pressed="${active === k}" aria-selected="${active === k}">${l}</button>`).join('')}</nav>` : `
   <nav class="seg-tabs" role="tablist">
     <button role="tab" data-dseg="dates" aria-selected="${active === 'dates'}">${icon('album')}Dates</button>
     <button role="tab" data-dseg="kosten" aria-selected="${active === 'kosten'}">${icon('wallet')}Kosten</button>
@@ -11009,7 +11399,7 @@ function renderDatesAlbum() {
   const bottomYears = years.filter((y) => !(top && y === seasonYear));
   const mapDates = s.dates.filter((d) => !d.failed && !isHiddenFromMe(d));
   const home = mapDates.filter((d) => !datePlaces(d).length).length;
-  const VIEWS = [['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['karte', 'Karte'], ['kosten', 'Kosten']];
+  const VIEWS = [['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['streifen', 'Streifen'], ['karte', 'Karte'], ['kosten', 'Kosten']];
   const recent = lived.slice(0, 3);
   root.innerHTML = `
     ${datesHeadHTML()}
@@ -11023,6 +11413,8 @@ function renderDatesAlbum() {
     return `<button type="button" class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg" data-open-date="${d.id}">${ph ? photoImg(ph) : `<span class="v2-pola-ph" style="background:${['var(--rosenholz)', 'var(--oliv)', 'var(--rose)'][i]}">${glyph(dateEmoji(d))}</span>`}<span class="cap">${esc(dateTitle(d))}</span></button>`;
   }).join('')}</div></section>` : ''}`
     : view === 'erlebt' ? `<section class="al-sec">${albumListHTML([], past)}</section>`
+      : view === 'streifen' ? `<section class="al-sec"><div class="fs-grid">${stripsSorted().map((x) => `<button type="button" class="v2-strip fs-strip mini" data-open-strip="${esc(x.id)}" aria-label="Fotostreifen ${esc(x.title ?? '')}">${[0, 1, 2, 3].map((i) => stripCell(x.photos[i])).join('')}<small class="fs-cap">${esc(stripLabel(x))}</small></button>`).join('')}
+        <button type="button" class="v2-strip fs-strip mini empty" data-new-strip>${'<span class="fs-cell add"></span>'.repeat(4)}<small class="fs-add">+ Neuer Streifen</small></button></div></section>`
       : view === 'album' ? `
       ${top ? `<section class="al-sec">${top}</section>` : ''}
       ${urkundeHTML()}
@@ -11052,6 +11444,7 @@ function renderDatesAlbum() {
     if (idea) planIdeaNow(idea, el);
   });
   on('[data-share-urkunde]', 'click', () => shareUrkunde());
+  bindHeroStrip();
   on('[data-al-year]', 'click', (_, el) => (el.dataset.story === '1' ? openStory(Number(el.dataset.alYear)) : go('rueckblick', el.dataset.alYear)));
   $$('[data-al-add]').forEach((inp) => inp.addEventListener('change', (e) => {
     const files = [...e.target.files];

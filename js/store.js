@@ -10,7 +10,7 @@
 
 const KEY = 'date-ideen.v1';
 const LOCAL_KEY = 'date-ideen.local.v1';
-export const COLLECTIONS = ['dates', 'events', 'todos', 'shopping', 'polls', 'requests', 'ideas', 'busy', 'expenses', 'favorites'];
+export const COLLECTIONS = ['dates', 'events', 'todos', 'shopping', 'polls', 'requests', 'ideas', 'busy', 'expenses', 'favorites', 'strips'];
 
 const defaultSettings = () => ({
   nameA: '',
@@ -43,6 +43,7 @@ const defaults = () => ({
   ideas: [], // eigene Date-Ideen
   expenses: [], // gemeinsame Ausgaben (geheime liegen in secrets)
   favorites: [], // gemerkte Ideen { id, ideaId, idea?, by, at }
+  strips: [], // Fotostreifen { id, dateId, title, date, photos: [{ id, bucket, path, cx, cy, z, ref? }], by, createdAt }
   busy: [], // belegte Zeiten aus Google Kalender, ohne Titel: { id: 'a'|'b', items: [...] }
   secrets: {}, // dateId -> vollständiger Plan einer eigenen Überraschung (privat)
 });

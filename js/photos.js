@@ -74,6 +74,17 @@ export async function savePhoto(file, { dateId, isPublic, by }) {
   return { ...base, local: true };
 }
 
+/** Bereits verkleinertes Bild (ohne Metadaten) privat fürs Paar speichern – z. B. für Fotostreifen. */
+export async function saveBlob(blob, folder, { width, height } = {}) {
+  const id = `ph-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  if (remote) {
+    const { bucket, path } = await remote.upload(blob, { dateId: folder, isPublic: false });
+    return { id, bucket, path, width, height };
+  }
+  await localPut(id, blob);
+  return { id, local: true, width, height };
+}
+
 /** URL zum Anzeigen. Lokale Fotos anderer Geräte sind hier nicht verfügbar (null). */
 export async function photoUrl(photo) {
   if (photo.url) return photo.url;

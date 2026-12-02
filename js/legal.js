@@ -44,6 +44,7 @@ export function datenschutzHTML() {
     <ul>
       <li>Datewell zeigt keine Werbung, verkauft keine Daten und nutzt keine Analyse- oder Tracking-Dienste.</li>
       <li>Eure Dates, Fotos und Notizen sehen nur ihr beide. Überraschungen sieht nur, wer sie plant.</li>
+      <li>Fotostreifen: Fotos werden auf eurem Handy verkleinert und ohne Kamera- und Standortdaten (EXIF, GPS) gespeichert – in einem privaten Speicher, den nur ihr beide über zeitlich begrenzte Links abrufen könnt. Ihr könnt einzelne Fotos oder ganze Streifen jederzeit löschen; beim Löschen des Kontos oder beim Trennen eurer Verbindung werden sie ebenfalls gelöscht.</li>
       <li>Ihr könnt eure Daten jederzeit herunterladen und euer Konto vollständig löschen (Einstellungen → Dein Konto).</li>
     </ul>
 

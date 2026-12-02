@@ -440,9 +440,9 @@ function photoApi(client, uid, coupleId) {
       if (photo.bucket === 'public-photos') return client.storage.from('public-photos').getPublicUrl(photo.path).data.publicUrl;
       const hit = signed.get(photo.path);
       if (hit && hit.exp > Date.now() + 60000) return hit.url;
-      const { data, error } = await client.storage.from('couple-photos').createSignedUrl(photo.path, 3600);
+      const { data, error } = await client.storage.from('couple-photos').createSignedUrl(photo.path, 900);
       if (error) throw new Error('Foto nicht verfügbar');
-      signed.set(photo.path, { url: data.signedUrl, exp: Date.now() + 3600 * 1000 });
+      signed.set(photo.path, { url: data.signedUrl, exp: Date.now() + 900 * 1000 });
       return data.signedUrl;
     },
     publicUrl(path) {
