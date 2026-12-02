@@ -3480,3 +3480,39 @@ body.pg-fs .fs-actions .btn:last-child { background: var(--wein); color: var(--c
 .fs-tools .btn { white-space: normal; text-align: left; line-height: 1.2; padding: 11px 14px; font-size: .92rem; }
 body .fs-booth .fs-actions .btn { background: transparent !important; color: var(--creme) !important; border: 1px solid var(--creme) !important; }
 body .fs-booth .fs-actions .btn.primary { background: var(--creme) !important; color: var(--wein) !important; }
+
+/* ================= Fotostreifen v146: 3 Fotos, Automaten-Look aus dem Canvas ================= */
+.fs-cell { border-radius: 4px; background: #CFC5B8; }
+.fs-cell img { filter: none; opacity: 0; transition: opacity .3s ease; }
+.fs-cell.ready img { opacity: 1; }
+.fs-cell::after { display: none; }
+.fs-strip .fs-cap { position: static; display: grid; gap: 1px; padding: 4px 2px 0; white-space: normal; text-align: center; overflow: visible; }
+.fs-cap b { font-family: var(--font-body); font-weight: 600; font-size: 9px; letter-spacing: 1.5px; line-height: 1.25; color: var(--wein); overflow-wrap: anywhere; }
+.fs-cap small { font-size: 9px; letter-spacing: 1px; color: var(--text-leise); }
+.fs-strip { padding: 8px 8px 8px !important; }
+.fs-strip .fs-cell { height: 78px; }
+.fs-add { color: var(--rosenholz) !important; font-size: 11px !important; letter-spacing: .5px !important; }
+.fs-strip.empty .fs-cell.add { height: 64px; }
+/* Große Ansicht: passt immer komplett auf den Bildschirm */
+.fs-bigpage { min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 30px); display: grid; grid-template-rows: auto 1fr auto; gap: 12px; justify-items: stretch; }
+body.pg-fs .view { padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+.fs-bigtop { display: flex; justify-content: space-between; }
+.fs-bigtop .fs-x { position: static; }
+.fs-bigwrap { display: grid; place-items: center; min-height: 0; }
+.fs-big { --avail: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 44px - 52px - 70px); width: min(240px, 64vw, calc((var(--avail) - 90px) / 2.5)); padding: 10px; gap: 8px; }
+.fs-big .fs-cell { aspect-ratio: 180 / 146; height: auto; }
+.fs-big .fs-cap { position: static; display: grid; gap: 2px; padding: 6px 2px 2px; text-align: center; white-space: normal; }
+.fs-big .fs-cap b { font-size: 10px; letter-spacing: 2px; }
+.fs-big .fs-cap small { font-size: 10px; }
+.fs-actions { justify-self: center; }
+.fs-extra { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--linie); border-radius: 14px; }
+.fs-extra .v2-kicker { margin: 0; color: var(--rosenholz); }
+.fs-extrarow { display: flex; gap: 12px; align-items: center; }
+.fs-extrarow .fs-cell { width: 96px; height: 78px; flex: none; }
+.fs-extrabtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.fs-extrabtns .chip { padding: 5px 10px; font-size: 12px; }
+.fs-link { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--text-leise); }
+.fs-link .ico { width: 14px; height: 14px; color: var(--rosenholz); }
+.fs-cropbox .fs-cell img { opacity: 1; }
+.fs-datepick { display: grid; gap: 6px; }
+.fs-strip.mini .fs-cell { height: 70px; }
