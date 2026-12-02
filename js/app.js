@@ -134,7 +134,7 @@ const FE2 = (() => {
   try {
     const m = location.search.match(/[?&]ds2(?:=(\w+))?/);
     if (m) localStorage.setItem('datewell.fe2', m[1] === '0' ? '0' : '1');
-    return localStorage.getItem('datewell.fe2') === '1';
+    return localStorage.getItem('datewell.fe2') !== '0';
   } catch {
     return false;
   }
@@ -263,8 +263,10 @@ function render(scrollTop = false) {
   // Neues Design – Vorschau, noch nicht freigegeben: nur mit „#…?ds2“ bzw. gespeicherter Vorschau sichtbar
   document.body.classList.toggle('ds2', DS2_PREVIEW);
   document.body.classList.toggle('fe2', FE2);
+  document.body.dataset.page = current.name;
+  document.body.classList.toggle('pg-olive', FE2 && current.name === 'entdecken' && discover.tab === 'fuereuch' && !discover.query);
   document.body.classList.toggle('form-mode', FE2 && ['eigen', 'plan'].includes(current.name));
-  setThemeColor(appBg());
+  setThemeColor(document.body.classList.contains('pg-olive') ? '#71774B' : appBg());
   formDirty = false;
   pendingRender = false;
   setPreferences(S().settings.prefs);
@@ -869,7 +871,22 @@ function maybeMatchMoment() {
   store.saveLocal();
   favRegistry.set(m.idea.id, m.idea);
   const card = (cls) => `<span class="mm-card ${cls}"><span class="reco-ico" aria-hidden="true">${glyph(m.idea.emoji ?? '💞')}</span><strong>${esc(m.idea.title)}</strong></span>`;
-  const { close } = showMoment(`
+  const ini = (r) => esc((nameOf(r) || '?').trim()[0]?.toUpperCase() ?? '?');
+  const meta = [fmtDuration(ideaTotalMin(m.idea)), fmtEuro(m.idea.cost ?? 0)].filter(Boolean).join(' · ');
+  const { close } = FE2 ? showMoment(`
+    <div class="v2-match" data-mo-keep>
+      <p class="v2-kicker">Ihr habt beide gewischt</p>
+      <h2 class="v2-match-h">Date-<br>Match</h2>
+      <div class="v2-matchbox v2-checker"><div class="v2-matchbox-in">
+        <p class="v2-the">THE</p><p class="v2-perfect">PERFECT</p><p class="script v2-m">Match</p>
+        <div class="v2-pair"><span class="v2-ini a">${ini('a')}</span><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M2 11h30" stroke="var(--rosenholz)" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M17 17s-6-3.6-6-7.4A3 3 0 0 1 17 8a3 3 0 0 1 6 1.6C23 13.4 17 17 17 17z" fill="var(--rosenholz)"/></svg><span class="v2-ini b">${ini('b')}</span></div>
+        <p class="v2-kicker">Euer gemeinsames Date</p>
+        <p class="v2-match-t">${esc(m.idea.title)}</p>
+        <p class="v2-match-meta">${esc(meta)}</p>
+      </div></div>
+      <p class="v2-match-n">${allMatches().length === 1 ? 'Euer erstes Match' : `${allMatches().length} Matches bisher`}</p>
+      <div class="v2-match-btns"><button type="button" class="btn" id="mm-plan">Gleich planen</button><button type="button" class="btn ghost" id="mm-all">Alle Matches</button></div>
+    </div>`, { cls: 'mo-match v2', keep: true }) : showMoment(`
     <div class="mm-stage">${card('l')}${card('r')}</div>
     <p class="mo-big mm-t">Ihr wollt beide:<br><em>${esc(m.idea.title)}</em></p>
     <div class="row gap mm-btns" data-mo-keep><button type="button" class="btn primary" id="mm-plan">Jetzt planen</button><button type="button" class="btn" id="mm-later">Später</button></div>`, { cls: 'mo-match', keep: true });
@@ -878,6 +895,11 @@ function maybeMatchMoment() {
     planIdeaNow(m.idea, e.currentTarget);
   });
   $('#mm-later')?.addEventListener('click', close);
+  $('#mm-all')?.addEventListener('click', () => {
+    close();
+    const pid = m.key.split(':')[0];
+    go('match', pid);
+  });
   return true;
 }
 /* --- 10. Meilensteine: kleine Karte auf der Startseite (siehe milestoneCard) --- */
@@ -2095,14 +2117,19 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
     </article>`
     : allBusy && !pick ? `<div class="fe2-hero skel">${skeletons(1, 'hero')}</div>`
       : pick ? `
-    <article class="fe2-hero">
-      <div class="fe2-hero-media">${fe2Img(pick, 'wide')}<span class="fe2-label">${esc(label)}</span>${favBtn(pick, 'fav-pos')}</div>
-      <div class="fe2-hero-body">
-        <h2>${esc(pick.title)}</h2>
+    <article class="v2-tonight">
+      ${scallopSVG(350, 200, 12, 'var(--creme)')}
+      <div class="v2-tonight-in">
+        <div class="grow">
+        <p class="v2-kicker">${esc(label)}</p>
+        <h2 class="${pick.title.length <= 18 ? 'script' : 'long'}">${esc(pick.title)}</h2>
         <p class="fe2-meta">${[pick.reach === 0 ? 'Zuhause' : pick.mainPlace?.name || pick.subtitle || (pick.km != null ? fmtKm(pick.km) : ''), fmtEuro(pick.cost ?? 0), fmtDuration(ideaTotalMin(pick))].filter(Boolean).map(esc).join(' · ')}</p>
         ${pick.hoursSure === false && !pick.program ? '<span class="fe2-chip">Öffnungszeiten prüfen</span>' : ''}
         ${fe2Context(pick, w, emptyNow) ? `<p class="fe2-ctx">${esc(fe2Context(pick, w, emptyNow))}</p>` : ''}
-        <div class="row gap"><button class="btn primary" data-feed-plan="${esc(pick.id)}">Planen</button>${pool2.length > 1 ? '<button class="btn" id="fe2-next">Andere Idee</button>' : ''}</div>
+        <div class="row gap"><button class="btn primary sm v2-plan-btn" data-feed-plan="${esc(pick.id)}">Planen</button>${pool2.length > 1 ? '<button class="linkish small" id="fe2-next">Andere Idee</button>' : ''}</div>
+        </div>
+        <span class="v2-illu" aria-hidden="true">${glyph(pick.emoji ?? '💡')}</span>
+        ${favBtn(pick, 'fav-pos')}
       </div>
     </article>` : '<p class="muted">Gerade passt nichts – lockert die Filter.</p>';
 
@@ -2121,7 +2148,7 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
     ${colls.length ? `
     <section class="fe2-sec">
       ${secHead('Sammlungen', '<button type="button" class="linkish small" data-coll="alle">Alle</button>')}
-      <div class="fe2-colls">${colls.map((c) => `
+      <div class="fe2-colls v2-arches">${colls.map((c) => `
         <button type="button" class="fe2-coll" data-coll="${c.key}">
           ${collCover(c, 'tile')}
           <span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span>
@@ -6732,6 +6759,85 @@ function nextPlanner() {
 
 RENDER.neu = () => RENDER.start();
 
+
+/* ================================================================ Version 2: Startseite */
+/** Wellen-Rahmen (Briefmarke) als SVG-Pfad, wie in den Entwürfen */
+function scallopPath(w, h, r) {
+  const nx = Math.max(1, Math.round(w / (2 * r)));
+  const ny = Math.max(1, Math.round(h / (2 * r)));
+  const sx = w / nx;
+  const sy = h / ny;
+  let d = 'M0 0';
+  for (let i = 0; i < nx; i++) d += ` a${sx / 2} ${r} 0 0 1 ${sx} 0`;
+  for (let i = 0; i < ny; i++) d += ` a${r} ${sy / 2} 0 0 1 0 ${sy}`;
+  for (let i = 0; i < nx; i++) d += ` a${sx / 2} ${r} 0 0 1 ${-sx} 0`;
+  for (let i = 0; i < ny; i++) d += ` a${r} ${sy / 2} 0 0 1 0 ${-sy}`;
+  return { d: `${d} Z`, vb: `${-r} ${-r} ${w + 2 * r} ${h + 2 * r}` };
+}
+const scallopSVG = (w, h, r, fill, stroke = 'none') => {
+  const p = scallopPath(w, h, r);
+  return `<svg class="v2-scallop" viewBox="${p.vb}" preserveAspectRatio="none" aria-hidden="true"><path d="${p.d}" fill="${fill}" stroke="${stroke}" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`;
+};
+function monogram() {
+  const a = S().settings.nameA?.trim();
+  const b = S().settings.nameB?.trim();
+  return a && b ? `${esc(a[0].toUpperCase())}&amp;${esc(b[0].toUpperCase())}` : 'Datewell';
+}
+function v2HeroHTML(role) {
+  const name = role && S().settings[myNameKey(role)]?.trim() ? nameOf(role) : '';
+  const words = name ? [...greeting().split(' ').map((w, i, a) => (i === a.length - 1 ? `${w},` : w)), name] : ['Willkommen', 'bei', 'Datewell'];
+  const long = words.some((w) => w.length > 9);
+  return `
+    <header class="v2-hero v2-wave" style="--wave: var(--wein)">
+      <div class="v2-hero-top">
+        <span class="v2-mono script">${monogram()}</span>
+        <div class="row gap">${syncChip()}${settingsButton()}</div>
+      </div>
+      <div class="v2-hero-row">
+        <div class="grow">
+          <h1 class="v2-greet ${long ? 'long' : ''}">${words.map(esc).join('<br>')}</h1>
+          <p class="v2-slogan script">for the moments<br>that matter</p>
+        </div>
+        <div class="v2-strip" aria-hidden="true"><i class="tape"></i><b style="background:var(--seetang)"></b><b style="background:var(--rosenholz)"></b><b style="background:var(--oliv)"></b></div>
+      </div>
+      <svg class="v2-cherries" viewBox="0 0 40 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="11" cy="26" r="6"/><circle cx="27" cy="27" r="6"/><path d="M11 20 Q16 6 26 3 M27 21 Q25 10 26 3 M26 3 q6 -2 9 2 q-5 2 -9 -2"/></g></svg>
+    </header>`;
+}
+/** „Eure Woche“: drei Tage dieser Woche – Tage mit Date oder Anlass zuerst, sonst das Wochenende */
+function v2WeekHTML() {
+  const t = today();
+  const dow = (t.getDay() + 6) % 7; // Mo = 0
+  const mon = addDays(t, -dow);
+  const sun = addDays(mon, 6);
+  const days = [];
+  for (let x = new Date(t); x <= sun; x = addDays(x, 1)) days.push(new Date(x));
+  if (days.length < 3) for (let i = 1; days.length < 3; i++) days.push(addDays(sun, i));
+  const info = (d) => {
+    const iso = isoDate(d);
+    const dd = S().dates.filter((x) => x.date === iso && !x.failed).sort((a, b) => a.start.localeCompare(b.start))[0];
+    const sp = specialsOn(S().settings, d)[0];
+    return { d, iso, dd, sp, score: (dd ? 3 : 0) + (sp ? 2 : 0) + ([5, 6, 0].includes(d.getDay()) ? 1 : 0) };
+  };
+  const pick = days.map(info).sort((a, b) => b.score - a.score || a.d - b.d).slice(0, 3).sort((a, b) => a.d - b.d);
+  const MON = ['JAN', 'FEB', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUG', 'SEPT', 'OKT', 'NOV', 'DEZ'];
+  const range = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}. – ${sun.getDate()}. ${MONTHS[sun.getMonth()].toUpperCase()}` : `${mon.getDate()}. ${MON[mon.getMonth()]} – ${sun.getDate()}. ${MON[sun.getMonth()]}`;
+  const card = (x) => {
+    const hidden = x.dd && isHiddenFromMe(x.dd);
+    const what = x.dd ? (hidden ? 'Überraschung' : dateTitle(x.dd)) : x.sp ? x.sp.label : 'noch frei';
+    const sub = x.dd ? `${x.dd.start.replace(/^0/, '').replace(/:00$/, '')} UHR` : x.sp ? 'BESONDERER TAG' : 'IDEE?';
+    const fill = x.dd ? 'var(--rose)' : x.sp ? 'var(--butter)' : 'var(--karte)';
+    return `<button type="button" class="v2-day" data-week-day="${x.iso}" aria-label="${esc(fmtDate(x.iso, { weekday: 'long', day: 'numeric', month: 'long' }))}: ${esc(what)} – im Kalender öffnen">
+      ${scallopSVG(96, 124, 8, fill, 'var(--linie)')}
+      <span class="v2-day-in"><b>${WD_SHORT[x.d.getDay()].toUpperCase()}</b><span class="v2-day-what script ${what.length > 16 || what.split(/\s+/).some((w) => w.length > 9) ? 'small' : ''}">${esc(what)}</span><small>${esc(sub)}</small></span>
+    </button>`;
+  };
+  return `
+    <section class="v2-week">
+      <div class="v2-week-head"><h2 class="script">Eure Woche</h2><p class="v2-kicker">${range}</p></div>
+      <div class="v2-days">${pick.map(card).join('')}</div>
+    </section>`;
+}
+
 RENDER.start = () => {
   const planMode = current.name === 'neu';
   kickArea();
@@ -6765,7 +6871,7 @@ RENDER.start = () => {
   if (pairLocked()) f.planner = 'me';
 
   const turnMine = np === role;
-  const homeHTML = `
+  const homeHTML = `${FE2 ? `${v2HeroHTML(role)}${v2WeekHTML()}` : `
     <header class="home-head">
       <div class="brand">${icon('rings', 'brand-mark')}${FE2 ? '<span class="brand-text"><span class="logo">Date<i>well</i></span><span class="head-slogan" aria-hidden="true">For the moments that matter.</span></span>' : '<span class="logo">Date<i>well</i></span>'}</div>
       <div class="row gap">${syncChip()}${settingsButton()}</div>
@@ -6773,7 +6879,7 @@ RENDER.start = () => {
     <section class="hello">
       ${FE2 ? '<p class="slogan">For the moments that matter.</p>' : `<p class="eyebrow">${(store.syncInfo().backend === 'supabase' ? partnerJoined() : hasNames) ? `${esc(nameOf('a'))} & ${esc(nameOf('b'))}` : 'Zeit zu zweit'}</p>`}
       <h1>${role && S().settings[myNameKey(role)]?.trim() ? `${greeting()}, ${esc(nameOf(role))}.` : 'Willkommen bei Datewell.'}</h1>
-    </section>
+    </section>`}
 
     ${whoAmICard()}
     ${milestoneCard()}
@@ -6812,7 +6918,8 @@ RENDER.start = () => {
 
     ${recommendationsHTML()}
     ${(today().getMonth() === 11 && today().getDate() >= 20) || (today().getMonth() === 0 && today().getDate() <= 20) ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Euer Jahresrückblick ist da</strong><br><small class="muted">Alle Dates ${today().getMonth() === 0 ? today().getFullYear() - 1 : today().getFullYear()} als Fotobuch</small></span>${icon('right')}</button>` : ''}
-    ${role && !L().tipCommunity && S().settings.onboarded?.[role] && !inbox.length && !inviteCard() ? `<div class="banner neutral-row tip">${icon('sparkle')}<span class="grow">Tipp: Unter <strong>Entdecken → Community</strong> findet ihr Ideen von anderen Paaren.</span><button type="button" class="icon-btn small" id="tip-close" aria-label="Ausblenden">${icon('x')}</button></div>` : ''}`;
+    ${role && !L().tipCommunity && S().settings.onboarded?.[role] && !inbox.length && !inviteCard() ? `<div class="banner neutral-row tip">${icon('sparkle')}<span class="grow">Tipp: Unter <strong>Entdecken → Community</strong> findet ihr Ideen von anderen Paaren.</span><button type="button" class="icon-btn small" id="tip-close" aria-label="Ausblenden">${icon('x')}</button></div>` : ''}
+    ${FE2 ? '<div class="v2-checker v2-bleed v2-check-strip" aria-hidden="true"></div>' : ''}`;
 
   const formHTML = `
     ${topbar({ title: '', back: ['start', '', 'Start'] })}
@@ -6862,6 +6969,13 @@ RENDER.start = () => {
     </form>`;
 
   root.innerHTML = planMode ? formHTML : homeHTML;
+  if (FE2 && !planMode) setThemeColor('#4D0E12');
+  on('[data-week-day]', 'click', (_, el) => {
+    const d = parseISO(el.dataset.weekDay);
+    cal.month = new Date(d.getFullYear(), d.getMonth(), 1);
+    cal.sel = el.dataset.weekDay;
+    go('kalender');
+  });
   bindBack();
   on('[data-go-neu]', 'click', () => go('neu'));
   on('[data-go-own]', 'click', () => go('eigen'));
@@ -7320,6 +7434,39 @@ function timeline(plan, extra = () => '') {
     ${plan.steps.some((s) => s.place) ? osmCredit() : ''}`;
 }
 
+
+/** Version 2: Kopf der Idee – olivgrün, Bild im Bogenrahmen, darunter Titel und Infochips */
+function stampLabel(emoji) {
+  const g = glyphName(emoji ?? '');
+  return SYMBOLS.find(([e]) => glyphName(e) === g)?.[1] ?? '';
+}
+function planHead2(plan, idea) {
+  const day = relDay(plan.date);
+  const stops = plan.steps.filter((x) => x.place?.lat != null);
+  const img = plan.image || stops[0]?.place?.image || (idea ? ideaImg(idea) : '');
+  const where = idea?.reach === 0 ? 'ZUHAUSE' : idea?.place === 'draußen' ? 'DRAUSSEN' : 'DRINNEN';
+  const season = ['WINTER', 'WINTER', 'FRÜHLING', 'FRÜHLING', 'FRÜHLING', 'SOMMER', 'SOMMER', 'SOMMER', 'HERBST', 'HERBST', 'HERBST', 'WINTER'][parseISO(plan.date).getMonth()];
+  const tag = plan.teaser && plan.teaser.trim().split(/\s+/).length <= 8 ? plan.teaser.trim() : '';
+  const stamp = stampLabel(plan.emoji);
+  return `
+    <header class="v2-ideahead v2-bleed">
+      <div class="v2-archframe">${img && allowedImage(img) ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="v2-illu">${glyph(plan.emoji ?? '💡')}</span>`}</div>
+    </header>
+    <section class="v2-ideasheet">
+      <p class="v2-kicker">${where} · ${season} · ZU ZWEIT</p>
+      <h1 class="v2-ideatitle">${esc(plan.title)}</h1>
+      ${tag ? `<p class="v2-tag script">${esc(tag)}</p>` : plan.teaser ? `<p class="muted">${esc(plan.teaser)}</p>` : ''}
+      ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : ''}
+      <p class="sub">${day ? `${day}, ` : ''}${fmtDate(plan.date)} · ${plan.start}–${plan.end} Uhr</p>
+      <div class="v2-infochips">
+        <span>${esc(fmtEuro(plan.cost))}</span><span>${esc(fmtDuration(plan.duration))}</span>
+        ${stamp ? `<span class="stamp">Stempel: ${esc(stamp)}</span>` : ''}
+        ${weatherPill(plan.weather, plan.daytime)}
+      </div>
+    </section>
+    ${stops.length ? '<div class="plan-map" id="plan-map" aria-label="Karte mit den Stationen"></div>' : ''}`;
+}
+
 function planHead(plan, eyebrow = '') {
   const day = relDay(plan.date);
   const stops = plan.steps.filter((x) => x.place?.lat != null);
@@ -7752,7 +7899,7 @@ RENDER.plan = (ideaId) => {
 
   root.innerHTML = `
     ${topbar({ title: '', back: fromPoll ? ['poll', session.pollId, 'Abstimmung'] : session.backTo ?? ['suggest', '', 'Vorschläge'], actions: `${idea.generated || idea.event ? '' : favBtn(idea)}<button type="button" class="share-btn" data-share-page aria-label="Teilen">${icon('share')}</button>` })}
-    ${planHead(plan)}
+    ${FE2 ? planHead2(plan, idea) : planHead(plan)}
     ${conflictsHTML(plan.date)}
     ${draft.timeNote ? `<div class="banner neutral-row">${icon('clock')}<span>${esc(draft.timeNote)}</span></div>` : ''}
     ${holiday ? `<div class="banner neutral-row">${icon('calendar')}<span>${esc(holiday)}: Öffnungszeiten können abweichen.</span></div>` : ''}
@@ -7785,7 +7932,8 @@ RENDER.plan = (ideaId) => {
     ${ideaPrepHTML(idea, plan.date, planRecipes(plan), plan.shop)}
     ${linksSectionHTML(plan.links)}${ownRecipeHTML(plan.ownRecipe)}
     ${FE2 ? `<button type="button" class="linkish own2-adapt" id="p-adapt">${icon('sliders')}Ablauf selbst anpassen</button>` : ''}
-    <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''}">${timeline(plan, stepExtra)}</div>
+    ${FE2 ? '<h2 class="v2-h">So läuft der Abend</h2>' : ''}
+    <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''} ${FE2 ? 'v2-roman' : ''}">${timeline(plan, stepExtra)}</div>
     ${ideaExtrasHTML(idea)}
     ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
     ${idea.prep ? `<p class="hint">${icon('cart')} Vorbereitung: ${esc(idea.prep === true ? 'Material vorher besorgen.' : idea.prep)}</p>` : ''}
@@ -7806,7 +7954,8 @@ RENDER.plan = (ideaId) => {
 
     <div class="sticky-actions${blockers.length ? ' static' : ''}">
       ${blockers.length ? `<p class="plan-block small">${icon('alert')}${esc(blockers[0])}</p>` : ''}
-      <button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${icon('calendar')}Date eintragen</button>
+      ${FE2 && !fromPoll ? `<div class="v2-two"><button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${draft.surprise ? 'Umschlag speichern' : 'Date planen'}</button><button type="button" class="btn big v2-env-btn" id="p-as-env" aria-pressed="${!!draft.surprise}" ${pairLocked() ? 'disabled' : ''}>${draft.surprise ? 'Ohne Umschlag' : 'Als Umschlag'}</button></div>`
+        : `<button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${icon('calendar')}Date eintragen</button>`}
     </div>`;
 
   bindBack();
@@ -7873,6 +8022,13 @@ RENDER.plan = (ideaId) => {
     $('#hint-field').hidden = !draft.surprise;
   });
   $('#p-hint')?.addEventListener('input', (e) => (draft.hint = e.target.value));
+  $('#p-as-env')?.addEventListener('click', () => {
+    const sw = $('#p-surprise');
+    if (!sw) return;
+    sw.checked = !sw.checked;
+    sw.dispatchEvent(new Event('change', { bubbles: true }));
+    if (sw.checked) setTimeout(() => $('#p-hint')?.focus(), 50);
+  });
   $('#p-adapt')?.addEventListener('click', () => {
     session.eigenFrom = { ...plan };
     own2.key = null;

@@ -2767,3 +2767,142 @@ body.fe2 .topbar.fe2-head { align-items: center; }
 .fe2-head h1 { order: 1; }
 .fe2-head .v2-script { order: 2; }
 .fe2-head .fe2-loc { order: 3; max-width: 100%; text-align: left; padding: 2px 0 0; }
+
+/* =====================================================================
+   VERSION 2 – Etappe 2: Bildschirme
+   ===================================================================== */
+.v2-bleed { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+.script { font-family: var(--font-script); font-weight: 400; font-style: normal; }
+.v2-scallop { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); overflow: visible; }
+
+/* Startseite */
+.v2-hero { margin: calc(-12px - env(safe-area-inset-top, 0px)) calc(50% - 50vw) 0; padding: calc(18px + env(safe-area-inset-top, 0px)) max(22px, var(--gutter-r)) 30px max(22px, var(--gutter-l)); background: var(--wein); color: var(--creme); position: relative; }
+.v2-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 560px; margin: 0 auto; }
+.v2-mono { font-size: 30px; line-height: 1; color: var(--creme); }
+.v2-hero .settings-btn, .v2-hero .icon-btn { background: transparent !important; border: 1px solid rgb(223 180 181 / 55%) !important; color: var(--creme) !important; }
+.v2-hero .sync { color: var(--rose); }
+.v2-hero-row { display: flex; gap: 12px; margin: 22px auto 0; max-width: 560px; }
+.v2-greet { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 50px; line-height: .95; color: var(--rose); text-transform: uppercase; overflow-wrap: anywhere; hyphens: none; }
+.v2-greet.long { font-size: 38px; }
+.v2-slogan { margin: 10px 0 0; font-size: 28px; line-height: 1.1; color: var(--creme); transform: rotate(-5deg); transform-origin: left center; }
+.v2-strip { flex: none; position: relative; align-self: flex-start; width: 96px; padding: 6px; margin-top: 6px; background: var(--creme); transform: rotate(6deg); display: grid; gap: 5px; box-shadow: 0 6px 16px rgb(0 0 0 / 25%); }
+.v2-strip b { display: block; height: 62px; }
+.v2-strip .tape { position: absolute; top: -10px; left: 26px; width: 44px; height: 18px; background: var(--linie); opacity: .9; transform: rotate(-4deg); }
+.v2-cherries { position: absolute; right: 30px; bottom: 26px; width: 40px; height: 34px; color: var(--rose); }
+.v2-week { margin-top: 2px; }
+.v2-week-head { text-align: center; }
+.v2-week-head h2 { margin: 0; font-size: 38px; line-height: 1; color: var(--wein); }
+.v2-week-head .v2-kicker { margin: 2px 0 0; font-size: 10px; letter-spacing: 3px; color: var(--text-leise); }
+.v2-days { display: flex; justify-content: center; gap: 16px; margin-top: 20px; }
+.v2-day { position: relative; flex: 0 1 96px; height: 124px; min-width: 0; border: 0; padding: 0; background: none; color: var(--text); cursor: pointer; font: inherit; transition: transform .2s ease; }
+.v2-day:active { transform: scale(.96); }
+.v2-day-in { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; text-align: center; }
+.v2-day-in b { font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--wein); }
+.v2-day-what { font-size: 21px; line-height: 1; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.v2-day-what.small { font-size: 17px; }
+.v2-day-in small { font-size: 10px; letter-spacing: 1.5px; color: var(--text-leise); }
+.v2-check-strip { height: 16px; margin-top: 8px; --c1: var(--wein); --c2: var(--creme); }
+/* „It's date o'clock“: weinroter Knopf, Gloock + Pinyon */
+body.ds2 .oclock-cta { background: var(--wein); border-radius: 12px; justify-content: center; text-align: center; padding: 16px; }
+body.ds2 .oclock-cta .cta-text { display: grid; justify-items: center; }
+body.ds2 .oclock-cta .cta-big b { font-family: var(--font-display); font-weight: 400; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+body.ds2 .oclock-cta .cta-big i { font-size: 30px; line-height: .6; }
+body.ds2 .oclock-cta small { color: var(--rose); }
+body.ds2 .oclock-cta > .ico { display: none; }
+.v2-days { gap: 22px; }
+.v2-day-what { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+
+/* Entdecken (Für euch): olivgrüne Fläche */
+body.pg-olive { background: var(--oliv); }
+body.pg-olive .fe2-head h1, body.pg-olive .fe2-loc, body.pg-olive .fe2-loc-name, body.pg-olive .fe2-loc small { color: var(--creme); }
+body.pg-olive .fe2-head .v2-script { color: var(--butter); }
+body.pg-olive .fe2-search { background: var(--creme); border-color: transparent; border-radius: 24px; }
+body.pg-olive .fe2-tabs { background: rgb(244 238 227 / 18%); border-color: transparent; }
+body.pg-olive .fe2-tabs button { color: var(--creme); }
+body.pg-olive .fe2-tabs button[aria-selected="true"] { background: var(--creme); color: var(--wein); }
+body.pg-olive .sec-head .section-title { display: inline-block; background: var(--rose); color: var(--wein); padding: 6px 14px; transform: rotate(-3deg); font-family: var(--font-script); font-size: 26px; line-height: 1; }
+body.pg-olive .sec-head .linkish { color: var(--creme); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+body.pg-olive .osm-credit, body.pg-olive .osm-credit a, body.pg-olive .fe2-sec > .muted { color: var(--creme); }
+body.pg-olive .fe2-cat-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; }
+body.pg-olive .fe2-cat-chips .chip { flex-direction: column; gap: 6px; border: 0; background: none; color: var(--creme); font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 0; }
+body.pg-olive .fe2-cat-chips .chip .ico { width: 30px; height: 30px; stroke-width: 1.1; color: var(--creme); }
+body.pg-olive .view::after { content: ""; display: block; height: 18px; margin: 10px calc(50% - 50vw) 0; background: repeating-linear-gradient(90deg, var(--creme) 0 10px, var(--moos) 10px 20px); }
+.v2-tonight { position: relative; min-height: 200px; margin: 14px 4px; color: var(--text); }
+.v2-tonight .v2-scallop { inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); }
+.v2-tonight-in { position: relative; min-height: 200px; display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+.v2-tonight .v2-kicker { margin: 0; font-size: 10px; letter-spacing: 3px; color: var(--text-leise); font-weight: 500; }
+.v2-tonight h2 { margin: 4px 0 0; color: var(--wein); line-height: 1; overflow-wrap: break-word; hyphens: auto; }
+.v2-tonight h2.script { font-size: 40px; }
+.v2-tonight h2.long { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
+.v2-tonight .fe2-meta { font-size: 12px; color: var(--text-leise); margin: 4px 0 0; }
+.v2-tonight .fe2-ctx { font-size: 12px; margin: 6px 0 0; }
+.v2-tonight .row { margin-top: 12px; }
+.v2-plan-btn { border-radius: 6px !important; letter-spacing: 1.5px; text-transform: uppercase; font-size: 12px; padding: 9px 14px !important; }
+.v2-illu { flex: none; display: grid; place-items: center; width: 96px; height: 96px; }
+.v2-illu .ico { width: 84px; height: 84px; stroke-width: .9; color: var(--wein); }
+.v2-tonight .fav-pos { position: absolute; top: 6px; right: 8px; }
+/* Sammlungen als Bogen-Kacheln */
+.v2-arches { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; overflow: visible !important; }
+.v2-arches .fe2-coll { width: auto !important; flex: none; background: var(--creme); border-radius: 60px 60px 10px 10px; padding: 6px 6px 10px; border: 0; display: grid; justify-items: center; text-align: center; color: var(--text); }
+.v2-arches .fe2-coll > div { width: 100%; height: 96px !important; border-radius: 56px 56px 6px 6px; overflow: hidden; aspect-ratio: auto !important; }
+.v2-arches .fe2-coll-t { position: static !important; margin-top: 8px; font-size: 10px; letter-spacing: 1.2px; font-weight: 600; text-transform: uppercase; color: var(--text) !important; background: none !important; padding: 0 2px !important; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.v2-arches .fe2-coll-n { position: static !important; font-size: 11px; color: var(--text-leise) !important; background: none !important; }
+
+/* Idee-Detail (Planer) */
+.v2-ideahead { margin-top: calc(-12px - env(safe-area-inset-top, 0px) - 64px); padding: calc(64px + env(safe-area-inset-top, 0px)) 0 40px; background: var(--oliv); display: grid; justify-items: center; }
+body[data-page="plan"] .detail-bar { position: relative; z-index: 3; }
+body[data-page="plan"] .detail-bar .back, body[data-page="plan"] .detail-bar .share-btn, body[data-page="plan"] .detail-bar .fav { background: var(--creme); }
+.v2-archframe { width: 200px; height: 240px; border-radius: 100px 100px 12px 12px; background: var(--butter); border: 6px solid var(--creme); overflow: hidden; display: grid; place-items: end center; }
+.v2-archframe img { width: 100%; height: 100%; object-fit: cover; }
+.v2-archframe .v2-illu { width: 150px; height: 150px; }
+.v2-archframe .v2-illu .ico { width: 130px; height: 130px; stroke-width: .8; }
+.v2-ideasheet { position: relative; margin: -42px calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l)); padding: 24px var(--gutter-r) 0 var(--gutter-l); background: var(--creme); border-radius: 24px 24px 0 0; display: grid; gap: 6px; }
+.v2-ideasheet .v2-kicker { margin: 0; font-size: 11px; letter-spacing: 3px; color: var(--oliv); font-weight: 600; }
+.v2-ideatitle { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 1; color: var(--wein); text-transform: uppercase; overflow-wrap: break-word; hyphens: auto; }
+.v2-tag { margin: 0; font-size: 26px; line-height: 1.1; color: var(--rosenholz); }
+.v2-ideasheet .sub { margin: 2px 0 0; color: var(--text-leise); }
+.v2-infochips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.v2-infochips > span:not(.pill) { background: var(--butter); padding: 6px 10px; border-radius: 12px; font-size: 12px; }
+.v2-infochips .stamp { background: var(--rose) !important; color: var(--wein); }
+.v2-h { margin: 6px 0 -6px; font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--wein); }
+.v2-roman .timeline { counter-reset: st; }
+.v2-roman .timeline > li:not(.end) .tl-body > strong:first-child::before, .v2-roman .timeline > li:not(.end) .tl-more summary strong::before { counter-increment: st; content: counter(st, lower-roman) ". "; font-family: var(--font-script); font-weight: 400; font-size: 1.35em; color: var(--rosenholz); }
+body[data-page="plan"] .link-card, body[data-page="plan"] .own-recipe, body[data-page="plan"] .prep-recipe { border: 1px dashed var(--rosenholz) !important; border-radius: 10px; background: transparent; }
+.v2-two { display: flex; gap: 10px; }
+.v2-two .btn.primary { flex: 1; }
+.v2-env-btn { border: 1px solid var(--wein) !important; color: var(--wein) !important; background: var(--creme) !important; white-space: nowrap; }
+.v2-env-btn[aria-pressed="true"] { background: var(--rose) !important; }
+
+/* Date-Match: Streichholzschachtel */
+.mo-match.v2 { background: var(--burgunder) !important; }
+.v2-match { width: min(100%, 390px); text-align: center; color: var(--creme); display: grid; gap: 0; padding: 10px 8px; }
+.v2-match > .v2-kicker { margin: 0; font-size: 11px; letter-spacing: 4px; color: var(--rose); text-transform: uppercase; }
+.v2-match-h { margin: 10px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: .95; color: var(--rose); text-transform: uppercase; }
+.v2-matchbox { margin: 26px 22px 0; padding: 12px; border-radius: 12px; transform: rotate(-2deg); --c1: var(--wein); --c2: var(--rose); background-size: 14px 14px; animation: v2-box .6s cubic-bezier(.3,1.3,.5,1) both; }
+.v2-matchbox-in { background: var(--butter); border-radius: 6px; padding: 22px 16px; color: var(--wein); }
+.v2-the { margin: 0; font-size: 11px; letter-spacing: 5px; }
+.v2-perfect { margin: 0; font-family: var(--font-display); font-size: 40px; line-height: 1; }
+.v2-m { margin: 0; font-size: 52px; line-height: .8; color: var(--rosenholz); }
+.v2-pair { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; }
+.v2-pair svg { width: 34px; height: 22px; }
+.v2-ini { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 20px; color: var(--butter); background: var(--wein); }
+.v2-ini.b { background: var(--oliv); }
+.v2-matchbox-in .v2-kicker { margin: 16px 0 0; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--wein); }
+.v2-match-t { margin: 4px 0 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1; overflow-wrap: break-word; hyphens: auto; }
+.v2-match-meta { margin: 2px 0 0; font-size: 13px; color: var(--text-leise); }
+.v2-match-n { margin: 24px 0 0; font-size: 13px; }
+.v2-match-btns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.v2-match-btns .btn { background: var(--rose); color: var(--wein); border: 0; border-radius: 24px; font-weight: 500; }
+.v2-match-btns .btn.ghost { background: transparent; color: var(--creme); border: 1px solid rgb(244 238 227 / 50%); }
+@keyframes v2-box { from { transform: rotate(-8deg) scale(.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .v2-matchbox { animation: none; } }
+body .v2-match-btns .btn { background: var(--rose) !important; color: var(--wein) !important; border: 0 !important; opacity: 1; }
+body .v2-match-btns .btn.ghost { background: transparent !important; color: var(--creme) !important; border: 1px solid rgb(244 238 227 / 50%) !important; }
+.mo-match.v2 .mo-in { color: var(--creme); }
+.fe2-colls.v2-arches { grid-auto-flow: row; margin: 0; padding: 0; }
+.v2-arches .fe2-coll { aspect-ratio: auto; overflow: visible; border-radius: 60px 60px 10px 10px !important; }
+.v2-arches .fe2-coll::after { display: none; }
+.v2-arches .fe2-coll .fe2-ph, .v2-arches .fe2-coll .fe2-img { position: relative; inset: auto; place-items: center; padding: 0; }
+.v2-arches .fe2-coll .fe2-ph .ico { width: 30px; height: 30px; }
+.v2-arches .fe2-coll-t { font-family: var(--font-body); }
+.v2-two .btn { flex: 1; padding: 15px 12px; font-size: .95rem; min-width: 0; }
