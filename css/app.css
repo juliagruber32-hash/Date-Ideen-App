@@ -3028,3 +3028,30 @@ body.pg-moos .actions .btn { background: rgb(245 239 198 / 12%); color: var(--bu
 .talk.v2 .talk-decks .chip { align-self: center; flex: none; }
 .talk.v2 .talk-card { display: block; }
 .talk.v2 .v2-talkin { height: 100%; }
+
+/* Eigenes Date: ruhiger Assistent in 3 Schritten */
+.v2-wiz-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-leise); }
+.v2-wiz-x { width: 36px; height: 36px; margin-left: -8px; border: 0; background: none; color: var(--text-leise); display: grid; place-items: center; cursor: pointer; }
+.v2-wiz-sp { width: 28px; }
+.v2-wiz-bar { display: flex; gap: 6px; margin-top: 12px; }
+.v2-wiz-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--linie); transition: background .3s; }
+.v2-wiz-bar i.on { background: var(--wein); }
+.v2-wiz h1 { margin: 26px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 38px; line-height: 1; color: var(--wein); text-transform: uppercase; }
+.v2-wiz .script { margin: 0; font-size: 24px; color: var(--rosenholz); }
+.v2-field { display: grid; gap: 8px; }
+.v2-line { width: 100%; border: 0; border-bottom: 1px solid var(--linie); border-radius: 0; background: transparent; padding: 8px 0; font: inherit; font-size: 15px; color: var(--text); resize: vertical; outline: none; }
+.v2-line:focus { border-bottom-color: var(--wein); }
+.v2-line.big { font-family: var(--font-display); font-size: 22px; border-bottom: 1.5px solid var(--wein); padding: 6px 0; }
+.v2-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.v2-kinds .chip { justify-content: center; padding: 14px 4px; font-size: 12px; border-radius: 14px; }
+.v2-wiz-save { display: grid; gap: 4px; }
+.v2-wiz-save .linkish { justify-self: center; }
+body.ds2 .ios-switch:not(:checked) { background: #CDBEAA; }
+.v2-dhead-top .v2-kicker { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 10px; }
+.v2-greet { overflow-wrap: normal; }
+/* Kontrast: kleine Schrift auf Oliv in Weiß (4,7:1), Rosé auf Moos nur groß, Oliv-Text auf Creme → Moos */
+body.pg-olive .fe2-loc, body.pg-olive .fe2-loc-name, body.pg-olive .fe2-loc small, body.pg-olive .sec-head .linkish, body.pg-olive .fe2-cat-chips .chip, body.pg-olive .osm-credit, body.pg-olive .osm-credit a, body.pg-olive .fe2-sec > .muted { color: #FFFFFF; }
+body.pg-olive .fe2-cat-chips .chip .ico { color: #FFFFFF; }
+.v2-envpage > .v2-kicker { color: var(--butter); }
+.v2-talkhint { color: var(--wein); }
+.v2-ideasheet .v2-kicker { color: var(--moos); }

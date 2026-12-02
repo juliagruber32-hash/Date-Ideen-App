@@ -1605,7 +1605,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v137';
+const APP_VERSION = 'v138';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6816,7 +6816,8 @@ function monogram() {
 function v2HeroHTML(role) {
   const name = role && S().settings[myNameKey(role)]?.trim() ? nameOf(role) : '';
   const words = name ? [...greeting().split(' ').map((w, i, a) => (i === a.length - 1 ? `${w},` : w)), name] : ['Willkommen', 'bei', 'Datewell'];
-  const long = words.some((w) => w.length > 9);
+  const longest = Math.max(...words.map((w) => w.length));
+  const size = Math.max(26, Math.min(50, Math.floor(250 / (longest * 0.72))));
   return `
     <header class="v2-hero v2-wave" style="--wave: var(--wein)">
       <div class="v2-hero-top">
@@ -6825,7 +6826,7 @@ function v2HeroHTML(role) {
       </div>
       <div class="v2-hero-row">
         <div class="grow">
-          <h1 class="v2-greet ${long ? 'long' : ''}">${words.map(esc).join('<br>')}</h1>
+          <h1 class="v2-greet" style="font-size:${size}px">${words.map(esc).join('<br>')}</h1>
           <p class="v2-slogan script">for the moments<br>that matter</p>
         </div>
         <div class="v2-strip" aria-hidden="true"><i class="tape"></i><b style="background:var(--seetang)"></b><b style="background:var(--rosenholz)"></b><b style="background:var(--oliv)"></b></div>
@@ -10322,7 +10323,7 @@ function v2TicketHTML(d, i) {
   const sub = hidden ? `Umschlag von ${nameOf(d.plannedBy)}` : d.surprise && d.plannedBy === myRole() ? `Deine Überraschung für ${nameOf(other(myRole()))}` : plan?.subtitle || plannerLabel(d);
   const stub = days <= 0 ? '<b>HEUTE</b>' : days === 1 ? '<b class="w">MOR-<br>GEN</b>' : `<b>${String(days).padStart(2, '0')}</b><small>TAGE</small>`;
   return `<button type="button" class="v2-ticket v2-tk" data-open-date="${d.id}" style="--stub: ${i % 2 ? 'var(--butter)' : 'var(--rose)'}">
-    <span class="v2-ticket-main"><small class="v2-tk-kick" style="color:${i % 2 ? 'var(--oliv)' : 'var(--rosenholz)'}">${esc(kick)}</small><strong>${esc(hidden ? 'Geheimes Date' : dateTitle(d))}${hidden || d.surprise ? ' <span class="v2-env-ico" aria-hidden="true">✉</span>' : ''}</strong><span class="v2-tk-sub">${esc(sub)}</span></span>
+    <span class="v2-ticket-main"><small class="v2-tk-kick" style="color:${i % 2 ? 'var(--moos)' : 'var(--rosenholz)'}">${esc(kick)}</small><strong>${esc(hidden ? 'Geheimes Date' : dateTitle(d))}${hidden || d.surprise ? ' <span class="v2-env-ico" aria-hidden="true">✉</span>' : ''}</strong><span class="v2-tk-sub">${esc(sub)}</span></span>
     <span class="v2-ticket-stub" style="color:${i % 2 ? 'var(--moos)' : 'var(--wein)'}">${stub}</span>
   </button>`;
 }
@@ -10505,9 +10506,10 @@ function own2Times(d) {
   const end = d.end || addMinutes(st.at(-1)?.time || start, 90);
   return { start, end };
 }
+const OWN2_KINDS = [['draussen', 'Draußen', '🌿'], ['drinnen', 'Drinnen', '🏠'], ['essen', 'Essen', '🍽️'], ['kultur', 'Kultur', '🖼️'], ['aktiv', 'Aktiv', '🥾'], ['ueberraschung', 'Überraschung', '🎁']];
 function own2Emoji(d) {
   if (d.emojiChosen && d.emoji) return d.emoji;
-  return guessOwnEmoji([d.title, ...d.stations.map((x) => x.title)].join(' ')) || '📅';
+  return guessOwnEmoji([d.title, ...d.stations.map((x) => x.title)].join(' ')) || OWN2_KINDS.find(([k]) => k === d.kind)?.[2] || '📅';
 }
 /** Wegzeit zwischen zwei Stationen, wenn beide Orte bekannt sind */
 function own2Travel(a, b) {
@@ -10577,29 +10579,61 @@ function renderEigen2(param) {
   const line = !partnerJoined() ? `Lade ${esc(pLabel)} ein – dann seht ihr das Date beide.` : d.surprise ? `${esc(nameOf(partner))} bekommt den Umschlag – der Inhalt bleibt geheim.` : `${esc(nameOf(partner))} bekommt Bescheid.`;
   const costs = [[0, 'kostenlos'], [30, '~30 €'], [60, '~60 €'], [100, '~100 €']];
   const otherCost = d.cost != null && !costs.some(([v]) => v === d.cost);
+  const step = d.step ?? 1;
+  const HEAD = [['Was habt<br>ihr vor?', d.edit ? 'euer Date' : 'eure eigene Idee'], ['Wann geht’s<br>los?', 'Tag und Ablauf'], ['Fast<br>geschafft', 'die letzten Details']][step - 1];
+  const NEXT = ['Weiter zu Tag & Uhrzeit', 'Weiter zu Kosten & Details'];
   root.innerHTML = `
-    <header class="own2-head"><button type="button" class="icon-btn own2-x" id="o2-close" aria-label="Schließen">${icon('x')}</button><h1>${d.edit ? 'Date bearbeiten' : 'Eigenes Date'}</h1></header>
-    <section class="own2-prev" id="o2-prev">${own2Preview(d)}</section>
-    <input class="input own2-title" id="o2-title" maxlength="60" placeholder="z. B. Konzert und Dinner" value="${esc(d.title)}" aria-label="Was habt ihr vor?">
-    <section class="own2-sec"><h2 class="label">Wann</h2>${own2DateChips(d)}
+    <header class="v2-wiz">
+      <div class="v2-wiz-top"><button type="button" class="v2-wiz-x" id="o2-close" aria-label="Schließen">${icon('x')}</button><span>Schritt ${step} von 3</span><span class="v2-wiz-sp"></span></div>
+      <div class="v2-wiz-bar">${[1, 2, 3].map((n) => `<i class="${n <= step ? 'on' : ''}"></i>`).join('')}</div>
+      <h1>${HEAD[0]}</h1>
+      <p class="script">${HEAD[1]}</p>
+    </header>
+    ${step === 1 ? `
+    <label class="v2-field"><span class="v2-kicker">Name des Dates</span><input class="v2-line big" id="o2-title" maxlength="60" placeholder="z. B. Konzert und Dinner" value="${esc(d.title)}"></label>
+    <div class="v2-field"><span class="v2-kicker">Welche Art?</span>
+      <div class="v2-kinds">${OWN2_KINDS.map(([k, l]) => `<button type="button" class="chip" data-o2-kind="${k}" aria-pressed="${d.kind === k}">${l}</button>`).join('')}</div></div>
+    <label class="v2-field"><span class="v2-kicker">Notiz (optional)</span><textarea class="v2-line" id="o2-note" rows="1" maxlength="300" placeholder="z. B. Tickets liegen in der Mail">${esc(d.note)}</textarea></label>`
+    : step === 2 ? `
+    <section class="own2-sec"><span class="v2-kicker">Tag</span>${own2DateChips(d)}
       <label class="own2-start">${icon('clock')}<span>Beginn</span><b>${esc(d.stations[0]?.time ?? '19:00')} Uhr</b><small>ändern</small><input type="time" id="o2-start" value="${esc(d.stations[0]?.time ?? '19:00')}" aria-label="Beginn"></label>
     </section>
-    <section class="own2-sec"><h2 class="label">Ablauf</h2>${own2Timeline(d)}</section>
-    <section class="own2-sec"><h2 class="label">Kosten für euch beide</h2>
+    <section class="own2-sec"><span class="v2-kicker">Ablauf</span>${own2Timeline(d)}</section>`
+      : `
+    <section class="own2-prev" id="o2-prev">${own2Preview(d)}</section>
+    <section class="own2-sec"><span class="v2-kicker">Kosten für euch beide</span>
       <div class="chips">${costs.map(([v, l]) => `<button type="button" class="chip" data-o2-cost="${v}" aria-pressed="${d.cost === v}">${l}</button>`).join('')}<button type="button" class="chip" data-o2-cost="x" aria-pressed="${otherCost}">${otherCost ? fmtEuro(d.cost) : 'Anderer Betrag'}</button></div>
-      <input class="input own2-costin" id="o2-cost" inputmode="decimal" placeholder="Betrag in €" value="${otherCost ? esc(String(d.cost)) : ''}" ${otherCost || session.o2costOpen ? '' : 'hidden'}>
+      <input class="v2-line own2-costin" id="o2-cost" inputmode="decimal" placeholder="Betrag in €" value="${otherCost ? esc(String(d.cost)) : ''}" ${otherCost || session.o2costOpen ? '' : 'hidden'}>
     </section>
     <section class="sgroup own2-opts"><div class="sgroup-card">
       ${canSurprise ? toggle('id="o2-surprise"', 'Als Überraschung', d.surprise, { sub: `${esc(nameOf(partner))} sieht einen versiegelten Umschlag.` }) : ''}
-      ${d.surprise ? `<div class="own2-sub"><input class="input" id="o2-hint" maxlength="80" placeholder="Hinweis, z. B. Bequeme Schuhe" value="${esc(d.hint)}"><span class="label">Umschlag öffnet sich</span>${chips('o2-open', OPEN_WHEN, d.openWhen)}</div>` : ''}
+      ${d.surprise ? `<div class="own2-sub"><input class="v2-line" id="o2-hint" maxlength="80" placeholder="Hinweis, z. B. Bequeme Schuhe" value="${esc(d.hint)}"><span class="label">Umschlag öffnet sich</span>${chips('o2-open', OPEN_WHEN, d.openWhen)}</div>` : ''}
       ${d.edit ? '' : toggle('id="o2-idea"', 'Auch als Idee merken', d.saveIdea, { sub: 'Dann könnt ihr es später einfach wiederholen.' })}
-      ${toggle('id="o2-noteon"', 'Notiz hinzufügen', d.noteOpen)}
-      ${d.noteOpen ? `<div class="own2-sub"><textarea class="input" id="o2-note" rows="2" maxlength="300" placeholder="z. B. Tickets liegen in der Mail">${esc(d.note)}</textarea></div>` : ''}
-    </div></section>
-    <div class="own2-save">
-      <button class="btn primary big" id="o2-save">${icon('check')}${d.edit ? 'Änderungen speichern' : 'Date speichern'}</button>
-      <p class="muted small center">${line}</p>
+    </div></section>`}
+    <div class="own2-save v2-wiz-save">
+      ${step < 3 ? `<button class="btn primary big" id="o2-nextstep">${NEXT[step - 1]}</button>` : `<button class="btn primary big" id="o2-save">${d.edit ? 'Änderungen speichern' : 'Date speichern'}</button>
+      <p class="muted small center">${line}</p>`}
+      ${step > 1 ? '<button type="button" class="linkish small center" id="o2-backstep">Zurück</button>' : ''}
     </div>`;
+  $('#o2-nextstep')?.addEventListener('click', () => {
+    if (step === 1 && !d.title.trim()) {
+      toast('Wie heißt euer Date?');
+      return $('#o2-title')?.focus();
+    }
+    d.step = step + 1;
+    render();
+    scrollTo(0, 0);
+  });
+  $('#o2-backstep')?.addEventListener('click', () => {
+    d.step = step - 1;
+    render();
+    scrollTo(0, 0);
+  });
+  on('[data-o2-kind]', 'click', (_, el) => {
+    d.kind = d.kind === el.dataset.o2Kind ? '' : el.dataset.o2Kind;
+    if (d.kind === 'ueberraschung' && canSurprise) d.surprise = true;
+    $$('[data-o2-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.o2Kind === d.kind)));
+  });
   bindEigen2(d, param);
   // Wetter für Tag und Ort (sobald verfügbar)
   session.o2wx ??= {};
@@ -10664,12 +10698,12 @@ function bindEigen2(d, param) {
     $('#o2-sym')?.addEventListener('click', () => own2Symbols(d));
   };
   $('#o2-sym')?.addEventListener('click', () => own2Symbols(d));
-  $('#o2-close').addEventListener('click', () => {
+  $('#o2-close')?.addEventListener('click', () => {
     own2.key = null;
     if (history.length > 1) history.back();
     else go(d.edit ? 'date' : 'dates', d.edit ?? null, { replace: true });
   });
-  $('#o2-title').addEventListener('input', (e) => {
+  $('#o2-title')?.addEventListener('input', (e) => {
     d.title = e.target.value;
     prev();
   });
@@ -10678,7 +10712,7 @@ function bindEigen2(d, param) {
     render();
   });
   // Uhrzeiten direkt antippen (iOS-Rad)
-  $('#o2-start').addEventListener('change', (e) => {
+  $('#o2-start')?.addEventListener('change', (e) => {
     const v = e.target.value;
     if (!v || !d.stations[0]) return;
     const delta = toMin(v) - toMin(d.stations[0].time);
@@ -10694,7 +10728,7 @@ function bindEigen2(d, param) {
     if (d.end && toMin(d.end) <= toMin(d.stations.at(-1).time)) d.end = '';
     render();
   }));
-  $('#o2-endtime').addEventListener('change', (e) => {
+  $('#o2-endtime')?.addEventListener('change', (e) => {
     if (e.target.value) d.end = e.target.value;
     render();
   });
@@ -10706,7 +10740,7 @@ function bindEigen2(d, param) {
     if (el.dataset.swiped) return;
     own2Station(d, el.dataset.o2St);
   });
-  $('#o2-add').addEventListener('click', () => {
+  $('#o2-add')?.addEventListener('click', () => {
     const last = d.stations.at(-1);
     const k = uid();
     d.stations.push({ k, time: addMinutes(last?.time || '19:00', 90), title: '', place: null, note: '' });
@@ -10714,7 +10748,7 @@ function bindEigen2(d, param) {
     render();
     own2Station(d, k);
   });
-  $('#o2-end').addEventListener('click', () => {
+  $('#o2-end')?.addEventListener('click', () => {
     openSheet('Ende', `<div class="field"><label class="label" for="en-time">Ende ca.</label><input class="input" type="time" id="en-time" value="${esc(own2Times(d).end)}"></div><button type="button" class="btn primary big" id="en-ok">Fertig</button>`, (sh) => {
       sh.querySelector('#en-ok').addEventListener('click', () => {
         d.end = sh.querySelector('#en-time').value;
@@ -10802,13 +10836,16 @@ function bindEigen2(d, param) {
   $('#o2-hint')?.addEventListener('input', (e) => (d.hint = e.target.value));
   bindChips(root, 'o2-open', (v) => (d.openWhen = v));
   $('#o2-idea')?.addEventListener('change', (e) => (d.saveIdea = e.target.checked));
-  $('#o2-noteon').addEventListener('change', (e) => {
+  $('#o2-noteon')?.addEventListener('change', (e) => {
     d.noteOpen = e.target.checked;
     render();
     $('#o2-note')?.focus();
   });
-  $('#o2-note')?.addEventListener('input', (e) => (d.note = e.target.value));
-  $('#o2-save').addEventListener('click', () => own2Save(d, param));
+  $('#o2-note')?.addEventListener('input', (e) => {
+    d.note = e.target.value;
+    d.noteOpen = !!d.note.trim();
+  });
+  $('#o2-save')?.addEventListener('click', () => own2Save(d, param));
 }
 
 function own2Save(d, param) {
@@ -10816,7 +10853,8 @@ function own2Save(d, param) {
   const title = d.title.trim();
   if (!title) {
     toast('Was habt ihr vor?');
-    return $('#o2-title').focus();
+    d.step = 1;
+    return render();
   }
   const { start, end } = own2Times(d);
   const st = d.stations.map((x, i) => ({ ...x, title: x.title.trim() || (i === 0 ? title : 'Station') }));
