@@ -2653,7 +2653,7 @@ body.ds2 {
   --accent-soft: var(--sand); --ok-soft: var(--sand); --ok: var(--oliv); --gold-soft: var(--butter); --sky-soft: var(--himmel);
   --glass: rgb(251 247 240 / 92%); --glass-strong: rgb(251 247 240 / 96%);
 }
-html { font-synthesis: style; } /* Gloock nie künstlich fett */
+html { font-synthesis: none; } /* nichts künstlich schräg oder fett nachbauen */
 
 /* Schriften */
 body { font-family: var(--font-body); }
@@ -2738,3 +2738,32 @@ body.ds2 .section-title { font-family: var(--font-display); font-weight: 400; fo
 body.ds2 .sgroup-title { font-family: var(--font-body); font-weight: 500; font-size: 11px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--text-leise); opacity: 1; }
 body.ds2 .al-head h1 { font-size: 2rem; white-space: nowrap; }
 body.ds2 .al-head .al-plus, body.ds2 .al-head .v2-cal-btn { width: 42px; height: 42px; }
+
+/* ---------- Version 2: kein kursives oder fettes Gloock ----------
+   Kurze Zierzeilen und Zitate → Pinyon Script, längere Zitate → Gloock gerade, Betonung im Text → DM Sans kursiv */
+.tagline, .oclock h2 i, .oclock-cta span i, .oclock-cta .cta-big i, .mc-done, .intro-tagline, #splash .sp-tag, #splash .logo i,
+.st-page h1 em, .st-pola small, .oc-text em, .pola-date, .mm-t em, .q-script, .v2-script {
+  font-family: var(--font-script) !important; font-style: normal !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+.oclock h2 i, .oclock-cta span i, .oclock-cta .cta-big i, .st-page h1 em, .oc-text em, .mm-t em { font-size: 1.25em; line-height: 1; }
+.tagline { font-size: 1.6rem; }
+.mc-done { font-size: 1.75rem; line-height: 1.15; }
+.intro-tagline { font-size: 1.55rem; }
+#splash .sp-tag { font-size: 1.75rem; }
+.st-pola small { font-size: 1.35rem; }
+.ib-dw.serif .ib-dwb { font-style: normal; }
+.own2-card strong.ph { font-family: var(--font-body); font-style: italic; font-weight: 400; font-size: 1rem; }
+/* Zitate: kurz in Pinyon, lang in Gloock gerade und etwas kleiner */
+.al-quote.q-script, .st-mem p.q-script { font-size: 1.7rem; line-height: 1.2; }
+.al-quote.q-long { font-family: var(--font-display); font-style: normal; font-size: 1.02rem; line-height: 1.45; color: var(--wein); }
+.st-mem p.q-long { font-style: normal; font-size: 1.2rem; line-height: 1.4; }
+/* Zierzeile unter großen Titeln */
+.v2-script { display: block; margin: 2px 0 0; font-size: 1.55rem; line-height: 1.1; color: var(--rosenholz); }
+.topbar .v2-script { margin-top: 0; }
+.al-head .v2-script { margin: 0 0 2px; }
+.fe2-head { flex-wrap: wrap; }
+.fe2-head .v2-script { flex-basis: 100%; order: 3; }
+body.fe2 .topbar.fe2-head { align-items: center; }
+.fe2-head h1 { order: 1; }
+.fe2-head .v2-script { order: 2; }
+.fe2-head .fe2-loc { order: 3; max-width: 100%; text-align: left; padding: 2px 0 0; }

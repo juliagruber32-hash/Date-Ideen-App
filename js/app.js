@@ -545,7 +545,7 @@ function bindRadius(scope, group, onChange) {
 
 const on = (sel, ev, fn) => $$(sel, root).forEach((el) => el.addEventListener(ev, (e) => fn(e, el)));
 
-function topbar({ title, sub = '', back = null, eyebrow = '', actions = '' }) {
+function topbar({ title, sub = '', back = null, eyebrow = '', actions = '', script = '' }) {
   const bar = back || actions ? `
     <div class="detail-bar">
       ${back ? `<button class="back" data-back="${esc(back.join('|'))}" aria-label="Zurück zu ${esc(back[2] ?? 'vorher')}">${icon('left')}<span>${esc(back[2] ?? 'Zurück')}</span></button>` : '<span></span>'}
@@ -555,6 +555,7 @@ function topbar({ title, sub = '', back = null, eyebrow = '', actions = '' }) {
     <header class="topbar">
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
       ${title ? `<h1>${title}</h1>` : ''}
+      ${script ? `<p class="v2-script">${esc(script)}</p>` : ''}
       ${sub ? `<p class="sub">${sub}</p>` : ''}
     </header>`;
 }
@@ -1552,7 +1553,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v136';
+const APP_VERSION = 'v137';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -1968,7 +1969,7 @@ RENDER.entdecken = () => {
     const w = d.feedWeather;
     return `<button type="button" class="fe2-loc" data-ftoggle aria-label="Ort und Umkreis ändern">${icon('pin')}<span><span class="fe2-loc-name">${esc(c?.name ?? 'Ort wählen')}</span>${w?.known && w.temp != null ? `<small>${w.temp}° · ${esc(w.label ?? '')}</small>` : ''}</span></button>`;
   };
-  const head = (FE2 ? `<header class="topbar fe2-head"><h1>Entdecken</h1>${d.tab === 'fuereuch' && !d.query ? fe2Loc() : ''}</header>${subs[d.tab] && d.tab !== 'fuereuch' ? `<p class="sub fe2-sub">${esc(subs[d.tab])}</p>` : ''}` : topbar({ title: 'Entdecken', sub: subs[d.tab] })) + `
+  const head = (FE2 ? `<header class="topbar fe2-head"><h1>Entdecken</h1><p class="v2-script">was wollt ihr erleben?</p>${d.tab === 'fuereuch' && !d.query ? fe2Loc() : ''}</header>${subs[d.tab] && d.tab !== 'fuereuch' ? `<p class="sub fe2-sub">${esc(subs[d.tab])}</p>` : ''}` : topbar({ title: 'Entdecken', sub: subs[d.tab], script: 'was wollt ihr erleben?' })) + `
     <form class="search-bar ${FE2 ? 'fe2-search' : ''}" id="d-search-form" role="search">
       ${icon('search')}
       <input class="input" id="d-search" type="search" placeholder="Therme, Sushi, Picknick …" value="${esc(d.query)}" autocomplete="off" enterkeyhint="search">
@@ -8666,6 +8667,7 @@ function entriesFor(date) {
 // Vier Farben im Kalender: Date · Geplant · Besonderer Tag · Termin
 const DOT_OF = { date: 'date', pending: 'pending', special: 'special', fixed: 'event', event: 'event', todo: 'event', gcal: 'event', busy: 'event' };
 
+const CAL_SCRIPT = ['ein neues Jahr zu zweit', 'Zeit für Herzklopfen', 'der Frühling kommt', 'endlich wieder draußen', 'lange Abende zu zweit', 'Sommer für euch', 'warme Nächte', 'Spätsommer zu zweit', 'goldene Tage', 'Zeit für Gemütliches', 'Kerzen und Kakao', 'die schönste Zeit für Dates'];
 RENDER.kalender = () => {
   const s = S();
   if (!cal.month) {
@@ -8710,7 +8712,7 @@ RENDER.kalender = () => {
   }
 
   root.innerHTML = `
-    ${topbar({ title: 'Kalender' })}
+    ${topbar({ title: 'Kalender', script: CAL_SCRIPT[m.getMonth()] })}
     ${nextD ? `
     <button type="button" class="cal-next" data-open-date="${nextD.id}">
       <span class="cal-next-ico" aria-hidden="true">${glyph(dateEmoji(nextD))}</span>
@@ -9437,8 +9439,8 @@ function markTalkSeen(key, i) {
 const DECK_TONES = [['var(--wein)', 'var(--rosenholz)'], ['var(--oliv)', 'var(--moos)'], ['var(--rose)', 'var(--wein)'], ['var(--seetang)', 'var(--oliv)'], ['var(--schoko)', 'var(--rosenholz)']];
 RENDER.karten = () => {
   root.innerHTML = `
-    ${topbar({ title: 'Gesprächskarten', eyebrow: 'Für lange Abende' })}
-    <p class="muted">Eine Frage, zwei Antworten. Zieht einen Stapel – zuhause, beim Essen oder auf dem Heimweg.</p>
+    ${topbar({ title: 'Gesprächskarten', eyebrow: 'Für lange Abende', script: 'eine Frage, zwei Antworten' })}
+    <p class="muted">Zieht einen Stapel – zuhause, beim Essen oder auf dem Heimweg.</p>
     <div class="v2-decks" id="decks"><p class="muted">Lädt …</p></div>`;
   talkDecks().then((decks) => {
     const box = $('#decks');
@@ -9633,7 +9635,7 @@ function openStory(year) {
     st.topCat ? `<div class="st-page"><p class="st-kicker">Ihr seid</p><h2>${CAT_WORDS[st.topCat[0]][0]}</h2><p class="st-sub">${st.topCat[1]}× ${CAT_WORDS[st.topCat[0]][1]}</p></div>` : '',
     showMoney ? `<div class="st-page"><p class="st-kicker">Investiert in euch</p><p class="st-num" data-count="${Math.round(st.spent)}" data-suffix=" €">0</p></div>` : '',
     st.photosAll.length ? `<div class="st-page"><p class="st-kicker">Eure Momente</p><div class="st-wall n${Math.min(9, st.photosAll.length)}">${st.photosAll.slice(0, 9).map((ph, k) => `<figure style="--d:${k * 90}ms">${photoImg(ph)}</figure>`).join('')}</div></div>` : '',
-    st.memories.length ? `<div class="st-page st-mem">${st.memories.slice(0, 5).map((m, k) => `<p style="--d:${k * 900}ms">„${esc(m)}“</p>`).join('')}</div>` : '',
+    st.memories.length ? `<div class="st-page st-mem">${st.memories.slice(0, 5).map((m, k) => quoteHTML(m, 'p', '', `style="--d:${k * 900}ms"`)).join('')}</div>` : '',
     (() => {
       const log = L().milestoneLog ?? {};
       const hits = Object.entries(log).filter(([, iso]) => iso.startsWith(String(year))).map(([k]) => (k === 'jahr1' ? 'Ein Jahr Datewell' : `Euer ${k.slice(1)}. Date`));
@@ -9919,6 +9921,12 @@ const alRot = (id) => {
   const h = [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 17);
   return (h % 2 ? -2 : 1.5) + ((h % 7) - 3) / 10;
 };
+/** Zitat: bis 8 Wörter als Zierzeile (Pinyon), länger als ruhiger Text (Gloock gerade, ohne Anführungszeichen) */
+const quoteHTML = (text, tag = 'p', cls = '', attrs = '') => {
+  const t = String(text ?? '').trim();
+  const short = t.split(/\s+/).length <= 8;
+  return `<${tag} class="${cls} ${short ? 'q-script' : 'q-long'}" ${attrs}>${short ? `„${esc(t)}“` : esc(t)}</${tag}>`;
+};
 const dateIsPast = (d) => d.date < isoDate(today()) || dateIsOver(d);
 
 async function addPhotosTo(dateId, files) {
@@ -10018,7 +10026,7 @@ function albumHTML(past) {
   };
   return [...months].map(([k, ds]) => {
     const withMem = ds.filter((d) => d.memory?.trim()).sort((a, b) => avgRating(b) - avgRating(a))[0];
-    const quote = withMem ? `<blockquote class="al-quote">„${esc(withMem.memory.trim())}“</blockquote>` : '';
+    const quote = withMem ? quoteHTML(withMem.memory, 'blockquote', 'al-quote') : '';
     const tiles = ds.map(tile);
     const at = Math.min(2, tiles.length);
     return `
@@ -10102,7 +10110,7 @@ function renderDatesAlbum() {
 
   root.innerHTML = `
     <header class="al-head">
-      <div><h1>Unsere Dates</h1>${stats ? `<p class="al-stats">${esc(stats)}</p>` : ''}</div>
+      <div><h1>Unsere Dates</h1><p class="v2-script">eure schönsten Momente</p>${stats ? `<p class="al-stats">${esc(stats)}</p>` : ''}</div>
       <div class="al-head-btns"><button type="button" class="v2-cal-btn" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="al-plus" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div>
     </header>
     <nav class="al-seg" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" data-al-view="${k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
@@ -10169,7 +10177,7 @@ RENDER.dates = () => {
   };
 
   root.innerHTML = `
-    ${topbar({ title: 'Unsere Dates', actions: `<button type="button" class="share-btn" data-go-cal aria-label="Kalender">${icon('calendar')}</button>` })}
+    ${topbar({ title: 'Unsere Dates', script: 'eure schönsten Momente', actions: `<button type="button" class="share-btn" data-go-cal aria-label="Kalender">${icon('calendar')}</button>` })}
     ${datesTabs('dates')}
     ${past.length ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Jahresrückblick ${today().getFullYear()}</strong><br><small class="muted">Euer Fotobuch mit allen Dates</small></span>${icon('right')}</button>`
       : upcoming.length ? `<div class="book-teaser waiting" aria-disabled="true">${icon('book')}<span class="grow"><strong>Jahresrückblick ${today().getFullYear()}</strong><br><small class="muted">Füllt sich mit eurem ersten Date</small></span></div>` : ''}
