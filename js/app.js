@@ -7988,7 +7988,6 @@ function timeline(plan, extra = () => '') {
 
 /** Version 2: Kopf der Idee – olivgrün, Bild im Bogenrahmen, darunter Titel und Infochips */
 function planHead2(plan, idea) {
-  const day = relDay(plan.date);
   const stops = plan.steps.filter((x) => x.place?.lat != null);
   const img = plan.image || stops[0]?.place?.image || (idea ? ideaImg(idea) : '');
   const where = idea?.reach === 0 ? 'ZUHAUSE' : idea?.place === 'draußen' ? 'DRAUSSEN' : 'DRINNEN';
@@ -7997,22 +7996,35 @@ function planHead2(plan, idea) {
   const ptext = [plan.title, idea?.title, ...(plan.steps ?? []).map((x) => x.title ?? '')].join(' ').toLowerCase();
   const stamp = STAMPS.find((x) => !x.rare && x.key !== 'ueberraschung' && x.test(ptext, glyphName(plan.emoji ?? ''), { ideaId: plan.ideaId, date: plan.date }))?.label ?? '';
   return `
-    <header class="v2-ideahead v2-bleed">
+    <header class="v2-ideahead v2-bleed v2-wave" style="--wave: var(--oliv)">
       <div class="v2-archframe">${img && allowedImage(img) ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="v2-illu">${glyph(plan.emoji ?? '💡')}</span>`}</div>
     </header>
     <section class="v2-ideasheet">
       <p class="v2-kicker">${where} · ${season} · ZU ZWEIT</p>
       <h1 class="v2-ideatitle">${esc(plan.title)}</h1>
-      ${tag ? `<p class="v2-tag script">${esc(tag)}</p>` : plan.teaser ? `<p class="muted">${esc(plan.teaser)}</p>` : ''}
+      ${tag ? `<p class="v2-tag script">${esc(tag)}</p>` : ''}
+      ${plan.teaser && !tag ? `<p class="v2-teaser">${esc(plan.teaser)}</p>` : idea?.teaser && idea.teaser !== tag ? `<p class="v2-teaser">${esc(idea.teaser)}</p>` : ''}
       ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : ''}
-      <p class="sub">${day ? `${day}, ` : ''}${fmtDate(plan.date)} · ${plan.start}–${plan.end} Uhr</p>
       <div class="v2-infochips">
         <span>${esc(fmtEuro(plan.cost))}</span><span>${esc(fmtDuration(plan.duration))}</span>
         ${stamp ? `<span class="stamp">Stempel: ${esc(stamp)}</span>` : ''}
-        ${weatherPill(plan.weather, plan.daytime)}
       </div>
     </section>
-    ${stops.length ? '<div class="plan-map" id="plan-map" aria-label="Karte mit den Stationen"></div>' : ''}`;
+    ${(() => {
+    const w = plan.weather;
+    if (!w?.known) return '';
+    const outdoor = idea?.place === 'draußen' || /draußen|spazier|wander|sonnenuntergang|picknick|markt/i.test(plan.title);
+    const bad = /regen|schauer|nebel|schnee|gewitter|sturm/i.test(w.label ?? '');
+    return `<div class="v2-wx" role="note">${icon(bad ? 'rain' : 'sun')}<div><b>${esc(relDay(plan.date) ?? fmtDate(plan.date, { weekday: 'long' }))} ${esc((w.label ?? '').toLowerCase())}${w.temp != null ? `, ${w.temp}°` : ''}.</b>${outdoor && bad ? ' Draußen wird es heute ungemütlich.' : ''}${outdoor && bad ? '<br><button type="button" class="linkish" data-goto-planb>Lieber Plan B ansehen</button>' : ''}</div></div>`;
+  })()}
+    ${(() => {
+    if (!/sonnenuntergang|sunset/i.test([plan.title, ...(plan.steps ?? []).map((x) => x.title)].join(' '))) return '';
+    const c = discoverCenter();
+    const m = c ? sunsetMinutes(c.lat, c.lon, parseISO(plan.date)) : null;
+    if (m == null) return '';
+    const t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    return `<div class="v2-ticket v2-sunset"><span class="v2-ticket-main"><small class="v2-kicker">Sonnenuntergang ${esc(relDay(plan.date) ? relDay(plan.date).toUpperCase() : `AM ${fmtShort(plan.date).toUpperCase()}`)}</small><strong>${t} Uhr</strong><span class="muted small">Startet um ${esc(plan.start)}, dann seid ihr pünktlich.</span></span><span class="v2-ticket-stub">${icon('sun')}</span></div>`;
+  })()}`;
 }
 
 function planHead(plan, eyebrow = '') {
@@ -8451,6 +8463,7 @@ RENDER.plan = (ideaId) => {
     ${conflictsHTML(plan.date)}
     ${draft.timeNote ? `<div class="banner neutral-row">${icon('clock')}<span>${esc(draft.timeNote)}</span></div>` : ''}
     ${holiday ? `<div class="banner neutral-row">${icon('calendar')}<span>${esc(holiday)}: Öffnungszeiten können abweichen.</span></div>` : ''}
+    ${FE2 ? `<h2 class="v2-sec">Wann geht’s los?</h2>` : ''}
     ${cineK >= 0 ? `
     <section class="panel stack cine-box">
       <div class="panel-head">${icon('film')}<h2>Euer Film</h2></div>
@@ -8458,13 +8471,13 @@ RENDER.plan = (ideaId) => {
       <a class="btn" href="${esc(programUrl ?? 'https://www.google.com/search?q=Kinoprogramm')}" target="_blank" rel="noopener">Programm ansehen${icon('external')}</a>
       <div class="row between"><label for="p-film" class="label">Film beginnt um</label><input type="time" id="p-film" class="input narrow" value="${esc(draft.filmTime ?? '')}"></div>
     </section>` : `
-    <div class="panel row between slim">
-      <label for="p-start" class="label">Startzeit</label>
+    <div class="panel row between slim ${FE2 ? 'v2-whencard' : ''}">
+      <label for="p-start" class="label">${FE2 ? esc(`${relDay(plan.date) ? `${relDay(plan.date)}, ` : ''}${fmtShort(plan.date)}`) : 'Startzeit'}</label>
       <input type="time" id="p-start" class="input narrow" value="${plan.start}"${minStart && minStart !== '24:00' ? ` min="${minStart}"` : ''}>
     </div>`}
     ${idea.reach !== 0 ? `
-    <div class="panel slim field">
-      <span class="label">Wie lange soll das Date dauern?</span>
+    <div class="panel slim field ${FE2 ? 'v2-whendur' : ''}">
+      <span class="label">${FE2 ? 'Dauer' : 'Wie lange soll das Date dauern?'}</span>
       ${chips('p-dur', DUR_OPTS, String(draft.duration ?? ''))}
       ${draft.duration ? `<small class="muted">Zeit verteilt auf ${timed.steps.filter((x) => !x.travel).length} Stationen${timed.steps.some((x) => x.travel) ? ', Wege eingerechnet' : ''}.</small>` : ''}
     </div>` : ''}
@@ -8477,18 +8490,24 @@ RENDER.plan = (ideaId) => {
     </section>` : ''}
     ${travelMin >= 30 && travelMin > actMin * 0.4 ? `<div class="banner warn">${icon('car')}<span><strong>Viel Fahrzeit:</strong> ca. ${fmtMin(travelMin)} unterwegs bei ${fmtMin(actMin)} Date. Tauscht einen Ort gegen etwas Näheres – oder genießt den Ausflug.</span></div>` : ''}
     ${cineK >= 0 && !draft.filmTime ? '<p class="muted small center">Die Uhrzeiten stehen fest, sobald ihr euren Film gewählt habt.</p>' : ''}
-    ${ideaPrepHTML(idea, plan.date, planRecipes(plan), plan.shop)}
+    ${(() => {
+    const prep = ideaPrepHTML(idea, plan.date, planRecipes(plan), plan.shop);
+    return FE2 && prep ? `<h2 class="v2-sec">Das braucht ihr</h2><div class="v2-prep">${prep}</div>` : prep;
+  })()}
     ${linksSectionHTML(plan.links)}${ownRecipeHTML(plan.ownRecipe)}
-    ${FE2 ? `<button type="button" class="linkish own2-adapt" id="p-adapt">${icon('sliders')}Ablauf selbst anpassen</button>` : ''}
-    ${FE2 ? '<h2 class="v2-h">So läuft der Abend</h2>' : ''}
+    ${FE2 ? `<h2 class="v2-sec">So läuft der Abend</h2>${plan.steps.some((x) => x.place?.lat != null) ? '<div class="plan-map" id="plan-map" aria-label="Karte mit den Stationen"></div>' : ''}` : ''}
     <div class="${cineK >= 0 && !draft.filmTime ? 'tl-pending' : ''} ${FE2 ? 'v2-roman' : ''}">${timeline(plan, stepExtra)}</div>
-    ${ideaExtrasHTML(idea)}
-    ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}
+    ${FE2 ? `<button type="button" class="linkish own2-adapt" id="p-adapt">${icon('sliders')}Ablauf selbst anpassen</button>` : ''}
+    ${FE2 ? `${idea.twist ? `<section class="v2-twist"><p class="v2-kicker">Der Twist</p><p>${esc(idea.twist)}</p></section>` : ''}
+    ${planB ? `<section class="v2-planb" id="plan-b"><p class="v2-kicker">Plan B · wenn das Wetter nicht mitspielt</p><p>${planB}</p></section>` : ''}
+    ${idea.tip ? `<p class="v2-next"><span class="script">Fürs nächste Mal:</span> ${esc(idea.tip)}</p>` : ''}
+    ${idea.noalc ? `<p class="hint">${icon('cup')} Ohne Alkohol: ${esc(idea.noalc)}</p>` : ''}` : `${ideaExtrasHTML(idea)}
+    ${planB ? `<section class="panel plan-b"><div class="panel-head">${icon('repeat')}<h2>Plan B</h2></div><p>${planB}</p></section>` : ''}`}
     ${idea.prep ? `<p class="hint">${icon('cart')} Vorbereitung: ${esc(idea.prep === true ? 'Material vorher besorgen.' : idea.prep)}</p>` : ''}
     ${plan.todos.length ? `<p class="hint">${icon('bell')} Vorher erledigen: ${plan.todos.map(esc).join(', ')}</p>` : ''}
 
     ${fromPoll ? '' : `
-    <section class="panel form">
+    <section class="panel form" ${FE2 ? 'hidden' : ''}>
       <label class="toggle-row"${lockAttr()} data-pair-lock-text="Überraschungen plant ihr füreinander – das geht, sobald ihr verbunden seid.">
         <span class="grow"><span>Als Überraschung</span><small>${esc(nameOf(partner))} sieht nur Datum, Uhrzeit und deinen Hinweis.</small></span>
         <input type="checkbox" role="switch" class="ios-switch" id="p-surprise" ${draft.surprise && !pairLocked() ? 'checked' : ''}>
@@ -8502,7 +8521,7 @@ RENDER.plan = (ideaId) => {
 
     <div class="sticky-actions${blockers.length ? ' static' : ''}">
       ${blockers.length ? `<p class="plan-block small">${icon('alert')}${esc(blockers[0])}</p>` : ''}
-      ${FE2 && !fromPoll ? `<div class="v2-two"><button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${draft.surprise ? 'Umschlag speichern' : 'Date planen'}</button><button type="button" class="btn big v2-env-btn" id="p-as-env" aria-pressed="${!!draft.surprise}" ${pairLocked() ? 'disabled' : ''}>${draft.surprise ? 'Ohne Umschlag' : 'Als Umschlag'}</button></div>`
+      ${FE2 && !fromPoll ? `<div class="v2-two"><button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>Date planen</button><button type="button" class="btn big v2-env-btn" id="p-as-env" ${pairLocked() || blockers.length ? 'disabled' : ''}>Als Umschlag</button></div>`
         : `<button class="btn primary big" id="p-save" ${blockers.length ? 'disabled' : ''}>${icon('calendar')}Date eintragen</button>`}
     </div>`;
 
@@ -8570,13 +8589,26 @@ RENDER.plan = (ideaId) => {
     $('#hint-field').hidden = !draft.surprise;
   });
   $('#p-hint')?.addEventListener('input', (e) => (draft.hint = e.target.value));
+  // „Als Umschlag“: eigener Schritt mit Hinweis und Öffnungszeit
   $('#p-as-env')?.addEventListener('click', () => {
-    const sw = $('#p-surprise');
-    if (!sw) return;
-    sw.checked = !sw.checked;
-    sw.dispatchEvent(new Event('change', { bubbles: true }));
-    if (sw.checked) setTimeout(() => $('#p-hint')?.focus(), 50);
+    let when = draft.openWhen ?? '2h';
+    openSheet('Als Umschlag', `
+      <p class="muted">${esc(nameOf(partner))} sieht nur Datum, Uhrzeit und deinen Hinweis – der Rest bleibt im versiegelten Umschlag.</p>
+      <div class="field"><label class="label" for="env-hint">Hinweis für ${esc(nameOf(partner))}</label><input id="env-hint" class="input" maxlength="100" placeholder="z. B. Bequeme Schuhe, Jacke mitnehmen" value="${esc(draft.hint)}"></div>
+      <div class="field"><span class="label">Umschlag öffnet sich</span>${chips('env-open', OPEN_WHEN, when)}</div>
+      <button type="button" class="btn primary big" id="env-save">${icon('gift')}Umschlag speichern</button>`, (sh) => {
+      bindChips(sh, 'env-open', (v) => (when = v));
+      sh.querySelector('#env-save').addEventListener('click', () => {
+        draft.hint = sh.querySelector('#env-hint').value;
+        draft.openWhen = when;
+        draft.surprise = true;
+        session.planAsEnv = true;
+        closeSheet();
+        $('#p-save')?.click();
+      });
+    });
   });
+  on('[data-goto-planb]', 'click', () => $('#plan-b')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   $('#p-adapt')?.addEventListener('click', () => {
     session.eigenFrom = { ...plan };
     own2.key = null;
@@ -8585,7 +8617,8 @@ RENDER.plan = (ideaId) => {
   bindChips(root, 'p-open', (v) => (draft.openWhen = v));
   $('#p-save').addEventListener('click', () => {
     const id = uid();
-    const surprise = !fromPoll && draft.surprise;
+    const surprise = !fromPoll && (FE2 ? !!session.planAsEnv : draft.surprise);
+    session.planAsEnv = false;
     const meta = { id, date: plan.date, start: plan.start, end: plan.end, daytime: plan.daytime, plannedBy: fromPoll ? 'both' : role, createdAt: Date.now(), ratings: {} };
     store.update((s) => {
       if (surprise) {

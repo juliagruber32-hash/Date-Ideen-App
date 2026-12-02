@@ -3363,3 +3363,42 @@ body.pg-moos { background-color: var(--moos); }
 .amp { font-size: .55em; margin: 0 .3em 0 .5em; }
 .v2-hero .sync { background: transparent !important; border: 1px solid rgb(223 180 181 / 45%) !important; color: var(--creme) !important; }
 .v2-hero .sync .ico { color: var(--rose); }
+
+/* ================= Idee-Detail V3 ================= */
+.v2-ideahead { padding-bottom: 44px; }
+.v2-ideahead .v2-archframe { width: 190px; height: 220px; border-radius: 95px 95px 12px 12px; }
+.v2-ideasheet { margin: 0; padding: 30px 0 0; background: none; border-radius: 0; }
+.v2-ideatitle { font-size: 31px; line-height: 1.05; }
+.v2-teaser { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--text); }
+.v2-infochips > span:not(.pill) { font-size: 13px; padding: 7px 12px; border-radius: 14px; }
+.v2-wx { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--himmel); color: var(--text); font-size: 14px; line-height: 1.45; }
+.v2-wx > .ico { width: 26px; height: 26px; flex: none; }
+.v2-wx b { font-weight: 700; }
+.v2-wx .linkish { color: var(--wein); font-weight: 700; padding: 0; }
+.v2-sunset .v2-ticket-main strong { font-size: 34px; line-height: 1.1; color: var(--wein); }
+.v2-sunset .v2-kicker { margin: 0; font-size: 10px; color: var(--rosenholz); }
+.v2-sunset .v2-ticket-stub { width: 70px; }
+.v2-sunset .v2-ticket-stub .ico { width: 30px; height: 30px; color: var(--wein); }
+.v2-sec { margin: 14px 0 -10px; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--wein); }
+body.fe2 .v2-whencard:has(+ .v2-whendur) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: -22px; border-bottom: 0; }
+body.fe2 .v2-whencard .label { font-size: 14px; color: var(--text-leise); text-transform: none; letter-spacing: 0; font-weight: 400; }
+body.fe2 .v2-whencard input { font-family: var(--font-display); font-size: 22px; color: var(--wein); border: 0; border-bottom: 1.5px solid var(--wein); border-radius: 0; background: transparent; width: auto; padding: 0 2px; }
+body.fe2 .v2-whendur { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 0; }
+body.fe2 .v2-whendur .label { font-size: 12px; color: var(--text-leise); text-transform: uppercase; letter-spacing: 1.5px; }
+.v2-prep .prep-box { background: none; border: 0; padding: 0; }
+.v2-prep .prep-box .panel-head { display: none; }
+.v2-prep .needs li { font-size: 15px; }
+body[data-page="plan"] .timeline > li > time { color: var(--text-leise); font-weight: 400; }
+body[data-page="plan"] .timeline .tl-body { background: var(--karte); border: 1px solid var(--linie); border-radius: 14px; padding: 12px 14px; }
+.v2-twist { position: relative; margin: 14px 0; padding: 20px 18px; border-radius: 6px; background: var(--butter); }
+.v2-twist::before, .v2-twist::after { content: ""; position: absolute; left: 0; right: 0; height: 12px; }
+.v2-twist::before { top: -10px; background: radial-gradient(circle at 10px 12px, var(--butter) 10px, transparent 10.5px) 0 0 / 20px 12px repeat-x; }
+.v2-twist::after { bottom: -10px; background: radial-gradient(circle at 10px 0, var(--butter) 10px, transparent 10.5px) 0 0 / 20px 12px repeat-x; }
+.v2-twist .v2-kicker { margin: 0; color: var(--moos); }
+.v2-twist p:last-child { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.v2-planb { border: 1.5px dashed var(--rosenholz); border-radius: 12px; padding: 16px 18px; }
+.v2-planb .v2-kicker { margin: 0; color: var(--rosenholz); }
+.v2-planb p:last-child { margin: 6px 0 0; font-size: 14px; }
+.v2-next { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-leise); }
+.v2-next .script { font-size: 22px; color: var(--rosenholz); }
+body[data-page="plan"] .sticky-actions { background: linear-gradient(rgb(244 238 227 / 0), var(--creme) 30%); padding-top: 16px; }
