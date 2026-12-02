@@ -23,7 +23,7 @@
     {
       "key": "tiefgang",
       "title": "Tiefgang",
-      "subtitle": "",
+      "subtitle": "Fragen, die etwas tiefer gehen",
       "questions": [
         "Wann hast du dich zuletzt so richtig verstanden gefühlt, und durch wen?",
         "Was gibt dir gerade am meisten Kraft?",
@@ -42,7 +42,7 @@
     {
       "key": "lustig",
       "title": "Lustig",
-      "subtitle": "",
+      "subtitle": "Zum Lachen, Albern und Schmunzeln",
       "questions": [
         "Was war dein peinlichster Moment, den du heute lustig findest?",
         "Wenn wir eine Sitcom wären, wie hieße sie?",
@@ -61,7 +61,7 @@
     {
       "key": "zukunft",
       "title": "Zukunft",
-      "subtitle": "",
+      "subtitle": "Pläne, Träume und was noch kommt",
       "questions": [
         "Wo möchtest du in fünf Jahren an einem ganz normalen Dienstag sein?",
         "Welche Reise wollen wir unbedingt noch zusammen machen?",
@@ -80,7 +80,7 @@
     {
       "key": "erinnerungen",
       "title": "Erinnerungen",
-      "subtitle": "",
+      "subtitle": "Eure gemeinsame Geschichte, noch einmal erzählt",
       "questions": [
         "Woran erinnerst du dich bei unserem ersten Treffen am meisten?",
         "Wann wusstest du, dass es mit uns etwas Ernstes wird?",

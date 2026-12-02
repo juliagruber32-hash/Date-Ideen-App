@@ -1605,7 +1605,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v138';
+const APP_VERSION = 'v139';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2053,6 +2053,8 @@ const collCover = (c, cls) => {
   return cov?.url ? `<div class="fe2-img ${cls}"><img src="${esc(cov.url)}" alt="" loading="lazy" decoding="async">${creditTag(cov)}</div>` : fe2Ph(c.emoji, cls);
 };
 
+/** Kurze Namen für die Kacheln (höchstens zwei Zeilen) */
+const COLL_SHORT = { maerkte: 'Weihnachtsmärkte', neustart: 'Nach langer Zeit', zuhause: 'Zuhause' };
 /** Sammlungen – saisonal und nach Wetter sortiert. */
 const COLLECTIONS = [
   { key: 'advent', title: 'Advent zu zweit', emoji: '🎄', when: () => isXmasSeason(isoDate(today())), test: (i) => i.seasonKey === 'advent' || /advent|weihnacht|plätzchen|punsch|lebkuchen|nikolaus|christkind|glühwein|bratapfel|maronen/i.test(i.title) },
@@ -2152,11 +2154,11 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
       <div class="v2-tonight-in">
         <div class="grow">
         <p class="v2-kicker">${esc(label)}</p>
-        <h2 class="${pick.title.length <= 18 ? 'script' : 'long'}">${esc(pick.title)}</h2>
+        <h2>${esc(pick.title)}</h2>
         <p class="fe2-meta">${[pick.reach === 0 ? 'Zuhause' : pick.mainPlace?.name || pick.subtitle || (pick.km != null ? fmtKm(pick.km) : ''), fmtEuro(pick.cost ?? 0), fmtDuration(ideaTotalMin(pick))].filter(Boolean).map(esc).join(' · ')}</p>
         ${pick.hoursSure === false && !pick.program ? '<span class="fe2-chip">Öffnungszeiten prüfen</span>' : ''}
         ${fe2Context(pick, w, emptyNow) ? `<p class="fe2-ctx">${esc(fe2Context(pick, w, emptyNow))}</p>` : ''}
-        <div class="row gap"><button class="btn primary sm v2-plan-btn" data-feed-plan="${esc(pick.id)}">Planen</button>${pool2.length > 1 ? '<button class="linkish small" id="fe2-next">Andere Idee</button>' : ''}</div>
+        <div class="row gap"><button class="btn primary" data-feed-plan="${esc(pick.id)}">Planen</button>${pool2.length > 1 ? '<button class="linkish small" id="fe2-next">Andere Idee</button>' : ''}</div>
         </div>
         <span class="v2-illu" aria-hidden="true">${glyph(pick.emoji ?? '💡')}</span>
         ${favBtn(pick, 'fav-pos')}
@@ -2181,7 +2183,7 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
       <div class="fe2-colls v2-arches">${colls.map((c) => `
         <button type="button" class="fe2-coll" data-coll="${c.key}">
           ${collCover(c, 'tile')}
-          <span class="fe2-coll-t">${esc(c.title)}</span><span class="fe2-coll-n">${c.list.length}</span>
+          <span class="fe2-coll-t">${esc(COLL_SHORT[c.key] ?? c.title)}</span><span class="fe2-coll-n">${c.list.length}</span>
         </button>`).join('')}</div>
     </section>` : ''}
 
@@ -6829,7 +6831,10 @@ function v2HeroHTML(role) {
           <h1 class="v2-greet" style="font-size:${size}px">${words.map(esc).join('<br>')}</h1>
           <p class="v2-slogan script">for the moments<br>that matter</p>
         </div>
-        <div class="v2-strip" aria-hidden="true"><i class="tape"></i><b style="background:var(--seetang)"></b><b style="background:var(--rosenholz)"></b><b style="background:var(--oliv)"></b></div>
+        <div class="v2-strip" aria-hidden="true"><i class="tape"></i>${(() => {
+    const pics = S().dates.flatMap((d) => photoList(d)).sort((x, y) => (y.at ?? 0) - (x.at ?? 0)).slice(0, 3);
+    return pics.length === 3 ? pics.map((ph) => `<b>${photoImg(ph)}</b>`).join('') : '<b style="background:var(--seetang)"></b><b style="background:var(--rosenholz)"></b><b style="background:var(--oliv)"></b>';
+  })()}</div>
       </div>
       <svg class="v2-cherries" viewBox="0 0 40 34" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="11" cy="26" r="6"/><circle cx="27" cy="27" r="6"/><path d="M11 20 Q16 6 26 3 M27 21 Q25 10 26 3 M26 3 q6 -2 9 2 q-5 2 -9 -2"/></g></svg>
     </header>`;
@@ -6859,7 +6864,7 @@ function v2WeekHTML() {
     const fill = x.dd ? 'var(--rose)' : x.sp ? 'var(--butter)' : 'var(--karte)';
     return `<button type="button" class="v2-day" data-week-day="${x.iso}" aria-label="${esc(fmtDate(x.iso, { weekday: 'long', day: 'numeric', month: 'long' }))}: ${esc(what)} – im Kalender öffnen">
       ${scallopSVG(96, 124, 8, fill, 'var(--linie)')}
-      <span class="v2-day-in"><b>${WD_SHORT[x.d.getDay()].toUpperCase()}</b><span class="v2-day-what script ${what.length > 16 || what.split(/\s+/).some((w) => w.length > 9) ? 'small' : ''}">${esc(what)}</span><small>${esc(sub)}</small></span>
+      <span class="v2-day-in"><b>${WD_SHORT[x.d.getDay()].toUpperCase()}</b><span class="v2-day-what ${x.dd || x.sp ? '' : 'script'} ${what.length > 16 || what.split(/\s+/).some((w) => w.length > 9) ? 'small' : ''}">${esc(what)}</span><small>${esc(sub)}</small></span>
     </button>`;
   };
   return `
@@ -7000,7 +7005,11 @@ RENDER.start = () => {
     </form>`;
 
   root.innerHTML = planMode ? formHTML : homeHTML;
-  if (FE2 && !planMode) setThemeColor('#4D0E12');
+  if (FE2 && !planMode) {
+    setThemeColor('#4D0E12');
+    const strip = $('.v2-strip');
+    if (strip) photos.hydratePhotos(strip);
+  }
   on('[data-week-day]', 'click', (_, el) => {
     const d = parseISO(el.dataset.weekDay);
     cal.month = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -9225,6 +9234,7 @@ const datesTabs = (active) => FE2 ? `
     <button role="tab" data-dseg="kosten" aria-selected="${active === 'kosten'}">${icon('wallet')}Kosten</button>
   </nav>`;
 function bindDatesTabs() {
+  if (FE2) bindDatesHead();
   on('[data-dseg]', 'click', (_, el) => {
     if (el.dataset.dview && el.dataset.dview !== 'kosten') session.datesView = el.dataset.dview;
     go(el.dataset.dseg);
@@ -9266,7 +9276,7 @@ RENDER.kosten = (param) => {
     </form>`;
 
   root.innerHTML = `
-    ${topbar({ title: 'Unsere Dates' })}
+    ${FE2 ? datesHeadHTML() : topbar({ title: 'Unsere Dates' })}
     ${datesTabs('kosten')}
     ${!role ? whoAmICard() : `
     <section class="cost-summary">
@@ -9642,8 +9652,13 @@ function markTalkSeen(key, i) {
 /* ================================================================ Reiter „Karten“: Gesprächskarten */
 const DECK_TONES = [['var(--wein)', 'var(--rosenholz)'], ['var(--oliv)', 'var(--moos)'], ['var(--rose)', 'var(--wein)'], ['var(--seetang)', 'var(--oliv)'], ['var(--schoko)', 'var(--rosenholz)']];
 RENDER.karten = () => {
+  setThemeColor('#DFB4B5');
   root.innerHTML = `
-    ${topbar({ title: 'Gesprächskarten', eyebrow: 'Für lange Abende', script: 'eine Frage, zwei Antworten' })}
+    <header class="v2-khead v2-wave" style="--wave: var(--rose)">
+      <p class="v2-kicker">Für lange Abende</p>
+      <h1>Gesprächs&shy;karten</h1>
+      <p class="script">eine Frage, zwei Antworten</p>
+    </header>
     <p class="muted">Zieht einen Stapel – zuhause, beim Essen oder auf dem Heimweg.</p>
     <div class="v2-decks" id="decks"><p class="muted">Lädt …</p></div>`;
   talkDecks().then((decks) => {
@@ -9653,7 +9668,7 @@ RENDER.karten = () => {
       const [c1, c2] = DECK_TONES[i % DECK_TONES.length];
       return `<button type="button" class="v2-deck" data-deck="${esc(d.key)}">
         <span class="v2-deck-art ${i % 2 ? 'v2-checker' : 'v2-stripes'}" style="--c1:${c1};--c2:${c2}" aria-hidden="true"></span>
-        <span class="grow"><strong>${esc(d.title)}</strong><small>${esc(d.subtitle || `${d.questions.length} Fragen`)}</small></span>${icon('right')}</button>`;
+        <span class="grow"><strong>${esc(d.title)}</strong>${d.subtitle ? `<small>${esc(d.subtitle)}</small>` : ''}<small class="v2-deck-n">${d.questions.length} Fragen</small></span>${icon('right')}</button>`;
     }).join('') : '<p class="muted">Die Gesprächskarten sind gerade nicht verfügbar.</p>';
     on('[data-deck]', 'click', (_, el) => {
       session.talkDeck = el.dataset.deck;
@@ -10328,6 +10343,34 @@ function v2TicketHTML(d, i) {
   </button>`;
 }
 
+/** Version 2: Kopf von „Unsere Dates“ – gleich bei allen Filtern */
+function datesHeadHTML() {
+  const s = S();
+  const upcoming = s.dates.filter((d) => !dateIsPast(d) && !d.failed);
+  const lived = s.dates.filter((d) => dateIsPast(d) && !d.failed);
+  const first = [...lived].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const km = Math.round(lived.reduce((a, d) => a + dateKm(d), 0));
+  const since = first ? `seit ${MONTHS[Number(first.date.slice(5, 7)) - 1]}${first.date.slice(0, 4) !== String(today().getFullYear()) ? ` ${first.date.slice(0, 4)}` : ''}` : '';
+  const stats = lived.length ? [`${lived.length} ${lived.length === 1 ? 'Date' : 'Dates'}`, since, km ? `${km} km gemeinsam` : ''].filter(Boolean).join(' · ') : '';
+  const stamps = new Set(lived.map((d) => stampLabel(dateEmoji(d))).filter(Boolean)).size;
+  const names = s.settings.nameA && s.settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Zeit zu zweit';
+  setThemeColor('#383C23');
+  return `
+    <header class="v2-dhead v2-wave" style="--wave: var(--seetang)">
+      <div class="v2-dhead-top"><p class="v2-kicker">${esc(names.toUpperCase())}</p>
+        <div class="al-head-btns"><button type="button" class="v2-round" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="v2-round" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div></div>
+      <h1>Unsere<br>Dates</h1>
+      <div class="v2-dstats">
+        <span class="a"><b>${lived.length}</b> erlebt</span><span class="b"><b>${stamps}</b> Stempel</span><span class="c"><b>${upcoming.length}</b> geplant</span>
+      </div>
+      ${stats && km ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
+    </header>`;
+}
+function bindDatesHead() {
+  on('[data-go-cal]', 'click', () => go('kalender'));
+  on('[data-go-own]', 'click', () => go('eigen'));
+}
+
 function renderDatesAlbum() {
   const s = S();
   if (session.datesView === 'liste') session.datesView = 'erlebt';
@@ -10335,10 +10378,6 @@ function renderDatesAlbum() {
   const upcoming = s.dates.filter((d) => !dateIsPast(d) && !d.failed).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start));
   const past = s.dates.filter((d) => dateIsPast(d) || d.failed).sort((x, y) => (y.date + y.start).localeCompare(x.date + x.start));
   const lived = past.filter((d) => !d.failed);
-  const first = [...lived].sort((a, b) => a.date.localeCompare(b.date))[0];
-  const km = Math.round(lived.reduce((a, d) => a + dateKm(d), 0));
-  const since = first ? `seit ${MONTHS[Number(first.date.slice(5, 7)) - 1]}${first.date.slice(0, 4) !== String(today().getFullYear()) ? ` ${first.date.slice(0, 4)}` : ''}` : '';
-  const stats = lived.length ? [`${lived.length} ${lived.length === 1 ? 'Date' : 'Dates'}`, since, km ? `${km} km gemeinsam` : ''].filter(Boolean).join(' · ') : '';
   // Jahresrückblick: 1. Dezember bis 15. Januar oben, sonst unten
   const t = today();
   const season = t.getMonth() === 11 || (t.getMonth() === 0 && t.getDate() <= 15);
@@ -10349,19 +10388,9 @@ function renderDatesAlbum() {
   const mapDates = s.dates.filter((d) => !d.failed && !isHiddenFromMe(d));
   const home = mapDates.filter((d) => !datePlaces(d).length).length;
   const VIEWS = [['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['karte', 'Karte'], ['kosten', 'Kosten']];
-  const stamps = new Set(lived.map((d) => stampLabel(dateEmoji(d))).filter(Boolean)).size;
-  const names = S().settings.nameA && S().settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Zeit zu zweit';
   const recent = lived.slice(0, 3);
   root.innerHTML = `
-    <header class="v2-dhead v2-wave" style="--wave: var(--seetang)">
-      <div class="v2-dhead-top"><p class="v2-kicker">${esc(names.toUpperCase())}</p>
-        <div class="al-head-btns"><button type="button" class="v2-round" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="v2-round" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div></div>
-      <h1>Unsere<br>Dates</h1>
-      <div class="v2-dstats">
-        <span class="a"><b>${lived.length}</b> erlebt</span><span class="b"><b>${stamps}</b> ${stamps === 1 ? 'Stempel' : 'Stempel'}</span><span class="c"><b>${upcoming.length}</b> geplant</span>
-      </div>
-      ${km ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
-    </header>
+    ${datesHeadHTML()}
     <nav class="v2-filter" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" class="chip" data-al-view="${k}" aria-pressed="${view === k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
     ${view === 'geplant' ? `
       <section class="al-sec">${upcoming.length ? upcoming.map(v2TicketHTML).join('') : albumNextHTML([])}</section>
@@ -10379,7 +10408,6 @@ function renderDatesAlbum() {
         : `<section class="al-sec"><div class="al-map" id="al-map"></div>
         <p class="al-legend"><span><i class="al-dot done"></i>Erlebt</span><span><i class="al-dot plan"></i>Geplant</span></p>
         ${home ? `<p class="muted center">+ ${home} ${home === 1 ? 'Date' : 'Dates'} zuhause</p>` : ''}</section>`}`;
-  setThemeColor('#383C23');
 
   on('[data-al-view]', 'click', (_, el) => {
     if (el.dataset.alView === 'kosten') return go('kosten');
@@ -10387,8 +10415,7 @@ function renderDatesAlbum() {
     render();
     scrollTo(0, 0);
   });
-  on('[data-go-own]', 'click', () => go('eigen'));
-  on('[data-go-cal]', 'click', () => go('kalender'));
+  bindDatesHead();
   on('[data-go-neu]', 'click', () => go('neu'));
   on('[data-open-date]', 'click', (e, el) => {
     if (e.target.closest('[data-prep]')) return;
