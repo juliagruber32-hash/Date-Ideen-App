@@ -3339,3 +3339,27 @@ body.ds2.scrolled .detail-bar { -webkit-backdrop-filter: none; backdrop-filter: 
 .v2-arches .fe2-coll-t { overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; }
 .v2-arches .fe2-coll { padding: 6px 5px 10px; }
 .v2-arches .fe2-coll-t { padding: 0; }
+
+/* ================= v144: Startanimation langsamer (ca. 3,2 s), „&“, Zoom, Statusleiste ================= */
+.s2-seal { animation-duration: .7s; }
+.s2-ring { animation-duration: .9s; animation-delay: .2s; }
+.s2-date { animation-duration: .4s; animation-delay: .75s; }
+.s2-well { animation-duration: .9s; animation-delay: .95s; }
+.s2-slogan { animation-duration: .45s; animation-delay: 1.85s; }
+.s2-curtain { animation-duration: .65s; animation-delay: 2.3s; }
+#splash { transition-duration: .3s; }
+.hello-in .v2-greet, .hello-in .v2-slogan, .hello-in .v2-hero-top { animation-duration: .6s; }
+/* „&“ auf der Grundlinie, etwa 60 % groß, mit Luft */
+.amp { font-size: .58em; vertical-align: baseline; margin: 0 .32em 0 .26em; position: relative; top: -.05em; }
+/* Kein Doppeltipp-Zoom (die Seite wird nie vergrößert); Zoomen mit zwei Fingern bleibt möglich */
+html, body, #splash { touch-action: manipulation; }
+/* Hinter der Statusleiste: Seitenfarbe = Kopffarbe, der Inhalt selbst bleibt Creme */
+html { background-color: var(--page-top, var(--creme)); }
+body { background-color: var(--creme); min-height: 100vh; }
+body.pg-olive { background-color: var(--oliv); }
+body.pg-quest { background-color: var(--oliv); }
+body.pg-wein { background-color: var(--wein); }
+body.pg-moos { background-color: var(--moos); }
+.amp { font-size: .55em; margin: 0 .3em 0 .5em; }
+.v2-hero .sync { background: transparent !important; border: 1px solid rgb(223 180 181 / 45%) !important; color: var(--creme) !important; }
+.v2-hero .sync .ico { color: var(--rose); }

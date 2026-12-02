@@ -147,7 +147,7 @@ const splash = document.getElementById('splash');
 const splashT0 = performance.now();
 let splashState = splash ? 'run' : 'done';
 // Ab 1,2 s schiebt sich der weinrote Kopf hoch – dann auch die Statusleiste weinrot
-if (splash && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => splashState !== 'done' && document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#4D0E12'), 1200);
+if (splash && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => splashState !== 'done' && document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#4D0E12'), 2300);
 // Antippen überspringt die Animation
 splash?.addEventListener('pointerdown', () => {
   session.splashSkip = true;
@@ -158,21 +158,22 @@ function splashFinish() {
   splashState = 'leaving';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Gesamtdauer höchstens 1,8 s: bis 1,6 s läuft die Animation, dann 0,2 s Übergang
-  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 700 : 1600) - (performance.now() - splashT0));
+  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 900 : 2950) - (performance.now() - splashT0));
   setTimeout(() => {
     document.documentElement.classList.remove('splashing');
     const onStart = !!document.querySelector('.v2-hero');
     if (onStart && !reduced) {
       // Die Seite wird nie skaliert: nur die Begrüßung blendet zuletzt ein
       document.body.classList.add('hello-in');
-      setTimeout(() => document.body.classList.remove('hello-in'), 700);
+      setTimeout(() => document.body.classList.remove('hello-in'), 900);
     }
     splash.classList.add('s2-out');
     setTimeout(() => {
       splash.remove();
       splashState = 'done';
+      setThemeColor(getComputedStyle(document.documentElement).getPropertyValue('--page-top').trim() || '#F4EEE3');
       if (FE2) setTimeout(maybeMoments, 300);
-    }, 220);
+    }, 320);
   }, wait);
 }
 
@@ -1579,7 +1580,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v143';
+const APP_VERSION = 'v144';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5196,6 +5197,7 @@ const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: redu
 function setThemeColor(color) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   document.documentElement.style.setProperty('--page-top', color);
+  document.documentElement.style.backgroundColor = color;
 }
 const INTRO_BG = '#3E0911';
 /** Hintergrund des hellen App-Looks (im Dunkelmodus dunkel). */
