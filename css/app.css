@@ -3176,7 +3176,7 @@ body[data-page="pass"] .detail-bar .back { background: rgb(244 238 227 / 12%); c
 .v2-stamp:not(.got) small { color: var(--text-leise); }
 .v2-stamp-c { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: var(--creme); box-shadow: 0 0 0 3px var(--creme), 0 0 0 4px var(--sc); }
 .v2-stamp-c .ico { width: 26px; height: 26px; }
-.v2-stamp-c.empty { background: none; box-shadow: none; border: 2px dashed var(--linie); color: var(--linie); font-family: var(--font-display); font-size: 22px; }
+.v2-stamp-c.blank { background: none; box-shadow: none; border: 2px dashed var(--linie); color: var(--linie); font-family: var(--font-display); font-size: 22px; }
 .v2-stamp-c.big { width: 96px; height: 96px; }
 .v2-stamp-c.big .ico { width: 40px; height: 40px; }
 .v2-rare { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 16px; border-radius: 16px; background: var(--rose); color: var(--wein); }
@@ -3310,3 +3310,34 @@ body.ds2 .view.enter > * { animation: v2-in .3s ease-out both !important; animat
   .v2-stampmo .v2-stamp-c.big, .v2-stampmo .v2-ink, .env.opening .env-seal, .v2-qpath, .v2-qn.cur .halo, .v2-qn.fresh circle, .v2-qn.fresh text, .v2-circ.draw path, .talk.v2 .talk-card.v2-settle, .v2-pair .v2-ini, .v2-pair svg, .v2-matchbox, body.ds2 .view.enter > * { animation: none !important; }
   .env.opening .env-flap, .env.opening .env-card { transition: opacity .3s ease !important; }
 }
+
+/* ================= Date-Pass 24, Belohnungen (v142) ================= */
+.v2-stamp-c.rare { position: relative; background: none; box-shadow: none; color: var(--wein); }
+.v2-stamp-c.rare .v2-scallop { inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); }
+.v2-stamp-c.rare .ico, .v2-stamp-c.rare b { position: relative; z-index: 1; }
+.v2-stamp-c.rare.blank { border: 0; color: var(--linie); }
+.v2-stamp-c.rare.blank b { font-size: 18px; color: #B3A396; font-weight: 400; }
+.v2-stamp small.riddle { font-style: italic; color: var(--text-leise); font-size: 11px; }
+.v2-passfoot.small { font-size: 12px; margin-top: -8px; }
+.v2-lookln { justify-self: center; }
+.v2-newreward { margin: 4px 0 0; padding: 6px 12px; border-radius: 12px; background: var(--butter); color: var(--wein); font-size: 13px; }
+/* Kartenrückseiten: Kirschen und Goldkaro */
+.v2-back-kirschen { background: var(--wein) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23DFB4B5' stroke-width='1.1' stroke-linecap='round'%3E%3Ccircle cx='9' cy='19' r='3.4' fill='%2385383E'/%3E%3Ccircle cx='17' cy='20' r='3.4' fill='%2385383E'/%3E%3Cpath d='M9 15.6 Q12 8 16 6 M17 16.6 Q16 10 16 6 M16 6 q4-1.4 6 1.4 q-3.4 1.4-6-1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 28px 28px; }
+.v2-back-goldkaro { background: repeating-conic-gradient(var(--butter) 0 25%, var(--wein) 0 50%) 0 0 / 16px 16px; }
+/* Siegel Oliv, Monogramm */
+.v2-env.seal-oliv .env-seal { background: var(--oliv); box-shadow: 0 0 0 5px rgb(113 119 75 / 35%); }
+.v2-seal-i.mono { font-size: 21px; white-space: nowrap; }
+/* Polaroid-Rahmen Briefmarke */
+.al-pola.stamp { border-radius: 0; outline: 5px dotted var(--creme); outline-offset: -3px; padding: 9px 9px 18px; }
+/* Urkunde */
+.v2-urkunde { text-align: center; padding: 22px 18px; border-radius: 16px; background: var(--wein); color: var(--rose); display: grid; justify-items: center; gap: 4px; box-shadow: inset 0 0 0 6px var(--wein), inset 0 0 0 7px var(--rose); }
+.v2-urkunde .v2-kicker { margin: 0; color: var(--rose); }
+.v2-urkunde h2 { margin: 4px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1; text-transform: uppercase; }
+.v2-urkunde .script { margin: 0; font-size: 24px; color: var(--creme); }
+.v2-urkunde .btn { margin-top: 8px; background: var(--rose) !important; color: var(--wein) !important; border-color: var(--rose) !important; }
+/* Vorschau im Aussehen */
+.v2-lookprev { display: flex; justify-content: center; align-items: center; gap: 28px; padding: 8px 0; }
+.v2-dcp { width: 70px; height: 98px; border-radius: 10px; border: 4px solid var(--creme); box-shadow: 0 0 0 1px var(--linie), 0 8px 18px rgb(35 24 21 / 15%); transform: rotate(-6deg); }
+.v2-sealp { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: var(--rosenholz); box-shadow: 0 0 0 5px rgb(133 56 62 / 30%); color: var(--creme); }
+.v2-sealp.oliv { background: var(--oliv); box-shadow: 0 0 0 5px rgb(113 119 75 / 30%); }
+.v2-sealp .script { font-size: 26px; }

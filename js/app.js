@@ -709,12 +709,12 @@ function renderEnvelope(d, ready) {
         <p class="v2-kicker">${ready ? 'ES IST SO WEIT' : 'EIN GEHEIMES DATE'}</p>
         <h1>${ready ? 'Jetzt<br>öffnen' : 'Nicht<br>öffnen'}</h1>
         ${ready ? '' : `<p class="script">bis ${esc(when)}</p>`}
-        <button type="button" class="env v2-env ${ready ? 'ready' : ''}" id="env" aria-label="${ready ? 'Umschlag öffnen' : 'Umschlag ist noch versiegelt'}">
+        <button type="button" class="env v2-env ${ready ? 'ready' : ''} ${look().seal === 'oliv' ? 'seal-oliv' : ''}" id="env" aria-label="${ready ? 'Umschlag öffnen' : 'Umschlag ist noch versiegelt'}">
           <span class="env-card"><span class="env-card-t">${ready ? esc(dateTitle(d)) : ''}</span></span>
           <span class="env-back"></span>
           <span class="env-front"></span>
           <span class="env-flap"></span>
-          <span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span><span class="script v2-seal-i">${esc(by)}</span></span>
+          <span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span><span class="script v2-seal-i ${look().mono ? 'mono' : ''}">${look().mono ? monogram() : esc(by)}</span></span>
           <span class="script v2-env-for">für ${esc(nameOf(myRole()))}</span>
         </button>
         ${ready ? '' : `<div class="v2-count">${parts.map(([v, l]) => `<span><b>${String(v).padStart(2, '0')}</b><small>${l}</small></span>`).join('')}</div>`}
@@ -1605,7 +1605,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v141';
+const APP_VERSION = 'v142';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6842,26 +6842,67 @@ const dateAtHome = (d) => {
 };
 
 /* --- Date-Pass: Stempel ------------------------------------------------------ */
+/** Mondalter in Tagen (0 = Neumond, ~14,77 = Vollmond) – genügt für ±1 Tag */
+function moonAge(iso, hour = 21) {
+  const t = new Date(`${iso}T${String(hour).padStart(2, '0')}:00:00`).getTime();
+  const ref = Date.UTC(2000, 0, 6, 18, 14);
+  const syn = 29.530588853;
+  return ((((t - ref) / 864e5) % syn) + syn) % syn;
+}
+const dateWeather = (d) => (fullPlan(d) ?? d).weather ?? null;
 const STAMPS = [
-  { key: 'cafe', label: 'Café', ico: 'cup', test: (t, g) => g === 'cup' || /café|cafe|kaffee|frühstück|brunch|kuchen/.test(t) },
+  { key: 'cafe', label: 'Café', ico: 'cup', test: (t, g) => g === 'cup' || /café|cafe|kaffee|frühstück|brunch/.test(t) },
   { key: 'fondue', label: 'Fondue', ico: 'utensils', test: (t) => /fondue|raclette/.test(t) },
   { key: 'kino', label: 'Kino', ico: 'film', test: (t, g) => g === 'film' || /kino|film/.test(t) },
   { key: 'picknick', label: 'Picknick', ico: 'leaf', test: (t) => /picknick/.test(t) },
-  { key: 'konzert', label: 'Konzert', ico: 'music', test: (t, g) => g === 'music' || /konzert|jazz|oper|live-musik|livemusik/.test(t) },
+  { key: 'konzert', label: 'Konzert', ico: 'music', test: (t, g) => g === 'music' || /konzert|jazz|oper\b|live-musik|livemusik/.test(t) },
   { key: 'markt', label: 'Markt', ico: 'tree', test: (t) => /markt|christkindl/.test(t) },
-  { key: 'sterne', label: 'Sterne', ico: 'star', test: (t) => /stern|planetarium|sternwarte/.test(t) },
-  { key: 'sauna', label: 'Sauna', ico: 'leaf', test: (t) => /sauna|therme|wellness|spa\b/.test(t) },
-  { key: 'kochkurs', label: 'Kochen', ico: 'utensils', test: (t) => /kochkurs|kochen|backen|plätzchen|pasta selbst|kochabend/.test(t) },
-  { key: 'ausflug', label: 'Ausflug', ico: 'mountain', test: (t, g, d) => g === 'mountain' || ideaById(d.ideaId)?.reach === 2 || /ausflug|wander|bergtour/.test(t) },
+  { key: 'sterne', label: 'Sterne', ico: 'star', test: (t) => /sterne|sternen|planetarium|sternwarte/.test(t) },
+  { key: 'sauna', label: 'Sauna', ico: 'leaf', test: (t) => /sauna|therme|wellness|\bspa\b/.test(t) },
+  { key: 'kochen', label: 'Kochen', ico: 'utensils', test: (t) => /kochkurs|kochen|kochabend|pasta selbst|risotto|menü zu zweit/.test(t) },
+  { key: 'ausflug', label: 'Ausflug', ico: 'car', test: (t, g, d) => ideaById(d.ideaId)?.reach === 2 || /ausflug|tagestrip|bergtour/.test(t) },
   { key: 'museum', label: 'Museum', ico: 'frame', test: (t, g) => g === 'frame' || /museum|ausstellung|galerie/.test(t) },
   { key: 'ueberraschung', label: 'Überraschung', ico: 'gift', test: (t, g, d) => !!d.surprise },
-  { key: 'schnee', label: 'Erster Schnee', ico: 'snow', rare: true, hint: 'Macht ein Date an einem Tag mit Schnee.', test: (t, g, d) => {
-    const w = (fullPlan(d) ?? d).weather;
+  { key: 'backen', label: 'Backen', ico: 'home', test: (t) => /backen|plätzchen|kuchen|lebkuchen|kekse|torte|waffeln/.test(t) },
+  { key: 'spiele', label: 'Spieleabend', ico: 'game', test: (t, g) => (g === 'game' && !/bowling|minigolf|billard|dart/.test(t)) || /spieleabend|brettspiel|kartenspiel|rätsel|escape|quiz|puzzle/.test(t) },
+  { key: 'bowling', label: 'Bowling & Co.', ico: 'dice', test: (t) => /bowling|minigolf|billard|darts?\b|kegeln/.test(t) },
+  { key: 'buehne', label: 'Bühne', ico: 'mask', test: (t, g) => g === 'mask' || /theater|kabarett|musical|lesung|comedy|improv/.test(t) },
+  { key: 'tanzen', label: 'Tanzen', ico: 'music', test: (t) => /tanz|club|salsa|disco/.test(t) },
+  { key: 'wandern', label: 'Wandern', ico: 'mountain', test: (t, g) => g === 'mountain' || /wander|spaziergang durch|naturspaziergang|waldspaziergang|im wald/.test(t) },
+  { key: 'schnee', label: 'Erster Schnee', ico: 'snow', rare: true, riddle: 'Wenn die Welt weiß wird …', hint: 'Macht ein Date an einem Tag mit Schnee.', test: (t, g, d) => {
+    const w = dateWeather(d);
     return !!(w?.snow || /schnee/i.test(w?.label ?? ''));
   } },
-  { key: 'jahrestag', label: 'Jahrestag', ico: 'heart', rare: true, hint: 'Macht ein Date an eurem Jahrestag.', test: (t, g, d) => !!S().settings.anniversary && String(S().settings.anniversary).slice(5, 10) === d.date.slice(5, 10) },
-  { key: 'sonnenaufgang', label: 'Sonnenaufgang', ico: 'sun', rare: true, hint: 'Ein Date, das vor 8 Uhr beginnt.', test: (t, g, d) => !!d.start && d.start < '08:00' },
+  { key: 'jahrestag', label: 'Jahrestag', ico: 'heart', rare: true, riddle: 'Ein ganz besonderer Tag', hint: 'Macht ein Date an eurem Jahrestag.', test: (t, g, d) => !!S().settings.anniversary && String(S().settings.anniversary).slice(5, 10) === d.date.slice(5, 10) },
+  { key: 'sonnenaufgang', label: 'Sonnenaufgang', ico: 'sun', rare: true, riddle: 'Für Frühaufsteher', hint: 'Ein Date, das vor 8 Uhr beginnt.', test: (t, g, d) => !!d.start && d.start < '08:00' },
+  { key: 'vollmond', label: 'Vollmond', ico: 'moon', rare: true, riddle: 'Wenn der Mond ganz rund ist', hint: 'Ein Date-Abend in einer Vollmondnacht.', test: (t, g, d) => (d.start ?? '') >= '17:00' && Math.abs(moonAge(d.date) - 14.765) <= 1.2 },
+  { key: 'regentanz', label: 'Regentanz', ico: 'rain', rare: true, riddle: 'Nass werden lohnt sich', hint: 'Ein Date draußen, während es regnet.', test: (t, g, d) => {
+    const w = dateWeather(d);
+    return !dateAtHome(d) && !!(w?.rain || /regen|schauer|niesel/i.test(w?.label ?? ''));
+  } },
+  { key: 'spontan', label: 'Spontan', ico: 'sparkle', rare: true, riddle: 'Heute gedacht, heute gemacht', hint: 'Ein Date, das am selben Tag geplant und erlebt wurde.', test: (t, g, d) => !!d.createdAt && isoDate(new Date(d.createdAt)) === d.date },
 ];
+/** Belohnungen: nur Optik, nichts Wichtiges wird gesperrt */
+const PASS_REWARDS = [
+  { n: 3, key: 'seal-oliv', label: 'Siegelfarbe Oliv' },
+  { n: 6, key: 'back-kirschen', label: 'Kartenrückseite Kirschen' },
+  { n: 10, key: 'frame-briefmarke', label: 'Polaroid-Rahmen Briefmarke' },
+  { n: 15, key: 'seal-monogramm', label: 'Siegel mit eurem Monogramm' },
+  { n: 20, key: 'back-goldkaro', label: 'Kartenrückseite Goldkaro' },
+  { n: 24, key: 'urkunde', label: 'Urkunde „Unser voller Date-Pass“' },
+];
+const stampCount = () => passStamps().filter((x) => x.got).length;
+const rewardOpen = (key) => stampCount() >= (PASS_REWARDS.find((r) => r.key === key)?.n ?? 99);
+/** Gewähltes Aussehen (gilt für euch beide); Standard bleibt wie bisher */
+function look() {
+  const l = S().settings.look ?? {};
+  return {
+    seal: l.seal === 'oliv' && rewardOpen('seal-oliv') ? 'oliv' : 'standard',
+    mono: !!l.mono && rewardOpen('seal-monogramm'),
+    back: l.back === 'kirschen' && rewardOpen('back-kirschen') ? 'kirschen' : l.back === 'goldkaro' && rewardOpen('back-goldkaro') ? 'goldkaro' : 'standard',
+    frame: l.frame === 'briefmarke' && rewardOpen('frame-briefmarke') ? 'briefmarke' : 'standard',
+  };
+}
 const STAMP_TONES = ['var(--wein)', 'var(--oliv)', 'var(--rosenholz)', 'var(--moos)', 'var(--seetang)'];
 /** Gesammelte Stempel: aus den erlebten Dates berechnet, bleiben für immer */
 function passStamps() {
@@ -6890,13 +6931,22 @@ RENDER.pass = () => {
       <p class="script">${n} von ${list.length} Stempeln gesammelt</p>
       <div class="v2-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${n}"><i style="width:${Math.round((n / list.length) * 100)}%"></i></div>
     </header>
-    <div class="v2-stamps">${list.map((st, i) => st.got ? `
+    <div class="v2-stamps">${list.map((st, i) => st.rare ? (st.got ? `
+      <button type="button" class="v2-stamp got rare" data-open-date="${st.got.id}" aria-label="Seltener Stempel ${esc(st.label)} – ${esc(dateTitle(st.got))}"><span class="v2-stamp-c rare">${scallopSVG(56, 56, 4, 'var(--butter)', 'var(--wein)')}${icon(st.ico)}</span><small>${esc(st.label)}</small></button>`
+      : `<span class="v2-stamp rare" aria-label="Seltener Stempel, noch offen: ${esc(st.riddle)}"><span class="v2-stamp-c rare blank">${scallopSVG(56, 56, 4, 'transparent', 'var(--linie)')}<b>✦</b></span><small class="riddle">${esc(st.riddle)}</small></span>`)
+    : st.got ? `
       <button type="button" class="v2-stamp got" data-open-date="${st.got.id}" aria-label="${esc(st.label)} – ${esc(dateTitle(st.got))}"><span class="v2-stamp-c" style="--sc:${STAMP_TONES[i % STAMP_TONES.length]}">${icon(st.ico)}</span><small>${esc(st.label)}</small></button>`
-    : `<span class="v2-stamp"><span class="v2-stamp-c empty">?</span><small>${esc(st.label)}</small></span>`).join('')}</div>
+      : `<span class="v2-stamp"><span class="v2-stamp-c blank">?</span><small>${esc(st.label)}</small></span>`).join('')}</div>
     ${rare ? `<article class="v2-rare"><span class="v2-rare-ico">${icon(rare.ico)}</span><div><p class="v2-kicker">Seltener Stempel</p><h2>${esc(rare.label)}</h2><p>${esc(rare.hint)}</p></div></article>` : ''}
-    <p class="v2-passfoot">${q && q.joined && !q.rewardOpen ? `Die ${esc(q.def.title)} schaltet die <span class="hl">Kartenbox „Winter“</span> frei.` : n < list.length ? `Noch ${list.length - n} ${list.length - n === 1 ? 'Stempel' : 'Stempel'} bis zum vollen Heft – ganz ohne Eile.` : 'Euer Heft ist voll. ♥'}</p>`;
+    ${(() => {
+    const nx = PASS_REWARDS.find((r) => r.n > n);
+    return `<p class="v2-passfoot">${nx ? `Noch ${nx.n - n} ${nx.n - n === 1 ? 'Stempel' : 'Stempel'} bis: <span class="hl">${esc(nx.label)}</span>` : 'Alle Belohnungen freigeschaltet ♥'}</p>`;
+  })()}
+    ${q && q.joined && !q.rewardOpen ? `<p class="v2-passfoot small">Die ${esc(q.def.title)} schaltet die Kartenbox „Winter“ frei.</p>` : ''}
+    ${PASS_REWARDS.some((r) => r.n <= n) ? '<button type="button" class="linkish center v2-lookln" data-section-look>Belohnungen unter „Aussehen“ auswählen</button>' : ''}`;
   bindBack();
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
+  on('[data-section-look]', 'click', () => go('mehr', 'aussehen'));
 };
 
 /** Neuer Stempel: einmal pro Gerät zeigen */
@@ -6915,9 +6965,14 @@ function maybeStamp() {
   const { close } = showMoment(`
     <div class="v2-stampmo" data-mo-keep>
       <p class="v2-kicker">${fresh.rare ? 'Seltener Stempel' : 'Neuer Stempel'}</p>
-      <span class="v2-stamp-c big" style="--sc:${fresh.rare ? 'var(--rosenholz)' : 'var(--wein)'}">${icon(fresh.ico)}</span><i class="v2-ink" aria-hidden="true"></i>
+      ${fresh.rare ? `<span class="v2-stamp-c big rare">${scallopSVG(56, 56, 4, 'var(--butter)', 'var(--wein)')}${icon(fresh.ico)}</span>` : `<span class="v2-stamp-c big" style="--sc:var(--wein)">${icon(fresh.ico)}</span>`}<i class="v2-ink" aria-hidden="true"></i>
       <h2>${esc(fresh.label)}</h2>
       <p class="muted">für „${esc(dateTitle(fresh.got))}“</p>
+      ${(() => {
+    const n = stampCount();
+    const r = PASS_REWARDS.find((x) => x.n === n);
+    return r ? `<p class="v2-newreward">Neu freigeschaltet: <b>${esc(r.label)}</b></p>` : '';
+  })()}
       <div class="row gap"><button type="button" class="btn primary" id="st-pass">Zum Date-Pass</button><button type="button" class="btn" id="st-ok">Schön</button></div>
     </div>`, { cls: 'mo-stamp', keep: true });
   if (fresh.rare) confetti();
@@ -7088,7 +7143,7 @@ RENDER.quest = () => {
       <p class="script">${q.complete ? esc(q.def.texts.doneScript) : q.expired ? '' : `Station ${Math.min(q.filled.length + 1, q.def.stations.length)} von ${q.def.stations.length}`}</p>
     </header>
     ${q.complete ? `<p class="v2-qtext">${esc(q.def.texts.doneText)}</p><button type="button" class="btn v2-qbtn" data-open-winter>${esc(q.def.texts.doneButton)}</button>` : ''}
-    ${q.expired && !q.complete ? `<p class="v2-qtext">${esc(q.def.texts.partial)}</p>` : ''}
+    ${q.expired && !q.complete ? `<p class="v2-qtext">${esc(q.def.texts.partial)}${q.rewardOpen ? ' Die Kartenbox „Winter“ gehört euch trotzdem.' : ''}</p>` : ''}
     <div class="v2-qmap"><svg viewBox="0 0 340 430" aria-hidden="true"><path class="v2-qpath" d="${path}"/>${nodes}</svg>${labels}</div>
     ${next && !q.expired && !q.complete ? `<article class="v2-qnext"><p class="v2-kicker">${esc(q.def.texts.next.replace(':', ''))} · ${esc(next.label)}</p><h2>${esc(next.title)}</h2><p>${esc(next.text)}</p></article>` : ''}
     ${!q.joined && !q.expired ? `<div class="row gap"><button type="button" class="btn v2-qbtn" data-quest-join>${esc(q.def.inviteYes)}</button></div>` : ''}
@@ -7165,7 +7220,7 @@ RENDER.ziehen = () => {
     const up = dr.flipped === `${filter}:${i.id}`;
     return `<button type="button" class="v2-dcard ${up ? 'up' : ''}" style="--r:${[-8, 0, 8][k]}deg;--y:${[14, 0, 14][k]}px" data-draw-card="${esc(i.id)}" aria-label="${up ? esc(i.title) : 'Verdeckte Karte umdrehen'}">
         <span class="v2-dc-in">
-          <span class="v2-dc-back ${BACKS[k]}"><span class="v2-dc-seal">?</span></span>
+          <span class="v2-dc-back ${look().back === 'standard' ? BACKS[k] : `v2-back-${look().back}`}"><span class="v2-dc-seal">?</span></span>
           <span class="v2-dc-front"><span class="v2-illu">${glyph(i.emoji ?? '💡')}</span><strong>${esc(i.title)}</strong><small>${esc([fmtEuro(i.cost ?? 0), fmtDuration(ideaTotalMin(i))].join(' · '))}</small><em>Ansehen</em></span>
         </span></button>`;
   }).join('') : '<p class="v2-drawload"><span class="spinner"></span> Karten werden gemischt …</p>'}</div>
@@ -7198,7 +7253,9 @@ RENDER.ziehen = () => {
       return;
     }
     el.classList.add('up');
-    if (navigator.vibrate && !calmMotion()) navigator.vibrate(12);
+    try {
+      if (typeof navigator.vibrate === 'function' && !calmMotion()) navigator.vibrate(12);
+    } catch { /* iPhone: keine Vibration in Web-Apps */ }
     sparkle(el);
     gameUpdate((gg) => {
       if (gg.draw?.day === day) gg.draw.flipped = key;
@@ -10179,7 +10236,7 @@ async function openTalk(d) {
         <div class="talk-top"><button type="button" class="st-close" data-talk-close aria-label="Schließen">${icon('x')}</button></div>
         <header class="v2-talkhead"><p class="v2-kicker">${esc(deck.title.toUpperCase())} · ${k + 1} / ${order.length}</p><h2>Erzähl<br>mal</h2><p class="script">eine Frage, zwei Antworten</p></header>
         <div class="chips talk-decks">${decks.map((x) => `<button type="button" class="chip" data-talk-deck="${esc(x.key)}" aria-pressed="${x.key === deck.key}">${esc(x.title)}</button>`).join('')}</div>
-        <div class="talk-stage v2-stack"><i class="b1" aria-hidden="true"></i><i class="b2 v2-checker" aria-hidden="true"></i>
+        <div class="talk-stage v2-stack"><i class="b1" aria-hidden="true"></i><i class="b2 ${look().back === 'standard' ? 'v2-checker' : `v2-back-${look().back}`}" aria-hidden="true"></i>
           <article class="talk-card ${dir ? 'v2-settle' : ''}"><div class="v2-talkin"><small>${chap ? esc(chap.label.toUpperCase()) : `FRAGE ${k + 1}`}</small><p>${esc(q)}</p><span class="script">${esc(deck.subtitle && deck.subtitle.split(/\s+/).length <= 5 ? deck.subtitle : 'für lange Abende')}</span></div></article></div>
         <div class="talk-nav"><button type="button" class="btn" data-talk-next data-skip>Überspringen</button><button type="button" class="btn primary" data-talk-next>${k === order.length - 1 ? 'Neu mischen' : 'Nächste Karte'}</button></div>
         <p class="v2-talkhint">${d ? `<button type="button" class="linkish" data-talk-keep>♥ ${memoryQ && today().getMonth() === 11 ? 'merken – für den Jahresrückblick' : 'merken'}</button> · ` : ''}nach links wischen zum Überspringen</p>`;
@@ -10728,6 +10785,52 @@ function albumNextHTML(upcoming) {
       ${upcoming.length > 4 ? `<button type="button" class="linkish small" data-al-view="liste">Alle geplanten (${upcoming.length})</button>` : ''}</div>` : ''}`;
 }
 
+function urkundeHTML() {
+  if (!rewardOpen('urkunde')) return '';
+  return `<article class="v2-urkunde"><p class="v2-kicker">Urkunde</p><h2>Unser voller<br>Date-Pass</h2><p class="script">24 von 24 Stempeln</p><button type="button" class="btn" data-share-urkunde>${icon('share')}Als Bild teilen</button></article>`;
+}
+async function shareUrkunde() {
+  await document.fonts?.ready;
+  const c = document.createElement('canvas');
+  c.width = 1080;
+  c.height = 1350;
+  const g = c.getContext('2d');
+  g.fillStyle = '#4D0E12';
+  g.fillRect(0, 0, 1080, 1350);
+  g.strokeStyle = '#DFB4B5';
+  g.lineWidth = 4;
+  g.strokeRect(50, 50, 980, 1250);
+  g.fillStyle = '#DFB4B5';
+  g.textAlign = 'center';
+  g.font = '500 34px "DM Sans", sans-serif';
+  g.fillText(S().settings.nameA && S().settings.nameB ? `${nameOf('a')} & ${nameOf('b')}`.toUpperCase() : 'DATEWELL', 540, 180);
+  g.font = '400 110px Gloock, Georgia, serif';
+  g.fillText('UNSER VOLLER', 540, 330);
+  g.fillText('DATE-PASS', 540, 450);
+  g.fillStyle = '#F4EEE3';
+  g.font = '72px "Pinyon Script", cursive';
+  g.fillText('24 von 24 Stempeln', 540, 560);
+  const cols = ['#71774B', '#85383E', '#F5EFC6', '#DFB4B5', '#5C5530', '#F4EEE3'];
+  for (let i = 0; i < 24; i++) {
+    const x = 200 + (i % 6) * 136;
+    const y = 680 + Math.floor(i / 6) * 136;
+    g.beginPath();
+    g.arc(x, y, 48, 0, Math.PI * 2);
+    g.fillStyle = cols[i % cols.length];
+    g.fill();
+  }
+  g.fillStyle = '#F4EEE3';
+  g.font = '400 40px Gloock, Georgia, serif';
+  g.fillText('Datewell', 540, 1260);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'datewell-date-pass.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], title: 'Unser voller Date-Pass' }).catch(() => {});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 function albumHTML(past) {
   const list = past.filter((d) => !d.failed);
   if (!list.length) {
@@ -10743,7 +10846,7 @@ function albumHTML(past) {
     const ph = photoList(d)[0];
     const r = avgRating(d);
     return `
-      <div class="al-pola" style="--rot:${alRot(d.id).toFixed(1)}deg">
+      <div class="al-pola ${look().frame === 'briefmarke' ? 'stamp' : ''}" style="--rot:${alRot(d.id).toFixed(1)}deg">
         ${ph ? `<button type="button" class="al-pic" data-open-date="${d.id}" aria-label="${esc(dateTitle(d))} öffnen">${photoImg(ph)}</button>`
           : `<label class="al-pic add">${icon('camera')}<span>Foto hinzufügen</span><input type="file" accept="image/*" multiple hidden data-al-add="${d.id}"></label>`}
         <button type="button" class="al-cap" data-open-date="${d.id}">
@@ -10891,6 +10994,7 @@ function renderDatesAlbum() {
     : view === 'erlebt' ? `<section class="al-sec">${albumListHTML([], past)}</section>`
       : view === 'album' ? `
       ${top ? `<section class="al-sec">${top}</section>` : ''}
+      ${urkundeHTML()}
       <section class="al-sec al-album">${albumHTML(past)}</section>
       ${bottomYears.length ? `<section class="al-sec"><p class="al-label">Jahresrückblicke</p>${bottomYears.map((y, i) => albumYearCard(y, { collage: i === 0 })).join('')}</section>` : ''}`
         : `<section class="al-sec"><div class="al-map" id="al-map"></div>
@@ -10916,6 +11020,7 @@ function renderDatesAlbum() {
     const idea = favRegistry.get(el.dataset.feedPlan) ?? ideaById(el.dataset.feedPlan);
     if (idea) planIdeaNow(idea, el);
   });
+  on('[data-share-urkunde]', 'click', () => shareUrkunde());
   on('[data-al-year]', 'click', (_, el) => (el.dataset.story === '1' ? openStory(Number(el.dataset.alYear)) : go('rueckblick', el.dataset.alYear)));
   $$('[data-al-add]').forEach((inp) => inp.addEventListener('change', (e) => {
     const files = [...e.target.files];
@@ -11697,6 +11802,7 @@ RENDER.mehr = (section) => {
     ${sgroup('App', [
       srow('data-section="kalender"', 'calendar', 'Kalender', v.kalender),
       srow('data-section="mitteilungen"', 'bell', 'Mitteilungen', v.mitteilungen),
+      srow('data-section="aussehen"', 'sparkle', 'Aussehen', `${PASS_REWARDS.filter((r) => r.n <= stampCount()).length} von ${PASS_REWARDS.length} freigeschaltet`),
       ...(community.api ? [srow('data-section="community"', 'globe', 'Community', v.community)] : []),
       toggle('id="set-fe2"', 'Vorschau neuer Funktionen', FE2, { sub: 'Neues, das noch nicht fertig ist – zum Ausprobieren. Gilt nur auf diesem Gerät.' }),
       ...(FE2 ? [toggle('id="set-wxfx"', 'Wetter-Effekte', L().wxFx !== false, { sub: 'Feiner Schnee auf der Startseite, wenn es bei euch gerade schneit.' })] : []),
@@ -11787,6 +11893,34 @@ const settingsBar = (title) => topbar({ title, back: ['mehr', '', 'Einstellungen
 const saved = () => toast('Gespeichert ✓');
 
 const SETTINGS_PAGES = {
+  /* Aussehen: Belohnungen aus dem Date-Pass (nur Optik) */
+  aussehen() {
+    const n = stampCount();
+    const lk = look();
+    const row = (key, title, opts) => {
+      const r = PASS_REWARDS.find((x) => x.key === key);
+      const open = !r || n >= r.n;
+      return `<div class="field"><span class="label">${esc(title)}</span>${open ? chips(`look-${opts.name}`, opts.list, opts.value) : `<p class="muted small">${icon('lock')}Ab ${r.n} Stempeln im Date-Pass</p>`}</div>`;
+    };
+    const backOpts = [['standard', 'Streifen & Karo'], ...(rewardOpen('back-kirschen') ? [['kirschen', 'Kirschen']] : []), ...(rewardOpen('back-goldkaro') ? [['goldkaro', 'Goldkaro']] : [])];
+    root.innerHTML = `
+      ${settingsBar('Aussehen')}
+      <p class="muted">Belohnungen aus eurem Date-Pass – ${n} von ${STAMPS.length} Stempeln. Die Auswahl gilt für euch beide.</p>
+      <section class="panel form">
+        ${row('seal-oliv', 'Siegelfarbe für Umschläge', { name: 'seal', list: [['standard', 'Rosenholz'], ['oliv', 'Oliv']], value: lk.seal })}
+        ${row('seal-monogramm', 'Siegel-Inschrift', { name: 'mono', list: [['0', 'Ein Buchstabe'], ['1', 'Euer Monogramm']], value: lk.mono ? '1' : '0' })}
+        ${PASS_REWARDS.some((r) => r.key.startsWith('back-') && n >= r.n) ? `<div class="field"><span class="label">Kartenrückseite</span>${chips('look-back', backOpts, lk.back)}</div>` : row('back-kirschen', 'Kartenrückseite', {})}
+        ${row('frame-briefmarke', 'Polaroid-Rahmen im Album', { name: 'frame', list: [['standard', 'Weiß'], ['briefmarke', 'Briefmarke']], value: lk.frame })}
+        ${row('urkunde', 'Urkunde „Unser voller Date-Pass“', { name: 'u', list: [['1', 'Im Album']], value: '1' })}
+      </section>
+      <div class="v2-lookprev"><span class="v2-dcp ${lk.back === 'standard' ? 'v2-back-c' : `v2-back-${lk.back}`}" aria-hidden="true"></span><span class="v2-sealp ${lk.seal === 'oliv' ? 'oliv' : ''}" aria-hidden="true"><span class="script">${lk.mono ? monogram() : esc((nameOf(myRole()) || 'D')[0])}</span></span></div>`;
+    bindBack();
+    const set = (k, v) => store.update((st) => (st.settings.look = { ...(st.settings.look ?? {}), [k]: v }));
+    bindChips(root, 'look-seal', (v) => (set('seal', v), render()));
+    bindChips(root, 'look-mono', (v) => (set('mono', v === '1'), render()));
+    bindChips(root, 'look-back', (v) => (set('back', v), render()));
+    bindChips(root, 'look-frame', (v) => (set('frame', v), render()));
+  },
   /* Du & Partner: Namen (automatisch gespeichert), einladen, Verbindung */
   du() {
     const st = S().settings;
