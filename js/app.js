@@ -1605,7 +1605,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v140';
+const APP_VERSION = 'v141';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -4265,6 +4265,17 @@ root.addEventListener('click', (e) => {
   if (!b) return;
   e.preventDefault();
   e.stopPropagation();
+  if (!isFav(b.dataset.fav) && !calmMotion()) {
+    const r = b.getBoundingClientRect();
+    const h = document.createElement('span');
+    h.className = 'v2-heartup';
+    h.setAttribute('aria-hidden', 'true');
+    h.textContent = '♥';
+    h.style.left = `${r.left + r.width / 2}px`;
+    h.style.top = `${r.top}px`;
+    document.body.append(h);
+    setTimeout(() => h.remove(), 800);
+  }
   toggleFav(b.dataset.fav);
 }, true);
 
@@ -7046,6 +7057,12 @@ function maybeQuestStep() {
 RENDER.quest = () => {
   const q = questNow();
   if (!q) return go('start', null, { replace: true });
+  if (session.questShown?.[q.inst] == null) {
+    const seen = L().questSeenPath?.[q.inst] ?? q.filled.length;
+    session.questShown = { ...(session.questShown ?? {}), [q.inst]: seen };
+    L().questSeenPath = { ...(L().questSeenPath ?? {}), [q.inst]: q.filled.length };
+    store.saveLocal();
+  }
   syncRewards();
   setThemeColor('#71774B');
   document.body.classList.add('pg-quest');
@@ -7055,7 +7072,7 @@ RENDER.quest = () => {
   const cur = q.complete || q.expired ? -1 : q.filled.length;
   const nodes = slots.map((x, i) => {
     const [cx, cy] = P[i] ?? [170, 60 + i * 100];
-    const cls = x.done ? 'done' : i === cur ? 'cur' : 'lock';
+    const cls = `${x.done ? 'done' : i === cur ? 'cur' : 'lock'}${x.done && i >= (session.questShown?.[q.inst] ?? q.filled.length) ? ' fresh' : ''}`;
     return `<g class="v2-qn ${cls}" transform="translate(${cx} ${cy})">${i === cur ? '<circle class="halo" r="36"/>' : ''}<circle r="28"/><text y="${x.done ? 8 : 9}" text-anchor="middle">${x.done ? '✓' : i + 1}</text></g>`;
   }).join('');
   const labels = slots.map((x, i) => {
@@ -7080,6 +7097,7 @@ RENDER.quest = () => {
       <div><p class="v2-kicker">${esc(q.def.reward.kicker)}</p><h2>${esc(q.def.reward.title)}</h2><p>${esc(q.def.reward.text)}</p></div>
     </article>
     <div class="v2-stripes v2-qstripes" aria-hidden="true"></div>`;
+  session.questShown = { ...(session.questShown ?? {}), [q.inst]: q.filled.length };
   bindBack();
   bindQuestCard();
   on('[data-open-winter]', 'click', () => {
@@ -9302,7 +9320,7 @@ const DOT_OF = { date: 'date', pending: 'pending', special: 'special', fixed: 'e
 function calCircle(d) {
   const g = glyphName(isHiddenFromMe(d) ? '🎁' : dateEmoji(d));
   const col = ['utensils', 'glass', 'cup', 'heart', 'gift'].includes(g) ? 'var(--rosenholz)' : ['leaf', 'mountain', 'walk', 'tree', 'snow', 'sun'].includes(g) ? 'var(--oliv)' : 'var(--wein)';
-  return `<svg class="v2-circ" viewBox="0 0 40 34" style="--cc:${col}" aria-hidden="true"><path d="M8 6c10-6 26-4 28 10s-14 17-24 14S2 18 6 10c2-3 6-5 10-5"/></svg>`;
+  return `<svg class="v2-circ ${session.calDrawn ? '' : 'draw'}" viewBox="0 0 40 34" style="--cc:${col}" aria-hidden="true"><path d="M8 6c10-6 26-4 28 10s-14 17-24 14S2 18 6 10c2-3 6-5 10-5"/></svg>`;
 }
 const CAL_SCRIPT = ['ein neues Jahr zu zweit', 'Zeit für Herzklopfen', 'der Frühling kommt', 'endlich wieder draußen', 'lange Abende zu zweit', 'Sommer für euch', 'warme Nächte', 'Spätsommer zu zweit', 'goldene Tage', 'Zeit für Gemütliches', 'Kerzen und Kakao', 'die schönste Zeit für Dates'];
 RENDER.kalender = () => {
@@ -9355,6 +9373,9 @@ RENDER.kalender = () => {
         <div class="cal-arrows"><button class="icon-btn" id="prev" aria-label="Vorheriger Monat">${icon('left')}</button><button class="icon-btn" id="next" aria-label="Nächster Monat">${icon('right')}</button></div></div>
       <p class="v2-script" style="color: var(--oliv)">${esc(CAL_SCRIPT[m.getMonth()])}</p>
     </header>`;
+  const calKey = `${ym}|${inMonth.length}`;
+  session.calDrawn = session.calKey === calKey;
+  session.calKey = calKey;
   const monthList = inMonth.filter((d) => !d.failed).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   root.innerHTML = `
     ${FE2 ? v2Head : topbar({ title: 'Kalender', script: CAL_SCRIPT[m.getMonth()] })}
@@ -10130,6 +10151,15 @@ async function openTalk(d) {
   document.body.classList.add('story-open');
   if (FE2) el.classList.add('v2');
   const draw = (dir = 0) => {
+    const old = FE2 && dir && !calmMotion() ? el.querySelector('.talk-card') : null;
+    if (old) {
+      const r = old.getBoundingClientRect();
+      const fly = old.cloneNode(true);
+      fly.classList.add('v2-flyout', dir > 0 ? 'l' : 'r');
+      Object.assign(fly.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: '120' });
+      document.body.append(fly);
+      setTimeout(() => fly.remove(), 500);
+    }
     const i = order[k];
     const q = deck.questions[i];
     const memoryQ = deck.key === 'erinnerungen' && i === 11;
@@ -10150,7 +10180,7 @@ async function openTalk(d) {
         <header class="v2-talkhead"><p class="v2-kicker">${esc(deck.title.toUpperCase())} · ${k + 1} / ${order.length}</p><h2>Erzähl<br>mal</h2><p class="script">eine Frage, zwei Antworten</p></header>
         <div class="chips talk-decks">${decks.map((x) => `<button type="button" class="chip" data-talk-deck="${esc(x.key)}" aria-pressed="${x.key === deck.key}">${esc(x.title)}</button>`).join('')}</div>
         <div class="talk-stage v2-stack"><i class="b1" aria-hidden="true"></i><i class="b2 v2-checker" aria-hidden="true"></i>
-          <article class="talk-card ${dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : ''}"><div class="v2-talkin"><small>${chap ? esc(chap.label.toUpperCase()) : `FRAGE ${k + 1}`}</small><p>${esc(q)}</p><span class="script">${esc(deck.subtitle && deck.subtitle.split(/\s+/).length <= 5 ? deck.subtitle : 'für lange Abende')}</span></div></article></div>
+          <article class="talk-card ${dir ? 'v2-settle' : ''}"><div class="v2-talkin"><small>${chap ? esc(chap.label.toUpperCase()) : `FRAGE ${k + 1}`}</small><p>${esc(q)}</p><span class="script">${esc(deck.subtitle && deck.subtitle.split(/\s+/).length <= 5 ? deck.subtitle : 'für lange Abende')}</span></div></article></div>
         <div class="talk-nav"><button type="button" class="btn" data-talk-next data-skip>Überspringen</button><button type="button" class="btn primary" data-talk-next>${k === order.length - 1 ? 'Neu mischen' : 'Nächste Karte'}</button></div>
         <p class="v2-talkhint">${d ? `<button type="button" class="linkish" data-talk-keep>♥ ${memoryQ && today().getMonth() === 11 ? 'merken – für den Jahresrückblick' : 'merken'}</button> · ` : ''}nach links wischen zum Überspringen</p>`;
       markTalkSeen(deck.key, i);

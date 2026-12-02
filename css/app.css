@@ -2956,7 +2956,7 @@ body.fe2 .cal-cell.sel:not(.today) .num { text-decoration: underline; text-under
 body.fe2 .cal-cell.has-date .num { font-weight: 700; }
 body.fe2 .cal-cell.past:not(.has-date) .num { color: #B3A396; }
 .v2-circ { position: absolute; left: 50%; top: 50%; width: 40px; height: 34px; margin: -18px 0 0 -20px; overflow: visible; }
-.v2-circ path { fill: none; stroke: var(--cc); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 0; animation: v2-draw .6s ease-out both; }
+.v2-circ path { fill: none; stroke: var(--cc); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 0; }
 .cal-cell.has-date .num { color: var(--wein); }
 @keyframes v2-draw { from { stroke-dashoffset: 120; } }
 @media (prefers-reduced-motion: reduce) { .v2-circ path { animation: none; } }
@@ -3244,3 +3244,69 @@ body.pg-quest .detail-bar .back { background: rgb(244 238 227 / 15%); color: #FF
 .v2-sparks i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--butter); animation: v2-spark .7s ease-out forwards; transform: rotate(var(--a)); }
 @keyframes v2-spark { from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l))) scale(.4); } }
 @media (prefers-reduced-motion: reduce) { .v2-dc-in { transition: none; } .v2-confetti, .v2-sparks { display: none; } }
+
+/* =====================================================================
+   Etappe 4: Animationen V2 – kurz (0,3–0,8 s), weich, nur bei echten Aktionen,
+   nur transform/opacity (Ausnahme: Linien zeichnen per stroke-dashoffset)
+   ===================================================================== */
+/* 8. Jedes Tippen: leicht eindrücken, zurückfedern */
+.btn, .chip, .icon-btn, .v2-round, .al-plus, .v2-day, .v2-deck, .v2-questcard, .v2-drawteaser, .tabbar button, .fav { transition: transform .32s cubic-bezier(.3,1.6,.5,1); }
+.btn:active:not(:disabled), .chip:active, .icon-btn:active, .v2-round:active, .al-plus:active, .v2-day:active, .v2-deck:not(.locked):active, .v2-questcard:active, .v2-drawteaser:active, .tabbar button:active, .fav:active { transform: scale(.94); transition-duration: .08s; }
+.v2-heartup { position: fixed; z-index: 130; margin: -6px 0 0 -6px; color: var(--rosenholz); font-size: 16px; pointer-events: none; animation: v2-hp .7s ease-out forwards; }
+@keyframes v2-hp { from { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-34px) scale(1.15); } }
+
+/* 1. Karte ziehen: anheben, 3D-Drehung (Funken und Vibration im Skript) */
+.v2-dcard { transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
+.v2-dc-in { transition: transform .65s cubic-bezier(.3,.7,.2,1); }
+
+/* 2. Stempel: fällt ins Heft, federt, Tintenring breitet sich aus */
+.v2-stampmo .v2-stamp-c.big { animation: v2-stampfall .62s cubic-bezier(.3,1.6,.5,1) both; }
+.v2-stampmo .v2-ink { animation: v2-ink .8s ease-out .38s both; }
+@keyframes v2-stampfall { from { opacity: 0; transform: translateY(-120px) scale(1.6) rotate(-20deg); } 60% { opacity: 1; transform: translateY(0) scale(.92) rotate(-8deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(-6deg); } }
+@keyframes v2-ink { from { opacity: .7; transform: scale(.8); } to { opacity: 0; transform: scale(1.7); } }
+
+/* 3. Umschlag: Siegel wackelt und bricht, Klappe hoch, Karte gleitet heraus */
+.env.opening .env-seal { animation: v2-sealbreak .4s ease-in-out both; }
+@keyframes v2-sealbreak { 0% { transform: scale(1); } 40% { transform: scale(1.15) rotate(8deg); } 70% { transform: scale(1.1) rotate(-6deg); } 100% { transform: scale(1); } }
+.env.opening .env-flap { transition: transform .55s cubic-bezier(.4,.1,.3,1) .35s; }
+.env.opening .env-card { transition: transform .7s cubic-bezier(.22,.8,.3,1) .8s; }
+
+/* 4. Quest: Weg läuft leicht weiter, aktuelle Station pulsiert, neue Station springt auf */
+.v2-qpath { animation: v2-dash 1.2s linear infinite; }
+@keyframes v2-dash { to { stroke-dashoffset: -20; } }
+.v2-qn.cur .halo { transform-box: fill-box; transform-origin: center; animation: v2-glow 2s ease-in-out infinite; }
+@keyframes v2-glow { 0%, 100% { opacity: .9; transform: scale(.85); } 50% { opacity: 0; transform: scale(1.25); } }
+.v2-qn.fresh circle, .v2-qn.fresh text { transform-box: fill-box; transform-origin: center; animation: v2-unlock .6s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes v2-unlock { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } to { transform: scale(1); } }
+
+/* 5. Kalender: Kreis zeichnet sich wie mit dem Stift – nur beim Erscheinen */
+.v2-circ.draw path { animation: v2-draw .7s ease-out both; }
+
+/* 6. Gesprächskarten: alte Karte fliegt weg, neue richtet sich gerade */
+.v2-flyout { pointer-events: none; animation: v2-flyl .45s cubic-bezier(.4,.1,.6,1) forwards; }
+.v2-flyout.r { animation-name: v2-flyr; }
+@keyframes v2-flyl { to { transform: translateX(-120vw) rotate(-25deg); opacity: .6; } }
+@keyframes v2-flyr { to { transform: translateX(120vw) rotate(25deg); opacity: .6; } }
+.talk.v2 .talk-card.v2-settle { animation: v2-settle .45s cubic-bezier(.3,1.3,.5,1) both; }
+@keyframes v2-settle { from { transform: rotate(-5deg) scale(.96); opacity: .6; } to { transform: none; opacity: 1; } }
+
+/* 7. Date-Match: Kreise rutschen zusammen, Herz springt auf */
+.v2-pair .v2-ini.a { animation: v2-ml .55s cubic-bezier(.3,1.3,.5,1) .35s both; }
+.v2-pair .v2-ini.b { animation: v2-mr .55s cubic-bezier(.3,1.3,.5,1) .35s both; }
+.v2-pair svg { transform-origin: center; animation: v2-hb .45s cubic-bezier(.3,1.8,.5,1) .8s both; }
+@keyframes v2-ml { from { transform: translateX(-36px); } }
+@keyframes v2-mr { from { transform: translateX(36px); } }
+@keyframes v2-hb { from { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.4); } to { transform: scale(1); } }
+
+/* Alte, nicht mehr passende Effekte aus: Seitenwechsel ohne gestaffeltes Hereinschieben */
+body.ds2 .view.enter > * { animation: v2-in .3s ease-out both !important; animation-delay: 0s !important; }
+@keyframes v2-in { from { opacity: 0; } }
+
+/* Bewegung reduzieren: alles ruhig */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .chip, .icon-btn, .v2-round, .al-plus, .v2-day, .v2-deck, .v2-questcard, .v2-drawteaser, .tabbar button, .fav, .v2-dcard, .v2-dc-in { transition: none !important; }
+  .btn:active, .chip:active, .icon-btn:active, .v2-round:active, .al-plus:active, .v2-day:active, .v2-deck:active, .v2-questcard:active, .v2-drawteaser:active, .tabbar button:active, .fav:active { transform: none !important; }
+  .v2-heartup, .v2-flyout, .v2-confetti, .v2-sparks { display: none !important; }
+  .v2-stampmo .v2-stamp-c.big, .v2-stampmo .v2-ink, .env.opening .env-seal, .v2-qpath, .v2-qn.cur .halo, .v2-qn.fresh circle, .v2-qn.fresh text, .v2-circ.draw path, .talk.v2 .talk-card.v2-settle, .v2-pair .v2-ini, .v2-pair svg, .v2-matchbox, body.ds2 .view.enter > * { animation: none !important; }
+  .env.opening .env-flap, .env.opening .env-card { transition: opacity .3s ease !important; }
+}
