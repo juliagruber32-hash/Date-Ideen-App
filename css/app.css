@@ -2664,7 +2664,7 @@ body.ds2 .topbar h1, body.ds2 .al-head h1 { font-family: var(--font-display); te
 body.ds2 .topbar h1 { font-size: 2.35rem; }
 body.ds2 .al-head h1 { font-size: 2.2rem; }
 /* Kleine Überschriften über Titeln: DM Sans, 11 px, Großbuchstaben, gesperrt */
-body.ds2 .eyebrow, body.ds2 .kicker:not(.mc-status .kicker), body.ds2 .al-label, body.ds2 .al-mlabel, body.ds2 .st-kicker, body.ds2 .v2-kicker,
+body.ds2 .eyebrow, body.ds2 .kicker:not(.mc-status .kicker), body.ds2 .al-label, body.ds2 .al-mlabel, body.ds2 .st-kicker,
 body.ds2 .hc-tag, body.ds2 .swipe-label, body.ds2 .cover-tag + .eyebrow, body.ds2 .cal-next small:first-child {
   font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 3.5px; text-transform: uppercase; font-style: normal; color: var(--text-leise);
 }
@@ -2906,3 +2906,125 @@ body .v2-match-btns .btn.ghost { background: transparent !important; color: var(
 .v2-arches .fe2-coll .fe2-ph .ico { width: 30px; height: 30px; }
 .v2-arches .fe2-coll-t { font-family: var(--font-body); }
 .v2-two .btn { flex: 1; padding: 15px 12px; font-size: .95rem; min-width: 0; }
+
+/* Unsere Dates: Seetang-Kopf, Filter, Tickets, Polaroids */
+.v2-dhead { margin: calc(-12px - env(safe-area-inset-top, 0px)) calc(50% - 50vw) 0; padding: calc(26px + env(safe-area-inset-top, 0px)) max(22px, var(--gutter-r)) 30px max(22px, var(--gutter-l)); background: var(--seetang); color: var(--butter); }
+.v2-dhead > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+.v2-dhead-top { display: flex; justify-content: space-between; align-items: center; }
+.v2-dhead .v2-kicker { margin: 0; font-size: 11px; letter-spacing: 4px; color: var(--rose); font-weight: 500; }
+.v2-dhead h1 { margin: 8px auto 0; font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: .95; text-transform: uppercase; color: var(--butter); }
+.v2-round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: transparent; border: 1px solid rgb(245 239 198 / 55%); color: var(--butter); cursor: pointer; }
+.v2-round .ico { width: 20px; height: 20px; }
+.v2-dstats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px !important; }
+.v2-dstats span { border-radius: 14px; padding: 8px 12px; font-size: 11px; }
+.v2-dstats b { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin-right: 2px; }
+.v2-dstats .a { background: var(--butter); color: var(--seetang); }
+.v2-dstats .b { background: var(--rose); color: var(--wein); }
+.v2-dstats .c { border: 1px solid rgb(245 239 198 / 50%); color: var(--butter); }
+.v2-dkm { margin: 10px auto 0 !important; font-size: 12px; color: var(--butter); opacity: .85; }
+.v2-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; }
+.v2-filter::-webkit-scrollbar { display: none; }
+.v2-filter .chip { flex: none; padding: 6px 14px; font-size: 12px; }
+.v2-tk { width: 100%; text-align: left; cursor: pointer; font: inherit; padding: 0; border-radius: 12px; }
+.v2-tk-kick { font-size: 10px; letter-spacing: 2px; font-weight: 500; }
+.v2-tk .v2-ticket-main strong { color: var(--wein); font-size: 22px; overflow-wrap: break-word; hyphens: auto; }
+.v2-tk-sub { font-size: 12px; color: var(--text-leise); }
+.v2-env-ico { font-family: var(--font-body); font-size: .7em; }
+.v2-ticket-stub { width: 74px; }
+.v2-ticket-stub b { font-size: 26px; }
+.v2-ticket-stub b.w, .v2-ticket-stub b:only-child { font-family: var(--font-body); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-align: center; line-height: 1.2; }
+.v2-recent-head { display: flex; justify-content: space-between; align-items: baseline; }
+.v2-recent-head .v2-h { margin: 0; }
+.v2-recent-head .linkish { color: var(--rosenholz); }
+.v2-recent { display: flex; gap: 10px; padding: 8px 4px 6px; }
+.v2-recent .v2-pola { flex: 1 1 0; min-width: 0; border: 0; cursor: pointer; padding: 6px 6px 18px; display: grid; gap: 2px; }
+.v2-recent .v2-pola img, .v2-pola-ph { display: grid; place-items: center; width: 100%; aspect-ratio: 92 / 84; object-fit: cover; }
+.v2-pola-ph .ico { width: 26px; height: 26px; color: rgb(255 255 255 / 75%); }
+.v2-recent .cap { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Kalender */
+.v2-calhead .v2-kicker { margin: 0; font-size: 11px; letter-spacing: 4px; color: var(--rosenholz); font-weight: 500; }
+.v2-calrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.v2-calrow h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 46px; line-height: 1; color: var(--wein); text-transform: uppercase; }
+.v2-calhead .v2-script { margin: 0; font-size: 24px; }
+body.fe2 .panel.cal { background: transparent; border: 0; padding: 0; box-shadow: none; }
+body.fe2 .cal-grid.head span { font-size: 10px; letter-spacing: 2px; color: var(--text-leise); text-transform: uppercase; }
+body.fe2 .cal-cell { position: relative; min-height: 40px; background: none !important; border: 0 !important; color: var(--text); }
+body.fe2 .cal-cell .num { position: relative; z-index: 1; font-size: 14px; }
+body.fe2 .cal-cell.today .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--wein); color: var(--creme); }
+body.fe2 .cal-cell.sel:not(.today) .num { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rosenholz); }
+body.fe2 .cal-cell.has-date .num { font-weight: 700; }
+body.fe2 .cal-cell.past:not(.has-date) .num { color: #B3A396; }
+.v2-circ { position: absolute; left: 50%; top: 50%; width: 40px; height: 34px; margin: -18px 0 0 -20px; overflow: visible; }
+.v2-circ path { fill: none; stroke: var(--cc); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 0; animation: v2-draw .6s ease-out both; }
+.cal-cell.has-date .num { color: var(--wein); }
+@keyframes v2-draw { from { stroke-dashoffset: 120; } }
+@media (prefers-reduced-motion: reduce) { .v2-circ path { animation: none; } }
+.v2-mlist { list-style: none; margin: 12px 0 0; padding: 14px 0 0; border-top: 1px solid var(--linie); display: grid; gap: 2px; }
+.v2-mlist button { display: flex; gap: 12px; align-items: center; width: 100%; padding: 8px 0; border: 0; background: none; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.v2-mlist b { width: 30px; flex: none; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--rosenholz); }
+.v2-mlist strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 17px; color: var(--wein); overflow-wrap: break-word; }
+.v2-mlist small { font-size: 12px; color: var(--text-leise); }
+
+/* Gesprächskarten: rosé, Stapel aus drei Karten */
+.talk.v2 { background: var(--rose); color: var(--wein); grid-template-rows: auto auto auto 1fr auto auto; gap: 8px; }
+.talk.v2 .talk-top { justify-content: flex-end; }
+.talk.v2 .st-close { background: rgb(244 238 227 / 60%); color: var(--wein); }
+.v2-talkhead { text-align: center; margin-top: -40px; }
+.v2-talkhead .v2-kicker { margin: 0; font-size: 11px; letter-spacing: 4px; }
+.v2-talkhead h2 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: .95; text-transform: uppercase; }
+.v2-talkhead .script { margin: 0; font-size: 26px; color: var(--rosenholz); }
+.talk.v2 .talk-decks { justify-content: flex-start; }
+.talk.v2 .talk-decks .chip { border-color: var(--wein); color: var(--wein); font-size: 12px; padding: 6px 12px; }
+.talk.v2 .talk-decks .chip[aria-pressed="true"] { background: var(--wein); color: var(--creme); }
+.v2-stack { position: relative; display: grid; place-items: center; min-height: 0; }
+.v2-stack > i, .v2-stack .talk-card { grid-area: 1 / 1; width: min(270px, 74vw); height: min(350px, 46vh); border-radius: 18px; }
+.v2-stack .b1 { background: var(--oliv); transform: rotate(7deg) translate(4px, 10px); }
+.v2-stack .b2 { --c1: var(--creme); --c2: var(--rosenholz); background-size: 18px 18px; transform: rotate(-5deg) translate(2px, 4px); }
+.talk.v2 .talk-card { min-height: 0; max-height: none; background: var(--wein); border: 0; padding: 10px; box-shadow: 0 14px 30px rgb(62 9 17 / 25%); }
+.v2-talkin { height: 100%; border: 1.5px solid var(--rose); border-radius: 12px; padding: 22px 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; color: var(--creme); box-sizing: border-box; }
+.v2-talkin small { font-size: 10px; letter-spacing: 4px; color: var(--rose); }
+.talk.v2 .v2-talkin p { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(19px, 5.6vw, 25px); line-height: 1.2; color: var(--creme); overflow-wrap: break-word; hyphens: auto; }
+.v2-talkin .script { font-size: 26px; color: var(--rose); }
+.talk.v2 .talk-nav { display: flex; justify-content: center; gap: 12px; }
+.talk.v2 .talk-nav .btn { flex: 0 1 auto; border-radius: 24px; padding: 12px 20px; }
+.talk.v2 .talk-nav .btn:not(.primary) { background: transparent; border: 1px solid var(--wein); color: var(--wein); }
+.v2-talkhint { margin: 0; text-align: center; font-size: 12px; color: var(--rosenholz); }
+.v2-talkhint .linkish { color: var(--wein); font-size: 12px; }
+
+/* Umschlag: Moos, Siegel, Countdown */
+body.pg-moos { background: var(--moos); }
+body.pg-moos .detail-bar .back { background: rgb(245 239 198 / 15%); color: var(--butter); border-color: transparent; }
+.v2-envpage { display: grid; justify-items: center; text-align: center; color: var(--butter); gap: 0; }
+.v2-envpage > .v2-kicker { margin: 0; font-size: 11px; letter-spacing: 4px; color: var(--rose); }
+.v2-envpage h1 { margin: 10px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 42px; line-height: .95; text-transform: uppercase; color: var(--butter); }
+.v2-envpage > .script { margin: 2px 0 0; font-size: 28px; }
+.v2-env { width: min(310px, 86vw); margin-top: 30px; }
+.v2-env .env-back { background: var(--sand); }
+.v2-env .env-front { background: linear-gradient(to top right, var(--creme) 50%, transparent 50.5%) left / 50.5% 100% no-repeat, linear-gradient(to top left, var(--creme) 50%, transparent 50.5%) right / 50.5% 100% no-repeat, linear-gradient(var(--karte), var(--karte)) bottom / 100% 48% no-repeat; }
+.v2-env .env-seal { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: var(--rosenholz); box-shadow: 0 0 0 5px rgb(133 56 62 / 35%); }
+.v2-seal-i { position: relative; z-index: 1; font-size: 30px; color: var(--creme); line-height: 1; }
+.v2-env-for { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 6; font-size: 28px; color: var(--wein); pointer-events: none; }
+.v2-env.opening .v2-env-for { opacity: 0; transition: opacity .2s; }
+.v2-count { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
+.v2-count span { width: 66px; background: var(--butter); border-radius: 10px; padding: 8px 0; display: grid; color: var(--seetang); }
+.v2-count b { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1; }
+.v2-count small { font-size: 10px; letter-spacing: 2px; }
+.v2-envpage .env-count { margin: 12px 0 0; color: var(--creme); font-size: 13px; }
+.v2-hk { margin: 20px 0 0 !important; font-size: 12px !important; letter-spacing: 2px !important; color: var(--creme) !important; }
+.v2-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 18px 0; }
+.v2-hints span { background: var(--rose); color: var(--wein); padding: 7px 12px; border-radius: 14px; font-size: 12px; }
+.v2-envpage #env-open { margin-top: 18px; background: var(--butter); color: var(--seetang); border-color: var(--butter); }
+body.pg-moos .actions .btn { background: rgb(245 239 198 / 12%); color: var(--butter); border-color: rgb(245 239 198 / 40%); }
+.v2-envstripes { --c1: var(--moos); --c2: var(--butter); height: 34px; margin: 20px calc(50% - 50vw) calc(-1 * (var(--tabbar-h) + 36px)); }
+.v2-stack > i { pointer-events: none; }
+.talk.v2 .talk-nav, .talk.v2 .v2-talkhint { position: relative; z-index: 2; }
+.v2-stack > i, .v2-stack .talk-card { height: min(350px, 40vh); }
+.talk.v2 .talk-stage { overflow: visible; padding: 10px 0; }
+
+.v2-kicker { font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 3.5px; text-transform: uppercase; color: var(--text-leise); }
+.v2-stack .talk-card { position: relative; z-index: 1; }
+.talk.v2 .talk-decks { flex: none; align-items: center; flex-wrap: nowrap; overflow-x: auto; }
+.talk.v2 .talk-decks .chip { align-self: center; flex: none; }
+.talk.v2 .talk-card { display: block; }
+.talk.v2 .v2-talkin { height: 100%; }

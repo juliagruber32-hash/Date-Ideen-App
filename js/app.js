@@ -264,6 +264,7 @@ function render(scrollTop = false) {
   document.body.classList.toggle('ds2', DS2_PREVIEW);
   document.body.classList.toggle('fe2', FE2);
   document.body.dataset.page = current.name;
+  document.body.classList.remove('pg-moos', 'pg-rose');
   document.body.classList.toggle('pg-olive', FE2 && current.name === 'entdecken' && discover.tab === 'fuereuch' && !discover.query);
   document.body.classList.toggle('form-mode', FE2 && ['eigen', 'plan'].includes(current.name));
   setThemeColor(document.body.classList.contains('pg-olive') ? '#71774B' : appBg());
@@ -694,7 +695,36 @@ function plannerLabel(d) {
 function renderEnvelope(d, ready) {
   const until = !ready && d.openAt ? untilText(d.openAt) : '';
   const hints = [d.hint, d.wear].filter(Boolean);
-  root.innerHTML = `
+  if (FE2) {
+    document.body.classList.add('pg-moos');
+    setThemeColor('#5C5530');
+    const target = d.openAt || `${d.date}T${d.start}`;
+    const ms = Math.max(0, new Date(target) - new Date());
+    const parts = [[Math.floor(ms / 864e5), 'TAGE'], [Math.floor((ms % 864e5) / 36e5), 'STD'], [Math.floor((ms % 36e5) / 6e4), 'MIN']];
+    const when = d.openAt ? fmtDate(d.openAt.slice(0, 10), { weekday: 'long' }) + `, ${Number(d.openAt.slice(11, 13))}${d.openAt.slice(14, 16) !== '00' ? `:${d.openAt.slice(14, 16)}` : ''} Uhr` : 'nach dem Date';
+    const by = (nameOf(d.plannedBy) || '?').trim()[0]?.toUpperCase() ?? '?';
+    root.innerHTML = `
+      ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
+      <section class="v2-envpage">
+        <p class="v2-kicker">${ready ? 'ES IST SO WEIT' : 'EIN GEHEIMES DATE'}</p>
+        <h1>${ready ? 'Jetzt<br>öffnen' : 'Nicht<br>öffnen'}</h1>
+        ${ready ? '' : `<p class="script">bis ${esc(when)}</p>`}
+        <button type="button" class="env v2-env ${ready ? 'ready' : ''}" id="env" aria-label="${ready ? 'Umschlag öffnen' : 'Umschlag ist noch versiegelt'}">
+          <span class="env-card"><span class="env-card-t">${ready ? esc(dateTitle(d)) : ''}</span></span>
+          <span class="env-back"></span>
+          <span class="env-front"></span>
+          <span class="env-flap"></span>
+          <span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span><span class="script v2-seal-i">${esc(by)}</span></span>
+          <span class="script v2-env-for">für ${esc(nameOf(myRole()))}</span>
+        </button>
+        ${ready ? '' : `<div class="v2-count">${parts.map(([v, l]) => `<span><b>${String(v).padStart(2, '0')}</b><small>${l}</small></span>`).join('')}</div>`}
+        <p class="env-count" id="env-count">${ready ? 'Ihr dürft ihn jetzt öffnen.' : `${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(d.start)} Uhr`}</p>
+        ${hints.length ? `<p class="v2-kicker v2-hk">HINWEISE</p><div class="v2-hints">${hints.map((h) => `<span>${esc(h)}</span>`).join('')}</div>` : ''}
+        ${ready ? '<button type="button" class="btn primary big" id="env-open">Umschlag öffnen</button>' : ''}
+      </section>
+      <div class="actions">${calendarButtons()}</div>
+      <div class="v2-stripes v2-envstripes" aria-hidden="true"></div>`;
+  } else root.innerHTML = `
     ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
     <section class="env-wrap">
       <button type="button" class="env ${ready ? 'ready' : ''}" id="env" aria-label="${ready ? 'Umschlag öffnen' : 'Umschlag ist noch versiegelt'}">
@@ -8823,6 +8853,12 @@ function entriesFor(date) {
 // Vier Farben im Kalender: Date · Geplant · Besonderer Tag · Termin
 const DOT_OF = { date: 'date', pending: 'pending', special: 'special', fixed: 'event', event: 'event', todo: 'event', gcal: 'event', busy: 'event' };
 
+/** Version 2: Date-Tag „von Hand eingekreist“ – Farbe je Kategorie */
+function calCircle(d) {
+  const g = glyphName(isHiddenFromMe(d) ? '🎁' : dateEmoji(d));
+  const col = ['utensils', 'glass', 'cup', 'heart', 'gift'].includes(g) ? 'var(--rosenholz)' : ['leaf', 'mountain', 'walk', 'tree', 'snow', 'sun'].includes(g) ? 'var(--oliv)' : 'var(--wein)';
+  return `<svg class="v2-circ" viewBox="0 0 40 34" style="--cc:${col}" aria-hidden="true"><path d="M8 6c10-6 26-4 28 10s-14 17-24 14S2 18 6 10c2-3 6-5 10-5"/></svg>`;
+}
 const CAL_SCRIPT = ['ein neues Jahr zu zweit', 'Zeit für Herzklopfen', 'der Frühling kommt', 'endlich wieder draußen', 'lange Abende zu zweit', 'Sommer für euch', 'warme Nächte', 'Spätsommer zu zweit', 'goldene Tage', 'Zeit für Gemütliches', 'Kerzen und Kakao', 'die schönste Zeit für Dates'];
 RENDER.kalender = () => {
   const s = S();
@@ -8853,7 +8889,7 @@ RENDER.kalender = () => {
     cells.push(`
       <button class="cal-cell ${iso === todayIso ? 'today' : ''} ${iso === cal.sel ? 'sel' : ''} ${iso < todayIso ? 'past' : ''} ${types.includes('date') ? 'has-date' : ''}" data-day="${iso}" aria-label="${fmtDate(iso)}${dObj ? ` – ${esc(dateTitle(dObj))}` : ''}">
         <span class="num">${d}</span>
-        ${dObj ? `<span class="cal-ico" aria-hidden="true">${glyph(dateEmoji(dObj))}</span>` : `<span class="dots">${types.filter((t) => t !== 'date').slice(0, 3).map((t) => `<i class="dot ${t}"></i>`).join('')}</span>`}
+        ${dObj && FE2 ? calCircle(dObj) : dObj ? `<span class="cal-ico" aria-hidden="true">${glyph(dateEmoji(dObj))}</span>` : `<span class="dots">${types.filter((t) => t !== 'date').slice(0, 3).map((t) => `<i class="dot ${t}"></i>`).join('')}</span>`}
       </button>`);
   }
   const entries = entriesFor(parseISO(cal.sel));
@@ -8867,28 +8903,39 @@ RENDER.kalender = () => {
     for (const sp of specialsOn(s.settings, date)) specials.push({ iso: isoDate(date), label: sp.label });
   }
 
+  const v2Head = `
+    <header class="v2-calhead">
+      <p class="v2-kicker">${m.getFullYear()} · ${planN ? `${planN} ${planN === 1 ? 'DATE' : 'DATES'} GEPLANT` : doneN ? `${doneN} ${doneN === 1 ? 'DATE' : 'DATES'} ERLEBT` : 'NOCH FREI'}</p>
+      <div class="v2-calrow"><h1>${MONTHS[m.getMonth()]}</h1>
+        <div class="cal-arrows"><button class="icon-btn" id="prev" aria-label="Vorheriger Monat">${icon('left')}</button><button class="icon-btn" id="next" aria-label="Nächster Monat">${icon('right')}</button></div></div>
+      <p class="v2-script" style="color: var(--oliv)">${esc(CAL_SCRIPT[m.getMonth()])}</p>
+    </header>`;
+  const monthList = inMonth.filter((d) => !d.failed).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   root.innerHTML = `
-    ${topbar({ title: 'Kalender', script: CAL_SCRIPT[m.getMonth()] })}
-    ${nextD ? `
+    ${FE2 ? v2Head : topbar({ title: 'Kalender', script: CAL_SCRIPT[m.getMonth()] })}
+    ${nextD && !FE2 ? `
     <button type="button" class="cal-next" data-open-date="${nextD.id}">
       <span class="cal-next-ico" aria-hidden="true">${glyph(dateEmoji(nextD))}</span>
       <span class="grow"><small>Als Nächstes · ${inDays === 0 ? 'heute' : inDays === 1 ? 'morgen' : `in ${inDays} Tagen`}</small><strong>${esc(dateTitle(nextD))}</strong><small>${fmtDate(nextD.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(nextD.start)} Uhr</small></span>
       ${icon('right')}
     </button>` : ''}
     <section class="panel cal">
-      <div class="cal-nav">
+      ${FE2 ? '' : `<div class="cal-nav">
         <div class="cal-title"><strong>${MONTHS[m.getMonth()]} ${m.getFullYear()}</strong><small class="muted">${monthLine}</small></div>
         <div class="cal-arrows">
           <button class="icon-btn" id="prev" aria-label="Vorheriger Monat">${icon('left')}</button>
           <button class="icon-btn" id="next" aria-label="Nächster Monat">${icon('right')}</button>
         </div>
-      </div>
+      </div>`}
       <div class="cal-grid head">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d) => `<span>${d}</span>`).join('')}</div>
       <div class="cal-grid">${cells.join('')}</div>
-      <div class="legend">
+      ${FE2 ? `${monthList.length ? `<ul class="v2-mlist">${monthList.map((d) => {
+    const hid = isHiddenFromMe(d);
+    return `<li><button type="button" data-open-date="${d.id}"><b>${d.date.slice(8)}</b><span class="grow"><strong>${esc(hid ? 'Geheimes Date' : dateTitle(d))}${hid ? ' ✉' : ''}</strong><small>${esc(WD_SHORT[parseISO(d.date).getDay()])} · ${esc(d.start.replace(/:00$/, ''))} Uhr · ${esc(hid ? `Umschlag von ${nameOf(d.plannedBy)}` : plannerLabel(d))}</small></span></button></li>`;
+  }).join('')}</ul>` : ''}` : `<div class="legend">
         <span><i class="dot date"></i>Date</span><span><i class="dot pending"></i>Geplant</span>
         <span><i class="dot special"></i>Besonderer Tag</span><span><i class="dot event"></i>Termin</span>
-      </div>
+      </div>`}
       ${specials.length ? `<div class="cal-specials">${specials.slice(0, 6).map((x) => `<button type="button" class="cal-sp" data-day="${x.iso}"><b>${Number(x.iso.slice(8))}.</b> ${esc(x.label)}</button>`).join('')}</div>` : ''}
     </section>
 
@@ -9171,7 +9218,7 @@ function costSummaryHTML(d) {
 }
 
 const datesTabs = (active) => FE2 ? `
-  <nav class="al-seg" role="tablist" aria-label="Ansicht">${[['album', 'Album'], ['liste', 'Liste'], ['karte', 'Karte'], ['kosten', 'Kosten']].map(([k, l]) => `<button role="tab" data-dseg="${k === 'kosten' ? 'kosten' : 'dates'}" data-dview="${k}" aria-selected="${active === k || (active === 'dates' && k === (session.datesView ?? 'album'))}">${l}</button>`).join('')}</nav>` : `
+  <nav class="v2-filter" role="tablist" aria-label="Ansicht">${[['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['karte', 'Karte'], ['kosten', 'Kosten']].map(([k, l]) => `<button role="tab" class="chip" data-dseg="${k === 'kosten' ? 'kosten' : 'dates'}" data-dview="${k}" aria-pressed="${active === k}" aria-selected="${active === k}">${l}</button>`).join('')}</nav>` : `
   <nav class="seg-tabs" role="tablist">
     <button role="tab" data-dseg="dates" aria-selected="${active === 'dates'}">${icon('album')}Dates</button>
     <button role="tab" data-dseg="kosten" aria-selected="${active === 'kosten'}">${icon('wallet')}Kosten</button>
@@ -9627,10 +9674,23 @@ async function openTalk(d) {
   el.setAttribute('aria-label', 'Gesprächskarten');
   document.body.append(el);
   document.body.classList.add('story-open');
+  if (FE2) el.classList.add('v2');
   const draw = (dir = 0) => {
     const i = order[k];
     const q = deck.questions[i];
     const memoryQ = deck.key === 'erinnerungen' && i === 11;
+    if (FE2) {
+      el.innerHTML = `
+        <div class="talk-top"><button type="button" class="st-close" data-talk-close aria-label="Schließen">${icon('x')}</button></div>
+        <header class="v2-talkhead"><p class="v2-kicker">${esc(deck.title.toUpperCase())} · ${k + 1} / ${order.length}</p><h2>Erzähl<br>mal</h2><p class="script">eine Frage, zwei Antworten</p></header>
+        <div class="chips talk-decks">${decks.map((x) => `<button type="button" class="chip" data-talk-deck="${esc(x.key)}" aria-pressed="${x.key === deck.key}">${esc(x.title)}</button>`).join('')}</div>
+        <div class="talk-stage v2-stack"><i class="b1" aria-hidden="true"></i><i class="b2 v2-checker" aria-hidden="true"></i>
+          <article class="talk-card ${dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : ''}"><div class="v2-talkin"><small>FRAGE ${k + 1}</small><p>${esc(q)}</p><span class="script">${esc(deck.subtitle && deck.subtitle.split(/\s+/).length <= 5 ? deck.subtitle : 'für lange Abende')}</span></div></article></div>
+        <div class="talk-nav"><button type="button" class="btn" data-talk-next data-skip>Überspringen</button><button type="button" class="btn primary" data-talk-next>${k === order.length - 1 ? 'Neu mischen' : 'Nächste Karte'}</button></div>
+        <p class="v2-talkhint">${d ? `<button type="button" class="linkish" data-talk-keep>♥ ${memoryQ && today().getMonth() === 11 ? 'merken – für den Jahresrückblick' : 'merken'}</button> · ` : ''}nach links wischen zum Überspringen</p>`;
+      markTalkSeen(deck.key, i);
+      return;
+    }
     el.innerHTML = `
       <div class="talk-top">
         <div class="chips talk-decks">${decks.map((x) => `<button type="button" class="chip" data-talk-deck="${esc(x.key)}" aria-pressed="${x.key === deck.key}">${esc(x.title)}</button>`).join('')}</div>
@@ -9665,6 +9725,15 @@ async function openTalk(d) {
       draw(-1);
     }
   };
+  let tx = null;
+  el.addEventListener('touchstart', (e) => (tx = e.target.closest('.talk-stage') ? e.touches[0].clientX : null), { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (tx == null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? tx) - tx;
+    tx = null;
+    if (dx < -60) next();
+    else if (dx > 60) prev();
+  });
   el.addEventListener('click', (e) => {
     const t = e.target.closest('button');
     if (!t) return;
@@ -10243,9 +10312,25 @@ function drawDatesMap(all) {
   }).catch(() => slot.replaceWith(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Die Karte lädt gerade nicht.' })));
 }
 
+
+/** Version 2: geplantes Date als Ticket mit Countdown */
+function v2TicketHTML(d, i) {
+  const days = daysBetween(today(), parseISO(d.date));
+  const hidden = isHiddenFromMe(d);
+  const plan = hidden ? null : fullPlan(d);
+  const kick = `${fmtDate(d.date, { weekday: 'long' }).toUpperCase()} · ${fmtDate(d.date, { day: 'numeric', month: 'short' }).toUpperCase().replace('.', '')} · ${d.start.replace(/:00$/, '')} UHR`;
+  const sub = hidden ? `Umschlag von ${nameOf(d.plannedBy)}` : d.surprise && d.plannedBy === myRole() ? `Deine Überraschung für ${nameOf(other(myRole()))}` : plan?.subtitle || plannerLabel(d);
+  const stub = days <= 0 ? '<b>HEUTE</b>' : days === 1 ? '<b class="w">MOR-<br>GEN</b>' : `<b>${String(days).padStart(2, '0')}</b><small>TAGE</small>`;
+  return `<button type="button" class="v2-ticket v2-tk" data-open-date="${d.id}" style="--stub: ${i % 2 ? 'var(--butter)' : 'var(--rose)'}">
+    <span class="v2-ticket-main"><small class="v2-tk-kick" style="color:${i % 2 ? 'var(--oliv)' : 'var(--rosenholz)'}">${esc(kick)}</small><strong>${esc(hidden ? 'Geheimes Date' : dateTitle(d))}${hidden || d.surprise ? ' <span class="v2-env-ico" aria-hidden="true">✉</span>' : ''}</strong><span class="v2-tk-sub">${esc(sub)}</span></span>
+    <span class="v2-ticket-stub" style="color:${i % 2 ? 'var(--moos)' : 'var(--wein)'}">${stub}</span>
+  </button>`;
+}
+
 function renderDatesAlbum() {
   const s = S();
-  const view = session.datesView ?? 'album';
+  if (session.datesView === 'liste') session.datesView = 'erlebt';
+  const view = session.datesView ?? 'geplant';
   const upcoming = s.dates.filter((d) => !dateIsPast(d) && !d.failed).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start));
   const past = s.dates.filter((d) => dateIsPast(d) || d.failed).sort((x, y) => (y.date + y.start).localeCompare(x.date + x.start));
   const lived = past.filter((d) => !d.failed);
@@ -10262,23 +10347,38 @@ function renderDatesAlbum() {
   const bottomYears = years.filter((y) => !(top && y === seasonYear));
   const mapDates = s.dates.filter((d) => !d.failed && !isHiddenFromMe(d));
   const home = mapDates.filter((d) => !datePlaces(d).length).length;
-  const VIEWS = [['album', 'Album'], ['liste', 'Liste'], ['karte', 'Karte'], ['kosten', 'Kosten']];
-
+  const VIEWS = [['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['karte', 'Karte'], ['kosten', 'Kosten']];
+  const stamps = new Set(lived.map((d) => stampLabel(dateEmoji(d))).filter(Boolean)).size;
+  const names = S().settings.nameA && S().settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Zeit zu zweit';
+  const recent = lived.slice(0, 3);
   root.innerHTML = `
-    <header class="al-head">
-      <div><h1>Unsere Dates</h1><p class="v2-script">eure schönsten Momente</p>${stats ? `<p class="al-stats">${esc(stats)}</p>` : ''}</div>
-      <div class="al-head-btns"><button type="button" class="v2-cal-btn" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="al-plus" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div>
+    <header class="v2-dhead v2-wave" style="--wave: var(--seetang)">
+      <div class="v2-dhead-top"><p class="v2-kicker">${esc(names.toUpperCase())}</p>
+        <div class="al-head-btns"><button type="button" class="v2-round" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="v2-round" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div></div>
+      <h1>Unsere<br>Dates</h1>
+      <div class="v2-dstats">
+        <span class="a"><b>${lived.length}</b> erlebt</span><span class="b"><b>${stamps}</b> ${stamps === 1 ? 'Stempel' : 'Stempel'}</span><span class="c"><b>${upcoming.length}</b> geplant</span>
+      </div>
+      ${km ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
     </header>
-    <nav class="al-seg" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" data-al-view="${k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
-    ${view === 'album' ? `
-      <section class="al-sec"><p class="al-label">Als Nächstes</p>${albumNextHTML(upcoming)}</section>
+    <nav class="v2-filter" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" class="chip" data-al-view="${k}" aria-pressed="${view === k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
+    ${view === 'geplant' ? `
+      <section class="al-sec">${upcoming.length ? upcoming.map(v2TicketHTML).join('') : albumNextHTML([])}</section>
+      ${top ? `<section class="al-sec">${top}</section>` : ''}
+      ${recent.length ? `<section class="al-sec"><div class="v2-recent-head"><h2 class="v2-h">Zuletzt erlebt</h2><button type="button" class="linkish small" data-al-view="album">Alle ${lived.length}</button></div>
+        <div class="v2-recent">${recent.map((d, i) => {
+    const ph = photoList(d)[0];
+    return `<button type="button" class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg" data-open-date="${d.id}">${ph ? photoImg(ph) : `<span class="v2-pola-ph" style="background:${['var(--rosenholz)', 'var(--oliv)', 'var(--rose)'][i]}">${glyph(dateEmoji(d))}</span>`}<span class="cap">${esc(dateTitle(d))}</span></button>`;
+  }).join('')}</div></section>` : ''}`
+    : view === 'erlebt' ? `<section class="al-sec">${albumListHTML([], past)}</section>`
+      : view === 'album' ? `
       ${top ? `<section class="al-sec">${top}</section>` : ''}
       <section class="al-sec al-album">${albumHTML(past)}</section>
       ${bottomYears.length ? `<section class="al-sec"><p class="al-label">Jahresrückblicke</p>${bottomYears.map((y, i) => albumYearCard(y, { collage: i === 0 })).join('')}</section>` : ''}`
-    : view === 'liste' ? `<section class="al-sec">${albumListHTML(upcoming, past)}</section>`
-      : `<section class="al-sec"><div class="al-map" id="al-map"></div>
+        : `<section class="al-sec"><div class="al-map" id="al-map"></div>
         <p class="al-legend"><span><i class="al-dot done"></i>Erlebt</span><span><i class="al-dot plan"></i>Geplant</span></p>
         ${home ? `<p class="muted center">+ ${home} ${home === 1 ? 'Date' : 'Dates'} zuhause</p>` : ''}</section>`}`;
+  setThemeColor('#383C23');
 
   on('[data-al-view]', 'click', (_, el) => {
     if (el.dataset.alView === 'kosten') return go('kosten');
