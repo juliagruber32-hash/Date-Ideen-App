@@ -1,5 +1,5 @@
 // Service Worker: App offline verfügbar machen. Wetter-Anfragen gehen immer ins Netz.
-const VERSION = 'v135';
+const VERSION = 'v136';
 const SHELL = [
   './',
   'index.html',
@@ -30,13 +30,12 @@ const SHELL = [
   'js/vendor/leaflet/leaflet.js',
   'js/vendor/leaflet/leaflet.css',
   'css/fonts.css',
-  'fonts/CormorantGaramond-italic-400-latin-ext.woff2',
-  'fonts/CormorantGaramond-italic-400-latin.woff2',
-  'fonts/CormorantGaramond-normal-500-latin-ext.woff2',
-  'fonts/CormorantGaramond-normal-500-latin.woff2',
-  'fonts/DMSans-normal-400-latin-ext.woff2',
-  'fonts/DMSans-normal-400-latin.woff2',
-  'fonts/Italiana-normal-400-latin.woff2',
+  'fonts/Gloock-latin-ext.woff2',
+  'fonts/Gloock-latin.woff2',
+  'fonts/PinyonScript-latin-ext.woff2',
+  'fonts/PinyonScript-latin.woff2',
+  'fonts/DMSans-latin-ext.woff2',
+  'fonts/DMSans-latin.woff2',
   'data/ideas.json',
   'data/recipes.json',
   'data/gespraechskarten.json',

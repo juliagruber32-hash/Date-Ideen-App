@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'kalender', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'dates', karten: 'karten', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -219,7 +219,7 @@ setTimeout(() => {
 
 const ROUTE_KEY = 'datewell.route';
 // Wieder öffnen, wo man war: iOS beendet Web-Apps im Hintergrund und startet sie dann auf der Startseite neu
-const RESTORABLE = new Set(['entdecken', 'dates', 'kalender', 'mehr', 'date', 'listen', 'kosten', 'idee', 'ort']);
+const RESTORABLE = new Set(['entdecken', 'dates', 'kalender', 'karten', 'mehr', 'date', 'listen', 'kosten', 'idee', 'ort']);
 function rememberRoute() {
   try {
     if (RESTORABLE.has(current.name) || current.name === 'start') localStorage.setItem(ROUTE_KEY, JSON.stringify({ h: hashOf(current), at: Date.now() }));
@@ -1552,7 +1552,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v135';
+const APP_VERSION = 'v136';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2559,7 +2559,7 @@ function drawPlacesMap(list, center, { view = null, onMove = null } = {}) {
     placesLayer.clearLayers();
     const pts = [];
     if (center) {
-      Lf.circleMarker([center.lat, center.lon], { radius: 7, color: '#F3EFE8', weight: 3, fillColor: '#302B29', fillOpacity: 1 }).addTo(placesLayer).bindTooltip('Ihr');
+      Lf.circleMarker([center.lat, center.lon], { radius: 7, color: '#F4EEE3', weight: 3, fillColor: '#231815', fillOpacity: 1 }).addTo(placesLayer).bindTooltip('Ihr');
       pts.push([center.lat, center.lon]);
     }
     list.slice(0, 60).forEach((p, i) => {
@@ -5130,10 +5130,10 @@ const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: redu
 function setThemeColor(color) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
-const INTRO_BG = '#3A1C23';
+const INTRO_BG = '#3E0911';
 /** Hintergrund des hellen App-Looks (im Dunkelmodus dunkel). */
 function appBg() {
-  return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f3efe8';
+  return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#F4EEE3';
 }
 
 // [Seite, Text, Beginn des Tippens, Erscheinen] in Millisekunden ab Start – Tippzeit passend zur Länge
@@ -7379,7 +7379,7 @@ function drawPlanMap(plan) {
     uniq.forEach((p, i) => {
       Lf.marker([p.lat, p.lon], { icon: Lf.divIcon({ className: 'map-pin', html: `<span>${i + 1}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }), title: p.name }).addTo(planMap);
     });
-    if (pts.length > 1) Lf.polyline(pts, { color: '#562F37', weight: 3, opacity: 0.8, dashArray: '6 6' }).addTo(planMap);
+    if (pts.length > 1) Lf.polyline(pts, { color: '#4D0E12', weight: 3, opacity: 0.8, dashArray: '6 6' }).addTo(planMap);
     if (pts.length === 1) planMap.setView(pts[0], 15);
     else planMap.fitBounds(pts, { padding: [28, 28], maxZoom: 16 });
   }).catch(() => el.remove());
@@ -9432,6 +9432,30 @@ function markTalkSeen(key, i) {
     st.settings.talkSeen = { ...all, [key]: deck && list.size >= deck.questions.length ? [] : [...list] };
   });
 }
+
+/* ================================================================ Reiter „Karten“: Gesprächskarten */
+const DECK_TONES = [['var(--wein)', 'var(--rosenholz)'], ['var(--oliv)', 'var(--moos)'], ['var(--rose)', 'var(--wein)'], ['var(--seetang)', 'var(--oliv)'], ['var(--schoko)', 'var(--rosenholz)']];
+RENDER.karten = () => {
+  root.innerHTML = `
+    ${topbar({ title: 'Gesprächskarten', eyebrow: 'Für lange Abende' })}
+    <p class="muted">Eine Frage, zwei Antworten. Zieht einen Stapel – zuhause, beim Essen oder auf dem Heimweg.</p>
+    <div class="v2-decks" id="decks"><p class="muted">Lädt …</p></div>`;
+  talkDecks().then((decks) => {
+    const box = $('#decks');
+    if (!box || current.name !== 'karten') return;
+    box.innerHTML = decks.length ? decks.map((d, i) => {
+      const [c1, c2] = DECK_TONES[i % DECK_TONES.length];
+      return `<button type="button" class="v2-deck" data-deck="${esc(d.key)}">
+        <span class="v2-deck-art ${i % 2 ? 'v2-checker' : 'v2-stripes'}" style="--c1:${c1};--c2:${c2}" aria-hidden="true"></span>
+        <span class="grow"><strong>${esc(d.title)}</strong><small>${esc(d.subtitle || `${d.questions.length} Fragen`)}</small></span>${icon('right')}</button>`;
+    }).join('') : '<p class="muted">Die Gesprächskarten sind gerade nicht verfügbar.</p>';
+    on('[data-deck]', 'click', (_, el) => {
+      session.talkDeck = el.dataset.deck;
+      openTalk(null);
+    });
+  });
+};
+
 async function openTalk(d) {
   const decks = await talkDecks();
   if (!decks.length) return toast('Die Gesprächskarten sind gerade nicht verfügbar.');
@@ -9689,32 +9713,32 @@ async function shareStoryImage(year, st) {
   c.width = 1080;
   c.height = 1920;
   const g = c.getContext('2d');
-  g.fillStyle = '#5A2D36';
+  g.fillStyle = '#4D0E12';
   g.fillRect(0, 0, 1080, 1920);
-  g.strokeStyle = '#F3EFE8';
+  g.strokeStyle = '#F4EEE3';
   g.lineWidth = 9;
   for (const x of [490, 590]) {
     g.beginPath();
     g.arc(x, 380, 92, 0, Math.PI * 2);
     g.stroke();
   }
-  g.fillStyle = '#F3EFE8';
+  g.fillStyle = '#F4EEE3';
   g.textAlign = 'center';
-  g.font = '500 150px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.font = '400 150px Gloock, Georgia, serif';
   g.fillText(String(year), 540, 700);
-  g.font = 'italic 64px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.font = '84px "Pinyon Script", cursive';
   g.fillText('Euer Jahr.', 540, 790);
   const rows = [[st.entries.length, st.entries.length === 1 ? 'Date zu zweit' : 'Dates zu zweit'], st.km > 0 ? [st.km, 'Kilometer gemeinsam'] : null, st.entries.length >= 2 ? [MONTHS[st.favMonth], 'Lieblingsmonat'] : null].filter(Boolean);
   rows.forEach(([v, l], i) => {
     const y = 1000 + i * 230;
-    g.font = '500 120px "Cormorant Garamond", Cormorant, Georgia, serif';
+    g.font = '400 120px Gloock, Georgia, serif';
     g.fillText(typeof v === 'number' ? v.toLocaleString('de-DE') : v, 540, y);
     g.font = '400 40px "DM Sans", system-ui, sans-serif';
     g.fillText(l, 540, y + 60);
   });
-  g.font = 'italic 56px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.font = '72px "Pinyon Script", cursive';
   g.fillText('It’s date o’clock', 540, 1740);
-  g.font = '500 44px "Cormorant Garamond", Cormorant, Georgia, serif';
+  g.font = '400 44px Gloock, Georgia, serif';
   g.fillText('Datewell', 540, 1820);
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
   const file = new File([blob], `datewell-${year}.png`, { type: 'image/png' });
@@ -10079,7 +10103,7 @@ function renderDatesAlbum() {
   root.innerHTML = `
     <header class="al-head">
       <div><h1>Unsere Dates</h1>${stats ? `<p class="al-stats">${esc(stats)}</p>` : ''}</div>
-      <button type="button" class="al-plus" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button>
+      <div class="al-head-btns"><button type="button" class="v2-cal-btn" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="al-plus" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div>
     </header>
     <nav class="al-seg" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" data-al-view="${k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
     ${view === 'album' ? `
@@ -10099,6 +10123,7 @@ function renderDatesAlbum() {
     scrollTo(0, 0);
   });
   on('[data-go-own]', 'click', () => go('eigen'));
+  on('[data-go-cal]', 'click', () => go('kalender'));
   on('[data-go-neu]', 'click', () => go('neu'));
   on('[data-open-date]', 'click', (e, el) => {
     if (e.target.closest('[data-prep]')) return;
@@ -10144,7 +10169,7 @@ RENDER.dates = () => {
   };
 
   root.innerHTML = `
-    ${topbar({ title: 'Unsere Dates' })}
+    ${topbar({ title: 'Unsere Dates', actions: `<button type="button" class="share-btn" data-go-cal aria-label="Kalender">${icon('calendar')}</button>` })}
     ${datesTabs('dates')}
     ${past.length ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Jahresrückblick ${today().getFullYear()}</strong><br><small class="muted">Euer Fotobuch mit allen Dates</small></span>${icon('right')}</button>`
       : upcoming.length ? `<div class="book-teaser waiting" aria-disabled="true">${icon('book')}<span class="grow"><strong>Jahresrückblick ${today().getFullYear()}</strong><br><small class="muted">Füllt sich mit eurem ersten Date</small></span></div>` : ''}
@@ -10160,6 +10185,7 @@ RENDER.dates = () => {
   bindBack();
   bindDatesTabs();
   on('[data-go-book]', 'click', () => go('rueckblick'));
+  on('[data-go-cal]', 'click', () => go('kalender'));
   on('[data-go-own]', 'click', () => go('eigen'));
   on('[data-go-neu]', 'click', () => go('neu'));
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
