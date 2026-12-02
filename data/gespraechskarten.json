@@ -95,6 +95,69 @@
         "Welcher Streit war im Nachhinein eigentlich lustig?",
         "Welcher Moment aus diesem Jahr soll in den Jahresrückblick?"
       ]
+    },
+    {
+      "key": "winter",
+      "title": "Winter",
+      "kicker": "Für lange Abende",
+      "subtitle": "Fragen für kalte Tage, warme Decken und das Ende des Jahres",
+      "questions": [
+        "Welcher Wintermoment aus deiner Kindheit fühlt sich noch heute warm an?",
+        "Wie lief Weihnachten bei dir zu Hause ab, als du klein warst?",
+        "Welches Geschenk hast du dir als Kind am meisten gewünscht – und hast du es bekommen?",
+        "Gibt es ein Essen, das für dich nach Winter schmeckt?",
+        "Was war der schönste Schneetag deines Lebens?",
+        "Welche Familientradition möchtest du unbedingt behalten?",
+        "Welche Tradition würdest du am liebsten still und leise abschaffen?",
+        "Wie haben wir unseren ersten gemeinsamen Winter verbracht?",
+        "Welcher Moment aus diesem Jahr darf auf keinen Fall vergessen werden?",
+        "Wofür bist du in diesem Jahr besonders dankbar?",
+        "Was hast du dieses Jahr über dich gelernt?",
+        "Wann hast du dich mir dieses Jahr besonders nah gefühlt?",
+        "Wie sieht dein perfekter Wintersonntag aus, von morgens bis abends?",
+        "Glühwein, Kinderpunsch oder heiße Schokolade – und warum?",
+        "Welcher Weihnachtsfilm ist für dich Pflicht?",
+        "Welches Weihnachtslied würdest du am liebsten nie wieder hören?",
+        "Schneeballschlacht: Wer von uns gewinnt, und mit welcher Taktik?",
+        "Was war das schrägste Geschenk, das du je bekommen hast?",
+        "Wenn du ein Plätzchen wärst, welches wärst du?",
+        "Team „Baum schon im Advent“ oder Team „Baum erst an Heiligabend“?",
+        "Was macht dich im Winter zuverlässig schlecht gelaunt – und was hilft dagegen?",
+        "Welche kleine Geste von mir wärmt dich an kalten Tagen am meisten?",
+        "Wir sind eine Woche eingeschneit: Was machen wir die ganze Zeit?",
+        "Welches Wintergericht soll ich unbedingt einmal für dich kochen?",
+        "Wie sieht unser Weihnachten in zehn Jahren aus?",
+        "Welche Tradition möchtest du mit mir ganz neu erfinden?",
+        "Wohin würdest du gern einmal im Winter verreisen?",
+        "Was möchtest du im neuen Jahr unbedingt mit mir erleben?",
+        "Was möchtest du im neuen Jahr für dich selbst anders machen?",
+        "Wobei kann ich dich im nächsten Jahr am besten unterstützen?",
+        "Wie sähe unser perfekter Rückzugsort für einen Winter zu zweit aus?",
+        "Du hast einen einzigen Wunsch für uns fürs nächste Jahr. Welcher ist es?",
+        "Welchen Traum hast du lange nicht mehr laut ausgesprochen?",
+        "Was soll man sich über unser gemeinsames Jahr einmal erzählen?",
+        "Worauf freust du dich im nächsten Jahr jetzt schon?",
+        "Was möchtest du mir noch sagen, bevor dieses Jahr zu Ende geht?"
+      ],
+      "chapters": [
+        {
+          "label": "Kapitel I · Erinnern",
+          "from": 0
+        },
+        {
+          "label": "Kapitel II · Gemütlich",
+          "from": 12
+        },
+        {
+          "label": "Kapitel III · Träumen",
+          "from": 24
+        }
+      ],
+      "ordered": true,
+      "locked": "winter",
+      "lockedText": "Schaltet ihr mit der Advents-Quest frei",
+      "endText": "Das war der ganze Stapel. Danke für jede Antwort.",
+      "endButton": "Von vorn mischen"
     }
   ]
 }

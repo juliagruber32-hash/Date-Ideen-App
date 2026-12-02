@@ -3103,3 +3103,144 @@ body.ds2 .ms-card p { font-family: var(--font-body) !important; font-size: 15px 
 /* 9. Abstand unten: Menüleiste + Safe Area + 24 px */
 body.ds2:not(.form-mode) .view { padding-bottom: calc(62px + 22px + 24px + env(safe-area-inset-bottom, 0px)) !important; }
 body.ds2 .sticky-actions { bottom: calc(62px + 22px + 12px + env(safe-area-inset-bottom, 0px)); }
+
+/* ================= Etappe 3: Spielgefühl ================= */
+/* Startseite */
+.v2-questcard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px; border-radius: 16px; background: var(--oliv); color: var(--creme); border: 0; font: inherit; cursor: pointer; }
+.v2-questcard.invite { display: grid; gap: 6px; cursor: default; }
+.v2-questcard .v2-kicker { margin: 0; color: #FFFFFF; }
+.v2-questcard h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1; text-transform: uppercase; color: var(--butter); }
+.v2-questcard p { margin: 0; }
+.v2-questcard strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.15; color: var(--butter); margin-top: 2px; }
+.v2-questcard .btn.primary { background: var(--butter); color: var(--seetang); border-color: var(--butter); }
+.v2-questcard .linkish { color: #FFFFFF; }
+.v2-qdots { display: flex; gap: 5px; flex: none; }
+.v2-qdots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed var(--butter); }
+.v2-qdots i.on { background: var(--butter); border-style: solid; }
+.v2-drawteaser { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--linie); background: var(--karte); text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.v2-drawteaser strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--wein); }
+.v2-drawteaser small { color: var(--text-leise); }
+.v2-dt-cards { position: relative; flex: none; width: 52px; height: 54px; }
+.v2-dt-cards i { position: absolute; top: 4px; width: 32px; height: 44px; border-radius: 5px; border: 2px solid var(--creme); box-shadow: 0 0 0 1px var(--linie); }
+.v2-dt-cards i:first-child { left: 2px; transform: rotate(-10deg); }
+.v2-dt-cards i:last-child { left: 16px; transform: rotate(8deg); }
+/* Kartenrückseiten */
+.v2-back-a { background: repeating-linear-gradient(90deg, var(--oliv) 0 10px, var(--moos) 10px 20px); }
+.v2-back-b { background: repeating-linear-gradient(0deg, var(--wein) 0 10px, var(--rosenholz) 10px 20px); }
+.v2-back-c { background: repeating-conic-gradient(var(--rose) 0 25%, var(--wein) 0 50%) 0 0 / 16px 16px; }
+
+/* Karte ziehen */
+body.pg-wein { background: var(--wein); }
+body.pg-wein .detail-bar .back { background: rgb(244 238 227 / 12%); color: var(--creme); border-color: transparent; }
+.v2-drawhead { text-align: center; color: var(--creme); }
+.v2-drawhead .v2-kicker { margin: 0; color: var(--rose); }
+.v2-drawhead h1 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: .95; text-transform: uppercase; color: var(--rose); }
+.v2-drawhead .script { margin: 4px 0 0; font-size: 26px; color: var(--creme); }
+.v2-drawchips { justify-content: center; }
+body.pg-wein .v2-drawchips .chip { color: var(--creme); border-color: rgb(244 238 227 / 45%); }
+body.pg-wein .v2-drawchips .chip[aria-pressed="true"] { background: var(--creme); color: var(--wein); border-color: var(--creme); }
+.v2-fan { display: flex; justify-content: center; align-items: flex-start; min-height: 290px; padding-top: 16px; perspective: 1000px; }
+.v2-dcard { position: relative; width: 31%; max-width: 160px; aspect-ratio: 5 / 7; margin: 0 -3%; border: 0; padding: 0; background: none; cursor: pointer; transform: translateY(var(--y)) rotate(var(--r)); transition: transform .3s ease; }
+.v2-dcard:nth-child(2) { z-index: 2; }
+.v2-dc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+.v2-dcard.up .v2-dc-in { transform: rotateY(180deg); }
+.v2-dcard.up { z-index: 3; transform: translateY(-10px) rotate(0deg) scale(1.08); }
+.v2-dc-back, .v2-dc-front { position: absolute; inset: 0; border-radius: 14px; border: 5px solid var(--creme); -webkit-backface-visibility: hidden; backface-visibility: hidden; display: grid; place-items: center; box-shadow: 0 10px 24px rgb(0 0 0 / 25%); }
+.v2-dc-seal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--rosenholz); color: var(--creme); font-family: var(--font-display); font-size: 24px; box-shadow: 0 0 0 4px rgb(133 56 62 / 35%); }
+.v2-dc-front { transform: rotateY(180deg); background: var(--karte); align-content: center; gap: 4px; padding: 10px 8px; text-align: center; color: var(--text); }
+.v2-dc-front .v2-illu { width: 40px; height: 40px; }
+.v2-dc-front .v2-illu .ico { width: 34px; height: 34px; }
+.v2-dc-front strong { font-family: var(--font-display); font-weight: 400; font-size: 15px; line-height: 1.12; color: var(--wein); overflow-wrap: break-word; hyphens: auto; }
+.v2-dc-front small { font-size: 10px; color: var(--text-leise); }
+.v2-dc-front em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--rosenholz); text-decoration: underline; }
+.v2-drawload { color: var(--creme); }
+.v2-drawhint { text-align: center; margin: 8px 0 0; color: var(--creme); font-size: 13px; }
+.v2-mix { justify-self: center; align-self: center; margin: 0 auto; background: transparent !important; color: var(--creme) !important; border: 1px solid rgb(244 238 227 / 45%) !important; }
+.v2-mix:disabled { opacity: .55; }
+.v2-drawstrip { --c1: var(--rosenholz); --c2: var(--wein); height: 16px; margin: 10px calc(50% - 50vw) 0; }
+
+/* Date-Pass */
+.v2-passhead { margin: 0 calc(50% - 50vw); margin-top: -64px; padding: 70px max(22px, var(--gutter-r)) 30px max(22px, var(--gutter-l)); background: var(--wein); text-align: center; color: var(--rose); }
+.v2-passhead > * { max-width: 520px; margin-left: auto !important; margin-right: auto !important; }
+.v2-passhead .v2-kicker { margin: 0; color: var(--rose); }
+.v2-passhead h1 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 42px; line-height: .95; text-transform: uppercase; color: var(--rose); }
+.v2-passhead .script { margin: 4px 0 0; font-size: 26px; color: var(--creme); }
+.v2-pbar { height: 8px; border-radius: 4px; background: var(--burgunder); margin-top: 14px !important; overflow: hidden; }
+.v2-pbar i { display: block; height: 100%; border-radius: 4px; background: var(--rose); }
+body[data-page="pass"] .detail-bar { position: relative; z-index: 3; }
+body[data-page="pass"] .detail-bar .back { background: rgb(244 238 227 / 12%); color: var(--creme); border-color: transparent; }
+.v2-stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; margin-top: 18px; }
+.v2-stamp { display: grid; justify-items: center; gap: 6px; border: 0; background: none; font: inherit; color: var(--text); padding: 0; cursor: default; }
+.v2-stamp.got { cursor: pointer; }
+.v2-stamp small { font-size: 12px; text-align: center; line-height: 1.2; }
+.v2-stamp:not(.got) small { color: var(--text-leise); }
+.v2-stamp-c { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: var(--creme); box-shadow: 0 0 0 3px var(--creme), 0 0 0 4px var(--sc); }
+.v2-stamp-c .ico { width: 26px; height: 26px; }
+.v2-stamp-c.empty { background: none; box-shadow: none; border: 2px dashed var(--linie); color: var(--linie); font-family: var(--font-display); font-size: 22px; }
+.v2-stamp-c.big { width: 96px; height: 96px; }
+.v2-stamp-c.big .ico { width: 40px; height: 40px; }
+.v2-rare { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 16px; border-radius: 16px; background: var(--rose); color: var(--wein); }
+.v2-rare-ico { flex: none; width: 58px; height: 58px; border-radius: 50%; border: 2px dashed var(--wein); display: grid; place-items: center; }
+.v2-rare .v2-kicker { margin: 0; color: var(--wein); }
+.v2-rare h2 { margin: 2px 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; }
+.v2-rare p { margin: 0; font-size: 13px; }
+.v2-passfoot { text-align: center; color: var(--text-leise); font-size: 14px; }
+.v2-passfoot .hl, .v2-dstats button.b { color: var(--wein); }
+
+/* Quest */
+body.pg-quest { background: var(--oliv); }
+body.pg-quest .detail-bar .back { background: rgb(244 238 227 / 15%); color: #FFFFFF; border-color: transparent; }
+.v2-qhead { text-align: center; color: var(--butter); }
+.v2-qhead .v2-kicker { margin: 0; color: #FFFFFF; }
+.v2-qhead h1 { margin: 8px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 42px; line-height: .95; text-transform: uppercase; color: var(--butter); }
+.v2-qhead .script { margin: 4px 0 0; font-size: 26px; color: var(--butter); min-height: 1em; }
+.v2-qtext { text-align: center; color: #FFFFFF; margin: 0 8px; }
+.v2-qbtn { justify-self: center; margin: 0 auto; background: var(--butter) !important; color: var(--seetang) !important; border-color: var(--butter) !important; }
+.v2-qmap { position: relative; width: min(100%, 340px); margin: 0 auto; }
+.v2-qmap svg { width: 100%; height: auto; display: block; overflow: visible; }
+.v2-qpath { fill: none; stroke: var(--butter); stroke-width: 2.5; stroke-dasharray: 2 8; stroke-linecap: round; }
+.v2-qn circle { stroke-width: 2.5; }
+.v2-qn.done circle:not(.halo) { fill: var(--wein); stroke: var(--butter); }
+.v2-qn.cur circle:not(.halo) { fill: var(--rose); stroke: var(--wein); }
+.v2-qn.cur .halo { fill: rgb(245 239 198 / 25%); stroke: none; }
+.v2-qn.lock circle { fill: none; stroke: var(--butter); stroke-dasharray: 5 5; }
+.v2-qn text { font-family: var(--font-display); font-size: 24px; fill: var(--butter); }
+.v2-qn.cur text { fill: var(--wein); }
+.v2-ql { position: absolute; transform: translateX(-50%); width: 150px; text-align: center; color: #FFFFFF; }
+.v2-ql strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 15px; line-height: 1.1; color: var(--butter); }
+.v2-ql small { font-size: 11px; }
+.v2-qnext { padding: 16px; border-radius: 16px; background: var(--creme); color: var(--text); }
+.v2-qnext .v2-kicker { margin: 0; color: var(--moos); }
+.v2-qnext h2 { margin: 4px 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--wein); }
+.v2-qnext p { margin: 0; }
+.v2-reward { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 16px; background: var(--creme); color: var(--text); }
+.v2-reward.open { cursor: pointer; box-shadow: 0 0 0 2px var(--butter); }
+.v2-reward-art { flex: none; width: 46px; height: 56px; border-radius: 6px; --c1: var(--wein); --c2: var(--rosenholz); transform: rotate(-6deg); }
+.v2-reward .v2-kicker { margin: 0; color: var(--rosenholz); }
+.v2-reward h2 { margin: 2px 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--wein); }
+.v2-reward p { margin: 0; font-size: 13px; color: var(--text-leise); }
+.v2-qstripes { --c1: var(--oliv); --c2: var(--butter); height: 18px; margin: 6px calc(50% - 50vw) 0; }
+
+/* Gesperrter Stapel, Abschlusskarte */
+.v2-deck.locked { opacity: .75; cursor: default; }
+.v2-deck-lock { display: flex; align-items: center; gap: 5px; color: var(--rosenholz) !important; font-weight: 600; }
+.v2-deck-lock .ico { width: 13px; height: 13px; }
+.v2-talkin.end { justify-content: center; }
+.v2-talkin.end .script { font-size: 30px; line-height: 1.15; color: var(--rose); margin: 0; }
+
+/* Momente: Stempel, Quest */
+.mo-stamp, .mo-quest { background: rgb(244 238 227 / 94%) !important; }
+.v2-stampmo, .v2-questmo { display: grid; justify-items: center; gap: 8px; text-align: center; color: var(--text); position: relative; }
+.v2-stampmo h2, .v2-questmo h2 { margin: 6px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 28px; color: var(--wein); text-transform: uppercase; }
+.v2-questmo .script { margin: 0; font-size: 26px; color: var(--rosenholz); }
+.v2-stampmo .v2-kicker, .v2-questmo .v2-kicker { margin: 0; color: var(--rosenholz); }
+.v2-ink { position: absolute; top: 34px; left: 50%; width: 96px; height: 96px; margin-left: -48px; border-radius: 50%; border: 3px solid var(--wein); opacity: 0; pointer-events: none; }
+
+/* Konfetti und Funken */
+.v2-confetti { position: fixed; inset: 0; z-index: 120; pointer-events: none; overflow: hidden; }
+.v2-confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: v2-fall var(--d) cubic-bezier(.3,.6,.4,1) forwards; }
+@keyframes v2-fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: .9; } }
+.v2-sparks { position: fixed; z-index: 120; width: 0; height: 0; pointer-events: none; }
+.v2-sparks i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--butter); animation: v2-spark .7s ease-out forwards; transform: rotate(var(--a)); }
+@keyframes v2-spark { from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l))) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .v2-dc-in { transition: none; } .v2-confetti, .v2-sparks { display: none; } }

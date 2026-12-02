@@ -1,0 +1,83 @@
+{
+  "quests": [
+    {
+      "key": "advent",
+      "from": "12-01",
+      "to": "01-06",
+      "show": "12-01",
+      "kicker": "4 Dates bis Weihnachten",
+      "title": "Advents-Quest",
+      "script": "eure Wintergeschichte in vier Kapiteln",
+      "invite": "Vier Dates, ein Winter, eine Belohnung. Habt ihr Lust auf eure Advents-Quest?",
+      "inviteYes": "Wir sind dabei",
+      "inviteLater": "Vielleicht später",
+      "stations": [
+        {
+          "key": "suess",
+          "label": "Süßes",
+          "title": "Plätzchen-Nachmittag",
+          "text": "Mehl auf der Nase, Musik an, die Hälfte wird vorher genascht.",
+          "ideas": [
+            "plaetzchen-duell",
+            "lebkuchen-backen",
+            "lebkuchenhaus"
+          ],
+          "words": "plätzchen|lebkuchen|kekse",
+          "homeWords": "back|koch"
+        },
+        {
+          "key": "markt",
+          "label": "Draußen",
+          "title": "Auf den Markt",
+          "text": "Ein Glühwein, ein gebrannte-Mandeln-Tütchen, eine Runde über den Markt.",
+          "ideas": [
+            "weihnachtsmarkt",
+            "weihnachtsmarkt-hopping"
+          ],
+          "words": "weihnachtsmarkt|nikolausmarkt|adventsmarkt|christkindl|markt"
+        },
+        {
+          "key": "leuchten",
+          "label": "Leuchten",
+          "title": "Lichterspaziergang",
+          "text": "Warm einpacken und die schönsten Fenster der Stadt suchen.",
+          "ideas": [
+            "lichterspaziergang"
+          ],
+          "words": "lichter|winterwander",
+          "darkWalk": true
+        },
+        {
+          "key": "finale",
+          "label": "Finale",
+          "title": "Ein Abend nur für euch",
+          "text": "Fondue, Raclette oder euer Lieblingsessen. Kerzen an, Handys weg.",
+          "ideas": [
+            "fondue",
+            "raclette",
+            "fondue-schoko",
+            "eislaufen-fondue"
+          ],
+          "words": "fondue|raclette",
+          "homeFood": true
+        }
+      ],
+      "texts": {
+        "stationDone": "Kapitel geschafft ♥",
+        "next": "Als Nächstes:",
+        "doneTitle": "Ihr habt es geschafft",
+        "doneScript": "eure Wintergeschichte ist komplett",
+        "doneText": "Als Dankeschön gehört euch jetzt die Kartenbox Winter: 36 Fragen für lange Abende.",
+        "doneButton": "Karten öffnen",
+        "partial": "Diesmal nicht ganz – macht nichts ♥ Eure erlebten Stationen bleiben im Date-Pass."
+      },
+      "reward": {
+        "deck": "winter",
+        "kicker": "Belohnung",
+        "title": "Kartenbox „Winter“",
+        "text": "36 neue Gesprächskarten für lange Abende",
+        "minPartial": 2
+      }
+    }
+  ]
+}

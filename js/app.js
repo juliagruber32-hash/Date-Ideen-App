@@ -43,7 +43,7 @@ const drafts = {}; // ungespeicherte Eingaben auf dem Plan-Bildschirm, pro Idee
 
 /* ================================================================ Navigation */
 
-const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'dates', karten: 'karten', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
+const TAB_OF = { start: 'start', suggest: 'start', plan: 'start', poll: 'start', match: 'start', neu: 'start', impressum: 'mehr', datenschutz: 'mehr', agb: 'mehr', entdecken: 'entdecken', idee: 'entdecken', ort: 'entdecken', cdate: 'entdecken', sammlung: 'entdecken', teilen: 'entdecken', kosten: 'dates', eigen: 'dates', moderation: 'mehr', schnell: 'mehr', titelbilder: 'mehr', stapel: 'mehr', einladen: 'mehr', code: 'mehr', trennen: 'mehr', rueckblick: 'dates', kalender: 'dates', karten: 'karten', pass: 'dates', quest: 'start', ziehen: 'start', listen: 'listen', dates: 'dates', date: 'dates', mehr: 'mehr' };
 const RENDER = {};
 // Ohne Anmeldung erreichbar: Anmeldung und rechtliche Seiten
 const OPEN_ROUTES = new Set(['konto', 'impressum', 'datenschutz', 'agb']);
@@ -264,7 +264,7 @@ function render(scrollTop = false) {
   document.body.classList.toggle('ds2', DS2_PREVIEW);
   document.body.classList.toggle('fe2', FE2);
   document.body.dataset.page = current.name;
-  document.body.classList.remove('pg-moos', 'pg-rose');
+  document.body.classList.remove('pg-moos', 'pg-rose', 'pg-quest', 'pg-wein');
   document.body.classList.toggle('pg-olive', FE2 && current.name === 'entdecken' && discover.tab === 'fuereuch' && !discover.query);
   document.body.classList.toggle('form-mode', FE2 && ['eigen', 'plan'].includes(current.name));
   setThemeColor(document.body.classList.contains('pg-olive') ? '#71774B' : appBg());
@@ -872,7 +872,7 @@ function showMoment(html, { ms = 1600, cls = '', onClose = null, keep = false } 
 function maybeMoments() {
   if (session.moment || !myRole() || document.querySelector('.sheet-backdrop')) return;
   if (!['start', 'date', 'dates', 'entdecken'].includes(current.name)) return;
-  maybeErlebt() || maybeMatchMoment() || maybeMilestone();
+  maybeErlebt() || maybeQuestStep() || maybeStamp() || maybeMatchMoment() || maybeMilestone();
 }
 
 /* --- 2. Date-Match: einmal pro Match, auch wenn er entstanden ist, während man weg war --- */
@@ -1605,7 +1605,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v139';
+const APP_VERSION = 'v140';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6792,6 +6792,439 @@ function nextPlanner() {
 RENDER.neu = () => RENDER.start();
 
 
+
+/* ================================================================ Etappe 3: Spielgefühl
+   Grundregel: Spaß ohne Druck. Keine Punkte zum Vergleichen, nichts geht verloren.
+   Alles liegt pro Paar in settings.game und ist auf beiden Handys gleich. */
+const gameState = () => S().settings.game ?? {};
+function gameUpdate(fn) {
+  store.update((st) => {
+    const g = JSON.parse(JSON.stringify(st.settings.game ?? {}));
+    fn(g);
+    st.settings.game = g;
+  });
+}
+/** Zufall mit festem Startwert – beide Handys ziehen dieselben Karten */
+function seededRandom(str) {
+  let h = 2166136261;
+  for (const ch of String(str)) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return () => {
+    h += 0x6D2B79F5;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function dateTextOf(d) {
+  const p = fullPlan(d) ?? d;
+  const idea = ideaById(p.ideaId ?? d.ideaId);
+  return [p.title, d.title, idea?.title, ...(p.steps ?? []).map((x) => `${x.title ?? ''} ${x.place?.name ?? ''} ${x.place?.category ?? ''}`)].filter(Boolean).join(' ').toLowerCase();
+}
+const dateAtHome = (d) => {
+  const p = fullPlan(d) ?? d;
+  const idea = ideaById(p.ideaId ?? d.ideaId);
+  return idea?.reach === 0 || (!(p.steps ?? []).some((x) => x.place?.lat != null) && /zuhause|zu hause|daheim|wohnzimmer|küche|backen|kochen/.test(dateTextOf(d)));
+};
+
+/* --- Date-Pass: Stempel ------------------------------------------------------ */
+const STAMPS = [
+  { key: 'cafe', label: 'Café', ico: 'cup', test: (t, g) => g === 'cup' || /café|cafe|kaffee|frühstück|brunch|kuchen/.test(t) },
+  { key: 'fondue', label: 'Fondue', ico: 'utensils', test: (t) => /fondue|raclette/.test(t) },
+  { key: 'kino', label: 'Kino', ico: 'film', test: (t, g) => g === 'film' || /kino|film/.test(t) },
+  { key: 'picknick', label: 'Picknick', ico: 'leaf', test: (t) => /picknick/.test(t) },
+  { key: 'konzert', label: 'Konzert', ico: 'music', test: (t, g) => g === 'music' || /konzert|jazz|oper|live-musik|livemusik/.test(t) },
+  { key: 'markt', label: 'Markt', ico: 'tree', test: (t) => /markt|christkindl/.test(t) },
+  { key: 'sterne', label: 'Sterne', ico: 'star', test: (t) => /stern|planetarium|sternwarte/.test(t) },
+  { key: 'sauna', label: 'Sauna', ico: 'leaf', test: (t) => /sauna|therme|wellness|spa\b/.test(t) },
+  { key: 'kochkurs', label: 'Kochen', ico: 'utensils', test: (t) => /kochkurs|kochen|backen|plätzchen|pasta selbst|kochabend/.test(t) },
+  { key: 'ausflug', label: 'Ausflug', ico: 'mountain', test: (t, g, d) => g === 'mountain' || ideaById(d.ideaId)?.reach === 2 || /ausflug|wander|bergtour/.test(t) },
+  { key: 'museum', label: 'Museum', ico: 'frame', test: (t, g) => g === 'frame' || /museum|ausstellung|galerie/.test(t) },
+  { key: 'ueberraschung', label: 'Überraschung', ico: 'gift', test: (t, g, d) => !!d.surprise },
+  { key: 'schnee', label: 'Erster Schnee', ico: 'snow', rare: true, hint: 'Macht ein Date an einem Tag mit Schnee.', test: (t, g, d) => {
+    const w = (fullPlan(d) ?? d).weather;
+    return !!(w?.snow || /schnee/i.test(w?.label ?? ''));
+  } },
+  { key: 'jahrestag', label: 'Jahrestag', ico: 'heart', rare: true, hint: 'Macht ein Date an eurem Jahrestag.', test: (t, g, d) => !!S().settings.anniversary && String(S().settings.anniversary).slice(5, 10) === d.date.slice(5, 10) },
+  { key: 'sonnenaufgang', label: 'Sonnenaufgang', ico: 'sun', rare: true, hint: 'Ein Date, das vor 8 Uhr beginnt.', test: (t, g, d) => !!d.start && d.start < '08:00' },
+];
+const STAMP_TONES = ['var(--wein)', 'var(--oliv)', 'var(--rosenholz)', 'var(--moos)', 'var(--seetang)'];
+/** Gesammelte Stempel: aus den erlebten Dates berechnet, bleiben für immer */
+function passStamps() {
+  const got = new Map();
+  for (const d of doneDates()) {
+    const t = dateTextOf(d);
+    const g = glyphName(dateEmoji(d));
+    for (const st of STAMPS) if (!got.has(st.key) && st.test(t, g, d)) got.set(st.key, d);
+  }
+  return STAMPS.map((st) => ({ ...st, got: got.get(st.key) ?? null }));
+}
+
+RENDER.pass = () => {
+  const list = passStamps();
+  const n = list.filter((x) => x.got).length;
+  const since = S().settings.connectedSince?.slice(0, 4) || doneDates()[0]?.date.slice(0, 4) || '';
+  const names = S().settings.nameA && S().settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Ihr zwei';
+  const rare = list.find((x) => x.rare && !x.got);
+  const q = questNow();
+  setThemeColor('#4D0E12');
+  root.innerHTML = `
+    ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
+    <header class="v2-passhead v2-wave" style="--wave: var(--wein)">
+      <p class="v2-kicker">${esc(names.toUpperCase())}${since ? ` · SEIT ${since}` : ''}</p>
+      <h1>Euer<br>Date-Pass</h1>
+      <p class="script">${n} von ${list.length} Stempeln gesammelt</p>
+      <div class="v2-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${n}"><i style="width:${Math.round((n / list.length) * 100)}%"></i></div>
+    </header>
+    <div class="v2-stamps">${list.map((st, i) => st.got ? `
+      <button type="button" class="v2-stamp got" data-open-date="${st.got.id}" aria-label="${esc(st.label)} – ${esc(dateTitle(st.got))}"><span class="v2-stamp-c" style="--sc:${STAMP_TONES[i % STAMP_TONES.length]}">${icon(st.ico)}</span><small>${esc(st.label)}</small></button>`
+    : `<span class="v2-stamp"><span class="v2-stamp-c empty">?</span><small>${esc(st.label)}</small></span>`).join('')}</div>
+    ${rare ? `<article class="v2-rare"><span class="v2-rare-ico">${icon(rare.ico)}</span><div><p class="v2-kicker">Seltener Stempel</p><h2>${esc(rare.label)}</h2><p>${esc(rare.hint)}</p></div></article>` : ''}
+    <p class="v2-passfoot">${q && q.joined && !q.rewardOpen ? `Die ${esc(q.def.title)} schaltet die <span class="hl">Kartenbox „Winter“</span> frei.` : n < list.length ? `Noch ${list.length - n} ${list.length - n === 1 ? 'Stempel' : 'Stempel'} bis zum vollen Heft – ganz ohne Eile.` : 'Euer Heft ist voll. ♥'}</p>`;
+  bindBack();
+  on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
+};
+
+/** Neuer Stempel: einmal pro Gerät zeigen */
+function maybeStamp() {
+  const l = L();
+  const got = passStamps().filter((x) => x.got);
+  if (!Array.isArray(l.stampsSeen)) {
+    l.stampsSeen = got.map((x) => x.key);
+    store.saveLocal();
+    return false;
+  }
+  const fresh = got.find((x) => !l.stampsSeen.includes(x.key));
+  if (!fresh) return false;
+  l.stampsSeen = [...l.stampsSeen, fresh.key];
+  store.saveLocal();
+  const { close } = showMoment(`
+    <div class="v2-stampmo" data-mo-keep>
+      <p class="v2-kicker">${fresh.rare ? 'Seltener Stempel' : 'Neuer Stempel'}</p>
+      <span class="v2-stamp-c big" style="--sc:${fresh.rare ? 'var(--rosenholz)' : 'var(--wein)'}">${icon(fresh.ico)}</span><i class="v2-ink" aria-hidden="true"></i>
+      <h2>${esc(fresh.label)}</h2>
+      <p class="muted">für „${esc(dateTitle(fresh.got))}“</p>
+      <div class="row gap"><button type="button" class="btn primary" id="st-pass">Zum Date-Pass</button><button type="button" class="btn" id="st-ok">Schön</button></div>
+    </div>`, { cls: 'mo-stamp', keep: true });
+  if (fresh.rare) confetti();
+  $('#st-pass')?.addEventListener('click', () => {
+    close();
+    go('pass');
+  });
+  $('#st-ok')?.addEventListener('click', close);
+  return true;
+}
+
+/* --- Quests ------------------------------------------------------------------ */
+let questDefs = null;
+function loadQuests() {
+  if (questDefs) return Promise.resolve(questDefs);
+  return fetch('data/quests.json').then((r) => r.json()).then((j) => (questDefs = j.quests ?? [])).catch(() => (questDefs = []));
+}
+loadQuests().then(() => {
+  if (document.body.dataset.page === 'start') render();
+});
+function stationMatches(stn, d) {
+  const t = dateTextOf(d);
+  const p = fullPlan(d) ?? d;
+  if (stn.ideas?.includes(p.ideaId ?? d.ideaId)) return true;
+  if (stn.words && new RegExp(stn.words, 'i').test(t)) return true;
+  const home = dateAtHome(d);
+  if (stn.homeWords && home && new RegExp(stn.homeWords, 'i').test(t)) return true;
+  if (stn.darkWalk && (glyphName(dateEmoji(d)) === 'walk' || /spazier/.test(t)) && (d.start ?? '') >= '16:00' && !home) return true;
+  if (stn.homeFood && home && (glyphName(dateEmoji(d)) === 'utensils' || /essen|kochen|dinner|abendessen|pasta|pizza|menü/.test(t))) return true;
+  return false;
+}
+/** Aktuelle Quest (Zeitraum über den Jahreswechsel) mit erledigten Stationen */
+function questNow() {
+  if (!questDefs?.length) return null;
+  const t = today();
+  const iso = isoDate(t);
+  for (const def of questDefs) {
+    const crosses = def.to < def.from;
+    const y = crosses && iso.slice(5) <= def.to ? t.getFullYear() - 1 : t.getFullYear();
+    const from = `${y}-${def.from}`;
+    const to = `${crosses ? y + 1 : y}-${def.to}`;
+    const grace = isoDate(addDays(parseISO(to), 14));
+    if (iso < from || iso > grace) continue;
+    const inst = `${def.key}-${y}`;
+    const st = gameState().quests?.[inst] ?? {};
+    const filled = [];
+    for (const d of doneDates().filter((x) => x.date >= from && x.date <= to)) {
+      const stn = def.stations.find((x) => !filled.some((f) => f.stn.key === x.key) && stationMatches(x, d));
+      if (stn) filled.push({ stn, d });
+    }
+    const open = def.stations.filter((x) => !filled.some((f) => f.stn.key === x.key));
+    const complete = !open.length;
+    const expired = iso > to;
+    const rewardOpen = !!gameState().rewards?.[def.reward.deck] || complete || (expired && filled.length >= (def.reward.minPartial ?? 2));
+    return { def, inst, from, to, joined: !!st.joined, declinedAt: st.declinedAt ?? null, filled, open, complete, expired, rewardOpen };
+  }
+  return null;
+}
+/** Belohnung dauerhaft merken, sobald sie erreicht ist */
+function syncRewards() {
+  const q = questNow();
+  if (q?.rewardOpen && !gameState().rewards?.[q.def.reward.deck]) gameUpdate((g) => (g.rewards = { ...(g.rewards ?? {}), [q.def.reward.deck]: isoDate(today()) }));
+}
+function questCardHTML() {
+  const q = questNow();
+  if (!q || !myRole()) return '';
+  const later = q.declinedAt && daysBetween(parseISO(q.declinedAt), today()) < 3;
+  if (!q.joined) {
+    if (later || q.expired) return '';
+    return `
+      <article class="v2-questcard invite">
+        <p class="v2-kicker">${esc(q.def.kicker)}</p>
+        <h2>${esc(q.def.title)}</h2>
+        <p>${esc(q.def.invite)}</p>
+        <div class="row gap"><button type="button" class="btn primary" data-quest-join>${esc(q.def.inviteYes)}</button><button type="button" class="linkish" data-quest-later>${esc(q.def.inviteLater)}</button></div>
+      </article>`;
+  }
+  const nx = q.open[0];
+  return `
+    <button type="button" class="v2-questcard" data-go-quest>
+      <span class="grow"><p class="v2-kicker">${esc(q.def.title)} · ${q.filled.length} von ${q.def.stations.length}</p>
+      <strong>${q.complete ? esc(q.def.texts.doneTitle) : q.expired ? 'Diesmal nicht ganz' : `${esc(q.def.texts.next)} ${esc(nx.title)}`}</strong></span>
+      <span class="v2-qdots" aria-hidden="true">${q.def.stations.map((_, i) => `<i class="${i < q.filled.length ? 'on' : ''}"></i>`).join('')}</span>
+    </button>`;
+}
+function bindQuestCard() {
+  on('[data-quest-join]', 'click', () => {
+    const q = questNow();
+    if (!q) return;
+    gameUpdate((g) => (g.quests = { ...(g.quests ?? {}), [q.inst]: { ...(g.quests?.[q.inst] ?? {}), joined: true, joinedAt: isoDate(today()) } }));
+    L().questSeen = { ...(L().questSeen ?? {}), [q.inst]: q.filled.length };
+    store.saveLocal();
+    go('quest');
+  });
+  on('[data-quest-later]', 'click', () => {
+    const q = questNow();
+    if (q) gameUpdate((g) => (g.quests = { ...(g.quests ?? {}), [q.inst]: { ...(g.quests?.[q.inst] ?? {}), declinedAt: isoDate(today()) } }));
+  });
+  on('[data-go-quest]', 'click', () => go('quest'));
+}
+/** Station geschafft: einmal pro Gerät feiern */
+function maybeQuestStep() {
+  const q = questNow();
+  if (!q?.joined) return false;
+  const l = L();
+  const seen = l.questSeen?.[q.inst];
+  if (seen == null) {
+    l.questSeen = { ...(l.questSeen ?? {}), [q.inst]: q.filled.length };
+    store.saveLocal();
+    return false;
+  }
+  if (q.filled.length <= seen) return false;
+  const f = q.filled[seen];
+  l.questSeen = { ...l.questSeen, [q.inst]: seen + 1 };
+  store.saveLocal();
+  const all = q.complete && seen + 1 === q.filled.length;
+  const { close } = showMoment(`
+    <div class="v2-questmo" data-mo-keep>
+      <p class="v2-kicker">${esc(q.def.title)}</p>
+      <h2>${all ? esc(q.def.texts.doneTitle) : esc(q.def.texts.stationDone)}</h2>
+      <p class="script">${all ? esc(q.def.texts.doneScript) : esc(f.stn.title)}</p>
+      <div class="row gap"><button type="button" class="btn primary" id="qm-go">${all ? esc(q.def.texts.doneButton) : 'Zur Quest'}</button><button type="button" class="btn" id="qm-ok">Schön</button></div>
+    </div>`, { cls: 'mo-quest', keep: true });
+  if (all) confetti();
+  $('#qm-go')?.addEventListener('click', () => {
+    close();
+    if (all) {
+      session.talkDeck = q.def.reward.deck;
+      go('karten');
+      openTalk(null);
+    } else go('quest');
+  });
+  $('#qm-ok')?.addEventListener('click', close);
+  return true;
+}
+
+RENDER.quest = () => {
+  const q = questNow();
+  if (!q) return go('start', null, { replace: true });
+  syncRewards();
+  setThemeColor('#71774B');
+  document.body.classList.add('pg-quest');
+  const P = [[70, 44], [250, 150], [100, 268], [262, 382]];
+  const path = 'M70 44 C 150 30, 260 70, 250 150 S 80 200, 100 268 S 240 330, 262 382';
+  const slots = [...q.filled.map((f) => ({ ...f, done: true })), ...q.open.map((stn) => ({ stn, done: false }))];
+  const cur = q.complete || q.expired ? -1 : q.filled.length;
+  const nodes = slots.map((x, i) => {
+    const [cx, cy] = P[i] ?? [170, 60 + i * 100];
+    const cls = x.done ? 'done' : i === cur ? 'cur' : 'lock';
+    return `<g class="v2-qn ${cls}" transform="translate(${cx} ${cy})">${i === cur ? '<circle class="halo" r="36"/>' : ''}<circle r="28"/><text y="${x.done ? 8 : 9}" text-anchor="middle">${x.done ? '✓' : i + 1}</text></g>`;
+  }).join('');
+  const labels = slots.map((x, i) => {
+    const [cx, cy] = P[i] ?? [170, 60 + i * 100];
+    return `<div class="v2-ql" style="left:${(cx / 340) * 100}%;top:${cy + 34}px"><strong>${esc(x.stn.title)}</strong><small>${x.done ? `erlebt am ${esc(fmtDate(x.d.date, { day: 'numeric', month: 'short' }))}` : i === cur ? esc(q.def.texts.next.replace(':', '')) : 'wird freigeschaltet'}</small></div>`;
+  }).join('');
+  const next = q.open[0];
+  root.innerHTML = `
+    ${topbar({ title: '', back: ['start', '', 'Start'] })}
+    <header class="v2-qhead">
+      <p class="v2-kicker">${q.complete ? 'Alle Stationen erlebt' : esc(q.def.kicker)}</p>
+      <h1>${q.complete ? esc(q.def.texts.doneTitle) : esc(q.def.title)}</h1>
+      <p class="script">${q.complete ? esc(q.def.texts.doneScript) : q.expired ? '' : `Station ${Math.min(q.filled.length + 1, q.def.stations.length)} von ${q.def.stations.length}`}</p>
+    </header>
+    ${q.complete ? `<p class="v2-qtext">${esc(q.def.texts.doneText)}</p><button type="button" class="btn v2-qbtn" data-open-winter>${esc(q.def.texts.doneButton)}</button>` : ''}
+    ${q.expired && !q.complete ? `<p class="v2-qtext">${esc(q.def.texts.partial)}</p>` : ''}
+    <div class="v2-qmap"><svg viewBox="0 0 340 430" aria-hidden="true"><path class="v2-qpath" d="${path}"/>${nodes}</svg>${labels}</div>
+    ${next && !q.expired && !q.complete ? `<article class="v2-qnext"><p class="v2-kicker">${esc(q.def.texts.next.replace(':', ''))} · ${esc(next.label)}</p><h2>${esc(next.title)}</h2><p>${esc(next.text)}</p></article>` : ''}
+    ${!q.joined && !q.expired ? `<div class="row gap"><button type="button" class="btn v2-qbtn" data-quest-join>${esc(q.def.inviteYes)}</button></div>` : ''}
+    <article class="v2-reward ${q.rewardOpen ? 'open' : ''}" ${q.rewardOpen ? 'data-open-winter role="button" tabindex="0"' : ''}>
+      <span class="v2-reward-art v2-stripes" aria-hidden="true"></span>
+      <div><p class="v2-kicker">${esc(q.def.reward.kicker)}</p><h2>${esc(q.def.reward.title)}</h2><p>${esc(q.def.reward.text)}</p></div>
+    </article>
+    <div class="v2-stripes v2-qstripes" aria-hidden="true"></div>`;
+  bindBack();
+  bindQuestCard();
+  on('[data-open-winter]', 'click', () => {
+    session.talkDeck = q.def.reward.deck;
+    go('karten');
+    openTalk(null);
+  });
+  if (q.complete && !L().questConfetti?.[q.inst]) {
+    L().questConfetti = { ...(L().questConfetti ?? {}), [q.inst]: true };
+    store.saveLocal();
+    confetti();
+  }
+};
+
+/* --- Karte ziehen -------------------------------------------------------------- */
+const DRAW_FILTERS = [['heute', 'Heute'], ['30', 'Unter 30 €'], ['ueberrascht', 'Überrascht uns']];
+const BACKS = ['v2-back-a', 'v2-back-b', 'v2-back-c'];
+async function drawPool(filter) {
+  const center = discoverCenter();
+  const day = isoDate(today());
+  const evening = new Date().getHours() >= 15;
+  const weather = center && !store.inArtifact() ? await getWeather(center, day, evening ? 'abend' : 'tag').catch(() => ({ known: false })) : { known: false };
+  const p = S().settings.prefs?.[myRole()] ?? {};
+  const ctx = { date: day, daytime: evening ? 'abend' : 'tag', budget: filter === '30' ? 30 : filter === 'ueberrascht' ? Math.max(p.budget ?? 50, 80) : p.budget ?? 50, reach: 1, moods: filter === 'ueberrascht' ? [] : p.moods ?? [], placePref: null };
+  let ideas = (await suggest(ctx, weather, { count: 60 })).ideas;
+  const catalog = new Set(allIdeas().map((i) => i.id));
+  ideas = ideas.filter((i) => catalog.has(i.id) && !i.booking && (filter !== '30' || (i.cost ?? 0) <= 30));
+  if (filter === 'heute' && evening) {
+    const sunset = center ? sunsetMinutes(center.lat, center.lon, today()) : null;
+    const fit = ideas.filter((i) => eveningFit(i, { date: day, weather, sunset }));
+    if (fit.length >= 3) ideas = fit;
+  }
+  return { ideas, weather };
+}
+function pickThree(pool, seed) {
+  const rnd = seededRandom(seed);
+  const arr = [...pool].sort((a, b) => a.id.localeCompare(b.id));
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.slice(0, 3).map((i) => i.id);
+}
+RENDER.ziehen = () => {
+  const day = isoDate(today());
+  const g = gameState();
+  let dr = g.draw?.day === day ? g.draw : { day, filter: 'heute', rerolls: 0, ids: {}, flipped: null };
+  const filter = session.drawFilter ?? dr.filter ?? 'heute';
+  const ids = dr.ids?.[filter];
+  const left = Math.max(0, 2 - (dr.rerolls ?? 0));
+  setThemeColor('#4D0E12');
+  document.body.classList.add('pg-wein');
+  const w = session.drawWeather;
+  const kick = `${fmtDate(day, { weekday: 'long' }).toUpperCase()} ${new Date().getHours() >= 15 ? 'ABEND' : ''}${w?.known && w.temp != null ? ` · ${w.temp}°` : ''}`;
+  const cards = (ids ?? []).map((id) => ideaById(id)).filter(Boolean);
+  root.innerHTML = `
+    ${topbar({ title: '', back: ['start', '', 'Start'] })}
+    <header class="v2-drawhead">
+      <p class="v2-kicker">${esc(kick)}</p>
+      <h1>Zieht eure<br>Karte</h1>
+      <p class="script">eine davon wird euer Date</p>
+    </header>
+    <div class="chips v2-drawchips">${DRAW_FILTERS.map(([k, l]) => `<button type="button" class="chip" data-draw-filter="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
+    <div class="v2-fan" id="fan">${cards.length ? cards.map((i, k) => {
+    const up = dr.flipped === `${filter}:${i.id}`;
+    return `<button type="button" class="v2-dcard ${up ? 'up' : ''}" style="--r:${[-8, 0, 8][k]}deg;--y:${[14, 0, 14][k]}px" data-draw-card="${esc(i.id)}" aria-label="${up ? esc(i.title) : 'Verdeckte Karte umdrehen'}">
+        <span class="v2-dc-in">
+          <span class="v2-dc-back ${BACKS[k]}"><span class="v2-dc-seal">?</span></span>
+          <span class="v2-dc-front"><span class="v2-illu">${glyph(i.emoji ?? '💡')}</span><strong>${esc(i.title)}</strong><small>${esc([fmtEuro(i.cost ?? 0), fmtDuration(ideaTotalMin(i))].join(' · '))}</small><em>Ansehen</em></span>
+        </span></button>`;
+  }).join('') : '<p class="v2-drawload"><span class="spinner"></span> Karten werden gemischt …</p>'}</div>
+    <p class="v2-drawhint">${dr.flipped?.startsWith(`${filter}:`) ? 'Antippen, um euer Date anzusehen' : 'Antippen, um die Karte umzudrehen'}</p>
+    <button type="button" class="btn v2-mix" id="draw-mix" ${left ? '' : 'disabled'}>${icon('repeat')}${left ? `Neu mischen · ${left} übrig` : 'Morgen wieder'}</button>
+    <div class="v2-checker v2-drawstrip" aria-hidden="true"></div>`;
+  bindBack();
+  if (!ids) {
+    drawPool(filter).then(({ ideas, weather }) => {
+      session.drawWeather = weather;
+      const pick = pickThree(ideas, `${S().settings.members?.a ?? 'p'}|${day}|${filter}|${dr.rerolls ?? 0}`);
+      gameUpdate((gg) => {
+        const cur = gg.draw?.day === day ? gg.draw : { day, filter, rerolls: 0, ids: {}, flipped: null };
+        cur.ids = { ...(cur.ids ?? {}), [filter]: pick };
+        cur.filter = filter;
+        gg.draw = cur;
+      });
+      if (current.name === 'ziehen') render();
+    }).catch(() => toast('Gerade lassen sich keine Karten mischen.'));
+  }
+  on('[data-draw-filter]', 'click', (_, el) => {
+    session.drawFilter = el.dataset.drawFilter;
+    render();
+  });
+  on('[data-draw-card]', 'click', (_, el) => {
+    const key = `${filter}:${el.dataset.drawCard}`;
+    if (dr.flipped === key) {
+      const idea = ideaById(el.dataset.drawCard);
+      if (idea) planIdeaNow(idea, el);
+      return;
+    }
+    el.classList.add('up');
+    if (navigator.vibrate && !calmMotion()) navigator.vibrate(12);
+    sparkle(el);
+    gameUpdate((gg) => {
+      if (gg.draw?.day === day) gg.draw.flipped = key;
+    });
+    dr = { ...dr, flipped: key };
+    setTimeout(() => current.name === 'ziehen' && render(), calmMotion() ? 50 : 700);
+  });
+  $('#draw-mix')?.addEventListener('click', () => {
+    if (!left) return;
+    gameUpdate((gg) => {
+      const cur = gg.draw?.day === day ? gg.draw : { day, filter, rerolls: 0, ids: {}, flipped: null };
+      cur.rerolls = (cur.rerolls ?? 0) + 1;
+      cur.ids = {};
+      cur.flipped = null;
+      gg.draw = cur;
+    });
+    render();
+  });
+};
+
+/* --- Kleine Effekte (ruhig bei „Bewegung reduzieren“) --------------------------- */
+function confetti() {
+  if (calmMotion()) return;
+  const box = document.createElement('div');
+  box.className = 'v2-confetti';
+  box.setAttribute('aria-hidden', 'true');
+  const cols = ['#4D0E12', '#DFB4B5', '#F5EFC6', '#71774B', '#85383E'];
+  box.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};--d:${(0.9 + Math.random() * 0.8).toFixed(2)}s;--x:${(Math.random() * 80 - 40).toFixed(0)}px;--r:${(Math.random() * 540).toFixed(0)}deg;animation-delay:${(Math.random() * 0.25).toFixed(2)}s"></i>`).join('');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 2200);
+}
+function sparkle(el) {
+  if (calmMotion() || !el) return;
+  const r = el.getBoundingClientRect();
+  const box = document.createElement('div');
+  box.className = 'v2-sparks';
+  box.setAttribute('aria-hidden', 'true');
+  box.style.left = `${r.left + r.width / 2}px`;
+  box.style.top = `${r.top + r.height / 3}px`;
+  box.innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;--l:${(40 + Math.random() * 40).toFixed(0)}px"></i>`).join('');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 900);
+}
+
 /* ================================================================ Version 2: Startseite */
 /** Wellen-Rahmen (Briefmarke) als SVG-Pfad, wie in den Entwürfen */
 function scallopPath(w, h, r) {
@@ -6941,6 +7374,8 @@ RENDER.start = () => {
         : `<button type="button" class="oclock-cta" data-go-neu><span class="cta-text"><span class="cta-big"><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small></span>${icon('right')}</button>`}
       <button type="button" class="linkish own-link" data-go-own>${icon('plus')}Schon etwas vor? Eintragen</button>
     </section>` : ''}
+    ${FE2 && role ? `${questCardHTML()}
+    <button type="button" class="v2-drawteaser" data-go-draw><span class="v2-dt-cards" aria-hidden="true"><i class="v2-back-a"></i><i class="v2-back-c"></i></span><span class="grow"><strong>Zieht eure Karte</strong><small>Drei verdeckte Karten – eine davon wird euer Date</small></span>${icon('right')}</button>` : ''}
 
     ${inviteCard()}
     ${role && partnerJoined() && !pairLocked() && !S().polls.some((x) => x.kind === 'swipe' && x.status === 'open') ? `
@@ -7006,6 +7441,9 @@ RENDER.start = () => {
 
   root.innerHTML = planMode ? formHTML : homeHTML;
   if (FE2 && !planMode) {
+    bindQuestCard();
+    syncRewards();
+    on('[data-go-draw]', 'click', () => go('ziehen'));
     setThemeColor('#4D0E12');
     const strip = $('.v2-strip');
     if (strip) photos.hydratePhotos(strip);
@@ -7476,10 +7914,6 @@ function timeline(plan, extra = () => '') {
 
 
 /** Version 2: Kopf der Idee – olivgrün, Bild im Bogenrahmen, darunter Titel und Infochips */
-function stampLabel(emoji) {
-  const g = glyphName(emoji ?? '');
-  return SYMBOLS.find(([e]) => glyphName(e) === g)?.[1] ?? '';
-}
 function planHead2(plan, idea) {
   const day = relDay(plan.date);
   const stops = plan.steps.filter((x) => x.place?.lat != null);
@@ -7487,7 +7921,8 @@ function planHead2(plan, idea) {
   const where = idea?.reach === 0 ? 'ZUHAUSE' : idea?.place === 'draußen' ? 'DRAUSSEN' : 'DRINNEN';
   const season = ['WINTER', 'WINTER', 'FRÜHLING', 'FRÜHLING', 'FRÜHLING', 'SOMMER', 'SOMMER', 'SOMMER', 'HERBST', 'HERBST', 'HERBST', 'WINTER'][parseISO(plan.date).getMonth()];
   const tag = plan.teaser && plan.teaser.trim().split(/\s+/).length <= 8 ? plan.teaser.trim() : '';
-  const stamp = stampLabel(plan.emoji);
+  const ptext = [plan.title, idea?.title, ...(plan.steps ?? []).map((x) => x.title ?? '')].join(' ').toLowerCase();
+  const stamp = STAMPS.find((x) => !x.rare && x.key !== 'ueberraschung' && x.test(ptext, glyphName(plan.emoji ?? ''), { ideaId: plan.ideaId, date: plan.date }))?.label ?? '';
   return `
     <header class="v2-ideahead v2-bleed">
       <div class="v2-archframe">${img && allowedImage(img) ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="v2-illu">${glyph(plan.emoji ?? '💡')}</span>`}</div>
@@ -9630,6 +10065,7 @@ function talkDeckFor(d) {
 }
 /** Reihenfolge: gemischt, pro Paar gemerkt; im Dezember steht bei „Erinnerungen“ Frage 12 immer am Ende. */
 function talkOrder(deck) {
+  if (deck.ordered) return [...deck.questions.keys()];
   const seen = S().settings.talkSeen?.[deck.key] ?? [];
   const n = deck.questions.length;
   const dec = today().getMonth() === 11 && deck.key === 'erinnerungen' && n === 12;
@@ -9664,8 +10100,10 @@ RENDER.karten = () => {
   talkDecks().then((decks) => {
     const box = $('#decks');
     if (!box || current.name !== 'karten') return;
+    const open = (d) => !d.locked || !!gameState().rewards?.[d.locked];
     box.innerHTML = decks.length ? decks.map((d, i) => {
       const [c1, c2] = DECK_TONES[i % DECK_TONES.length];
+      if (!open(d)) return `<div class="v2-deck locked" aria-disabled="true"><span class="v2-deck-art v2-stripes" style="--c1:var(--linie);--c2:var(--sand)" aria-hidden="true"></span><span class="grow"><strong>${esc(d.title)}</strong><small>${esc(d.subtitle)}</small><small class="v2-deck-n">${d.questions.length} Fragen</small><small class="v2-deck-lock">${icon('lock')}${esc(d.lockedText ?? 'Noch gesperrt')}</small></span></div>`;
       return `<button type="button" class="v2-deck" data-deck="${esc(d.key)}">
         <span class="v2-deck-art ${i % 2 ? 'v2-checker' : 'v2-stripes'}" style="--c1:${c1};--c2:${c2}" aria-hidden="true"></span>
         <span class="grow"><strong>${esc(d.title)}</strong>${d.subtitle ? `<small>${esc(d.subtitle)}</small>` : ''}<small class="v2-deck-n">${d.questions.length} Fragen</small></span>${icon('right')}</button>`;
@@ -9678,11 +10116,11 @@ RENDER.karten = () => {
 };
 
 async function openTalk(d) {
-  const decks = await talkDecks();
+  const decks = (await talkDecks()).filter((x) => !x.locked || !!gameState().rewards?.[x.locked]);
   if (!decks.length) return toast('Die Gesprächskarten sind gerade nicht verfügbar.');
   let deck = decks.find((x) => x.key === (session.talkDeck ?? talkDeckFor(d))) ?? decks[0];
   let order = talkOrder(deck);
-  let k = 0;
+  let k = deck.ordered ? Math.min(order.length - 1, (S().settings.talkSeen?.[deck.key] ?? []).length) : 0;
   document.querySelector('.talk')?.remove();
   const el = document.createElement('div');
   el.className = `talk ${calmMotion() ? 'calm' : ''}`;
@@ -9695,13 +10133,24 @@ async function openTalk(d) {
     const i = order[k];
     const q = deck.questions[i];
     const memoryQ = deck.key === 'erinnerungen' && i === 11;
+    if (FE2 && deck.ordered && k >= order.length) {
+      el.innerHTML = `
+        <div class="talk-top"><button type="button" class="st-close" data-talk-close aria-label="Schließen">${icon('x')}</button></div>
+        <header class="v2-talkhead"><p class="v2-kicker">${esc(deck.title.toUpperCase())}</p><h2>Erzähl<br>mal</h2></header>
+        <div></div>
+        <div class="talk-stage v2-stack"><i class="b1" aria-hidden="true"></i><i class="b2 v2-checker" aria-hidden="true"></i>
+          <article class="talk-card"><div class="v2-talkin end"><p class="script">${esc(deck.endText)}</p></div></article></div>
+        <div class="talk-nav"><button type="button" class="btn primary" data-talk-restart>${esc(deck.endButton)}</button></div><p></p>`;
+      return;
+    }
     if (FE2) {
+      const chap = deck.chapters ? [...deck.chapters].reverse().find((c) => i >= c.from) : null;
       el.innerHTML = `
         <div class="talk-top"><button type="button" class="st-close" data-talk-close aria-label="Schließen">${icon('x')}</button></div>
         <header class="v2-talkhead"><p class="v2-kicker">${esc(deck.title.toUpperCase())} · ${k + 1} / ${order.length}</p><h2>Erzähl<br>mal</h2><p class="script">eine Frage, zwei Antworten</p></header>
         <div class="chips talk-decks">${decks.map((x) => `<button type="button" class="chip" data-talk-deck="${esc(x.key)}" aria-pressed="${x.key === deck.key}">${esc(x.title)}</button>`).join('')}</div>
         <div class="talk-stage v2-stack"><i class="b1" aria-hidden="true"></i><i class="b2 v2-checker" aria-hidden="true"></i>
-          <article class="talk-card ${dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : ''}"><div class="v2-talkin"><small>FRAGE ${k + 1}</small><p>${esc(q)}</p><span class="script">${esc(deck.subtitle && deck.subtitle.split(/\s+/).length <= 5 ? deck.subtitle : 'für lange Abende')}</span></div></article></div>
+          <article class="talk-card ${dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : ''}"><div class="v2-talkin"><small>${chap ? esc(chap.label.toUpperCase()) : `FRAGE ${k + 1}`}</small><p>${esc(q)}</p><span class="script">${esc(deck.subtitle && deck.subtitle.split(/\s+/).length <= 5 ? deck.subtitle : 'für lange Abende')}</span></div></article></div>
         <div class="talk-nav"><button type="button" class="btn" data-talk-next data-skip>Überspringen</button><button type="button" class="btn primary" data-talk-next>${k === order.length - 1 ? 'Neu mischen' : 'Nächste Karte'}</button></div>
         <p class="v2-talkhint">${d ? `<button type="button" class="linkish" data-talk-keep>♥ ${memoryQ && today().getMonth() === 11 ? 'merken – für den Jahresrückblick' : 'merken'}</button> · ` : ''}nach links wischen zum Überspringen</p>`;
       markTalkSeen(deck.key, i);
@@ -9726,6 +10175,10 @@ async function openTalk(d) {
     document.body.classList.remove('story-open');
   };
   const next = () => {
+    if (deck.ordered && k < order.length) {
+      k++;
+      return draw(1);
+    }
     if (k < order.length - 1) {
       k++;
       draw(1);
@@ -9756,6 +10209,10 @@ async function openTalk(d) {
     if (t.matches('[data-talk-close]')) return close();
     if (t.matches('[data-talk-next]')) return next();
     if (t.matches('[data-talk-prev]')) return prev();
+    if (t.matches('[data-talk-restart]')) {
+      k = 0;
+      return draw(1);
+    }
     if (t.dataset.talkDeck) {
       deck = decks.find((x) => x.key === t.dataset.talkDeck);
       session.talkDeck = deck.key;
@@ -10352,7 +10809,7 @@ function datesHeadHTML() {
   const km = Math.round(lived.reduce((a, d) => a + dateKm(d), 0));
   const since = first ? `seit ${MONTHS[Number(first.date.slice(5, 7)) - 1]}${first.date.slice(0, 4) !== String(today().getFullYear()) ? ` ${first.date.slice(0, 4)}` : ''}` : '';
   const stats = lived.length ? [`${lived.length} ${lived.length === 1 ? 'Date' : 'Dates'}`, since, km ? `${km} km gemeinsam` : ''].filter(Boolean).join(' · ') : '';
-  const stamps = new Set(lived.map((d) => stampLabel(dateEmoji(d))).filter(Boolean)).size;
+  const stamps = passStamps().filter((x) => x.got).length;
   const names = s.settings.nameA && s.settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Zeit zu zweit';
   setThemeColor('#383C23');
   return `
@@ -10361,7 +10818,7 @@ function datesHeadHTML() {
         <div class="al-head-btns"><button type="button" class="v2-round" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="v2-round" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div></div>
       <h1>Unsere<br>Dates</h1>
       <div class="v2-dstats">
-        <span class="a"><b>${lived.length}</b> erlebt</span><span class="b"><b>${stamps}</b> Stempel</span><span class="c"><b>${upcoming.length}</b> geplant</span>
+        <span class="a"><b>${lived.length}</b> erlebt</span><button type="button" class="b" data-go-pass><b>${stamps}</b> Stempel</button><span class="c"><b>${upcoming.length}</b> geplant</span>
       </div>
       ${stats && km ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
     </header>`;
@@ -10369,6 +10826,7 @@ function datesHeadHTML() {
 function bindDatesHead() {
   on('[data-go-cal]', 'click', () => go('kalender'));
   on('[data-go-own]', 'click', () => go('eigen'));
+  on('[data-go-pass]', 'click', () => go('pass'));
 }
 
 function renderDatesAlbum() {
