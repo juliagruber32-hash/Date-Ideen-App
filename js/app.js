@@ -146,63 +146,33 @@ let booting = true;
 const splash = document.getElementById('splash');
 const splashT0 = performance.now();
 let splashState = splash ? 'run' : 'done';
-if (splash) setTimeout(() => splashState === 'run' && splash.classList.add('sp-wait'), 2500);
+// Ab 1,2 s schiebt sich der weinrote Kopf hoch – dann auch die Statusleiste weinrot
+if (splash && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => splashState !== 'done' && document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#4D0E12'), 1200);
+// Antippen überspringt die Animation
+splash?.addEventListener('pointerdown', () => {
+  session.splashSkip = true;
+  if (splashState === 'run' && !booting) splashFinish();
+});
 function splashFinish() {
   if (splashState !== 'run') return;
   splashState = 'leaving';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wait = reduced ? 0 : Math.max(0, 2150 - (performance.now() - splashT0));
+  // Gesamtdauer höchstens 1,8 s: bis 1,6 s läuft die Animation, dann 0,2 s Übergang
+  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 700 : 1600) - (performance.now() - splashT0));
   setTimeout(() => {
-    const view = document.getElementById('view');
-    const dur = reduced ? 300 : 450;
-    const tMark = document.querySelector('.home-head .brand-mark');
-    const tName = document.querySelector('.home-head .logo');
     document.documentElement.classList.remove('splashing');
-    view.style.transition = `opacity ${dur}ms ease`;
-    view.style.opacity = '0';
-    requestAnimationFrame(() => (view.style.opacity = '1'));
-    const done = () => {
-      if (tMark) tMark.style.visibility = '';
-      if (tName) tName.style.visibility = '';
-      view.style.transition = '';
-      view.style.opacity = '';
+    const onStart = !!document.querySelector('.v2-hero');
+    if (onStart && !reduced) {
+      // Die Seite wird nie skaliert: nur die Begrüßung blendet zuletzt ein
+      document.body.classList.add('hello-in');
+      setTimeout(() => document.body.classList.remove('hello-in'), 700);
+    }
+    splash.classList.add('s2-out');
+    setTimeout(() => {
       splash.remove();
       splashState = 'done';
       if (FE2) setTimeout(maybeMoments, 300);
-    };
-    if (reduced || !tMark || !tName) {
-      // Nur sanft ausblenden (Bewegung reduzieren – oder eine andere Seite als der Start)
-      splash.style.transition = `opacity ${dur}ms ease`;
-      splash.style.opacity = '0';
-      return setTimeout(done, dur + 30);
-    }
-    const mark = splash.querySelector('.sp-mark');
-    const name = splash.querySelector('.sp-name .logo');
-    const a = mark.getBoundingClientRect();
-    const b = tMark.getBoundingClientRect();
-    const an = name.getBoundingClientRect();
-    const bn = tName.getBoundingClientRect();
-    tMark.style.visibility = 'hidden';
-    tName.style.visibility = 'hidden';
-    const ease = 'cubic-bezier(.45,0,.2,1)';
-    // Einblend-Animation des Namens beenden (Endzustand festhalten), dann erst den Flug starten
-    name.style.animation = 'none';
-    name.style.opacity = '1';
-    name.style.transform = 'none';
-    void name.offsetWidth;
-    const sc = parseFloat(getComputedStyle(tName).fontSize) / parseFloat(getComputedStyle(name).fontSize);
-    mark.style.transition = `transform ${dur}ms ${ease}`;
-    name.style.transition = `transform ${dur}ms ${ease}`;
-    splash.classList.remove('sp-wait');
-    splash.classList.add('sp-out');
-    splash.querySelector('.sp-bg').style.transitionDuration = `${dur}ms`;
-    void name.offsetWidth;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      mark.style.transform = `translate3d(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px, 0) scale(${b.width / a.width})`;
-      // Linke Kante auf die linke Kante im Kopf, Mitte auf Mitte (Ursprung links)
-      name.style.transform = `translate3d(${bn.left - an.left}px, ${bn.top + bn.height / 2 - (an.top + an.height / 2)}px, 0) scale(${sc})`;
-    }));
-    setTimeout(done, dur + 80);
+    }, 220);
   }, wait);
 }
 
@@ -295,6 +265,10 @@ function render(scrollTop = false) {
   offlineNote();
   enhanceDateInputs();
   hydrateMedia();
+  if (current.name === 'entdecken' || current.name === 'sammlung') {
+    requestAnimationFrame(fitTileText);
+    document.fonts?.ready.then(fitTileText);
+  }
   if (current.name === 'plan' || current.name === 'date') drawPlanMap(lastPlan ?? { steps: [] });
   if (scrollTop) {
     window.scrollTo(0, 0);
@@ -1605,7 +1579,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v142';
+const APP_VERSION = 'v143';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2210,7 +2184,28 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
 `;
 }
 
+/** Kachelnamen: lieber kleiner als überlaufen (bis 12 px) */
+function fitTileText() {
+  const g = document.createElement('canvas').getContext('2d');
+  $$('.v2-arches .fe2-coll-t').forEach((el) => {
+    const cs = getComputedStyle(el);
+    const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const words = el.textContent.trim().split(/\s+/);
+    let px = 15;
+    const widest = () => {
+      g.font = `400 ${px}px ${cs.fontFamily}`;
+      return Math.max(...words.map((x) => g.measureText(x).width));
+    };
+    while (widest() > w && px > 12) px -= 0.5;
+    el.style.fontSize = `${px}px`;
+    // Passt ein Wort auch mit 12 px nicht: etwas enger setzen statt abschneiden
+    el.style.letterSpacing = widest() > w ? '-0.035em' : '';
+  });
+}
 function bindForYou2(heroes) {
+  requestAnimationFrame(fitTileText);
+  setTimeout(fitTileText, 120);
+  document.fonts?.ready.then(fitTileText);
   // „Andere Idee“ lange drücken: der Zufall entscheidet
   const nx = $('#fe2-next');
   if (nx) {
@@ -5200,6 +5195,7 @@ const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: redu
 /** Farbe der Statusleiste (Safari, Android): auf Bordeaux hell, auf Creme dunkel. */
 function setThemeColor(color) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  document.documentElement.style.setProperty('--page-top', color);
 }
 const INTRO_BG = '#3E0911';
 /** Hintergrund des hellen App-Looks (im Dunkelmodus dunkel). */
@@ -7321,7 +7317,7 @@ const scallopSVG = (w, h, r, fill, stroke = 'none') => {
 function monogram() {
   const a = S().settings.nameA?.trim();
   const b = S().settings.nameB?.trim();
-  return a && b ? `${esc(a[0].toUpperCase())}&amp;${esc(b[0].toUpperCase())}` : 'Datewell';
+  return a && b ? `${esc(a[0].toUpperCase())}<span class="amp">&amp;</span>${esc(b[0].toUpperCase())}` : 'Datewell';
 }
 function v2HeroHTML(role) {
   const name = role && S().settings[myNameKey(role)]?.trim() ? nameOf(role) : '';
@@ -8449,7 +8445,7 @@ RENDER.plan = (ideaId) => {
 
   root.innerHTML = `
     ${topbar({ title: '', back: fromPoll ? ['poll', session.pollId, 'Abstimmung'] : session.backTo ?? ['suggest', '', 'Vorschläge'], actions: `${idea.generated || idea.event ? '' : favBtn(idea)}<button type="button" class="share-btn" data-share-page aria-label="Teilen">${icon('share')}</button>` })}
-    ${FE2 ? planHead2(plan, idea) : planHead(plan)}
+    ${FE2 ? (setThemeColor('#71774B'), planHead2(plan, idea)) : planHead(plan)}
     ${conflictsHTML(plan.date)}
     ${draft.timeNote ? `<div class="banner neutral-row">${icon('clock')}<span>${esc(draft.timeNote)}</span></div>` : ''}
     ${holiday ? `<div class="banner neutral-row">${icon('calendar')}<span>${esc(holiday)}: Öffnungszeiten können abweichen.</span></div>` : ''}

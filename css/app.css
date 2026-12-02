@@ -1685,37 +1685,10 @@ button.tag { border: 0; font: inherit; font-size: 0.74rem; font-weight: 600; cur
 
 /* ---------- Start-Animation „Die Ringe finden sich“ ----------
    Nur transform und opacity auf eigenen Ebenen: läuft auf dem Grafikchip weiter, auch wenn die App gerade lädt. */
-#splash { position: fixed; inset: 0; z-index: 100; pointer-events: none; --sp-dy: 0px; }
-#splash .sp-bg { position: absolute; inset: 0; background: var(--creme); will-change: opacity; transition: opacity .45s ease; }
-#splash .sp-mark { position: absolute; left: 50%; top: calc(50% + var(--sp-dy)); width: 108px; height: 108px; margin: -54px 0 0 -54px; transform-origin: 50% 50%; will-change: transform; }
-#splash .sp-disc { position: absolute; inset: 0; border-radius: 50%; background: var(--wein); opacity: 0; will-change: opacity; transition: opacity .35s ease; }
-#splash .sp-ring { position: absolute; top: 36px; width: 36px; height: 36px; will-change: transform; }
-#splash .sp-ring svg { position: absolute; inset: 0; width: 36px; height: 36px; overflow: visible; fill: none; stroke: var(--wein); stroke-width: 3.4; }
-#splash .sp-ring .sp-light { stroke: var(--creme); opacity: 0; will-change: opacity; transition: opacity .35s ease; }
-#splash .sp-l { left: 27px; transform: translate3d(-14px, 0, 0); animation: sp-join .55s cubic-bezier(.22,.8,.3,1) .1s forwards; }
-#splash .sp-r { left: 45px; transform: translate3d(14px, 0, 0); animation: sp-join .55s cubic-bezier(.22,.8,.3,1) .1s forwards; }
-@keyframes sp-join { to { transform: translate3d(0, 0, 0); } }
-#splash .sp-name { position: absolute; left: 0; right: 0; top: calc(50% + var(--sp-dy) + 66px); display: grid; justify-items: center; gap: 6px; }
-#splash .logo { display: inline-block; font-family: var(--font-display); font-weight: 500; font-size: 2.6rem; line-height: 1; color: var(--wein); opacity: 0; transform: translate3d(0, 4px, 0); animation: sp-name .45s ease-out .6s forwards; transform-origin: 0 50%; will-change: transform, opacity; }
-#splash .logo i { font-style: italic; font-weight: 400; }
-#splash .sp-tag { display: none; font-family: var(--font-display); font-style: italic; font-size: 1.25rem; color: var(--wein); opacity: 0; animation: sp-tag .45s ease-out .85s forwards; transition: opacity .25s ease; }
-#splash.sp-dateday .sp-tag { display: block; }
-@keyframes sp-name { to { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes sp-tag { to { opacity: .85; } }
 /* Daten lassen auf sich warten: ruhiges Atmen statt Stillstand */
-#splash.sp-wait .sp-mark { animation: sp-breathe 1.6s ease-in-out infinite; }
-@keyframes sp-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
 /* Flug in den Kopf der Startseite */
-#splash.sp-out .sp-bg { opacity: 0; }
-#splash.sp-out .sp-disc, #splash.sp-out .sp-light { opacity: 1; }
-#splash.sp-out .sp-tag { opacity: 0; transition-duration: .15s; }
 html.splashing .tabbar { opacity: 0; }
 .tabbar { transition: opacity .4s ease; }
-@media (prefers-reduced-motion: reduce) {
-  #splash .sp-l, #splash .sp-r { animation: none; transform: none; }
-  #splash .logo { animation: sp-name .3s ease forwards; transform: none; }
-  #splash .sp-tag { animation: sp-tag .3s ease forwards; }
-}
 
 .needs.basics { opacity: .7; }
 
@@ -2003,37 +1976,10 @@ body.ds2 .reco-ico { background: var(--sand); }
 
 /* Start-Animation: Sobald sich die Ringe gefunden haben, wächst der Bordeaux-Kreis dahinter auf
    und die Ringe werden hell – das fertige Logo wie oben auf der Startseite. Erst dann kommt der Name. */
-#splash .sp-disc { transform: scale(.5); will-change: transform, opacity; animation: sp-disc .45s cubic-bezier(.22,.8,.3,1) .6s forwards; }
-#splash .sp-ring .sp-light { animation: sp-light .3s ease .72s forwards; }
-#splash .logo { animation-delay: .9s; }
-#splash .sp-tag { animation-delay: 1.15s; }
-@keyframes sp-disc { to { opacity: 1; transform: scale(1); } }
-@keyframes sp-light { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  #splash .sp-disc { animation: sp-light .3s ease forwards; transform: none; }
-  #splash .sp-ring .sp-light { animation: sp-light .3s ease forwards; }
-}
 
 /* Start-Animation: Logo und Name zusammen optisch mittig (Gruppe 54 px über bis 108 px unter der Mitte → 27 px nach oben) */
-#splash .sp-mark { top: calc(50% + var(--sp-dy) - 27px); }
-#splash .sp-name { top: calc(50% + var(--sp-dy) + 39px); }
 
-/* Start-Animation: Der Name wird von links nach rechts „geschrieben“ (weiche Kante wie Tinte) */
-#splash .logo {
-  opacity: 1; transform: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 0 34%, transparent 46% 100%); mask-image: linear-gradient(90deg, #000 0 34%, transparent 46% 100%);
-  -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 100% 0; mask-position: 100% 0;
-  animation: sp-write .7s cubic-bezier(.45,.05,.4,1) .85s forwards;
-}
-@keyframes sp-write { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-#splash .sp-tag { animation-delay: 1.45s; }
-@media (prefers-reduced-motion: reduce) {
-  #splash .logo { -webkit-mask-image: none; mask-image: none; opacity: 0; animation: sp-name .3s ease forwards; }
-}
-/* Schrift langsamer schreiben */
-#splash .logo { animation: sp-write 1.25s cubic-bezier(.4,.1,.5,1) .85s forwards; }
-#splash .sp-tag { animation-delay: 2s; }
+
 
 /* Rezepte: mehrere pro Date, Gruppe „sucht euch eins aus“, Hinweis unter dem Link */
 .recipe-link { display: grid; gap: 2px; margin: 0 0 8px; }
@@ -2741,7 +2687,7 @@ body.ds2 .al-head .al-plus, body.ds2 .al-head .v2-cal-btn { width: 42px; height:
 
 /* ---------- Version 2: kein kursives oder fettes Gloock ----------
    Kurze Zierzeilen und Zitate → Pinyon Script, längere Zitate → Gloock gerade, Betonung im Text → DM Sans kursiv */
-.tagline, .oclock h2 i, .oclock-cta span i, .oclock-cta .cta-big i, .mc-done, .intro-tagline, #splash .sp-tag, #splash .logo i,
+.tagline, .oclock h2 i, .oclock-cta span i, .oclock-cta .cta-big i, .mc-done, .intro-tagline,
 .st-page h1 em, .st-pola small, .oc-text em, .pola-date, .mm-t em, .q-script, .v2-script {
   font-family: var(--font-script) !important; font-style: normal !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important;
 }
@@ -2749,7 +2695,6 @@ body.ds2 .al-head .al-plus, body.ds2 .al-head .v2-cal-btn { width: 42px; height:
 .tagline { font-size: 1.6rem; }
 .mc-done { font-size: 1.75rem; line-height: 1.15; }
 .intro-tagline { font-size: 1.55rem; }
-#splash .sp-tag { font-size: 1.75rem; }
 .st-pola small { font-size: 1.35rem; }
 .ib-dw.serif .ib-dwb { font-style: normal; }
 .own2-card strong.ph { font-family: var(--font-body); font-style: italic; font-weight: 400; font-size: 1rem; }
@@ -2845,7 +2790,7 @@ body.pg-olive .view::after { content: ""; display: block; height: 18px; margin: 
 .v2-arches { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; overflow: visible !important; }
 .v2-arches .fe2-coll { width: auto !important; flex: none; background: var(--creme); border-radius: 60px 60px 10px 10px; padding: 6px 6px 10px; border: 0; display: grid; justify-items: center; text-align: center; color: var(--text); }
 .v2-arches .fe2-coll > div { width: 100%; height: 96px !important; border-radius: 56px 56px 6px 6px; overflow: hidden; aspect-ratio: auto !important; }
-.v2-arches .fe2-coll-t { position: static !important; margin-top: 8px; font-size: 10px; letter-spacing: 1.2px; font-weight: 600; text-transform: uppercase; color: var(--text) !important; background: none !important; padding: 0 2px !important; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.v2-arches .fe2-coll-t { position: static !important; margin-top: 8px; font-size: 10px; letter-spacing: 1.2px; font-weight: 600; text-transform: uppercase; color: var(--text) !important; background: none !important; padding: 0 2px; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
 .v2-arches .fe2-coll-n { position: static !important; font-size: 11px; color: var(--text-leise) !important; background: none !important; }
 
 /* Idee-Detail (Planer) */
@@ -3078,7 +3023,7 @@ body.ds2 .al-cap strong, .v2-recent .cap, .mm-t em { font-family: var(--font-dis
 .fe2-ph[data-tone="sand"], .thumb.noimg[data-tone="sand"] { background: var(--butter); }
 .fe2-ph .ico, .thumb.noimg .ico { color: var(--creme); }
 .fe2-ph[data-tone="clay"] .ico, .fe2-ph[data-tone="sand"] .ico, .thumb.noimg[data-tone="clay"] .ico, .thumb.noimg[data-tone="sand"] .ico { color: var(--wein); }
-.v2-arches .fe2-coll-t { font-family: var(--font-display) !important; font-weight: 400; font-size: 15px !important; letter-spacing: 0 !important; text-transform: none !important; hyphens: manual !important; -webkit-hyphens: manual !important; overflow-wrap: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v2-arches .fe2-coll-t { font-family: var(--font-display) !important; font-weight: 400; font-size: 15px; letter-spacing: 0; text-transform: none !important; hyphens: manual !important; -webkit-hyphens: manual !important; overflow-wrap: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .v2-illu { width: 56px; height: 56px; }
 .v2-illu .ico { width: 48px; height: 48px; stroke-width: 1.1; }
 /* 5. Aktiver Reiter als Pille: Weinrot mit Creme-Text, auf Oliv Creme mit Weinrot */
@@ -3341,3 +3286,56 @@ body.ds2 .view.enter > * { animation: v2-in .3s ease-out both !important; animat
 .v2-sealp { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: var(--rosenholz); box-shadow: 0 0 0 5px rgb(133 56 62 / 30%); color: var(--creme); }
 .v2-sealp.oliv { background: var(--oliv); box-shadow: 0 0 0 5px rgb(113 119 75 / 30%); }
 .v2-sealp .script { font-size: 26px; }
+
+/* ================= v143 ================= */
+/* 1. Start-Animation V2 – höchstens 1,8 s, nur transform/opacity/clip-path */
+html, body { overflow-x: clip; }
+#splash { position: fixed; inset: 0; z-index: 100; pointer-events: auto; cursor: pointer; transition: opacity .2s ease; }
+#splash.s2-out { opacity: 0; pointer-events: none; }
+.s2-bg { position: absolute; inset: 0; background: var(--creme); }
+.s2-center { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-62%); display: grid; justify-items: center; }
+.s2-seal { position: relative; width: 120px; height: 120px; border-radius: 50%; background: var(--wein); box-shadow: 0 0 0 6px rgb(77 14 18 / 18%); display: grid; place-items: center; animation: s2-seal .4s cubic-bezier(.3,1.5,.5,1) both; }
+.s2-seal svg { width: 64px; height: 40px; }
+.s2-ring { position: absolute; top: -20px; left: 50%; width: 160px; height: 160px; margin-left: -80px; border-radius: 50%; border: 2px solid var(--rosenholz); opacity: 0; animation: s2-ring .5s ease-out .12s both; }
+.s2-word { margin-top: 30px; padding: 0 24px; white-space: nowrap; color: var(--wein); line-height: 1.15; }
+.s2-date { display: inline-block; font-family: var(--font-display); font-size: 46px; animation: s2-fade .2s ease-out .4s both; }
+.s2-well { display: inline-block; font-family: var(--font-script); font-size: 58px; color: var(--rosenholz); padding: 0 .28em .1em .02em; margin-right: -.2em; clip-path: inset(-30% 100% -40% 0); animation: s2-write .45s cubic-bezier(.45,.05,.4,1) .45s both; }
+.s2-slogan { margin-top: 10px; font-family: var(--font-body); font-size: 12px; letter-spacing: 4px; color: var(--text-leise); text-align: center; animation: s2-fade .3s ease-out .9s both; }
+.s2-curtain { position: absolute; left: 0; right: 0; top: 0; bottom: -20px; background: var(--wein); transform: translateY(110%); animation: s2-cur .4s cubic-bezier(.7,0,.3,1) 1.2s both; }
+.s2-curtain::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: radial-gradient(circle at 10px 14px, var(--wein) 10px, transparent 10.5px) 0 0 / 20px 14px repeat-x; }
+@keyframes s2-seal { from { transform: scale(1.8); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes s2-ring { from { opacity: .8; transform: scale(.8); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes s2-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes s2-write { from { clip-path: inset(-30% 100% -40% 0); } to { clip-path: inset(-30% -10% -40% 0); } }
+@keyframes s2-cur { from { transform: translateY(110%); } to { transform: translateY(0); } }
+html.splashing .tabbar { opacity: 0; }
+.hello-in .v2-greet, .hello-in .v2-slogan, .hello-in .v2-hero-top { animation: s2-hello .45s ease-out .05s both; }
+@keyframes s2-hello { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .s2-seal, .s2-date, .s2-slogan, .s2-well { animation: none; opacity: 1; clip-path: none; transform: none; }
+  .s2-ring, .s2-curtain { display: none; }
+}
+/* 2. Monogramm: „&“ in Gloock, kleiner, Rosé, mit Luft */
+.amp { font-family: var(--font-display); font-size: .6em; color: var(--rose); margin: 0 .22em; vertical-align: .12em; }
+.v2-seal-i .amp, .v2-sealp .amp { color: var(--rose); }
+/* 3. Quest-Weg: Linie hinter allem, Kreise mit Hintergrund gefüllt, Text auf Oliv */
+.v2-qn.lock circle { fill: var(--oliv); }
+.v2-qn.cur .halo { fill: rgb(245 239 198 / 22%); }
+.v2-ql { background: var(--oliv); padding: 2px 8px 3px; border-radius: 8px; width: auto; max-width: 160px; }
+.v2-qmap { padding-bottom: 56px; }
+/* 4. Sammlungen: Text in der Kachel, Reihen gleich hoch */
+.v2-arches { align-items: stretch; }
+.v2-arches .fe2-coll { height: 100%; padding: 6px 6px 10px; box-sizing: border-box; }
+.v2-arches .fe2-coll-t { width: 100%; box-sizing: border-box; padding: 0 4px; max-height: calc(2 * 1.2em); line-height: 1.2; overflow-wrap: normal; word-break: normal; }
+/* 5. Statusleiste: Fläche dahinter in der Kopffarbe, ohne Verlauf und ohne Glas */
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: var(--page-top, var(--creme)); z-index: 60; pointer-events: none; }
+body.pg-olive .detail-bar, body.pg-quest .detail-bar, body.pg-wein .detail-bar, body.pg-moos .detail-bar, body[data-page="plan"] .detail-bar, body[data-page="pass"] .detail-bar { position: relative !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; }
+body.pg-quest .detail-bar .back, body.pg-wein .detail-bar .back, body.pg-moos .detail-bar .back, body[data-page="plan"] .detail-bar .back, body[data-page="pass"] .detail-bar .back,
+body[data-page="plan"] .glass-actions .fav, body[data-page="plan"] .glass-actions .share-btn { background: var(--creme) !important; color: var(--wein) !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.ds2.scrolled .detail-bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--page-top, var(--karte)); }
+.v2-ql { width: max-content; max-width: 46%; }
+.v2-arches .fe2-coll { padding: 6px 5px 10px; }
+.v2-arches .fe2-coll-t { padding: 0 2px; letter-spacing: -0.01em; }
+.v2-arches .fe2-coll-t { overflow-wrap: normal !important; word-break: normal !important; hyphens: manual !important; }
+.v2-arches .fe2-coll { padding: 6px 5px 10px; }
+.v2-arches .fe2-coll-t { padding: 0; }

@@ -36,16 +36,23 @@
 <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/start-414x896@2x.png">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/startup/start-375x667@2x.png">
 <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/startup/start-414x736@3x.png">
+<link rel="preload" href="fonts/Gloock-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/PinyonScript-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 <!-- /page-head -->
 </head>
 <body>
-<!-- Start-Animation „Die Ringe finden sich“ (nur beim echten Öffnen, wenn angemeldet). Erster Frame = iOS-Startbild. -->
+<!-- Start-Animation V2 (nur beim Kaltstart, wenn angemeldet): Siegel, „Datewell“, Slogan, dann schiebt sich der weinrote Kopf hoch -->
 <div id="splash" aria-hidden="true">
-  <div class="sp-bg"></div>
-  <div class="sp-mark"><span class="sp-disc"></span><span class="sp-ring sp-l"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/></svg><svg class="sp-light" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/></svg></span><span class="sp-ring sp-r"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/></svg><svg class="sp-light" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.5"/></svg></span></div>
-  <div class="sp-name"><span class="logo">Date<i>well</i></span><span class="sp-tag">It’s date o’clock</span></div>
+  <div class="s2-bg"></div>
+  <div class="s2-center">
+    <span class="s2-ring"></span>
+    <span class="s2-seal"><svg viewBox="0 0 64 40"><g fill="none" stroke="#F4EEE3" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span>
+    <div class="s2-word"><span class="s2-date">Date</span><span class="s2-well">well</span></div>
+    <div class="s2-slogan">FOR THE MOMENTS THAT MATTER</div>
+  </div>
+  <div class="s2-curtain"></div>
 </div>
 <script>
   (function () {
