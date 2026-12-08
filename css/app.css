@@ -1697,7 +1697,7 @@ html.splashing .tabbar { opacity: 0; }
    Creme, Karte, Sand, Linie, Tinte, Bordeaux als einzige Akzentfarbe.
    ===================================================================== */
 body.ds2 {
-  --bg: var(--creme); --surface: var(--karte); --surface-2: var(--sand); --sand: var(--sand); --line: var(--linie);
+  --bg: var(--creme); --surface: var(--karte); --surface-2: var(--sand); --sand: #EAE1D8; --line: var(--linie);
   --ink: var(--text); --muted: var(--text-leise); --accent: var(--wein); --accent-ink: var(--creme);
   --accent-soft: var(--sand); --ok-soft: var(--sand); --ok: var(--wein); --gold-soft: var(--sand); --sky-soft: var(--sand);
   --r-lg: 16px; --r-md: 16px; --r-sm: 10px;
@@ -3519,3 +3519,74 @@ body.pg-fs .view { padding-top: calc(12px + env(safe-area-inset-top, 0px)) !impo
 
 /* Statusleiste (black-translucent): Fläche dahinter einfarbig – Kopffarbe, auf hellen Seiten Weinrot */
 body::before { background: var(--sb-color, var(--page-top, #4D0E12)) !important; z-index: 140 !important; }
+
+/* ================= v148 ================= */
+/* 1. Statusleiste: das iPhone färbt den Rand oben nach dem Seitenhintergrund – also Seitenhintergrund = Kopffarbe,
+      der Inhalt selbst liegt auf Creme */
+body.ds2 { background-color: var(--page-top, var(--creme)) !important; }
+body.ds2 .view { background: var(--creme); box-shadow: 0 0 0 100vmax var(--creme); clip-path: inset(0 -100vmax); min-height: 100dvh; }
+body.ds2.pg-olive .view, body.ds2.pg-quest .view, body.ds2.pg-wein .view, body.ds2.pg-moos .view, body.ds2.pg-fs .view, body.ds2.auth-screen .view, body.ds2.intro-screen .view { background: transparent; box-shadow: none; clip-path: none; }
+body.ds2.pg-olive { background-color: var(--oliv) !important; }
+body.ds2.pg-quest { background-color: var(--oliv) !important; }
+body.ds2.pg-wein { background-color: var(--wein) !important; }
+body.ds2.pg-moos { background-color: var(--moos) !important; }
+body.ds2.pg-fs { background: repeating-linear-gradient(90deg, var(--wein) 0 26px, var(--rose) 26px 52px) !important; }
+/* 2. Fotostreifen-Beschriftung: einzeilig, Datum direkt darunter, unterer Rand knapp */
+.fs-strip { align-content: start; }
+.fs-strip .fs-cap { gap: 0; padding: 6px 0 2px; min-height: 0; }
+.fs-strip .fs-cap b { font-size: 8.5px; letter-spacing: .6px; line-height: 1.2; overflow-wrap: normal; white-space: normal; }
+.fs-strip .fs-cap small { margin-top: 4px; font-size: 8.5px; letter-spacing: .5px; line-height: 1; }
+.fs-big .fs-cap b { letter-spacing: 1px; overflow-wrap: normal; }
+.fs-big .fs-cap small { margin-top: 4px; }
+/* 3. Abstand Reiter → Karte */
+body.pg-olive .v2-tonight { margin-top: 18px; }
+body.pg-olive .fe2-sec:first-of-type { margin-top: 0; }
+body.pg-olive .fe2-filter-panel:empty, body.pg-olive .filter-panel:empty { display: none; }
+/* 4. Oliv-Kopf mit Wellenkante auf allen Reitern */
+.v2-enthead { display: grid; gap: 14px; margin: calc(-30px - env(safe-area-inset-top, 0px)) calc(50% - 50vw) 8px; padding: calc(30px + env(safe-area-inset-top, 0px)) max(16px, var(--gutter-r)) 22px max(16px, var(--gutter-l)); background: var(--oliv); }
+.v2-enthead > * { width: 100%; max-width: 560px; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+body.pg-olive .v2-enthead { background: transparent; }
+body.pg-olive .v2-enthead::after { display: none; }
+.v2-enthead .fe2-head h1, .v2-enthead .fe2-loc, .v2-enthead .fe2-loc-name, .v2-enthead .fe2-loc small, .v2-enthead .fe2-sub { color: #FFFFFF !important; }
+.v2-enthead .fe2-head .v2-script { color: var(--butter) !important; }
+.v2-enthead .fe2-search, .v2-enthead #d-search { background: var(--creme) !important; border-color: transparent !important; border-radius: 24px; }
+.v2-enthead .fe2-tabs { background: rgb(244 238 227 / 18%) !important; border-color: transparent !important; }
+.v2-enthead .fe2-tabs button { color: #FFFFFF !important; }
+.v2-enthead .fe2-tabs button[aria-selected="true"] { color: var(--wein) !important; }
+.v2-enthead .seg-ind { background: var(--creme) !important; }
+/* Community: Sortierung als normale Chips, Schild bündig, Bereich „Eure geteilten Dates“ kompakt */
+body.fe2 .chips:has([data-csort]) { display: flex; flex-wrap: wrap; gap: 8px; background: none; border: 0; padding: 0; box-shadow: none; }
+.cc-mine.inline { display: inline-block; vertical-align: .2em; margin-left: 6px; font-family: var(--font-body); font-size: 10px; font-weight: 600; letter-spacing: .5px; padding: 2px 8px; border-radius: 10px; line-height: 1.4; }
+body.fe2 .community-card h3 { margin: 0; }
+body.fe2 .my-shared { padding: 12px 16px; }
+body.fe2 .my-shared summary { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; cursor: pointer; }
+body.fe2 .my-shared:not([open]) { padding-bottom: 12px; }
+/* 5. Listenkarten einheitlich: Symbol im 44-px-Kreis, Titel Gloock 19 px, eine Info-Zeile */
+body.fe2 .idea-row, body.fe2 .feed-card, body.fe2 .date-item { display: flex; align-items: center; gap: 14px; padding: 16px; }
+body.fe2 .idea-row .thumb, body.fe2 .feed-card .thumb, body.fe2 .date-item .thumb, body.fe2 .date-item .idea-emoji { flex: none; width: 44px !important; height: 44px !important; min-height: 0 !important; aspect-ratio: 1 !important; border-radius: 50% !important; background: var(--sand) !important; display: grid; place-items: center; overflow: hidden; margin: 0; }
+body.fe2 .idea-row .thumb::before, body.fe2 .feed-card .thumb::before, body.fe2 .date-item .thumb::before { display: none; }
+body.fe2 .idea-row .thumb .ico, body.fe2 .feed-card .thumb .ico, body.fe2 .date-item .thumb .ico, body.fe2 .date-item .idea-emoji .ico { width: 20px; height: 20px; color: var(--wein) !important; opacity: 1; }
+body.fe2 .idea-row .thumb img, body.fe2 .feed-card .thumb img, body.fe2 .date-item .thumb img { width: 100%; height: 100%; object-fit: cover; }
+body.fe2 .idea-row .thumb .img-credit-tag, body.fe2 .feed-card .thumb .img-credit-tag, body.fe2 .idea-row .thumb .hc-tag { display: none; }
+body.fe2 .idea-row h3, body.fe2 .feed-card h3, body.fe2 .date-item strong { font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 1.15; margin: 0; }
+body.fe2 .idea-row .clamp, body.fe2 .idea-row .ir-meta, body.fe2 .feed-card .muted.small, body.fe2 .date-item .li-info { font-size: 13px; color: var(--text-leise); }
+body.fe2 .idea-row .clamp { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+body.fe2 .date-item .grow { display: grid; gap: 2px; }
+body.fe2 .date-item .li-sub { font-size: 11.5px; color: var(--text-leise); opacity: .85; }
+body.fe2 .feed-card .teaser { display: none; }
+body.fe2 .feed-card .btn.sm.primary { display: none; }
+body.fe2 .feed-card { position: relative; }
+body.fe2 .feed-card .row.between { align-items: center; }
+/* 6. Unsere Dates */
+.v2-dstats button.b { border-radius: 14px !important; padding: 8px 12px; background: var(--rose); color: var(--wein); }
+.rate-pill { flex: none; padding: 5px 10px; border-radius: 12px; background: var(--rose); color: var(--wein); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.v2-recent .v2-pola .cap { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; }
+.v2-pola-ph.add { display: grid; place-content: center; justify-items: center; gap: 4px; background: var(--sand) !important; color: var(--wein); font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px dashed #B3A396; box-sizing: border-box; }
+.v2-pola-ph.add .ico { width: 18px; height: 18px; color: var(--wein); }
+body.ds2 .v2-enthead .fe2-tabs button[aria-selected="true"] { color: var(--wein) !important; }
+body.ds2 .v2-enthead .fe2-tabs button:not([aria-selected="true"]) { color: #FFFFFF !important; }
+.v2-enthead { margin-bottom: 0; }
+body.pg-olive .v2-enthead { padding-bottom: 0; }
+body.pg-olive .v2-tonight { margin-top: 6px; }
+.v2-strip .fs-cap b { height: auto; display: block; }
+.dots3 { font-size: 11px; letter-spacing: 1px; line-height: 1; color: var(--wein); }

@@ -266,6 +266,7 @@ function render(scrollTop = false) {
   offlineNote();
   enhanceDateInputs();
   hydrateMedia();
+  if (FE2 && current.name === 'entdecken') wrapDiscoverHead();
   if (current.name === 'entdecken' || current.name === 'sammlung') {
     requestAnimationFrame(fitTileText);
     document.fonts?.ready.then(fitTileText);
@@ -918,7 +919,7 @@ function currentMilestone() {
   const seen = l.milestonesSeen ?? [];
   const n = done.length;
   // Nur zeigen, wenn der Meilenstein frisch ist (in den letzten 14 Tagen erreicht)
-  const recent = isoDate(addDays(today(), -14));
+  const recent = isoDate(addDays(today(), -3));
   const hit = [...MILESTONES].reverse().find((x) => n >= x && !seen.includes(`n${x}`) && done[x - 1]?.date >= recent);
   // Nur den zuletzt erreichten zeigen, frühere still abhaken
   if (hit) {
@@ -1580,7 +1581,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v147';
+const APP_VERSION = 'v148';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2072,8 +2073,10 @@ function collections(w) {
 function fe2Context(i, w, emptyNow) {
   if (i.event && i.eventWhenText) return `Nur ${i.eventWhenText}`;
   if (emptyNow && i.reach === 0) return 'Draußen hat heute wenig offen – deshalb was für zuhause.';
-  if (w?.known && w.temp != null && w.temp <= 2 && i.place === 'drinnen') return `${w.temp}° und ${w.label ?? 'kalt'} – heute lieber drinnen.`;
-  if (w?.wet && i.place === 'drinnen') return `${w.label ?? 'Regen'} – heute lieber drinnen.`;
+  const day = relDay(feedDate()) ?? fmtDate(feedDate(), { weekday: 'long' });
+  const lbl = (w?.label ?? '').toLowerCase();
+  if (w?.known && w.temp != null && w.temp <= 2 && i.place === 'drinnen') return `${day} ${w.temp}°${lbl ? ` und ${lbl}` : ''} – lieber drinnen.`;
+  if (w?.wet && i.place === 'drinnen') return `${day} ${lbl || 'Regen'} – lieber drinnen.`;
   if (i.generated && i.km != null) return `Nur ${fmtKm(i.km)} entfernt.`;
   return learnScore(i, { date: feedDate(), weather: w }).reason || i.teaser || '';
 }
@@ -2186,6 +2189,23 @@ function forYou2HTML({ head, filterPanel, heroes, genOpen, emptyNow, allBusy, w,
 `;
 }
 
+/** Entdecken: Titel, Suche und Reiter in einem olivgrünen Kopf mit Wellenkante – auf allen Reitern gleich */
+function wrapDiscoverHead() {
+  setThemeColor('#71774B');
+  const tabs = root.querySelector(':scope > .fe2-tabs, :scope > nav.seg-tabs');
+  if (!tabs || root.querySelector(':scope > .v2-enthead')) return;
+  const box = document.createElement('div');
+  box.className = 'v2-enthead v2-wave';
+  box.style.setProperty('--wave', 'var(--oliv)');
+  root.insertBefore(box, root.firstElementChild);
+  let el = box.nextElementSibling;
+  while (el) {
+    const next = el.nextElementSibling;
+    box.append(el);
+    if (el === tabs) break;
+    el = next;
+  }
+}
 /** Kachelnamen: lieber kleiner als überlaufen (bis 12 px) */
 function fitTileText() {
   const g = document.createElement('canvas').getContext('2d');
@@ -2990,7 +3010,7 @@ function renderCommunity(head) {
       <article class="community-card ${img ? 'has-img' : 'compact'}" data-open-com="${r.id}" role="button" tabindex="0" aria-label="${esc(i.title)} öffnen">
         ${img ? `<div class="cc-img"><img src="${esc(img)}" alt="" loading="lazy">${r.mine ? '<span class="cc-mine">Euer Date</span>' : ''}</div>` : ''}
         <div class="place-body">
-          <div class="row between top">${img ? '' : `<span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span>`}<h3 class="grow">${esc(i.title)}${!img && r.mine ? ' <span class="cc-mine inline">Euer Date</span>' : ''}</h3>${comScore(r)}</div>
+          <div class="row between top">${img || FE2 ? '' : `<span class="reco-ico" aria-hidden="true">${glyph(i.emoji ?? '💡')}</span>`}<h3 class="grow">${esc(i.title)}${!img && r.mine ? ' <span class="cc-mine inline">Euer Date</span>' : ''}</h3>${comScore(r)}</div>
           <p class="muted small">${[comBy(r), r.city, r.did_count ? `${r.did_count}× nachgemacht` : '', r.want_count ? `${r.want_count} ${r.want_count === 1 ? 'Paar will' : 'Paare wollen'} das auch` : '', r.km != null ? fmtKm(r.km) : '', fmtEuro(i.cost ?? 0), r.uses ? `${r.uses}× übernommen` : ''].filter(Boolean).map(esc).join(' · ')}</p>
           <p class="teaser">${esc(i.teaser ?? '')}</p>
           <p class="flow">${(i.steps ?? []).map((s) => esc(s.t)).join('<span aria-hidden="true"> → </span>')}</p>
@@ -3013,7 +3033,7 @@ function renderCommunity(head) {
       </div>` : `
       ${myCommunityHTML()}
       <div class="cat-scroll">${moodChips('mood', d.mood)}</div>
-      ${chips('csort', [['beste', 'Beste'], ['nah', 'In der Nähe'], ['neu', 'Neu']], d.sort, 'seg')}
+      ${chips('csort', [['beste', 'Beste'], ['nah', 'In der Nähe'], ['neu', 'Neu']], d.sort, FE2 ? '' : 'seg')}
       ${d.cLoading ? skeletons(2, 'card')
         : d.cError ? `<div class="empty"><p>${esc(d.cError)}</p></div>`
           : list.length || curated.length ? `${nearHint ? `<p class="muted small">${esc(nearHint)}</p>` : ''}<div class="places">${list.map(card).join('')}${curated.map(curatedCard).join('')}</div>`
@@ -4695,7 +4715,11 @@ async function loadGenerated() {
   if (!center) return;
   d.genLoading = true;
   try {
-    if (!d.feedWeather) d.feedWeather = await getWeather(center, feedDate(), feedFilter.daytime).catch(() => ({ known: false }));
+    if (d.feedWeatherFor !== `${feedDate()}|${feedFilter.daytime}`) d.feedWeather = null;
+    if (!d.feedWeather) {
+      d.feedWeather = await getWeather(center, feedDate(), feedFilter.daytime).catch(() => ({ known: false }));
+      d.feedWeatherFor = `${feedDate()}|${feedFilter.daytime}`;
+    }
     const prefPlace = feedFilter.place || null;
     const budget = budgetVal(feedFilter.budget ?? L().lastSearch.budget ?? 200);
     d.genError = null;
@@ -4997,9 +5021,9 @@ function renderSaved(head) {
         <div class="date-item static">
           ${ideaThumb(i, 'sq')}
           <span class="grow"><strong>${esc(i.title)}</strong><small class="muted">${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'} · ${fmtEuro(i.cost)} · ${fmtDuration(ideaTotalMin(i))}${(i.moods ?? []).length ? ` · ${i.moods.map(moodLabel).join(', ')}` : ''}</small></span>
-          <button class="icon-btn small" data-feed-plan="${i.id}" aria-label="Planen">${icon('sparkle')}</button>
+          ${FE2 ? `<button class="icon-btn small" data-idea-more="${i.id}" aria-label="Mehr"><span class="dots3" aria-hidden="true">•••</span></button>` : `<button class="icon-btn small" data-feed-plan="${i.id}" aria-label="Planen">${icon('sparkle')}</button>
           ${community.api ? (i.communityId ? `<button class="btn sm ghost" data-unshare-idea="${i.id}">Nicht mehr teilen</button>` : `<button class="icon-btn small" data-share-idea="${i.id}" aria-label="Mit der Community teilen">${icon('share')}</button>`) : ''}
-          <button class="icon-btn small" data-del-idea="${i.id}" aria-label="Löschen">${icon('trash')}</button>
+          <button class="icon-btn small" data-del-idea="${i.id}" aria-label="Löschen">${icon('trash')}</button>`}
         </div>`).join('')}</div>` : '<p class="muted">Eigene Ideen erscheinen auch bei den Vorschlägen, wenn sie zu Budget, Wetter und Stimmung passen.</p>'}
     </section>`;
 
@@ -5009,6 +5033,25 @@ function renderSaved(head) {
   on('[data-feed-plan]', 'click', (_, el) => {
     const idea = favRegistry.get(el.dataset.feedPlan) ?? ideaById(el.dataset.feedPlan);
     if (idea) planIdeaNow(idea, el);
+  });
+  on('[data-idea-more]', 'click', (_, el) => {
+    const i = S().ideas.find((x) => x.id === el.dataset.ideaMore);
+    if (!i) return;
+    openSheet(i.title, `
+      <button type="button" class="btn big primary" data-m="plan">${icon('sparkle')}Planen</button>
+      ${community.api ? `<button type="button" class="btn big" data-m="share">${icon('share')}${i.communityId ? 'Nicht mehr teilen' : 'Mit der Community teilen'}</button>` : ''}
+      <button type="button" class="btn big danger" data-m="del">${icon('trash')}Löschen</button>`, (sh) => {
+      sh.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
+        closeSheet();
+        const m = b.dataset.m;
+        const t = document.createElement('button');
+        t.dataset[m === 'plan' ? 'feedPlan' : m === 'del' ? 'delIdea' : i.communityId ? 'unshareIdea' : 'shareIdea'] = i.id;
+        t.hidden = true;
+        root.append(t);
+        t.click();
+        t.remove();
+      }));
+    });
   });
   on('[data-del-idea]', 'click', (_, el) => {
     store.update((s) => (s.ideas = s.ideas.filter((i) => i.id !== el.dataset.delIdea)));
@@ -7328,7 +7371,7 @@ function stripCaption(x) {
       return { line: `${y} ${y === 1 ? 'JAHR' : 'JAHRE'} ♥`, date };
     }
     const n = daysBetween(parseISO(ann), parseISO(x.date)) + 1;
-    return { line: `TAG ${n.toLocaleString('de-DE')} ZU ZWEIT`, date };
+    return { line: `TAG ${n.toLocaleString('de-DE')} ZU ZWEIT`, date };
   }
   return { line: '', date };
 }
@@ -7495,7 +7538,7 @@ RENDER.streifen = (id) => {
     <div class="fs-bigpage">
       <div class="fs-bigtop">
         <button type="button" class="fs-x" id="fs-close" aria-label="Schließen">${icon('x')}</button>
-        <button type="button" class="fs-x" id="fs-more" aria-label="Weitere Aktionen">${icon('more')}</button>
+        <button type="button" class="fs-x" id="fs-more" aria-label="Weitere Aktionen"><span class="dots3" aria-hidden="true">•••</span></button>
       </div>
       <div class="fs-bigwrap"><div class="fs-big ${calmMotion() ? 'calm' : ''}">
         ${[0, 1, 2].map((i) => stripCell(x.photos[i])).join('')}
@@ -11551,9 +11594,10 @@ function albumListHTML(upcoming, past) {
         <span class="idea-emoji" aria-hidden="true">${glyph(isHiddenFromMe(d) ? '🎁' : dateEmoji(d))}</span>
         <span class="grow">
           <strong>${esc(isHiddenFromMe(d) ? 'Überraschung' : dateTitle(d))}</strong>
-          <small class="muted">${relDay(d.date) ?? fmtShort(d.date)} · ${d.start} Uhr${d.failed ? ' · hat leider nicht geklappt' : ` · ${esc(plannerLabel(d))}`}</small>
+          <small class="li-info">${esc(fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(d.start.replace(/:00$/, ''))} Uhr</small>
+          <small class="li-sub">${d.failed ? 'Hat leider nicht geklappt' : esc(plannerLabel(d))}</small>
         </span>
-        ${isPast ? (d.failed ? '' : avg ? `<span class="score">${icon('heart')}${avg.toFixed(1).replace('.', ',')}</span>` : '<small class="muted">bewerten</small>') : icon('right', 'chev')}
+        ${isPast ? (d.failed ? '' : avg ? `<span class="score">${icon('heart')}${avg.toFixed(1).replace('.', ',')}</span>` : '<span class="rate-pill">Bewerten ♥</span>') : icon('right', 'chev')}
       </button>`;
   };
   return `
@@ -11616,7 +11660,8 @@ function datesHeadHTML() {
   const first = [...lived].sort((a, b) => a.date.localeCompare(b.date))[0];
   const km = Math.round(lived.reduce((a, d) => a + dateKm(d), 0));
   const since = first ? `seit ${MONTHS[Number(first.date.slice(5, 7)) - 1]}${first.date.slice(0, 4) !== String(today().getFullYear()) ? ` ${first.date.slice(0, 4)}` : ''}` : '';
-  const stats = lived.length ? [`${lived.length} ${lived.length === 1 ? 'Date' : 'Dates'}`, since, km ? `${km} km gemeinsam` : ''].filter(Boolean).join(' · ') : '';
+  const stats = lived.length ? `${lived.length} ${lived.length === 1 ? 'Date' : 'Dates'}${since ? ` ${since}` : ''}` : '';
+  void km;
   const stamps = passStamps().filter((x) => x.got).length;
   const names = s.settings.nameA && s.settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Zeit zu zweit';
   setThemeColor('#383C23');
@@ -11628,7 +11673,7 @@ function datesHeadHTML() {
       <div class="v2-dstats">
         <span class="a"><b>${lived.length}</b> erlebt</span><button type="button" class="b" data-go-pass><b>${stamps}</b> Stempel</button><span class="c"><b>${upcoming.length}</b> geplant</span>
       </div>
-      ${stats && km ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
+      ${stats ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
     </header>`;
 }
 function bindDatesHead() {
@@ -11664,7 +11709,8 @@ function renderDatesAlbum() {
       ${recent.length ? `<section class="al-sec"><div class="v2-recent-head"><h2 class="v2-h">Zuletzt erlebt</h2><button type="button" class="linkish small" data-al-view="album">Alle ${lived.length}</button></div>
         <div class="v2-recent">${recent.map((d, i) => {
     const ph = photoList(d)[0];
-    return `<button type="button" class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg" data-open-date="${d.id}">${ph ? photoImg(ph) : `<span class="v2-pola-ph" style="background:${['var(--rosenholz)', 'var(--oliv)', 'var(--rose)'][i]}">${glyph(dateEmoji(d))}</span>`}<span class="cap">${esc(dateTitle(d))}</span></button>`;
+    return ph ? `<button type="button" class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg" data-open-date="${d.id}">${photoImg(ph)}<span class="cap">${esc(dateTitle(d))}</span></button>`
+      : `<div class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg"><label class="v2-pola-ph add">${icon('camera')}<span>+ Foto</span><input type="file" accept="image/*" multiple hidden data-al-add="${d.id}"></label><button type="button" class="cap" data-open-date="${d.id}">${esc(dateTitle(d))}</button></div>`;
   }).join('')}</div></section>` : ''}`
     : view === 'erlebt' ? `<section class="al-sec">${albumListHTML([], past)}</section>`
       : view === 'streifen' ? `<section class="al-sec"><div class="fs-grid">${stripsSorted().map((x) => `<button type="button" class="v2-strip fs-strip mini" data-open-strip="${esc(x.id)}" aria-label="Fotostreifen ansehen">${[0, 1, 2].map((i) => stripCell(x.photos[i])).join('')}${captionHTML(x)}</button>`).join('')}
