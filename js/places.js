@@ -44,7 +44,7 @@ export function distanceKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(x));
 }
 
-export const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000 / 50) * 50} m` : `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`);
+export const fmtKm = (km) => (!Number.isFinite(Number(km)) || km === null || km === '' ? '' : (km = Number(km)) < 1 ? `${Math.round(km * 1000 / 50) * 50} m` : `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`);
 
 /* ------------------------------------------------------------ Kategorien */
 
@@ -772,7 +772,7 @@ export function travelEstimates(km) {
   return out;
 }
 
-export const fmtMin = (m) => (m < 60 ? `${Math.max(1, m)} Min.` : `${Math.floor(m / 60)} Std. ${m % 60 ? `${m % 60} Min.` : ''}`.trim());
+export const fmtMin = (m) => (!Number.isFinite(Number(m)) || m === null || m === '' ? '' : (m = Math.round(Number(m))) < 60 ? `${Math.max(1, m)} Min.` : `${Math.floor(m / 60)} Std. ${m % 60 ? `${m % 60} Min.` : ''}`.trim());
 
 export const directionsLink = (p, mode) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=${mode}`;
 export const appleMapsLink = (p, mode = 'd') => `https://maps.apple.com/?daddr=${p.lat},${p.lon}&dirflg=${mode}&q=${encodeURIComponent(p.name)}`;

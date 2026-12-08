@@ -1308,6 +1308,82 @@ function bindCalendarButtons(plan) {
 }
 
 /** Blatt, das von unten einfährt. Gibt das Element zurück; close() schließt es. */
+/* Sicherheitsnetz: technische Platzhalter („undefined“, „NaN“, „null €“) nie anzeigen */
+const BAD_TXT = /\b(?:undefined|NaN)\b|\bnull(?=\s*(?:€|Min\.|Std\.|km\b|Uhr\b))/;
+function scrubText(t) {
+  let s = t.replace(/ca\.[\s\u00a0]*(?:undefined|NaN|null)[\s\u00a0]*€/g, '').replace(/[\s\u00a0]*\b(?:undefined|NaN)\b[\s\u00a0]*(?:€|Min\.|Std\.|km|Uhr)?/g, ' ').replace(/\bnull[\s\u00a0]*(?:€|Min\.|Std\.|km|Uhr)/g, ' ');
+  s = s.replace(/(\s*·\s*){2,}/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '').replace(/ {2,}/g, ' ');
+  return s;
+}
+function scrubBad(node) {
+  if (!node) return;
+  if (node.nodeType === 3) {
+    if (BAD_TXT.test(node.nodeValue)) {
+      console.warn('Platzhalter im Text entfernt:', node.nodeValue);
+      node.nodeValue = scrubText(node.nodeValue);
+      const el = node.parentElement;
+      if (el && !el.textContent.trim() && el.matches('.pill, .chip, span, small, dd')) el.hidden = true;
+    }
+    return;
+  }
+  if (node.nodeType !== 1 || !BAD_TXT.test(node.textContent)) {
+    if (node.nodeType === 1) for (const a of ['aria-label', 'title', 'alt', 'placeholder']) if (BAD_TXT.test(node.getAttribute?.(a) ?? '')) node.setAttribute(a, scrubText(node.getAttribute(a)));
+    return;
+  }
+  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const list = [];
+  while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(scrubBad);
+}
+/* Uhrzeiten immer im 24-Stunden-Format – auch wenn das Gerät auf Englisch (AM/PM) steht.
+   Das native Feld bleibt zum Tippen, sichtbar ist unsere Anzeige „18:30“. */
+function enhanceTime(node) {
+  if (node?.nodeType !== 1) return;
+  const list = node.matches?.('input[type="time"]') ? [node] : [...(node.querySelectorAll?.('input[type="time"]') ?? [])];
+  for (const inp of list) {
+    if (inp.dataset.t24 || inp.closest('.own2-time, .own2-start')) continue;
+    inp.dataset.t24 = '1';
+    const wrap = document.createElement('span');
+    wrap.className = `t24${inp.classList.contains('narrow') ? ' narrow' : ''}`;
+    const show = document.createElement('span');
+    show.className = 't24-show';
+    show.setAttribute('aria-hidden', 'true');
+    inp.before(wrap);
+    wrap.append(inp, show);
+    inp.classList.add('t24-in');
+    const sync = () => {
+      const v = /^\d{1,2}:\d{2}/.test(inp.value) ? inp.value.slice(0, 5).padStart(5, '0') : '';
+      show.textContent = v ? `${v} Uhr` : '--:--';
+      show.classList.toggle('empty', !v);
+    };
+    sync();
+    inp.addEventListener('input', sync);
+    inp.addEventListener('change', sync);
+    // Werte, die per Skript gesetzt werden
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(inp, 'value', { configurable: true, get() { return desc.get.call(this); }, set(v) { desc.set.call(this, v); sync(); } });
+  }
+}
+/* Lange Titel: an Wortgrenzen umbrechen; passt ein einzelnes Wort nicht, wird die Schrift etwas kleiner */
+function fitTitles(node) {
+  if (node?.nodeType !== 1) return;
+  const list = node.matches?.('.reco-title') ? [node] : [...(node.querySelectorAll?.('.reco-title') ?? [])];
+  if (!list.length) return;
+  requestAnimationFrame(() => {
+    for (const el of list) {
+      el.style.fontSize = '';
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      for (let i = 0; i < 8 && el.scrollWidth > el.clientWidth + 1 && px > 13; i++) el.style.fontSize = `${(px -= 1)}px`;
+    }
+  });
+}
+new MutationObserver((ms) => {
+  for (const m of ms) {
+    if (m.type === 'characterData') scrubBad(m.target);
+    else m.addedNodes.forEach((n) => (scrubBad(n), enhanceTime(n), fitTitles(n)));
+  }
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
+
 function openSheet(title, html, bind = () => {}) {
   closeSheet();
   const wrap = document.createElement('div');
@@ -1581,7 +1657,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v148';
+const APP_VERSION = 'v149';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3925,7 +4001,7 @@ RENDER.teilen = (param) => {
       <div class="field"><span class="label">Welche Fotos sollen andere sehen?</span>
         <div class="share-photos">${shareablePhotos.map((ph) => `<label class="share-photo"><input type="checkbox" data-share-ph="${ph.id}" ${ph.public ? 'checked' : ''}>${photoImg(ph)}<span class="tick">${icon('check')}</span></label>`).join('')}</div>
         <small class="muted">Achtet darauf, dass keine anderen Personen erkennbar sind. Das erste Foto ist das Titelbild.</small></div>` : ''}
-      <div class="panel inset"><strong>So sehen es andere</strong><p class="flow">${pub.steps.map((s) => esc(s.t) + (s.place ? ` <small class="muted">(${esc(s.place.name)})</small>` : '')).join(' → ')}</p><p class="muted small">${fmtEuro(pub.cost)} für zwei · ${firstTime ? 'von euch' : shownAs ? `von „${esc(shownAs)}“` : 'ohne Namen'}</p></div>
+      <div class="panel inset"><strong>So sehen es andere</strong><p class="flow">${pub.steps.map((s) => esc(s.t) + (s.place ? ` <small class="muted">(${esc(s.place.name)})</small>` : '')).join(' → ')}</p><p class="muted small">${fmtEuro(pub.cost) ? `${fmtEuro(pub.cost)} für zwei · ` : ''}${firstTime ? 'von euch' : shownAs ? `von „${esc(shownAs)}“` : 'ohne Namen'}</p></div>
       ${firstTime ? `
       <section class="first-share">
         <h2>Bevor ihr zum ersten Mal teilt</h2>
@@ -5020,7 +5096,7 @@ function renderSaved(head) {
       ${custom.length ? `<div class="list-card">${custom.map((i) => `
         <div class="date-item static">
           ${ideaThumb(i, 'sq')}
-          <span class="grow"><strong>${esc(i.title)}</strong><small class="muted">${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'} · ${fmtEuro(i.cost)} · ${fmtDuration(ideaTotalMin(i))}${(i.moods ?? []).length ? ` · ${i.moods.map(moodLabel).join(', ')}` : ''}</small></span>
+          <span class="grow"><strong>${esc(i.title)}</strong><small class="muted">${[i.place === 'drinnen' ? 'Drinnen' : 'Draußen', fmtEuro(i.cost), fmtDuration(ideaTotalMin(i))].filter(Boolean).join(' · ')}${(i.moods ?? []).length ? ` · ${i.moods.map(moodLabel).join(', ')}` : ''}</small></span>
           ${FE2 ? `<button class="icon-btn small" data-idea-more="${i.id}" aria-label="Mehr"><span class="dots3" aria-hidden="true">•••</span></button>` : `<button class="icon-btn small" data-feed-plan="${i.id}" aria-label="Planen">${icon('sparkle')}</button>
           ${community.api ? (i.communityId ? `<button class="btn sm ghost" data-unshare-idea="${i.id}">Nicht mehr teilen</button>` : `<button class="icon-btn small" data-share-idea="${i.id}" aria-label="Mit der Community teilen">${icon('share')}</button>`) : ''}
           <button class="icon-btn small" data-del-idea="${i.id}" aria-label="Löschen">${icon('trash')}</button>`}
@@ -6967,7 +7043,7 @@ function passStamps() {
 RENDER.pass = () => {
   const list = passStamps();
   const n = list.filter((x) => x.got).length;
-  const since = S().settings.connectedSince?.slice(0, 4) || doneDates()[0]?.date.slice(0, 4) || '';
+  const since = [S().settings.anniversary, S().settings.connectedSince, doneDates()[0]?.date].map((v) => String(v ?? '').slice(0, 4)).find((y) => /^\d{4}$/.test(y)) || '';
   const names = S().settings.nameA && S().settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Ihr zwei';
   const rare = list.find((x) => x.rare && !x.got);
   const q = questNow();
@@ -7076,7 +7152,7 @@ function questNow() {
     const complete = !open.length;
     const expired = iso > to;
     const rewardOpen = !!gameState().rewards?.[def.reward.deck] || complete || (expired && filled.length >= (def.reward.minPartial ?? 2));
-    return { def, inst, from, to, joined: !!st.joined, declinedAt: st.declinedAt ?? null, filled, open, complete, expired, rewardOpen };
+    return { def, inst, from, to, joined: !!st.joined || filled.length > 0, declinedAt: st.declinedAt ?? null, filled, open, complete, expired, rewardOpen };
   }
   return null;
 }
@@ -8592,7 +8668,7 @@ function ideaCard(i, extra = '') {
       </div>
       <dl class="facts">
         <div><dt>${icon(i.place === 'drinnen' ? 'home' : 'sun')}</dt><dd>${i.place === 'drinnen' ? 'Drinnen' : 'Draußen'}</dd></div>
-        <div><dt>${icon('euro')}</dt><dd>${fmtEuro(i.cost)}</dd></div>
+        <div><dt>${icon('euro')}</dt><dd>${fmtEuro(i.cost) || 'Preis offen'}</dd></div>
         <div><dt>${icon('clock')}</dt><dd>${fmtDuration(ideaTotalMin(i))}</dd></div>
         ${i.special ? `<div class="special"><dt>${icon('star')}</dt><dd>Besonders</dd></div>` : ''}
       </dl>
@@ -8691,7 +8767,7 @@ function planHead2(plan, idea) {
       ${plan.teaser && !tag ? `<p class="v2-teaser">${esc(plan.teaser)}</p>` : idea?.teaser && idea.teaser !== tag ? `<p class="v2-teaser">${esc(idea.teaser)}</p>` : ''}
       ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : ''}
       <div class="v2-infochips">
-        <span>${esc(fmtEuro(plan.cost))}</span><span>${esc(fmtDuration(plan.duration))}</span>
+        <span>${esc(fmtEuro(plan.cost) || 'Preis offen')}</span>${fmtDuration(plan.duration) ? `<span>${esc(fmtDuration(plan.duration))}</span>` : ''}
         ${stamp ? `<span class="stamp">Stempel: ${esc(stamp)}</span>` : ''}
       </div>
     </section>
@@ -8728,7 +8804,7 @@ function planHead(plan, eyebrow = '') {
       <p class="sub">${day ? day + ', ' : ''}${fmtDate(plan.date)} · ${plan.start}–${plan.end} Uhr</p>
       <div class="pills">
         ${weatherPill(plan.weather, plan.daytime)}
-        <span class="pill">${icon('euro')}${fmtEuro(plan.cost)}</span>
+        ${fmtEuro(plan.cost) ? `<span class="pill">${icon('euro')}${fmtEuro(plan.cost)}</span>` : `<span class="pill">${icon('euro')}Preis offen</span>`}
         <span class="pill">${icon('clock')}${fmtDuration(plan.duration)}</span>
       </div>
     </header>

@@ -3590,3 +3590,19 @@ body.pg-olive .v2-enthead { padding-bottom: 0; }
 body.pg-olive .v2-tonight { margin-top: 6px; }
 .v2-strip .fs-cap b { height: auto; display: block; }
 .dots3 { font-size: 11px; letter-spacing: 1px; line-height: 1; color: var(--wein); }
+
+/* v149: 24-Stunden-Anzeige für Uhrzeit-Felder */
+.t24 { position: relative; display: block; min-width: 0; }
+.row > .t24, .field.row > .t24 { flex: 1; }
+.t24.narrow { display: inline-block; flex: 0 0 auto; }
+.t24 > input.t24-in { width: 100%; color: transparent; -webkit-text-fill-color: transparent; }
+.t24 > input.t24-in::-webkit-datetime-edit { color: transparent; }
+.t24 > input.t24-in::-webkit-date-and-time-value { color: transparent; }
+.t24 > input.t24-in:focus-visible { outline: 2px solid var(--wein); outline-offset: 2px; }
+.t24-show { position: absolute; left: 14px; right: 36px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink, #302B29); font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.t24-show.empty { color: var(--muted, #7a6f6a); }
+/* v149: Empfehlungen – Titel unter dem Symbol, max. 2 Zeilen, Umbruch nur an Wortgrenzen */
+.reco-head, body.ds2 .reco-head { flex-direction: column; gap: 8px; }
+.reco .reco-title, body.ds2 .reco .reco-title, .reco-head .reco-title { -webkit-line-clamp: 2; line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; width: 100%; max-width: 100%; overflow-wrap: normal; word-break: normal; hyphens: manual; -webkit-hyphens: manual; padding-top: 0; }
+/* v149: Aussehen – Vorschau nicht hinter der Menüleiste */
+.v2-lookprev { padding: 16px 0 calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom, 0px)); }

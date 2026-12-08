@@ -49,13 +49,18 @@ export function relDay(iso) {
 }
 
 /** Dauer ruhig und gerundet: „45 Min.“, „ca. 2 Std.“, „ca. 2,5 Std.“ */
+/** Zahl oder null – nie undefined/NaN in Texten */
+export const numOr = (n) => (n === '' || n == null || typeof n === 'boolean' ? null : Number.isFinite(Number(n)) ? Number(n) : null);
+
 export function fmtDuration(min) {
+  min = numOr(min);
+  if (min == null) return '';
   if (min < 60) return `${Math.max(5, Math.round(min / 5) * 5)} Min.`;
   const h = Math.round(min / 30) / 2;
   return `ca. ${String(h).replace('.', ',')} Std.`;
 }
 
-export const fmtEuro = (n) => (n === 0 ? 'kostenlos' : `ca.\u00a0${n}\u00a0€`); // feste Leerzeichen: „ca. 25 €“ bricht nicht um
+export const fmtEuro = (n) => ((n = numOr(n)) == null ? '' : n === 0 ? 'kostenlos' : `ca.\u00a0${n}\u00a0€`); // feste Leerzeichen: „ca. 25 €“ bricht nicht um
 
 export function addMinutes(hhmm, min) {
   const [h, m] = hhmm.split(':').map(Number);
