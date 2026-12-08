@@ -1580,7 +1580,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v146';
+const APP_VERSION = 'v147';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5199,6 +5199,9 @@ function setThemeColor(color) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   document.documentElement.style.setProperty('--page-top', color);
   document.documentElement.style.backgroundColor = color;
+  // Statusleiste ist durchsichtig mit weißer Schrift: auf hellen Seiten liegt dahinter ein weinroter Streifen
+  const light = ['#F4EEE3', '#FBF7F0', '#DFB4B5', '#F5EFC6', '#EAE1D8'].includes(String(color).toUpperCase());
+  document.documentElement.style.setProperty('--sb-color', light ? '#4D0E12' : color);
 }
 const INTRO_BG = '#3E0911';
 /** Hintergrund des hellen App-Looks (im Dunkelmodus dunkel). */

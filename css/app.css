@@ -3516,3 +3516,6 @@ body.pg-fs .view { padding-top: calc(12px + env(safe-area-inset-top, 0px)) !impo
 .fs-cropbox .fs-cell img { opacity: 1; }
 .fs-datepick { display: grid; gap: 6px; }
 .fs-strip.mini .fs-cell { height: 70px; }
+
+/* Statusleiste (black-translucent): Fläche dahinter einfarbig – Kopffarbe, auf hellen Seiten Weinrot */
+body::before { background: var(--sb-color, var(--page-top, #4D0E12)) !important; z-index: 140 !important; }
