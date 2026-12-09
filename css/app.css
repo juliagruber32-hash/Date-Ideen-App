@@ -3291,9 +3291,8 @@ body.ds2 .view.enter > * { animation: v2-in .3s ease-out both !important; animat
 /* 1. Start-Animation V2 – höchstens 1,8 s, nur transform/opacity/clip-path */
 html, body { overflow-x: clip; }
 #splash { position: fixed; inset: 0; z-index: 100; pointer-events: auto; cursor: pointer; transition: opacity .2s ease; }
-#splash.s3-out { opacity: 0; pointer-events: none; }
+#splash.sp-out { opacity: 0; pointer-events: none; }
 html.splashing .tabbar { opacity: 0; }
-.hello-in .v2-greet, .hello-in .v2-slogan, .hello-in .v2-hero-top { animation: s2-hello .45s ease-out .05s both; }
 @keyframes s2-hello { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) {
 }
@@ -3324,7 +3323,6 @@ body.ds2.scrolled .detail-bar { -webkit-backdrop-filter: none; backdrop-filter: 
 
 /* ================= v144: Startanimation langsamer (ca. 3,2 s), „&“, Zoom, Statusleiste ================= */
 #splash { transition-duration: .3s; }
-.hello-in .v2-greet, .hello-in .v2-slogan, .hello-in .v2-hero-top { animation-duration: .6s; }
 /* „&“ auf der Grundlinie, etwa 60 % groß, mit Luft */
 .amp { font-size: .58em; vertical-align: baseline; margin: 0 .32em 0 .26em; position: relative; top: -.05em; }
 /* Kein Doppeltipp-Zoom (die Seite wird nie vergrößert); Zoomen mit zwei Fingern bleibt möglich */
@@ -3677,52 +3675,6 @@ body.pg-moos .view, body.pg-wein .view, body.pg-quest .view, body.pg-rose .view,
 .lp:has(.lp-hint) { margin-top: 64px; }
 .lp:has(.lp-hint)[data-state="open"], .lp:has(.lp-hint)[data-state="opening"] { margin-top: 36%; }
 
-/* ================================================================ v151: Startanimation „Liebesbrief“ (max. 2 s) */
-.s3-bg { position: absolute; inset: 0; background: var(--creme) url("grain.png"); background-size: 64px 64px; }
-.s3-stage { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% + var(--sp-dy, 0px))); display: grid; justify-items: center; }
-.s3-env { position: relative; width: 236px; aspect-ratio: 1.55; perspective: 1000px; animation: s3-fly .5s cubic-bezier(.2,.8,.3,1) both; }
-.s3-flip { position: absolute; inset: 0; transform-style: preserve-3d; animation: s3-turn .16s ease-in-out .4s both; }
-.s3-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: 0 14px 26px -12px rgb(35 24 21 / 40%); }
-.s3-back { transform: rotateY(180deg); }
-.s3-air { position: absolute; inset: 0; padding: 4px; background: repeating-linear-gradient(-45deg, var(--rosenholz) 0 6px, var(--creme) 6px 9px, var(--rose) 9px 15px, var(--creme) 15px 18px); }
-.s3-paper { height: 100%; display: grid; place-items: center; background: var(--karte); }
-.s3-an { font-family: var(--font-script); font-size: 34px; color: var(--wein); padding: 0 8px; transform: rotate(-4deg); }
-.s3-inside { position: absolute; inset: 0; background: #E6DACA; }
-.s3-card { position: absolute; left: 7%; right: 7%; top: 4%; height: 94%; z-index: 1; display: grid; justify-items: center; align-content: start; padding-top: 12px; background: var(--karte); box-shadow: 0 4px 12px rgb(35 24 21 / 14%); animation: s3-card .55s cubic-bezier(.25,.8,.3,1) 1.05s both, s3-away .45s cubic-bezier(.6,0,.4,1) 1.5s forwards; }
-.s3-rings { color: var(--wein); width: 40px; height: 25px; }
-.s3-rings svg { width: 100%; height: 100%; display: block; }
-.s3-word { margin-top: 6px; font-family: var(--font-display); font-size: 34px; line-height: 1.1; color: var(--wein); padding: 0 8px; white-space: nowrap; }
-.s3-word i { font-family: var(--font-script); font-style: normal; font-size: 1.2em; color: var(--rosenholz); padding-right: 4px; }
-.s3-slogan { margin-top: 4px; font-family: var(--font-body); font-size: 8.5px; letter-spacing: 2.6px; color: var(--text-leise); text-align: center; padding: 0 10px; }
-.s3-pocket { position: absolute; inset: 0; z-index: 2; background: var(--karte); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
-.s3-pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - .6px), #D7CAB7 50%, transparent calc(50% + .6px)) left bottom / 50% 47% no-repeat, linear-gradient(to top left, transparent calc(50% - .6px), #D7CAB7 50%, transparent calc(50% + .6px)) right bottom / 50% 47% no-repeat; }
-.s3-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3; background: linear-gradient(#EFE6D8, #F4EDE2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; animation: s3-flap .3s cubic-bezier(.4,0,.3,1) .95s both; }
-.s3-seal { position: absolute; left: 50%; top: 58%; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 4; animation: s3-press .4s cubic-bezier(.3,1.4,.5,1) .5s both; }
-.s3-sh { position: absolute; inset: 0; display: grid; place-items: center; color: #F2D9D8; border-radius: 48% 52% 50% 47% / 51% 47% 53% 49%; background: radial-gradient(circle at 36% 30%, #B65A64 0%, #85383E 52%, #5E1D25 100%); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 10%), 0 2px 5px rgb(35 24 21 / 30%); }
-.s3-sh svg { width: 30px; height: 19px; }
-.s3-sh.l { clip-path: polygon(0 0, 52% 0, 46% 22%, 55% 40%, 45% 62%, 53% 80%, 48% 100%, 0 100%); animation: s3-br-l .35s cubic-bezier(.4,0,.6,1) .9s both; }
-.s3-sh.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 53% 80%, 45% 62%, 55% 40%, 46% 22%); animation: s3-br-r .35s cubic-bezier(.4,0,.6,1) .9s both; }
-.s3-ring { position: absolute; left: 50%; top: 58%; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 3; border-radius: 50%; border: 2px solid var(--rose); opacity: 0; animation: s3-ring .45s ease-out .72s both; }
-.s3-curtain { position: absolute; left: 0; right: 0; top: 0; bottom: -20px; background: var(--wein); transform: translateY(110%); animation: s3-cur .5s cubic-bezier(.7,0,.3,1) 1.5s both; }
-.s3-curtain::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: radial-gradient(circle at 10px 14px, var(--wein) 10px, transparent 10.5px) 0 0 / 20px 14px repeat-x; }
-@keyframes s3-fly { 0% { transform: translate(40px, -70vh) rotate(-14deg); } 70% { transform: translate(0, 6px) rotate(2deg); } 85% { transform: translate(0, -2px) rotate(-1.5deg); } 100% { transform: none; } }
-@keyframes s3-turn { from { transform: none; } to { transform: rotateY(180deg); } }
-@keyframes s3-press { 0% { transform: scale(1.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes s3-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.2); } }
-@keyframes s3-br-l { 0% { transform: none; } 30% { transform: rotate(-8deg); } 100% { transform: translate(-30px, 34px) rotate(-28deg); opacity: 0; } }
-@keyframes s3-br-r { 0% { transform: none; } 30% { transform: rotate(8deg); } 100% { transform: translate(30px, 38px) rotate(22deg); opacity: 0; } }
-@keyframes s3-flap { 0% { transform: scaleY(1); z-index: 3; } 49% { z-index: 3; } 50% { z-index: 0; } 100% { transform: scaleY(-1); z-index: 0; } }
-@keyframes s3-card { from { transform: translateY(0); } to { transform: translateY(-74%); } }
-@keyframes s3-away { from { transform: translateY(-74%); opacity: 1; } to { transform: translateY(-260%); opacity: 0; } }
-@keyframes s3-cur { from { transform: translateY(110%); } to { transform: translateY(0); } }
-.sp-dateday .s3-slogan::after { content: "IT’S DATE O’CLOCK"; display: block; margin-top: 4px; color: var(--rosenholz); }
-@media (prefers-reduced-motion: reduce) {
-  .s3-env, .s3-flip, .s3-seal, .s3-sh, .s3-flap, .s3-card { animation: none !important; }
-  .s3-flip { transform: rotateY(180deg); }
-  .s3-flap { transform: scaleY(-1); z-index: 0; }
-  .s3-card { transform: translateY(-74%); }
-  .s3-sh, .s3-ring, .s3-curtain { display: none; }
-}
 .lp { text-align: left; color: var(--text); }
 .lp-card { text-align: center; }
 
@@ -3964,10 +3916,6 @@ body.ds2.fe2.intro-screen .view, body.ds2.fe2.auth-screen:has(.auth3) .view { ba
 .lp-preview { justify-items: center; }
 .lp-preview .lp-under { width: 100%; }
 .lp-more { justify-self: start; font-size: 13px; color: var(--rosenholz); font-weight: 600; }
-/* Startanimation: Karte erst sichtbar, wenn die Klappe aufgeht */
-.s3-card { animation: s3-cardshow .01s linear .95s both, s3-card .55s cubic-bezier(.25,.8,.3,1) 1.05s both, s3-away .45s cubic-bezier(.6,0,.4,1) 1.5s forwards; }
-@keyframes s3-cardshow { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .s3-card { opacity: 1; } }
 /* v155 – Detail-Köpfe ohne/mit Foto */
 .dh-head { position: relative; }
 .dh-head:not(.dh-noimg) .dh-circle { display: none; }
@@ -4001,3 +3949,29 @@ body.fe2[data-page="mehr"] .topbar.tb-sub:not(.set-sub) h1 { font-size: 34px; }
 /* Stickerheft: unten Platz für Menüleiste + Safe Area + 24px */
 body[data-page="pass"] .view { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px) + 24px) !important; }
 .view > .topbar:empty:has(+ .dh-head), .view > .topbar:has(+ .dh-head):not(:has(*)) { display: none; }
+
+/* ================================================================ v156: Startanimation „Das Icon öffnet sich“ (ca. 1,6 s)
+   0–0,4 s Kreis ploppt auf · bis 0,8 s stehen · ab 0,8 s (.sp-go) Kreis aus, Streifen rollen nach oben weg (je +40 ms) */
+#splash { background: none; }
+.sp-stripes { position: absolute; inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 0; display: flex; }
+.sp-stripes i { flex: 1; background: #4D0E12; transform-origin: top; }
+.sp-stripes i:nth-child(even) { background: #DFB4B5; }
+.sp-badge { position: absolute; left: 50%; top: 50%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; background: #F4EEE3; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); display: grid; place-items: center; translate: 0 var(--sp-dy, 0px); animation: sp-pop .4s cubic-bezier(.3,.7,.4,1) both; }
+.sp-badge svg { width: 100%; height: 100%; display: block; }
+@keyframes sp-pop { 0% { opacity: 0; transform: scale(.55); } 60% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+#splash.sp-go .sp-badge { animation: sp-badge-out .2s ease-in both; }
+@keyframes sp-badge-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.9); } }
+#splash.sp-go .sp-stripes i { animation: sp-roll .52s cubic-bezier(.7,0,.3,1) calc(var(--i) * 40ms) both; }
+@keyframes sp-roll { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+/* Die fertige Startseite liegt darunter und blendet ab 0,9 s nur ein (nie skaliert) */
+html.splashing .view, html.splashing .tabbar { opacity: 0; }
+html.sp-reveal .view, html.sp-reveal .tabbar { animation: sp-fade .5s ease-out .1s both; }
+html.sp-reveal.sp-fast .view, html.sp-reveal.sp-fast .tabbar { animation-duration: .2s; animation-delay: 0s; }
+@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+#splash.sp-out { transition: opacity .15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .sp-badge { animation: none; }
+  #splash.sp-go .sp-badge, #splash.sp-go .sp-stripes i { animation: none; }
+  #splash.sp-go { opacity: 0; transition: opacity .35s ease; }
+  html.sp-reveal .view, html.sp-reveal .tabbar { animation-duration: .35s; animation-delay: 0s; }
+}

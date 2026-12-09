@@ -141,40 +141,41 @@ const FE2 = (() => {
 })();
 let booting = true;
 
-/* Start-Animation: die Ringe finden sich, dann wandern Logo und Name in den Kopf der Startseite.
-   Nicht künstlich verlängert: Sobald die Daten da sind (frühestens nach 0,9 s), geht es los – insgesamt ca. 1,5 s. */
+/* Start-Animation „Das Icon öffnet sich“: Kreis ploppt auf (0,4 s), steht kurz, dann rollen die Streifen weg (ab 0,8 s).
+   Gewartet wird nur, bis die Startseite fertig darunter liegt. Antippen überspringt. */
 const splash = document.getElementById('splash');
 const splashT0 = performance.now();
 let splashState = splash ? 'run' : 'done';
-// Ab 1,2 s schiebt sich der weinrote Kopf hoch – dann auch die Statusleiste weinrot
-if (splash && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => splashState !== 'done' && document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#4D0E12'), 1750);
 // Antippen überspringt die Animation
+let splashTimer = 0;
+let splashGo = null;
 splash?.addEventListener('pointerdown', () => {
   session.splashSkip = true;
   if (splashState === 'run' && !booting) splashFinish();
+  else if (splashGo) (clearTimeout(splashTimer), splashGo());
 });
 function splashFinish() {
   if (splashState !== 'run') return;
   splashState = 'leaving';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Liebesbrief: 2 s Animation (der weinrote Vorhang ist dann oben), danach blendet die Startseite durch
-  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 900 : 2000) - (performance.now() - splashT0));
-  setTimeout(() => {
-    document.documentElement.classList.remove('splashing');
-    const onStart = !!document.querySelector('.v2-hero');
-    if (onStart && !reduced) {
-      // Die Seite wird nie skaliert: nur die Begrüßung blendet zuletzt ein
-      document.body.classList.add('hello-in');
-      setTimeout(() => document.body.classList.remove('hello-in'), 900);
-    }
-    splash.classList.add('s3-out');
+  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 500 : 800) - (performance.now() - splashT0));
+  splashGo = () => {
+    splashGo = null;
+    const fast = !!session.splashSkip;
+    const html = document.documentElement;
+    html.classList.remove('splashing');
+    html.classList.add('sp-reveal');
+    html.classList.toggle('sp-fast', fast);
+    splash.classList.add(fast ? 'sp-out' : 'sp-go');
+    setThemeColor(getComputedStyle(html).getPropertyValue('--page-top').trim() || '#F4EEE3');
     setTimeout(() => {
       splash.remove();
       splashState = 'done';
-      setThemeColor(getComputedStyle(document.documentElement).getPropertyValue('--page-top').trim() || '#F4EEE3');
+      setTimeout(() => html.classList.remove('sp-reveal', 'sp-fast'), 700);
       if (FE2) setTimeout(maybeMoments, 300);
-    }, 320);
-  }, wait);
+    }, fast ? 160 : reduced ? 380 : 820);
+  };
+  splashTimer = setTimeout(splashGo, wait);
 }
 
 const bootDone = () => {
@@ -215,8 +216,6 @@ function render(scrollTop = false) {
     document.body.classList.add('auth-screen');
     document.body.classList.toggle('intro-screen', !signedIn);
     if (splashState !== 'done') {
-      // Am Date-Tag: „It’s date o’clock“ unter dem Namen
-      if (S().dates.some((d) => d.date === isoDate(today()) && !d.failed)) splash.classList.add('sp-dateday');
       root.innerHTML = '';
       return;
     }
@@ -224,7 +223,6 @@ function render(scrollTop = false) {
     return;
   }
   if (splashState === 'run') {
-    if (S().dates.some((d) => d.date === isoDate(today()) && !d.failed)) splash.classList.add('sp-dateday');
     setTimeout(splashFinish, 0); // erst die Seite aufbauen, dann hinfliegen
   }
   if (auth.needed && !OPEN_ROUTES.has(current.name)) current = { name: 'konto', param: null };
@@ -1804,7 +1802,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v155';
+const APP_VERSION = 'v156';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;

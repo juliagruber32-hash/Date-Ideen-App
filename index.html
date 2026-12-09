@@ -47,26 +47,11 @@
 <!-- /page-head -->
 </head>
 <body>
-<!-- Start-Animation „Liebesbrief“ (nur beim Kaltstart, wenn angemeldet; max. 2 s, Antippen überspringt):
-     Umschlag fliegt herein → Wachssiegel wird aufgedrückt → Siegel bricht, Karte gleitet heraus → weinroter Kopf schiebt sich hoch -->
+<!-- Start-Animation „Das Icon öffnet sich“ (nur beim Kaltstart, wenn angemeldet; ca. 1,6 s, Antippen überspringt):
+     Creme-Kreis mit Ringen ploppt auf den Icon-Streifen auf → Kreis blendet aus, Streifen rollen wie eine Markise nach oben weg -->
 <div id="splash" aria-hidden="true">
-  <div class="s3-bg"></div>
-  <div class="s3-stage">
-    <div class="s3-env">
-      <div class="s3-flip">
-        <div class="s3-face s3-front"><div class="s3-air"><div class="s3-paper"><span class="s3-an">an euch</span></div></div></div>
-        <div class="s3-face s3-back">
-          <div class="s3-inside"></div>
-          <div class="s3-card"><span class="s3-rings"><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span><span class="s3-word">Date<i>well</i></span><span class="s3-slogan">FOR THE MOMENTS THAT MATTER</span></div>
-          <div class="s3-pocket"></div>
-          <div class="s3-flap"></div>
-          <span class="s3-ring"></span>
-          <span class="s3-seal"><span class="s3-sh l"><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span><span class="s3-sh r"><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span></span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="s3-curtain"></div>
+  <div class="sp-stripes"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></div>
+  <div class="sp-badge"><svg viewBox="194.6 194.6 634.8 634.8" aria-hidden="true"><g fill="none" stroke="#4D0E12" stroke-width="46"><circle cx="445" cy="512" r="100.5"/><circle cx="579" cy="512" r="100.5"/></g></svg></div>
 </div>
 <script>
   (function () {
@@ -75,6 +60,7 @@
     try { signed = !!(localStorage.getItem('dately-auth') || sessionStorage.getItem('dately-auth')); } catch (e) {}
     if (!signed || /type=recovery/.test(location.hash)) { s.parentNode.removeChild(s); return; }
     document.documentElement.classList.add('splashing');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#4D0E12');
     // Echte Bildschirmmitte (wie im iOS-Startbild): Als Web-App beginnt die Seite unter der Statusleiste
     if (navigator.standalone) {
       var sb = Math.max(0, Math.min(80, screen.height - window.innerHeight));
