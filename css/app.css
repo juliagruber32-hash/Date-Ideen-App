@@ -3948,3 +3948,6 @@ body.ds2.fe2.intro-screen .view, body.ds2.fe2.auth-screen:has(.auth3) .view { ba
 .auth.auth3 .input { background: transparent !important; border: 0 !important; border-bottom: 1.5px solid var(--wein) !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 0; }
 .auth.auth3 .input:focus { border-bottom-width: 2.5px !important; }
 .auth.auth3 .pw-toggle { background: transparent; }
+.me-card .set-mono { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; }
+.me-card .set-mono .amp { display: inline; position: static; width: auto; margin: 0 2px; }
+.me-card .set-mono .amp { color: var(--rosenholz); font-size: .8em; }

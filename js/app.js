@@ -588,7 +588,7 @@ const whenLabel = (iso, d) => {
   const wd = new Date(`${iso}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'long' });
   return d === 'abend' ? `${wd}abend` : `${wd} tagsüber`;
 };
-const ctxLine = (c) => `${relDay(c.date) ?? fmtShort(c.date)} · ${daytimeLabel(c.daytime)} · bis ${c.budget} €`;
+const ctxLine = (c) => `${relDay(c.date) ?? fmtShort(c.date)} · ${daytimeLabel(c.daytime)}${c.budget != null ? ` · bis ${c.budget} €` : ''}`;
 
 const weatherGlyph = (w) => (w?.wet ? 'rain' : w?.clear ? 'sun' : 'cloud');
 
@@ -1067,7 +1067,7 @@ function currentMilestone() {
     return { key: `n${hit}`, older: MILESTONES.filter((x) => x < hit).map((x) => `n${x}`), text: hit === 1 ? `Euer erstes Date: „${dateTitle(hitDate)}“. Schön, dass ihr hier seid.` : `Euer ${hit}. Date. Das erste war „${firstPlan?.title ?? dateTitle(first)}“ im ${MONTHS[Number(first.date.slice(5, 7)) - 1]}.` };
   }
   const joined = S().settings.partnerJoinedAt;
-  if (typeof joined === 'number' && Date.now() - joined >= 365 * 86400000 && !seen.includes('jahr1')) return { key: 'jahr1', older: [], text: `Ein Jahr Datewell zu zweit – ${plural(n, 'Date', 'Dates')} erlebt.` };
+  if (n > 0 && typeof joined === 'number' && Date.now() - joined >= 365 * 86400000 && !seen.includes('jahr1')) return { key: 'jahr1', older: [], text: `Ein Jahr Datewell zu zweit – ${plural(n, 'Date', 'Dates')} erlebt.` };
   return null;
 }
 function milestoneCard() {
@@ -1796,7 +1796,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v153';
+const APP_VERSION = 'v154';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -4333,7 +4333,7 @@ function renderSurvey(p) {
           : `<span class="kicker">Kein gemeinsamer Tag</span><p>Wählt einen der Tage, die einer von euch angegeben hat – oder startet die Umfrage neu.</p>`}
         ${full ? `
           <span class="kicker">Eure Wünsche</span>
-          <p>${w.moodsBoth.length ? `Beide haben Lust auf <strong>${w.moodsBoth.map(moodLabel).join(', ')}</strong>.` : `Zusammen: ${w.moods.map(moodLabel).join(', ') || 'alles offen'}.`} Budget bis ${w.budget} € · ${REACH[w.reach]}${w.placePref ? ` · ${w.placePref === 'drinnen' ? 'Drinnen' : 'Draußen'}` : ''}</p>` : ''}
+          <p>${w.moodsBoth.length ? `Beide haben Lust auf <strong>${w.moodsBoth.map(moodLabel).join(', ')}</strong>.` : `Zusammen: ${w.moods.map(moodLabel).join(', ') || 'alles offen'}.`} ${w.budget != null ? `Budget bis ${w.budget} € · ` : ''}${REACH[w.reach] ?? ''}${w.placePref ? ` · ${w.placePref === 'drinnen' ? 'Drinnen' : 'Draußen'}` : ''}</p>` : ''}
       </section>
       <div class="actions">
         ${w.commonDays.length ? dayBtn(w.date, true) + w.commonDays.slice(1, 3).map((d) => dayBtn(d, false)).join('') : union.slice(0, 5).map((d) => dayBtn(d, false)).join('')}
@@ -10241,7 +10241,7 @@ RENDER.poll = (id) => {
       <span class="status ${st.partnerDone ? 'done' : ''}">${icon(st.partnerDone ? 'check' : 'clock')}${esc(nameOf(partner))}</span>
       ${p.weather?.icon ? weatherPill(p.weather) : ''}
     </div>
-    ${p.summary ? `<p class="hint">${icon('sparkle')} Passend zu euren Wünschen: ${p.summary.moodsBoth?.length ? p.summary.moodsBoth.map(moodLabel).join(', ') : (p.summary.moods ?? []).map(moodLabel).join(', ') || 'alles offen'} · bis ${p.summary.budget} €</p>` : ''}
+    ${p.summary ? `<p class="hint">${icon('sparkle')} Passend zu euren Wünschen: ${p.summary.moodsBoth?.length ? p.summary.moodsBoth.map(moodLabel).join(', ') : (p.summary.moods ?? []).map(moodLabel).join(', ') || 'alles offen'}${p.summary.budget != null ? ` · bis ${p.summary.budget} €` : ''}</p>` : ''}
     ${result}
     ${!st.mineDone && p.status === 'open' ? `<p class="hint">Stimm bei allen drei Ideen ab. ${esc(nameOf(partner))}s Stimmen siehst du danach.</p>` : ''}
     ${st.mineDone && !st.partnerDone ? `<p class="hint">Fertig. Sobald ${esc(nameOf(partner))} abgestimmt hat, seht ihr euer Match.</p>` : ''}
@@ -10401,7 +10401,7 @@ RENDER.match = (id) => {
   const flash = matchFlash && matchIdea(p, matchFlash);
 
   root.innerHTML = `
-    ${topbar({ title: 'Date-Match', sub: `${whenLabel(p.ctx.date, p.ctx.daytime)} · bis ${p.ctx.budget} €`, back: ['start', '', 'Start'] })}
+    ${topbar({ title: 'Date-Match', sub: `${whenLabel(p.ctx.date, p.ctx.daytime)}${p.ctx.budget != null ? ` · bis ${p.ctx.budget} €` : ''}`, back: ['start', '', 'Start'] })}
     <div class="match-progress">
       <span class="status ${m.mineDone ? 'done' : ''}">${icon(m.mineDone ? 'check' : 'heart')}Du ${m.mine}/${p.deck.length}</span>
       <span class="status ${m.theirsDone ? 'done' : ''}">${icon(m.theirsDone ? 'check' : 'clock')}${esc(nameOf(partner))} ${m.theirs}/${p.deck.length}</span>
