@@ -1505,7 +1505,8 @@ function enhanceTime(node) {
 /* Lange Titel: an Wortgrenzen umbrechen; passt ein einzelnes Wort nicht, wird die Schrift etwas kleiner */
 function fitTitles(node) {
   if (node?.nodeType !== 1) return;
-  const list = node.matches?.('.reco-title') ? [node] : [...(node.querySelectorAll?.('.reco-title') ?? [])];
+  const SEL = '.reco-title, .fd-half strong, .v2-qname';
+  const list = node.matches?.(SEL) ? [node] : [...(node.querySelectorAll?.(SEL) ?? [])];
   if (!list.length) return;
   requestAnimationFrame(() => {
     for (const el of list) {
@@ -1795,7 +1796,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v151';
+const APP_VERSION = 'v152';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -5425,10 +5426,11 @@ function recommendationsHTML() {
     <section class="stack">
       <div class="row between"><h2 class="section-title">Für euch empfohlen</h2>${ranked.length > 3 ? `<button type="button" class="linkish small" id="reco-mix">${icon('dice')}Neu mischen</button>` : ''}</div>
       <div class="reco-row">
-        ${recos.map(({ idea, reason, warm }) => `
+        ${recos.map(({ idea, reason, warm }, ri) => `
           <button class="reco ${over(idea) ? 'is-special' : ''}" data-reco="${idea.id}">
             ${ideaImg(idea) ? `<span class="reco-media">${ideaThumb(idea, 'wide reco-img')}${over(idea) ? '<span class="reco-badge">Etwas Besonderes</span>' : ''}</span>
             <strong class="reco-title">${esc(idea.title)}</strong>`
+              : FE2 ? `<span class="reco-arch" style="--arch:${['var(--rose)', 'var(--butter)', '#D7E3BA'][ri % 3]}" aria-hidden="true">${glyph(idea.emoji ?? '💡')}</span><strong class="reco-title">${keepHyphenWords(idea.title)}</strong>`
               : `<span class="reco-head"><span class="reco-ico" aria-hidden="true">${glyph(idea.emoji ?? '💡')}</span><strong class="reco-title">${esc(idea.title)}</strong></span>`}
             <small class="reco-meta">${fmtEuro(idea.cost ?? 0)} · ${shortDur(ideaTotalMin(idea))}</small>
             ${over(idea) ? `<span class="mood-tag special">über eurem Budget</span>` : warm ? `<span class="mood-tag warm">${icon('snow')}Warm anziehen</span>` : idea.moods?.[0] ? `<span class="mood-tag">${icon('heart')}${esc(moodLabel((idea.moods ?? []).find((m) => reason.toLowerCase().includes(moodLabel(m).toLowerCase())) ?? idea.moods[0]))}</span>` : ''}
@@ -6898,7 +6900,17 @@ function inboxItems() {
   const turn = nextPlanner();
   const openReq = s.requests.some((x) => x.status === 'open');
   for (const r of s.requests.filter((x) => x.status === 'open')) {
-    if (r.to === role) {
+    if (r.to === role && FE2) {
+      const wishTitle = r.idea?.title || ideaById(r.ideaId)?.title || r.note || 'Ein Date mit dir';
+      items.push(`
+        <button type="button" class="fd-half fd-note" data-plan-request="${r.id}" style="--tilt:${(hashStr(r.id) % 5) - 3}deg">
+          <span class="fd-tape" aria-hidden="true"></span>
+          <small class="fd-k">${esc(nameOf(r.from).toUpperCase())} WÜNSCHT SICH</small>
+          <strong>${keepHyphenWords(wishTitle)}</strong>
+          <span class="fd-meta">${esc(relDay(r.ctx.date) ?? fmtShort(r.ctx.date))}</span>
+          <span class="fd-go">Planen ›</span>
+        </button>`);
+    } else if (r.to === role) {
       items.push(`
         <article class="inbox-item accent">
           <div class="inbox-ico">${icon('gift')}</div>
@@ -6944,6 +6956,20 @@ function inboxItems() {
   for (const p of s.polls.filter((x) => partnerJoined() && x.status === 'open' && x.kind === 'swipe')) {
     const m = matchState(p);
     const label = m.matches.length ? `${m.matches.length} ${m.matches.length === 1 ? 'Match' : 'Matches'} – jetzt planen` : !m.mineDone ? `${p.createdBy === role ? 'Wisch weiter' : `${esc(nameOf(p.createdBy))} hat gestartet – wisch mit`} (${m.mine}/${p.deck.length})` : `Warte auf ${esc(nameOf(other(role)))} (${m.theirs}/${p.deck.length})`;
+    const dayShort = (() => {
+      const dd = parseISO(p.ctx.date);
+      return `${WD_SHORT[dd.getDay()]}, ${dd.getDate()}. ${MONTHS[dd.getMonth()].slice(0, 3)}`;
+    })();
+    if (FE2) {
+      items.push(`
+      <button type="button" class="fd-half fd-match" data-open-poll="${p.id}" style="--tilt:${(hashStr(p.id) % 5) - 1}deg">
+        <small class="fd-k">THE PERFECT MATCH</small>
+        <strong>${esc(dayShort)}</strong>
+        <span class="fd-meta">${m.matches.length ? `${m.matches.length} gemeinsame${m.matches.length === 1 ? 'r' : ''} Treffer` : label}</span>
+        <span class="fd-go">${!m.mineDone ? 'Wischen' : 'Öffnen'} ›</span>
+      </button>`);
+      continue;
+    }
     items.push(`
       <article class="inbox-item ${!m.mineDone || m.matches.length ? 'accent' : ''}">
         <div class="inbox-ico">${icon('heart')}</div>
@@ -7108,7 +7134,7 @@ const dateAtHome = (d) => {
   return idea?.reach === 0 || (!(p.steps ?? []).some((x) => x.place?.lat != null) && /zuhause|zu hause|daheim|wohnzimmer|küche|backen|kochen/.test(dateTextOf(d)));
 };
 
-/* --- Date-Pass: Stempel ------------------------------------------------------ */
+/* --- Stickerheft: Sticker (früher Date-Pass/Stempel) ------------------------------------------------------ */
 /** Mondalter in Tagen (0 = Neumond, ~14,77 = Vollmond) – genügt für ±1 Tag */
 function moonAge(iso, hour = 21) {
   const t = new Date(`${iso}T${String(hour).padStart(2, '0')}:00:00`).getTime();
@@ -7156,7 +7182,7 @@ const PASS_REWARDS = [
   { n: 10, key: 'frame-briefmarke', label: 'Polaroid-Rahmen Briefmarke' },
   { n: 15, key: 'seal-monogramm', label: 'Siegel mit eurem Monogramm' },
   { n: 20, key: 'back-goldkaro', label: 'Kartenrückseite Goldkaro' },
-  { n: 24, key: 'urkunde', label: 'Urkunde „Unser voller Date-Pass“' },
+  { n: 24, key: 'urkunde', label: 'Urkunde „Unser volles Stickerheft“' },
 ];
 const stampCount = () => passStamps().filter((x) => x.got).length;
 const rewardOpen = (key) => stampCount() >= (PASS_REWARDS.find((r) => r.key === key)?.n ?? 99);
@@ -7170,8 +7196,7 @@ function look() {
     frame: l.frame === 'briefmarke' && rewardOpen('frame-briefmarke') ? 'briefmarke' : 'standard',
   };
 }
-const STAMP_TONES = ['var(--wein)', 'var(--oliv)', 'var(--rosenholz)', 'var(--moos)', 'var(--seetang)'];
-/** Gesammelte Stempel: aus den erlebten Dates berechnet, bleiben für immer */
+/** Gesammelte Sticker: aus den erlebten Dates berechnet, bleiben für immer */
 function passStamps() {
   const got = new Map();
   for (const d of doneDates()) {
@@ -7182,41 +7207,194 @@ function passStamps() {
   return STAMPS.map((st) => ({ ...st, got: got.get(st.key) ?? null }));
 }
 
+
+/* --- Stickerheft: Sticker als SVG ----------------------------------------------
+   Logik wie beim früheren Date-Pass (Kategorien, seltene, Belohnungen) – nur die Darstellung ist neu.
+   Jeder Sticker: weißer Rand, weicher Schatten, Glanzlinie, fest gespeicherte leichte Drehung. */
+const STICKER_FILLS = [
+  { bg: '#4D0E12', ink: '#F4EEE3' }, // Weinrot
+  { bg: '#DFB4B5', ink: '#4D0E12' }, // Rosé
+  { bg: '#71774B', ink: '#F5EFC6' }, // Oliv
+  { bg: '#F5EFC6', ink: '#4D0E12' }, // Butter
+  { bg: '#383C23', ink: '#F5EFC6' }, // Seetang
+  { bg: '#E08286', ink: '#4D0E12' }, // Pale Red
+  { bg: '#D7E3BA', ink: '#383C23' }, // Pastellgrün
+];
+const STICKER_SHAPES = ['round', 'scallop', 'ticket', 'heart', 'oval'];
+const hashStr = (s) => {
+  let h = 7;
+  for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return Math.abs(h);
+};
+/** Feste Drehung je Sticker (−10° … +10°), damit nichts springt */
+const stickerTilt = (key) => (hashStr(`tilt-${key}`) % 21) - 10;
+function scallopCirclePath(cx, cy, R, n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+  }
+  const chord = 2 * R * Math.sin(Math.PI / n);
+  const r = (chord * 0.56).toFixed(2);
+  return `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}${pts.map((_, i) => {
+    const q = pts[(i + 1) % n];
+    return ` A${r} ${r} 0 0 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
+  }).join('')}Z`;
+}
+const STICKER_PATH = {
+  round: 'M50 6 A44 44 0 1 1 49.99 6 Z',
+  scallop: scallopCirclePath(50, 50, 39, 14),
+  ticket: 'M8 24 H92 V41 A9 9 0 0 0 92 59 V76 H8 V59 A9 9 0 0 0 8 41 Z',
+  heart: 'M50 88 C20 67 6 51 6 33 C6 18 17 9 30 9 C39 9 46 14 50 21 C54 14 61 9 70 9 C83 9 94 18 94 33 C94 51 80 67 50 88 Z',
+  oval: 'M5 50 A45 33 0 1 0 95 50 A45 33 0 1 0 5 50 Z',
+};
+const STICKER_GLOSS = {
+  round: 'M22 30 Q30 16 46 12', scallop: 'M24 30 Q32 18 46 15', ticket: 'M16 31 Q30 28 46 29',
+  heart: 'M16 26 Q20 15 31 15', oval: 'M14 42 Q22 25 42 20',
+};
+let stickerSeq = 0;
+/** Aussehen eines Stickers (Form, Farbe, Muster) – fest je Kategorie */
+function stickerStyle(st) {
+  const i = Math.max(0, STAMPS.findIndex((x) => x.key === st.key));
+  if (st.rare) return { shape: 'scallop', fill: { bg: '#F5EFC6', ink: '#4D0E12' }, pattern: 'none', font: 'display', rare: true };
+  const shape = STICKER_SHAPES[i % STICKER_SHAPES.length];
+  return {
+    shape,
+    fill: STICKER_FILLS[(i * 3) % STICKER_FILLS.length],
+    // runde Sticker tragen Umlaufschrift – dort bleibt die Mitte ruhig, damit das Etikett lesbar ist
+    pattern: shape === 'round' ? 'none' : i % 4 === 1 ? 'stripes' : i % 4 === 3 ? 'karo' : 'none',
+    font: i % 2 ? 'script' : 'display',
+  };
+}
+const svgEsc = (t) => esc(String(t ?? ''));
+/** Sticker als SVG. d = das Date, das ihn eingebracht hat (für Datum/Umlaufschrift) */
+function stickerSVG(st, d = null, { cls = '' } = {}) {
+  const sty = stickerStyle(st);
+  const id = `sk${++stickerSeq}`;
+  const P = STICKER_PATH[sty.shape];
+  const dt = d?.date ? `${d.date.slice(8, 10)}.${d.date.slice(5, 7)}.${d.date.slice(0, 4)}` : '';
+  const dtShort = d?.date ? `${d.date.slice(8, 10)} · ${d.date.slice(5, 7)} · ${d.date.slice(2, 4)}` : '';
+  const label = st.label.replace(' & Co.', '');
+  const ink = sty.fill.ink;
+  const labelBox = sty.pattern !== 'none';
+  const fontFam = sty.font === 'script' ? "'Pinyon Script', cursive" : "Gloock, Georgia, serif";
+  const maxW = sty.shape === 'ticket' || sty.shape === 'oval' ? 70 : 58;
+  const fs = Math.min(sty.font === 'script' ? 25 : 19, maxW / (label.length * (sty.font === 'script' ? 0.42 : 0.56)));
+  const defs = [];
+  if (sty.pattern === 'stripes') defs.push(`<pattern id="${id}p" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><rect width="10" height="10" fill="${sty.fill.bg}"/><rect width="5" height="10" fill="#FBF7F0" opacity=".55"/></pattern>`);
+  if (sty.pattern === 'karo') defs.push(`<pattern id="${id}p" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${sty.fill.bg}"/><rect width="5" height="5" fill="#FBF7F0" opacity=".45"/><rect x="5" y="5" width="5" height="5" fill="#FBF7F0" opacity=".45"/></pattern>`);
+  if (sty.rare) defs.push(`<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C46A" stop-opacity="0"/><stop offset=".45" stop-color="#E9C46A" stop-opacity=".55"/><stop offset=".55" stop-color="#FFF6D8" stop-opacity=".7"/><stop offset="1" stop-color="#C9A54C" stop-opacity=".25"/></linearGradient>`);
+  let mid = '';
+  if (sty.shape === 'round') {
+    const title = (d ? dateTitle(d) : st.label).toUpperCase();
+    const ring = `${title.length > 22 ? `${title.slice(0, 21)}…` : title}${dt ? ` · ${dt}` : ''} ·`;
+    defs.push(`<path id="${id}r" d="M50 50 m-34 0 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0"/>`);
+    mid = `<text font-family="DM Sans, sans-serif" font-size="6.6" letter-spacing="1.3" fill="${ink}"><textPath href="#${id}r" textLength="206" lengthAdjust="spacing">${svgEsc(ring)}</textPath></text>
+      <text x="50" y="${sty.font === 'script' ? 57 : 56}" text-anchor="middle" font-family="${fontFam}" font-size="${Math.min(fs, 21).toFixed(1)}" fill="${ink}">${svgEsc(label)}</text>`;
+  } else {
+    const cy = sty.shape === 'heart' ? 46 : 50;
+    const box = labelBox ? `<rect x="${50 - (maxW + 8) / 2}" y="${cy - 14}" width="${maxW + 8}" height="${dtShort ? 30 : 24}" rx="2" fill="#F4EEE3" transform="rotate(-4 50 ${cy})"/>` : '';
+    const tInk = labelBox ? '#4D0E12' : ink;
+    mid = `${box}<g transform="rotate(${labelBox ? -4 : 0} 50 ${cy})"><text x="50" y="${cy + (dtShort ? 2 : 5)}" text-anchor="middle" font-family="${fontFam}" font-size="${fs.toFixed(1)}" fill="${tInk}">${svgEsc(label)}</text>
+      ${dtShort ? `<text x="50" y="${cy + 11}" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="5.6" letter-spacing="1.2" fill="${tInk}" opacity=".85">${dtShort}</text>` : ''}</g>`;
+  }
+  return `<svg class="sk ${cls}" viewBox="0 0 100 100" aria-hidden="true">${defs.length ? `<defs>${defs.join('')}</defs>` : ''}
+    <path d="${P}" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+    <path d="${P}" fill="${sty.pattern === 'none' ? sty.fill.bg : `url(#${id}p)`}"/>
+    ${sty.rare ? `<path d="${P}" fill="url(#${id}g)"/><text x="50" y="27" text-anchor="middle" font-size="9" fill="#B08A2E">✦</text>` : ''}
+    ${mid}
+    <path d="${STICKER_GLOSS[sty.shape]}" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+}
+/** Sticker eines erlebten Dates (erste passende Kategorie) */
+function stickerOfDate(d) {
+  if (!d || d.failed) return null;
+  const t = dateTextOf(d);
+  const g = glyphName(dateEmoji(d));
+  return STAMPS.find((st) => !st.rare && st.test(t, g, d)) ?? STAMPS.find((st) => st.rare && st.test(t, g, d)) ?? null;
+}
+/** Kleiner Sticker für Listen (ca. 54 px) – sonst das bisherige Symbol */
+function dateStickerHTML(d, fallback) {
+  const st = stickerOfDate(d);
+  return st ? `<span class="sk-mini" style="--tilt:${stickerTilt(st.key)}deg">${stickerSVG(st, d)}</span>` : fallback;
+}
+
 RENDER.pass = () => {
   const list = passStamps();
   const n = list.filter((x) => x.got).length;
-  const since = [S().settings.anniversary, S().settings.connectedSince, doneDates()[0]?.date].map((v) => String(v ?? '').slice(0, 4)).find((y) => /^\d{4}$/.test(y)) || '';
-  const names = S().settings.nameA && S().settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Ihr zwei';
   const rare = list.find((x) => x.rare && !x.got);
   const q = questNow();
+  const nx = PASS_REWARDS.find((r) => r.n > n);
+  const nextLine = nx ? (nx.n - n === 1 ? `nächster Sticker schaltet „${nx.label.replace(/^Kartenrückseite |^Siegelfarbe |^Polaroid-Rahmen /, '')}“ frei` : `noch ${nx.n - n} Sticker bis „${nx.label.replace(/^Kartenrückseite |^Siegelfarbe |^Polaroid-Rahmen /, '')}“`) : 'alle Belohnungen freigeschaltet';
+  const pages = [];
+  for (let i = 0; i < list.length; i += 9) pages.push(list.slice(i, i + 9));
   setThemeColor('#4D0E12');
+  const cell = (st) => {
+    if (st.got) return `<button type="button" class="sk-cell got ${st.rare ? 'rare' : ''}" data-sk="${st.key}" data-open-date="${st.got.id}" style="--tilt:${stickerTilt(st.key)}deg" aria-label="${st.rare ? 'Seltener Sticker' : 'Sticker'} ${esc(st.label)} – ${esc(dateTitle(st.got))}">${stickerSVG(st, st.got)}</button>`;
+    return `<span class="sk-cell miss ${st.rare ? 'rare' : ''}" data-sk="${st.key}" aria-label="${st.rare ? `Seltener Sticker, noch offen: ${esc(st.riddle)}` : `${esc(st.label)}, noch frei`}"><span class="sk-dash">${st.rare ? `<b aria-hidden="true">✦</b><small>${esc(st.riddle)}</small>` : `<span>${esc(st.label)}</span><small>noch frei</small>`}</span></span>`;
+  };
   root.innerHTML = `
     ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
-    <header class="v2-passhead v2-wave" style="--wave: var(--wein)">
-      <p class="v2-kicker">${esc(names.toUpperCase())}${since ? ` · SEIT ${since}` : ''}</p>
-      <h1>Euer<br>Date-Pass</h1>
-      <p class="script">${n} von ${list.length} Stempeln gesammelt</p>
-      <div class="v2-pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${n}"><i style="width:${Math.round((n / list.length) * 100)}%"></i></div>
+    <header class="sk-head v2-wave" style="--wave: var(--wein)">
+      <p class="v2-kicker sk-pageno" id="sk-pageno" aria-live="polite">SEITE 1 VON ${pages.length}</p>
+      <p class="script sk-unser">unser</p>
+      <h1>Stickerheft</h1>
+      <p class="sk-sub">${n} von ${list.length} gesammelt · ${esc(nextLine)}</p>
     </header>
-    <div class="v2-stamps">${list.map((st, i) => st.rare ? (st.got ? `
-      <button type="button" class="v2-stamp got rare" data-open-date="${st.got.id}" aria-label="Seltener Stempel ${esc(st.label)} – ${esc(dateTitle(st.got))}"><span class="v2-stamp-c rare">${scallopSVG(56, 56, 4, 'var(--butter)', 'var(--wein)')}${icon(st.ico)}</span><small>${esc(st.label)}</small></button>`
-      : `<span class="v2-stamp rare" aria-label="Seltener Stempel, noch offen: ${esc(st.riddle)}"><span class="v2-stamp-c rare blank">${scallopSVG(56, 56, 4, 'transparent', 'var(--linie)')}<b>✦</b></span><small class="riddle">${esc(st.riddle)}</small></span>`)
-    : st.got ? `
-      <button type="button" class="v2-stamp got" data-open-date="${st.got.id}" aria-label="${esc(st.label)} – ${esc(dateTitle(st.got))}"><span class="v2-stamp-c" style="--sc:${STAMP_TONES[i % STAMP_TONES.length]}">${icon(st.ico)}</span><small>${esc(st.label)}</small></button>`
-      : `<span class="v2-stamp"><span class="v2-stamp-c blank">?</span><small>${esc(st.label)}</small></span>`).join('')}</div>
-    ${rare ? `<article class="v2-rare"><span class="v2-rare-ico">${icon(rare.ico)}</span><div><p class="v2-kicker">Seltener Stempel</p><h2>${esc(rare.label)}</h2><p>${esc(rare.hint)}</p></div></article>` : ''}
-    ${(() => {
-    const nx = PASS_REWARDS.find((r) => r.n > n);
-    return `<p class="v2-passfoot">${nx ? `Noch ${nx.n - n} ${nx.n - n === 1 ? 'Stempel' : 'Stempel'} bis: <span class="hl">${esc(nx.label)}</span>` : 'Alle Belohnungen freigeschaltet ♥'}</p>`;
-  })()}
+    <div class="sk-pages" id="sk-pages">${pages.map((pg, i) => `<section class="sk-page" aria-label="Seite ${i + 1} von ${pages.length}">${pg.map(cell).join('')}</section>`).join('')}</div>
+    <div class="sk-dots" aria-hidden="true">${pages.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    ${rare ? `<article class="v2-rare"><span class="v2-rare-ico">${icon(rare.ico)}</span><div><p class="v2-kicker">Seltener Sticker</p><h2>${esc(rare.label)}</h2><p>${esc(rare.hint)}</p></div></article>` : ''}
+    <p class="v2-passfoot">${nx ? `Noch ${nx.n - n} Sticker bis: <span class="hl">${esc(nx.label)}</span>` : 'Alle Belohnungen freigeschaltet ♥'}</p>
     ${q && q.joined && !q.rewardOpen ? `<p class="v2-passfoot small">Die ${esc(q.def.title)} schaltet die Kartenbox „Winter“ frei.</p>` : ''}
     ${PASS_REWARDS.some((r) => r.n <= n) ? '<button type="button" class="linkish center v2-lookln" data-section-look>Belohnungen unter „Aussehen“ auswählen</button>' : ''}`;
   bindBack();
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
   on('[data-section-look]', 'click', () => go('mehr', 'aussehen'));
+  const box = $('#sk-pages');
+  const sync = () => {
+    const i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+    $('#sk-pageno').textContent = `SEITE ${i + 1} VON ${pages.length}`;
+    $$('.sk-dots i').forEach((x, k) => x.classList.toggle('on', k === i));
+  };
+  box.addEventListener('scroll', sync, { passive: true });
+  // „Einkleben“: der neue Sticker fliegt an seinen Platz
+  const key = session.stickIn;
+  if (key) {
+    session.stickIn = null;
+    const el = root.querySelector(`.sk-cell[data-sk="${key}"]`);
+    const from = session.stickFrom;
+    session.stickFrom = null;
+    if (el) {
+      const page = el.closest('.sk-page');
+      box.scrollLeft = page.offsetLeft - box.offsetLeft;
+      sync();
+      el.scrollIntoView({ block: 'center' });
+      if (from && !calmMotion()) {
+        const to = el.getBoundingClientRect();
+        const fly = el.cloneNode(true);
+        fly.classList.add('sk-fly');
+        Object.assign(fly.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
+        document.body.append(fly);
+        el.style.visibility = 'hidden';
+        const s = from.width / to.width;
+        const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+        const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+        fly.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(-6deg)` },
+          { transform: `translate(${dx * 0.4}px, ${dy * 0.4}px) scale(${1 + (s - 1) * 0.3}) rotate(8deg)`, offset: 0.6 },
+          { transform: 'scale(1.08)', offset: 0.88 },
+          { transform: 'none' },
+        ], { duration: 760, easing: 'cubic-bezier(.3,.7,.3,1)' }).finished.then(() => {
+          el.style.visibility = '';
+          el.classList.add('sk-landed');
+          fly.remove();
+        });
+      } else el.classList.add('sk-landed');
+    }
+  }
 };
 
-/** Neuer Stempel: einmal pro Gerät zeigen */
+/** Neuer Sticker: einmal pro Gerät zeigen – „Einkleben“ fliegt ihn ins Heft */
 function maybeStamp() {
   const l = L();
   const got = passStamps().filter((x) => x.got);
@@ -7229,25 +7407,48 @@ function maybeStamp() {
   if (!fresh) return false;
   l.stampsSeen = [...l.stampsSeen, fresh.key];
   store.saveLocal();
-  const { close } = showMoment(`
-    <div class="v2-stampmo" data-mo-keep>
-      <p class="v2-kicker">${fresh.rare ? 'Seltener Stempel' : 'Neuer Stempel'}</p>
-      ${fresh.rare ? `<span class="v2-stamp-c big rare">${scallopSVG(56, 56, 4, 'var(--butter)', 'var(--wein)')}${icon(fresh.ico)}</span>` : `<span class="v2-stamp-c big" style="--sc:var(--wein)">${icon(fresh.ico)}</span>`}<i class="v2-ink" aria-hidden="true"></i>
-      <h2>${esc(fresh.label)}</h2>
-      <p class="muted">für „${esc(dateTitle(fresh.got))}“</p>
-      ${(() => {
-    const n = stampCount();
-    const r = PASS_REWARDS.find((x) => x.n === n);
-    return r ? `<p class="v2-newreward">Neu freigeschaltet: <b>${esc(r.label)}</b></p>` : '';
-  })()}
-      <div class="row gap"><button type="button" class="btn primary" id="st-pass">Zum Date-Pass</button><button type="button" class="btn" id="st-ok">Schön</button></div>
-    </div>`, { cls: 'mo-stamp', keep: true });
+  const plan = fullPlan(fresh.got);
+  const line = plan?.tagline || plan?.teaser || dateTitle(fresh.got);
+  const reward = PASS_REWARDS.find((x) => x.n === stampCount());
+  const { el, close } = showMoment(`
+    <div class="sk-new" data-mo-keep>
+      <p class="v2-kicker">${fresh.rare ? 'SELTEN · NEU IN EUREM HEFT' : 'NEU IN EUREM HEFT'}</p>
+      <h2>Ein Sticker<br>für euch</h2>
+      <div class="sk-big" id="sk-big" style="--tilt:${stickerTilt(fresh.key)}deg">${stickerSVG(fresh, fresh.got)}<i class="sk-curl" aria-hidden="true"></i></div>
+      <p class="script sk-line">${esc(line)}</p>
+      <p class="sk-help">Zieh ihn ins Heft oder tippe auf „Einkleben“.</p>
+      ${reward ? `<p class="v2-newreward">Neu freigeschaltet: <b>${esc(reward.label)}</b></p>` : ''}
+      <button type="button" class="btn sk-stick" id="sk-stick">Einkleben</button>
+      <button type="button" class="linkish sk-later" id="sk-later">Später</button>
+    </div>`, { cls: 'mo-sticker', keep: true });
   if (fresh.rare) confetti();
-  $('#st-pass')?.addEventListener('click', () => {
+  const big = el.querySelector('#sk-big');
+  const stick = () => {
+    session.stickIn = fresh.key;
+    const r = big.getBoundingClientRect();
+    session.stickFrom = { left: r.left, top: r.top, width: r.width, height: r.height };
     close();
     go('pass');
+  };
+  el.querySelector('#sk-stick').addEventListener('click', stick);
+  el.querySelector('#sk-later').addEventListener('click', close);
+  // Ziehen: nach oben/unten wischen klebt ihn ein
+  let y0 = null;
+  big.addEventListener('pointerdown', (e) => {
+    y0 = e.clientY;
+    big.setPointerCapture(e.pointerId);
   });
-  $('#st-ok')?.addEventListener('click', close);
+  big.addEventListener('pointermove', (e) => {
+    if (y0 == null) return;
+    big.style.transform = `translateY(${e.clientY - y0}px) rotate(${stickerTilt(fresh.key)}deg)`;
+  });
+  big.addEventListener('pointerup', (e) => {
+    if (y0 == null) return;
+    const dy = Math.abs(e.clientY - y0);
+    y0 = null;
+    if (dy > 70) stick();
+    else big.style.transform = '';
+  });
   return true;
 }
 
@@ -8331,7 +8532,22 @@ RENDER.start = () => {
     ${milestoneCard()}
     ${dateDayCard()}
     ${rateCards()}
-    ${role ? `
+    ${role && FE2 ? `
+    <section class="main-card v2-cal ${r.due ? 'due' : ''} ${r.done ? 'done' : ''}">
+      <div class="v2-cal-strip" aria-hidden="true"><i></i><i></i></div>
+      <div class="v2-cal-body">
+        <div class="v2-cal-l"><small>${MONTHS[today().getMonth()].toUpperCase()}</small><b>${r.thisMonth}</b><span>erlebt</span></div>
+        <div class="v2-cal-r">
+          <p class="script">${r.done ? 'Ein schöner Monat voller Dates.' : pairLocked() ? 'Euer Monat' : turnMine ? 'Du bist dran!' : `${esc(nameOf(np))} ist dran`}</p>
+          ${r.done ? '' : pairLocked() ? '' : `<p class="v2-cal-t">${turnMine ? `Überrasch ${esc(nameOf(partner))} diesen Monat noch mit einem Date.` : 'Lass dich überraschen.'} <button type="button" class="linkish small" id="swap-turn">Tauschen</button></p>`}
+          ${r.awaiting.length ? `<button type="button" class="tag" data-open-date="${r.awaiting[0].id}">${icon('heart')}Wie war’s?</button>` : r.due && !r.planned.length && !r.done ? '<span class="tag warn">Date fällig</span>' : ''}
+        </div>
+      </div>
+      ${r.done
+        ? `<button type="button" class="oclock-cta soft" data-go-neu><span class="cta-text"><span class="cta-big"><b>It’s date</b> <i>o’clock</i></span><small>Lust auf mehr?</small></span>${icon('right')}</button>`
+        : `<button type="button" class="oclock-cta" data-go-neu><span class="cta-text"><span class="cta-big"><b>It’s date</b> <i>o’clock</i></span><small>Neues Date planen</small></span>${icon('right')}</button>`}
+      <button type="button" class="linkish own-link" data-go-own>${icon('plus')}Schon etwas vor? Eintragen</button>
+    </section>` : role ? `
     <section class="main-card ${r.due ? 'due' : ''} ${r.done ? 'done' : ''}">
       <div class="mc-status">
         <span class="kicker">${MONTHS[today().getMonth()]}${r.done && r.goal <= 4 ? ''
@@ -8362,7 +8578,11 @@ RENDER.start = () => {
       ${icon('right')}
     </button>` : ''}
 
-    ${inbox.length ? `<section class="stack"><h2 class="section-title">Für dich</h2>${inbox.join('')}</section>` : ''}
+    ${inbox.length ? `<section class="stack ${FE2 ? 'fd-sec' : ''}"><h2 class="section-title">Für dich</h2>${FE2 ? `<div class="fd-grid">${(() => {
+    const halves = inbox.filter((x) => x.includes('fd-half')).length;
+    let seen = 0;
+    return inbox.map((x) => (x.includes('fd-half') && ++seen === halves && halves % 2 ? x.replace('fd-half', 'fd-half fd-wide') : x)).join('');
+  })()}</div>` : inbox.join('')}</section>` : ''}
 
     ${recommendationsHTML()}
     ${(today().getMonth() === 11 && today().getDate() >= 20) || (today().getMonth() === 0 && today().getDate() <= 20) ? `<button class="book-teaser" data-go-book>${icon('book')}<span class="grow"><strong>Euer Jahresrückblick ist da</strong><br><small class="muted">Alle Dates ${today().getMonth() === 0 ? today().getFullYear() - 1 : today().getFullYear()} als Fotobuch</small></span>${icon('right')}</button>` : ''}
@@ -8912,7 +9132,7 @@ function planHead2(plan, idea) {
       ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : ''}
       <div class="v2-infochips">
         <span>${esc(fmtEuro(plan.cost) || 'Preis offen')}</span>${fmtDuration(plan.duration) ? `<span>${esc(fmtDuration(plan.duration))}</span>` : ''}
-        ${stamp ? `<span class="stamp">Stempel: ${esc(stamp)}</span>` : ''}
+        ${stamp ? `<span class="stamp">Sticker: ${esc(stamp)}</span>` : ''}
       </div>
     </section>
     ${(() => {
@@ -10709,6 +10929,54 @@ RENDER.kosten = (param) => {
 
   const groups = {};
   for (const e of list) (groups[e.date.slice(0, 7)] ??= []).push(e);
+  // Kassenbon: ein Monat zur Zeit, per Wischen wechseln
+  const months = [...new Set([ym, ...Object.keys(groups)])].sort();
+  if (!months.includes(session.costMonth)) session.costMonth = ym;
+  const receiptHTML = () => {
+    const cm = session.costMonth;
+    const items = (groups[cm] ?? []).filter((e) => e.kind !== 'settle');
+    const sum = items.reduce((a, e) => a + e.amount, 0);
+    const shared = items.filter((e) => e.split === 'half' && !e.private).reduce((a, e) => a + e.amount, 0);
+    const mName = `${MONTHS[Number(cm.slice(5)) - 1]} ${cm.slice(0, 4)}`;
+    const idx = months.indexOf(cm);
+    const lineTitle = (e) => {
+      const d = e.dateId ? S().dates.find((x) => x.id === e.dateId) : null;
+      if (d && isHiddenFromMe(d)) return '✉ geheim';
+      return e.private ? `✉ ${esc(e.title)} <i>geheim</i>` : esc(e.title);
+    };
+    const debtor = mine > 0 ? partner : role;
+    const creditor = other(debtor);
+    const bars = Array.from({ length: 38 }, (_, i) => [1, 2, 1, 3, 1, 1, 2][(hashStr(cm) + i * 7) % 7]);
+    return `
+    <div class="kb-wrap" id="kb" data-month="${cm}">
+      <div class="kb-nav"><button type="button" class="kb-arr" data-kb-step="-1" ${idx <= 0 ? 'disabled' : ''} aria-label="Monat davor">‹</button><span>${esc(mName)}</span><button type="button" class="kb-arr" data-kb-step="1" ${idx >= months.length - 1 ? 'disabled' : ''} aria-label="Monat danach">›</button></div>
+      <div class="kb-shad"><article class="kb" aria-label="Kassenbon ${esc(mName)}">
+        <h2 class="kb-brand">Datewell</h2>
+        <p class="kb-k">KASSENBON · ${esc(mName.toUpperCase())}</p>
+        <hr class="kb-dash">
+        ${items.length ? `<ul class="kb-lines">${items.map((e) => `
+          <li><button type="button" class="kb-line" data-kb-item="${e.id}" data-priv="${e.private ? 1 : ''}">
+            <span class="kb-t">${lineTitle(e)}</span><span class="kb-dots" aria-hidden="true"></span><span class="kb-a">${euro(e.amount)}</span>
+            <small>${fmtShort(e.date)} · ${e.paidBy === role ? 'du' : esc(nameOf(e.paidBy))} · ${e.split === 'half' ? 'halbe-halbe' : 'eingeladen'}</small>
+          </button></li>`).join('')}</ul>` : '<p class="kb-empty">Noch nichts in diesem Monat.</p>'}
+        <hr class="kb-dash">
+        <div class="kb-sum"><span>SUMME</span><strong>${euro(sum)}</strong></div>
+        ${shared && !pairLocked() ? `<p class="kb-pp">geteilt: ${euro(shared / 2)} pro Person</p>` : ''}
+        ${pairLocked() ? '' : `<div class="kb-bal">${Math.abs(mine) < 0.01 ? '<span>Ausgleich: ihr seid quitt</span>' : `<span>Ausgleich: ${esc(nameOf(debtor))} → ${esc(nameOf(creditor))} <b>${euro(Math.abs(mine))}</b></span><button type="button" class="kb-settle" id="settle">Ausgeglichen</button>`}</div>`}
+        <div class="kb-bar" aria-hidden="true">${bars.map((w) => `<i style="width:${w}px"></i>`).join('')}</div>
+        <p class="kb-thanks script">danke für die schönen Momente</p>
+      </article></div>
+      ${months.length > 1 ? `<div class="kb-dots-nav" aria-hidden="true">${months.map((m) => `<i class="${m === cm ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+    </div>
+    ${(() => {
+      if (!S().expenses.some((x) => x.archived)) return '';
+      const ab = balances(true);
+      const v = Math.round((ab[role] ?? 0) * 100) / 100;
+      const who = S().settings.formerName || 'deinem früheren Partner';
+      return `<p class="muted small">${icon('lock')} Abgeschlossen (Zeit mit ${esc(who)}): ${Math.abs(v) < 0.01 ? 'ausgeglichen' : v > 0 ? `offen – ${esc(who)} schuldet dir ${euro(v)}` : `offen – du schuldest ${esc(who)} ${euro(-v)}`}</p>`;
+    })()}
+    <button type="button" class="kb-add" id="exp-open">+ Ausgabe eintragen</button>`;
+  };
   const formHTML = () => `
     <form class="form" id="exp-form" novalidate>
       <div class="row gap">
@@ -10725,9 +10993,9 @@ RENDER.kosten = (param) => {
     </form>`;
 
   root.innerHTML = `
-    ${FE2 ? datesHeadHTML() : topbar({ title: 'Unsere Dates' })}
+    ${FE2 ? datesHeadHTML(true) : topbar({ title: 'Unsere Dates' })}
     ${datesTabs('kosten')}
-    ${!role ? whoAmICard() : `
+    ${!role ? whoAmICard() : FE2 ? receiptHTML() : `
     <section class="cost-summary">
       <div>
         <span class="kicker">${MONTHS[now.getMonth()]}</span>
@@ -10806,6 +11074,7 @@ RENDER.kosten = (param) => {
   });
   $('#exp-open').addEventListener('click', openForm);
   if (forDate) openForm();
+  if (FE2) bindReceipt(months);
   $('#settle')?.addEventListener('click', () => {
     const debtor = mine > 0 ? partner : role;
     store.update((s) => s.expenses.push({ id: `exp-${uid()}`, kind: 'settle', title: 'Ausgleich', amount: Math.abs(mine), paidBy: debtor, split: 'settle', date: isoDate(today()), createdAt: Date.now() }));
@@ -10821,6 +11090,42 @@ RENDER.kosten = (param) => {
     render();
   });
 };
+
+function bindReceipt(months) {
+  const kb = $('#kb');
+  if (!kb) return;
+  const step = (dir) => {
+    const i = months.indexOf(session.costMonth) + dir;
+    if (i < 0 || i >= months.length) return;
+    session.costMonth = months[i];
+    render();
+    const card = $('#kb .kb-shad');
+    if (card && !calmMotion()) card.animate([{ transform: `translateX(${dir * 40}px) rotate(-1deg)`, opacity: 0 }, { transform: 'translateX(0) rotate(-1deg)', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  };
+  on('[data-kb-step]', 'click', (_, el) => step(Number(el.dataset.kbStep)));
+  let x0 = null, y0 = 0;
+  kb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  kb.addEventListener('touchend', (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  });
+  on('[data-kb-item]', 'click', (_, el) => {
+    const id = el.dataset.kbItem;
+    openSheet('Ausgabe', `<p class="muted">${el.querySelector('.kb-t').innerHTML} · ${esc(el.querySelector('.kb-a').textContent)}</p><button type="button" class="btn danger big" id="kb-del">${icon('x')}Ausgabe löschen</button>`, (sh) => {
+      sh.querySelector('#kb-del').addEventListener('click', () => {
+        store.update((s) => {
+          if (el.dataset.priv) delete s.secrets[id];
+          else s.expenses = s.expenses.filter((x) => x.id !== id);
+        });
+        closeSheet();
+        toast('Gelöscht');
+        render();
+      });
+    });
+  });
+}
 
 /* ================================================================ Fotos & Erinnerung am Date */
 
@@ -11725,7 +12030,7 @@ function albumNextHTML(upcoming) {
 
 function urkundeHTML() {
   if (!rewardOpen('urkunde')) return '';
-  return `<article class="v2-urkunde"><p class="v2-kicker">Urkunde</p><h2>Unser voller<br>Date-Pass</h2><p class="script">24 von 24 Stempeln</p><button type="button" class="btn" data-share-urkunde>${icon('share')}Als Bild teilen</button></article>`;
+  return `<article class="v2-urkunde"><p class="v2-kicker">Urkunde</p><h2>Unser volles<br>Stickerheft</h2><p class="script">24 von 24 Stickern</p><button type="button" class="btn" data-share-urkunde>${icon('share')}Als Bild teilen</button></article>`;
 }
 async function shareUrkunde() {
   await document.fonts?.ready;
@@ -11747,7 +12052,7 @@ async function shareUrkunde() {
   g.fillText('DATE-PASS', 540, 450);
   g.fillStyle = '#F4EEE3';
   g.font = '72px "Pinyon Script", cursive';
-  g.fillText('24 von 24 Stempeln', 540, 560);
+  g.fillText('24 von 24 Stickern', 540, 560);
   const cols = ['#71774B', '#85383E', '#F5EFC6', '#DFB4B5', '#5C5530', '#F4EEE3'];
   for (let i = 0; i < 24; i++) {
     const x = 200 + (i % 6) * 136;
@@ -11762,7 +12067,7 @@ async function shareUrkunde() {
   g.fillText('Datewell', 540, 1260);
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
   const file = new File([blob], 'datewell-date-pass.png', { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], title: 'Unser voller Date-Pass' }).catch(() => {});
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], title: 'Unser volles Stickerheft' }).catch(() => {});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = file.name;
@@ -11811,7 +12116,10 @@ function albumListHTML(upcoming, past) {
     const avg = avgRating(d);
     return `
       <button class="date-item ${d.failed ? 'failed' : ''}" data-open-date="${d.id}">
-        <span class="idea-emoji" aria-hidden="true">${glyph(isHiddenFromMe(d) ? '🎁' : dateEmoji(d))}</span>
+        ${(() => {
+    const sym = `<span class="idea-emoji" aria-hidden="true">${glyph(isHiddenFromMe(d) ? '🎁' : dateEmoji(d))}</span>`;
+    return isPast && !isHiddenFromMe(d) ? dateStickerHTML(d, sym) : sym;
+  })()}
         <span class="grow">
           <strong>${esc(isHiddenFromMe(d) ? 'Überraschung' : dateTitle(d))}</strong>
           <small class="li-info">${esc(fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(d.start.replace(/:00$/, ''))} Uhr</small>
@@ -11877,7 +12185,7 @@ function v2TicketHTML(d, i) {
 }
 
 /** Version 2: Kopf von „Unsere Dates“ – gleich bei allen Filtern */
-function datesHeadHTML() {
+function datesHeadHTML(compact = false) {
   const s = S();
   const upcoming = s.dates.filter((d) => !dateIsPast(d) && !d.failed);
   const lived = s.dates.filter((d) => dateIsPast(d) && !d.failed);
@@ -11889,13 +12197,21 @@ function datesHeadHTML() {
   const stamps = passStamps().filter((x) => x.got).length;
   const names = s.settings.nameA && s.settings.nameB ? `${nameOf('a')} & ${nameOf('b')}` : 'Zeit zu zweit';
   setThemeColor('#383C23');
+  if (compact) return `
+    <header class="v2-dhead v2-dhead-sm v2-wave" style="--wave: var(--seetang)">
+      <div class="v2-dhead-top"><h1>Unsere Dates</h1>
+        <div class="al-head-btns"><button type="button" class="v2-round" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="v2-round" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div></div>
+      <div class="v2-dstats">
+        <span class="a"><b>${lived.length}</b> erlebt</span><button type="button" class="b" data-go-pass><b>${stamps}</b> Sticker</button><span class="c"><b>${upcoming.length}</b> geplant</span>
+      </div>
+    </header>`;
   return `
     <header class="v2-dhead v2-wave" style="--wave: var(--seetang)">
       <div class="v2-dhead-top"><p class="v2-kicker">${esc(names.toUpperCase())}</p>
         <div class="al-head-btns"><button type="button" class="v2-round" data-go-cal aria-label="Kalender">${icon('calendar')}</button><button type="button" class="v2-round" data-go-own aria-label="Eigenes Date eintragen">${icon('plus')}</button></div></div>
       <h1>Unsere<br>Dates</h1>
       <div class="v2-dstats">
-        <span class="a"><b>${lived.length}</b> erlebt</span><button type="button" class="b" data-go-pass><b>${stamps}</b> Stempel</button><span class="c"><b>${upcoming.length}</b> geplant</span>
+        <span class="a"><b>${lived.length}</b> erlebt</span><button type="button" class="b" data-go-pass><b>${stamps}</b> Sticker</button><span class="c"><b>${upcoming.length}</b> geplant</span>
       </div>
       ${stats ? `<p class="v2-dkm">${esc(stats)}</p>` : ''}
     </header>`;
@@ -11925,7 +12241,7 @@ function renderDatesAlbum() {
   const VIEWS = [['geplant', 'Geplant'], ['erlebt', 'Erlebt'], ['album', 'Album'], ['streifen', 'Streifen'], ['karte', 'Karte'], ['kosten', 'Kosten']];
   const recent = lived.slice(0, 3);
   root.innerHTML = `
-    ${datesHeadHTML()}
+    ${datesHeadHTML(view !== 'geplant')}
     <nav class="v2-filter" role="tablist" aria-label="Ansicht">${VIEWS.map(([k, l]) => `<button role="tab" class="chip" data-al-view="${k}" aria-pressed="${view === k}" aria-selected="${view === k}">${l}</button>`).join('')}</nav>
     ${view === 'geplant' ? `
       <section class="al-sec">${upcoming.length ? upcoming.map(v2TicketHTML).join('') : albumNextHTML([])}</section>
@@ -11933,8 +12249,8 @@ function renderDatesAlbum() {
       ${recent.length ? `<section class="al-sec"><div class="v2-recent-head"><h2 class="v2-h">Zuletzt erlebt</h2><button type="button" class="linkish small" data-al-view="album">Alle ${lived.length}</button></div>
         <div class="v2-recent">${recent.map((d, i) => {
     const ph = photoList(d)[0];
-    return ph ? `<button type="button" class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg" data-open-date="${d.id}">${photoImg(ph)}<span class="cap">${esc(dateTitle(d))}</span></button>`
-      : `<div class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg"><label class="v2-pola-ph add">${icon('camera')}<span>+ Foto</span><input type="file" accept="image/*" multiple hidden data-al-add="${d.id}"></label><button type="button" class="cap" data-open-date="${d.id}">${esc(dateTitle(d))}</button></div>`;
+    return ph ? `<button type="button" class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg" data-open-date="${d.id}">${dateStickerHTML(d, '')}${photoImg(ph)}<span class="cap">${esc(dateTitle(d))}</span></button>`
+      : `<div class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg">${dateStickerHTML(d, '')}<label class="v2-pola-ph add">${icon('camera')}<span>+ Foto</span><input type="file" accept="image/*" multiple hidden data-al-add="${d.id}"></label><button type="button" class="cap" data-open-date="${d.id}">${esc(dateTitle(d))}</button></div>`;
   }).join('')}</div></section>` : ''}`
     : view === 'erlebt' ? `<section class="al-sec">${albumListHTML([], past)}</section>`
       : view === 'streifen' ? `<section class="al-sec"><div class="fs-grid">${stripsSorted().map((x) => `<button type="button" class="v2-strip fs-strip mini" data-open-strip="${esc(x.id)}" aria-label="Fotostreifen ansehen">${[0, 1, 2].map((i) => stripCell(x.photos[i])).join('')}${captionHTML(x)}</button>`).join('')}
@@ -12842,25 +13158,25 @@ const settingsBar = (title) => topbar({ title, back: ['mehr', '', 'Einstellungen
 const saved = () => toast('Gespeichert ✓');
 
 const SETTINGS_PAGES = {
-  /* Aussehen: Belohnungen aus dem Date-Pass (nur Optik) */
+  /* Aussehen: Belohnungen aus dem Stickerheft (nur Optik) */
   aussehen() {
     const n = stampCount();
     const lk = look();
     const row = (key, title, opts) => {
       const r = PASS_REWARDS.find((x) => x.key === key);
       const open = !r || n >= r.n;
-      return `<div class="field"><span class="label">${esc(title)}</span>${open ? chips(`look-${opts.name}`, opts.list, opts.value) : `<p class="muted small">${icon('lock')}Ab ${r.n} Stempeln im Date-Pass</p>`}</div>`;
+      return `<div class="field"><span class="label">${esc(title)}</span>${open ? chips(`look-${opts.name}`, opts.list, opts.value) : `<p class="muted small">${icon('lock')}Ab ${r.n} Stickern im Stickerheft</p>`}</div>`;
     };
     const backOpts = [['standard', 'Streifen & Karo'], ...(rewardOpen('back-kirschen') ? [['kirschen', 'Kirschen']] : []), ...(rewardOpen('back-goldkaro') ? [['goldkaro', 'Goldkaro']] : [])];
     root.innerHTML = `
       ${settingsBar('Aussehen')}
-      <p class="muted">Belohnungen aus eurem Date-Pass – ${n} von ${STAMPS.length} Stempeln. Die Auswahl gilt für euch beide.</p>
+      <p class="muted">Belohnungen aus eurem Stickerheft – ${n} von ${STAMPS.length} Stickern. Die Auswahl gilt für euch beide.</p>
       <section class="panel form">
         ${row('seal-oliv', 'Siegelfarbe für Umschläge', { name: 'seal', list: [['standard', 'Rosenholz'], ['oliv', 'Oliv']], value: lk.seal })}
         ${row('seal-monogramm', 'Siegel-Inschrift', { name: 'mono', list: [['0', 'Ein Buchstabe'], ['1', 'Euer Monogramm']], value: lk.mono ? '1' : '0' })}
         ${PASS_REWARDS.some((r) => r.key.startsWith('back-') && n >= r.n) ? `<div class="field"><span class="label">Kartenrückseite</span>${chips('look-back', backOpts, lk.back)}</div>` : row('back-kirschen', 'Kartenrückseite', {})}
         ${row('frame-briefmarke', 'Polaroid-Rahmen im Album', { name: 'frame', list: [['standard', 'Weiß'], ['briefmarke', 'Briefmarke']], value: lk.frame })}
-        ${row('urkunde', 'Urkunde „Unser voller Date-Pass“', { name: 'u', list: [['1', 'Im Album']], value: '1' })}
+        ${row('urkunde', 'Urkunde „Unser volles Stickerheft“', { name: 'u', list: [['1', 'Im Album']], value: '1' })}
       </section>
       <div class="v2-lookprev"><span class="v2-dcp ${lk.back === 'standard' ? 'v2-back-c' : `v2-back-${lk.back}`}" aria-hidden="true"></span><span class="v2-sealp ${lk.seal === 'oliv' ? 'oliv' : ''}" aria-hidden="true"><span class="script">${lk.mono ? monogram() : esc((nameOf(myRole()) || 'D')[0])}</span></span></div>`;
     bindBack();
