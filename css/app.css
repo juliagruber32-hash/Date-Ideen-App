@@ -3951,3 +3951,53 @@ body.ds2.fe2.intro-screen .view, body.ds2.fe2.auth-screen:has(.auth3) .view { ba
 .me-card .set-mono { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; }
 .me-card .set-mono .amp { display: inline; position: static; width: auto; margin: 0 2px; }
 .me-card .set-mono .amp { color: var(--rosenholz); font-size: .8em; }
+
+/* v155 – Liebespost: Hinweis-Karte steckt hinter dem Umschlag, schaut oben ca. 40 % heraus */
+.lp-hint { top: -18%; height: 45%; transform: rotate(-3deg); padding: 1.8cqw 4cqw 0; gap: .4cqw; z-index: 0; }
+.lp-hint .lp-k { font-size: 2.3cqw; line-height: 1.2; }
+.lp-hint .script { font-size: 5.4cqw; line-height: 1.05; }
+.lp:not([data-state="front"]) .lp-hint { transform: rotate(-3deg) translateY(14%); }
+.lp:has(.lp-hint) { margin-top: 13%; }
+.lp-sm:has(.lp-hint) { margin-top: 34px; }
+/* Listen: kompakter Brief, max. ca. 150 px hoch – Schrift, Marke, Stempel skalieren mit (cqw) */
+.lp-sm { max-width: 240px; }
+.lp-preview { justify-items: center; }
+.lp-preview .lp-under { width: 100%; }
+.lp-more { justify-self: start; font-size: 13px; color: var(--rosenholz); font-weight: 600; }
+/* Startanimation: Karte erst sichtbar, wenn die Klappe aufgeht */
+.s3-card { animation: s3-cardshow .01s linear .95s both, s3-card .55s cubic-bezier(.25,.8,.3,1) 1.05s both, s3-away .45s cubic-bezier(.6,0,.4,1) 1.5s forwards; }
+@keyframes s3-cardshow { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s3-card { opacity: 1; } }
+/* v155 – Detail-Köpfe ohne/mit Foto */
+.dh-head { position: relative; }
+.dh-head:not(.dh-noimg) .dh-circle { display: none; }
+.dh-circle { width: 140px; height: 140px; border-radius: 50%; background: var(--creme); color: var(--wein); display: grid; place-items: center; margin: 6px 0 4px; box-shadow: 0 10px 22px -12px rgb(0 0 0 / 45%); }
+.dh-circle .ico { width: 56px; height: 56px; stroke-width: 1.3; }
+.dh-noimg { padding-bottom: 36px; }
+.plan-head.dh-sheet { margin-top: 26px; }
+body.ds2 .topbar.dh-after, .dh-head + .topbar { margin-top: 26px; }
+/* v155 – Jahresrückblick-Titel: Fotostapel bzw. Ringe statt angeschnittener Kacheln */
+.cover-stack { flex: 1; position: relative; min-height: 0; background: var(--wein); display: grid; place-items: center; overflow: hidden; }
+.cover-stack .photo { position: absolute; width: 52%; aspect-ratio: 4 / 5; height: auto !important; margin: 0; padding: 8px 8px 22px; background: #FBF7F0; border-radius: 3px; transform: translateX(var(--x)) rotate(var(--r)); box-shadow: 0 10px 22px -10px rgb(0 0 0 / 55%); }
+.cover-stack .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-rings { flex: 1; min-height: 0; background: var(--wein); display: grid; place-items: center; color: var(--rose); }
+.cover-rings svg { width: 38%; max-width: 160px; height: auto; }
+/* v155 – Sammlung: farbige Fläche über die ganze Breite inkl. Statusleiste */
+.sm-head { position: relative; margin-top: calc(-12px - env(safe-area-inset-top, 0px) - 64px); margin-bottom: 30px; min-height: calc(250px + env(safe-area-inset-top, 0px)); padding: calc(64px + env(safe-area-inset-top, 0px)) max(22px, var(--gutter-r, 22px)) 26px max(22px, var(--gutter-l, 22px)); background: #71774B; color: var(--creme); display: flex; flex-direction: column; justify-content: flex-end; }
+body.ds2 .sm-head { margin-top: calc(-30px - env(safe-area-inset-top, 0px) - 64px); }
+.sm-head.has-img::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(35 24 21 / 70%), rgb(35 24 21 / 0%) 65%); }
+.sm-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sm-ico { position: absolute; right: max(22px, var(--gutter-r, 22px)); top: calc(70px + env(safe-area-inset-top, 0px)); color: var(--butter); opacity: .9; }
+.sm-ico .ico { width: 64px; height: 64px; stroke-width: 1.1; }
+.sm-cap { position: relative; z-index: 2; max-width: 560px; }
+.sm-cap h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.05; color: var(--creme); text-transform: none; }
+.sm-cap p { margin: 4px 0 0; color: var(--butter); font-size: 14px; }
+body:has(.sm-head, .dh-head) .detail-bar .back { background: var(--creme) !important; color: var(--wein) !important; border-color: transparent !important; }
+/* v155 – einheitlicher Unterseiten-Titel */
+body.fe2 .topbar.tb-sub h1 { text-transform: none; font-size: 30px; line-height: 1.08; letter-spacing: -0.01em; }
+body.fe2 .topbar.tb-sub .v2-script { margin: 2px 0 0; font-size: 22px; line-height: 1.3; color: var(--rosenholz); }
+body.fe2[data-page="mehr"] .topbar.tb-sub:not(.set-sub) h1 { font-size: 34px; }
+.set-bar .glass-actions { margin-left: auto; }
+/* Stickerheft: unten Platz für Menüleiste + Safe Area + 24px */
+body[data-page="pass"] .view { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px) + 24px) !important; }
+.view > .topbar:empty:has(+ .dh-head), .view > .topbar:has(+ .dh-head):not(:has(*)) { display: none; }

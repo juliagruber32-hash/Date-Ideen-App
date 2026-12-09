@@ -524,14 +524,22 @@ function bindRadius(scope, group, onChange) {
 
 const on = (sel, ev, fn) => $$(sel, root).forEach((el) => el.addEventListener(ev, (e) => fn(e, el)));
 
+/* Version 2: Unterseiten-Titel normal geschrieben (Gloock ~30px) mit Kicker neben dem Zurück-Knopf und Pinyon-Zierzeile.
+   Großbuchstaben nur auf den Hauptseiten (Entdecken, Unsere Dates, Gesprächskarten) und in Spiel-Momenten. */
+const TB_CAPS = new Set(['Entdecken', 'Unsere Dates', 'Gesprächskarten']);
+const TB_TAGLINE = { Listen: 'nichts vergessen', 'Verbindung trennen': 'in Ruhe entscheiden', Impressum: 'wer dahintersteckt', Datenschutzerklärung: 'eure Daten, eure Sache', AGB: 'das Kleingedruckte', 'Date-Match': 'wischt, was euch gefällt', Abstimmung: 'gemeinsam entscheiden', 'Eure Vorschläge': 'wie für euch gemacht', Jahresrückblick: 'euer Jahr zu zweit', 'Eigenes Date': 'ganz nach euch', 'Eigene Idee': 'nur ihr kennt sie', 'Mit der Community teilen': 'andere inspirieren', Sammlungen: 'für jede Stimmung', 'Ich habe einen Code': 'gleich seid ihr verbunden', Überraschung: 'psst …', Einstellungen: 'alles für euch zwei' };
 function topbar({ title, sub = '', back = null, eyebrow = '', actions = '', script = '' }) {
+  const sub2 = FE2 && title && !TB_CAPS.has(title);
+  const kicker = sub2 && back ? (back[0] === 'mehr' && back[2] === 'Zurück' ? 'Einstellungen' : back[2] ?? '') : '';
+  if (sub2 && !script) script = TB_TAGLINE[title] ?? '';
   const bar = back || actions ? `
-    <div class="detail-bar">
+    <div class="detail-bar ${kicker ? 'set-bar' : ''}">
       ${back ? `<button class="back" data-back="${esc(back.join('|'))}" aria-label="Zurück zu ${esc(back[2] ?? 'vorher')}">${icon('left')}<span>${esc(back[2] ?? 'Zurück')}</span></button>` : '<span></span>'}
+      ${kicker ? `<span class="set-kicker">${esc(kicker.toUpperCase())}</span>` : ''}
       ${actions ? `<div class="glass-actions">${actions}</div>` : ''}
     </div>` : '';
   return `${bar}
-    <header class="topbar">
+    <header class="topbar ${sub2 ? 'tb-sub' : ''}">
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
       ${title ? `<h1>${title}</h1>` : ''}
       ${script ? `<p class="v2-script">${esc(script)}</p>` : ''}
@@ -1796,7 +1804,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v154';
+const APP_VERSION = 'v155';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -2492,7 +2500,14 @@ RENDER.sammlung = (key) => {
   const one = all.find((c) => c.key === key);
   root.innerHTML = one ? `
     ${topbar({ title: '', back: ['entdecken', '', 'Entdecken'] })}
-    <div class="fe2-coll-head">${collCover(one, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} ${one.places ? (one.list.length === 1 ? 'Markt' : 'Märkte') : 'Ideen'}</p></div></div>
+    ${FE2 ? (() => {
+    const cov = coverFor(`coll:${one.key}`);
+    setThemeColor('#71774B');
+    return `<header class="sm-head v2-bleed v2-wave ${cov?.url ? 'has-img' : ''}" style="--wave: #71774B">
+      ${cov?.url ? `<img class="sm-bg" src="${esc(cov.url)}" alt="" loading="lazy">` : `<span class="sm-ico" aria-hidden="true">${glyph(one.emoji)}</span>`}
+      <div class="sm-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} ${one.places ? (one.list.length === 1 ? 'Markt' : 'Märkte') : 'Ideen'}</p></div>
+    </header>`;
+  })() : `<div class="fe2-coll-head">${collCover(one, 'wide')}<div class="fe2-coll-cap"><h1>${esc(one.title)}</h1><p>${one.list.length} ${one.places ? (one.list.length === 1 ? 'Markt' : 'Märkte') : 'Ideen'}</p></div></div>`}
     ${one.places ? `<div class="stack">${one.list.slice(0, 40).map((pl) => {
       placeIndex.set(pl.id, pl);
       const per = fmtSeason(pl.season);
@@ -3031,10 +3046,10 @@ RENDER.ort = (id) => {
 
   root.innerHTML = `
     ${topbar({ title: '', back: session.ortBack ?? ['entdecken', '', 'Entdecken'] })}
-    <div class="hero-img ${img ? '' : 'noimg'}">
+    ${FE2 ? detailHeadHTML({ color: '#4D0E12', img, ref: img ? refPol(img) : '', sym: glyph(cat.emoji) }) : `<div class="hero-img ${img ? '' : 'noimg'}">
       ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" referrerpolicy="${refPol(img)}" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}
       <span class="thumb-emoji" aria-hidden="true">${glyph(cat.emoji)}</span>
-    </div>
+    </div>`}
     <header class="topbar">
       <p class="eyebrow">${esc(cat.label)} · ${fmtKm(p.km)}</p>
       <h1>${esc(p.name)}</h1>
@@ -7034,12 +7049,16 @@ function inboxItems() {
       </article>`);
   }
 
-  for (const d of s.dates.filter((x) => lpShows(x) && x.date >= t)) {
+  const lpAll = s.dates.filter((x) => lpShows(x) && x.date >= t).sort((x, y) => (x.date + (x.start ?? '')).localeCompare(y.date + (y.start ?? '')));
+  // Startseite: nur die nächste Überraschung als Brief, weitere als Hinweis darunter
+  for (const d of FE2 ? lpAll.slice(0, 1) : lpAll) {
     const n = daysBetween(today(), parseISO(d.date));
+    const more = lpAll.length - 1;
     items.push(FE2 ? `
       <div class="lp-preview inbox-lp">
         ${loveEnvHTML(d)}
         <p class="lp-under"><span><b>Überraschung von ${esc(nameOf(d.plannedBy))}</b> · ${n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`}</span><button type="button" class="linkish" data-open-date="${d.id}">Ansehen ›</button></p>
+        ${more > 0 ? `<button type="button" class="lp-more linkish" data-go-dates-plan>+ ${more} weitere ${more === 1 ? 'Überraschung' : 'Überraschungen'}</button>` : ''}
       </div>` : `
       <article class="inbox-item gift">
         <div class="inbox-ico">${icon('gift')}</div>
@@ -8838,6 +8857,7 @@ RENDER.start = () => {
   });
   on('[data-open-poll]', 'click', (_, el) => go('poll', el.dataset.openPoll));
   on('[data-open-date]', 'click', (_, el) => go('date', el.dataset.openDate));
+  on('[data-go-dates-plan]', 'click', () => ((session.datesView = 'geplant'), go('dates')));
   on('[data-date-failed]', 'click', (_, el) => markDateFailed(el.dataset.dateFailed));
   on('[data-quick-rate]', 'click', (_, el) => {
     const [id, n] = el.dataset.quickRate.split('|');
@@ -9178,16 +9198,32 @@ function planHead2(plan, idea) {
   })()}`;
 }
 
-function planHead(plan, eyebrow = '') {
+/* Farbiger Kopf für Detailseiten: über die ganze Breite inkl. Statusleiste, Wellenkante.
+   Ohne Foto: Creme-Kreis mit Kategorie-Symbol; mit Foto: Foto im Bogenrahmen. */
+const MOOD_COLOR = { romantisch: '#85383E', kulinarisch: '#71774B', aktiv: '#383C23', abenteuerlich: '#383C23', kultur: '#4D0E12', kreativ: '#4D0E12', gemütlich: '#4A2E27', entspannt: '#4A2E27', lustig: '#85383E' };
+const moodColor = (moods) => MOOD_COLOR[(moods ?? []).find((m) => MOOD_COLOR[m])] ?? '#4D0E12';
+function detailHeadHTML({ color = '#4D0E12', img = '', photo = '', sym = '', ref = '' }) {
+  setThemeColor(color);
+  const media = photo || (img ? `<img src="${esc(img)}" alt="" loading="lazy"${ref ? ` referrerpolicy="${ref}"` : ''} onerror="this.closest('.dh-head').classList.add('dh-noimg');this.remove()">` : '');
+  return `
+    <header class="v2-ideahead v2-bleed v2-wave dh-head ${media ? '' : 'dh-noimg'}" style="--wave: ${color}; background: ${color}">
+      ${media ? `<div class="v2-archframe">${media}</div>` : ''}
+      <span class="dh-circle" aria-hidden="true">${sym}</span>
+    </header>`;
+}
+
+function planHead(plan, eyebrow = '', d = null) {
   const day = relDay(plan.date);
   const stops = plan.steps.filter((x) => x.place?.lat != null);
   const main = stops[0]?.place;
   const t = topicFor(plan) ?? (plan.ideaId ? topicFor({ id: plan.ideaId }) : null);
   const job = main ? { place: main, topic: t } : t ? { topic: t } : null;
   const img = plan.image || main?.image;
+  const cover = d ? photoList(d).find((x) => x.id === d.coverPhoto) ?? photoList(d)[0] : null;
   return `
-    <header class="plan-head">
-      ${img || job ? thumb(img, plan.emoji, 'hero', job, null) : `<span class="plan-emoji" aria-hidden="true">${glyph(plan.emoji)}</span>`}
+    ${FE2 && d ? detailHeadHTML({ color: moodColor(d.moods ?? plan.moods), img: allowedImage(img) ? img : '', photo: cover ? photoImg(cover) : '', sym: glyph(plan.emoji ?? dateEmoji(d)) }) : ''}
+    <header class="plan-head ${FE2 && d ? 'dh-sheet' : ''}">
+      ${FE2 && d ? '' : img || job ? thumb(img, plan.emoji, 'hero', job, null) : `<span class="plan-emoji" aria-hidden="true">${glyph(plan.emoji)}</span>`}
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
       <h1>${esc(plan.title)}</h1>
       ${plan.subtitle ? `<p class="plan-places">${esc(plan.subtitle)}</p>` : plan.teaser && plan.tagline ? `<p class="plan-tagline">${esc(plan.teaser)}</p>` : ''}
@@ -10019,7 +10055,7 @@ RENDER.date = (id) => {
 
   root.innerHTML = `
     ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
-    ${planHead(plan, esc(plannerLabel(d)))}
+    ${planHead(plan, esc(plannerLabel(d)), d)}
     ${FE2 && mySurprise && d.openAt ? `<p class="env-state">${icon('lock')} Umschlag ist noch versiegelt · öffnet sich ${d.openAt <= nowLocal() ? 'gleich' : `in ${untilText(d.openAt)}`}</p>` : ''}
     ${FE2 && d.revealed && d.plannedBy === role && d.openedAt ? `<p class="env-state">${icon('check')} Umschlag geöffnet am ${fmtShort(new Date(d.openedAt).toISOString().slice(0, 10))} um ${new Date(d.openedAt).toTimeString().slice(0, 5)} Uhr</p>` : ''}
     ${mySurprise ? `
@@ -10061,6 +10097,7 @@ RENDER.date = (id) => {
       </section>` : ''}`;
 
   bindBack();
+  { const dh = $('.dh-head'); if (dh) photos.hydratePhotos(dh); }
   $('#go-rate')?.addEventListener('click', () => $('.panel.rate')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   on('[data-go-edit]', 'click', (_, el) => go('eigen', `edit:${el.dataset.goEdit}`));
   $('#talk-open')?.addEventListener('click', () => openTalk(d));
@@ -11881,7 +11918,9 @@ RENDER.rueckblick = (param) => {
     ${!entries.length ? `<div class="empty"><p>Für ${year} gibt es noch keine vergangenen Dates. Euer Buch füllt sich mit jedem Date.</p></div>` : `
     <div class="book" id="book">
       <section class="page cover">
-        <div class="cover-collage n${cover.length}">${cover.map((ph) => `<figure class="photo">${photoImg(ph)}</figure>`).join('')}</div>
+        ${!FE2 ? `<div class="cover-collage n${cover.length}">${cover.map((ph) => `<figure class="photo">${photoImg(ph)}</figure>`).join('')}</div>`
+    : cover.length ? `<div class="cover-stack">${cover.slice(0, 3).map((ph, i) => `<figure class="photo" style="--r:${[-6, 5, -2][i]}deg;--x:${[-18, 16, 0][i]}%">${photoImg(ph)}</figure>`).join('')}</div>`
+      : `<div class="cover-rings" aria-hidden="true">${ringsSVG()}</div>`}
         <div class="cover-text">
           <span class="cover-brand">Datewell</span>
           <h1>${year}</h1>
