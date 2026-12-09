@@ -1802,7 +1802,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v156';
+const APP_VERSION = 'v157';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6920,9 +6920,9 @@ function rateCards() {
   const role = myRole();
   if (!role) return '';
   return S().dates.filter((x) => dateState(x) === 'open' && !isHiddenFromMe(x) && !x.ratings?.[role]).slice(0, 2).map((d) => `
-    <article class="rate-card">
-      <p class="rc-title">Wie war euer ${esc(dateTitle(d))}?</p>
-      <p class="muted small">${esc(relDay(d.date) ?? fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+    <article class="rate-card" aria-label="Wie war euer ${esc(dateTitle(d))}?">
+      <span class="rc-kicker">Wie war’s?</span>
+      <p class="rc-title">${esc(dateTitle(d))}</p>
       <div class="rc-hearts" role="group" aria-label="Bewertung">
         ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="rc-heart" data-quick-rate="${d.id}|${n}" aria-label="${n} von 5">${icon('heart')}</button>`).join('')}
       </div>
@@ -8477,7 +8477,7 @@ function v2HeroHTML(role) {
   const name = role && S().settings[myNameKey(role)]?.trim() ? nameOf(role) : '';
   const words = name ? [...greeting().split(' ').map((w, i, a) => (i === a.length - 1 ? `${w},` : w)), name] : ['Willkommen', 'bei', 'Datewell'];
   const longest = Math.max(...words.map((w) => w.length));
-  const size = Math.max(26, Math.min(50, Math.floor(250 / (longest * 0.72))));
+  const size = Math.max(24, Math.min(40, Math.floor(218 / (longest * 0.72))));
   return `
     <header class="v2-hero v2-wave" style="--wave: var(--wein)">
       <div class="v2-hero-top">

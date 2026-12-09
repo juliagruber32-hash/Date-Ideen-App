@@ -3975,3 +3975,22 @@ html.sp-reveal.sp-fast .view, html.sp-reveal.sp-fast .tabbar { animation-duratio
   #splash.sp-go { opacity: 0; transition: opacity .35s ease; }
   html.sp-reveal .view, html.sp-reveal .tabbar { animation-duration: .35s; animation-delay: 0s; }
 }
+
+/* ================================================================ v157: Startseite – Kopf kompakt (ca. 370 px inkl. Statusleiste) */
+body.fe2 .v2-hero { padding-bottom: 46px; }
+body.fe2 .v2-hero-row { position: relative; margin-top: 16px; padding-right: 116px; }
+body.fe2 .v2-greet { font-size: 40px; line-height: .98; }
+body.fe2 .v2-slogan { margin: 8px 0 0; font-size: 22px; line-height: 1.05; max-width: 200px; transform: rotate(-4deg); }
+/* Fotostreifen: klein, oben rechts, darf über die Wellenkante ragen – bestimmt die Kopfhöhe nicht mehr */
+body.fe2 .v2-hero .v2-strip { position: absolute; top: -12px; right: 0; z-index: 3; margin: 0; width: 108px !important; padding: 6px 6px 6px !important; gap: 5px; transform: rotate(5deg); }
+body.fe2 .v2-hero .fs-strip .fs-cell, body.fe2 .v2-hero .fs-strip.empty .fs-cell.add { height: 64px; }
+body.fe2 .v2-hero .v2-strip .tape { top: -9px; left: 32px; width: 42px; height: 16px; }
+body.fe2 .v2-hero .fs-strip .fs-cap { padding: 4px 0 1px; }
+body.fe2 .v2-hero .fs-strip .fs-cap b, body.fe2 .v2-hero .fs-strip .fs-cap small { font-size: 7.5px; }
+body.fe2 .v2-hero + * { position: relative; z-index: 1; }
+body.fe2 .v2-hero { z-index: 2; }
+/* „Wie war’s?“-Karte: Kicker, Titel Gloock 20 px (max. 2 Zeilen), Herzen, kleiner Link */
+.rate-card .rc-kicker { display: block; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--rosenholz); }
+.rate-card .rc-title, body.ds2 .rate-card .rc-title { margin: 4px 0 0; font-family: var(--font-display); font-size: 20px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.rate-card .rc-hearts { margin: 10px 0 4px; }
+.rate-card [data-date-failed] { font-size: 12px; }
