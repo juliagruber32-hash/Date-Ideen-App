@@ -1796,7 +1796,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v152';
+const APP_VERSION = 'v153';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -3252,7 +3252,8 @@ function renderCommunity(head) {
       ${d.cLoading ? skeletons(2, 'card')
         : d.cError ? `<div class="empty"><p>${esc(d.cError)}</p></div>`
           : list.length || curated.length ? `${nearHint ? `<p class="muted small">${esc(nearHint)}</p>` : ''}<div class="places">${list.map(card).join('')}${curated.map(curatedCard).join('')}</div>`
-            : '<div class="empty"><p>Noch keine geteilten Ideen. Teilt euer nächstes Date über „Mit der Community teilen“ – ihr seid die Ersten!</p></div>'}`}`;
+            : FE2 ? emptyArch({ tone: 'rose', ic: 'globe', title: 'Noch keine geteilten Ideen', line: 'ihr könntet die Ersten sein', text: 'Teilt euer nächstes Date über „Mit der Community teilen“.', btn: '<button type="button" class="btn primary" data-go="idee">Idee teilen</button>' })
+              : '<div class="empty"><p>Noch keine geteilten Ideen. Teilt euer nächstes Date über „Mit der Community teilen“ – ihr seid die Ersten!</p></div>'}`}`;
 
   bindDiscoverTabs();
   on('[data-go]', 'click', (_, el) => go(el.dataset.go));
@@ -5219,7 +5220,7 @@ function renderSaved(head) {
     ${head}
     ${FE2 && favIdeas.filter(({ idea }) => !gone(idea)).length >= 3 ? `<button type="button" class="btn big shuffle-btn" id="shuffle-favs">${icon('dice')}Lasst den Zufall entscheiden</button>` : ''}
     <section class="stack">
-      <h2 class="section-title">Favoriten</h2>
+      ${FE2 && !favIdeas.length ? '' : '<h2 class="section-title">Favoriten</h2>'}
       ${favIdeas.length ? favIdeas.map(({ f, idea }) => `
         <article class="feed-card">
           ${ideaThumb(idea, 'sq big')}
@@ -5228,10 +5229,10 @@ function renderSaved(head) {
             <p class="muted small">${fmtEuro(idea.cost ?? 0)} · ${fmtDuration(ideaTotalMin(idea))} · gemerkt von ${f.by === myRole() ? 'dir' : esc(nameOf(f.by))}</p>
             ${gone(idea) ? '<span class="tag">Nicht mehr verfügbar</span>' : `<button class="btn sm primary" data-feed-plan="${esc(idea.id)}">${icon('sparkle')}Planen</button>`}
           </div>
-        </article>`).join('') : `<p class="muted">Tippe bei einer Idee, einem Ort oder einer Community-Idee auf ${icon('heart', 'inline')}, um sie für später zu speichern. Favoriten kommen auch bei Vorschlägen bevorzugt vor.</p>`}
+        </article>`).join('') : FE2 ? emptyArch({ tone: 'butter', ic: 'heart', title: 'Noch nichts gemerkt', line: 'das Herz ist geduldig', text: `Tippt bei einer Idee oder einem Ort auf ${icon('heart', 'inline')}. Was ihr beide mögt, schlägt Datewell öfter vor.`, btn: '<button type="button" class="btn primary" data-ea-discover>Ideen entdecken</button>' }) : `<p class="muted">Tippe bei einer Idee, einem Ort oder einer Community-Idee auf ${icon('heart', 'inline')}, um sie für später zu speichern. Favoriten kommen auch bei Vorschlägen bevorzugt vor.</p>`}
     </section>
     <section class="stack">
-      <div class="row between"><h2 class="section-title">Eigene Ideen</h2><button class="btn sm soft" data-go="idee">${icon('plus')}Neue Idee</button></div>
+      <div class="row between"><h2 class="section-title">Eigene Ideen</h2>${FE2 && !custom.length ? '' : `<button class="btn sm soft" data-go="idee">${icon('plus')}Neue Idee</button>`}</div>
       ${custom.length ? `<div class="list-card">${custom.map((i) => `
         <div class="date-item static">
           ${ideaThumb(i, 'sq')}
@@ -5239,10 +5240,15 @@ function renderSaved(head) {
           ${FE2 ? `<button class="icon-btn small" data-idea-more="${i.id}" aria-label="Mehr"><span class="dots3" aria-hidden="true">•••</span></button>` : `<button class="icon-btn small" data-feed-plan="${i.id}" aria-label="Planen">${icon('sparkle')}</button>
           ${community.api ? (i.communityId ? `<button class="btn sm ghost" data-unshare-idea="${i.id}">Nicht mehr teilen</button>` : `<button class="icon-btn small" data-share-idea="${i.id}" aria-label="Mit der Community teilen">${icon('share')}</button>`) : ''}
           <button class="icon-btn small" data-del-idea="${i.id}" aria-label="Löschen">${icon('trash')}</button>`}
-        </div>`).join('')}</div>` : '<p class="muted">Eigene Ideen erscheinen auch bei den Vorschlägen, wenn sie zu Budget, Wetter und Stimmung passen.</p>'}
+        </div>`).join('')}</div>` : FE2 ? emptyArch({ tone: 'rose', ic: 'sparkle', title: 'Eure erste eigene Idee', line: 'nur ihr kennt sie', text: 'Eigene Ideen erscheinen auch bei den Vorschlägen, wenn sie zu Budget, Wetter und Stimmung passen.', btn: '<button type="button" class="btn primary" data-go="idee">Neue Idee</button>' }) : '<p class="muted">Eigene Ideen erscheinen auch bei den Vorschlägen, wenn sie zu Budget, Wetter und Stimmung passen.</p>'}
     </section>`;
 
   bindDiscoverTabs();
+  on('[data-ea-discover]', 'click', () => {
+    discover.tab = 'fuereuch';
+    render();
+    scrollTo(0, 0);
+  });
   $('#shuffle-favs')?.addEventListener('click', () => openShuffle(favIdeas.filter(({ idea }) => !gone(idea)).map(({ idea }) => idea)));
   on('[data-go]', 'click', (_, el) => go(el.dataset.go));
   on('[data-feed-plan]', 'click', (_, el) => {
@@ -5488,9 +5494,22 @@ let introRun = 0; // erhöht sich bei Überspringen/Verlassen – laufende Ablä
 function renderIntro() {
   document.body.classList.add('intro-screen');
   document.body.classList.remove('auth-screen');
-  setThemeColor(INTRO_BG);
+  setThemeColor(FE2 ? '#4D0E12' : INTRO_BG);
   const animate = !introSeen() && !reducedMotion();
-  root.innerHTML = `
+  root.innerHTML = FE2 ? `
+    <section class="intro intro3 ${animate ? 'playing' : 'final'}" aria-label="Willkommen bei Datewell">
+      <header class="in3-head v2-wave" style="--wave: var(--wein)">
+        <div class="in3-top">${icon('rings', 'in3-rings')}<button type="button" class="intro-skip" ${animate ? '' : 'hidden'}>Überspringen</button></div>
+        <h1 class="in3-hello">HALLO<br>IHR ZWEI.</h1>
+        <p class="in3-slogan script">for the moments that matter</p>
+      </header>
+      <div class="intro-chat" aria-live="polite"></div>
+      <div class="intro-chips" ${animate ? 'hidden' : ''}>
+        <button type="button" class="ichip solid" data-intro="registrieren">Okay, überzeugt!</button>
+        <button type="button" class="ichip ghost" data-intro="anmelden">Ich hab schon ein Konto</button>
+      </div>
+      <nav class="intro-legal"><a href="#impressum" data-legal="impressum">Impressum</a> · <a href="#datenschutz" data-legal="datenschutz">Datenschutz</a> · <a href="#agb" data-legal="agb">AGB</a></nav>
+    </section>` : `
     <section class="intro ${animate ? 'playing' : 'final'}" aria-label="Willkommen bei Datewell">
       <button type="button" class="intro-skip" ${animate ? '' : 'hidden'}>Überspringen</button>
       <header class="intro-brand">
@@ -5615,7 +5634,7 @@ RENDER.konto = () => {
       <div class="pw-row"><input class="input" id="${id}" type="password" autocomplete="${auto}" minlength="8" required>
       <button type="button" class="pw-toggle" data-show="${id}" aria-pressed="false" aria-label="Passwort anzeigen">${icon('eye')}</button></div></div>`;
   const appleBtn = SUPABASE.apple ? `<button type="button" class="btn big apple-btn" id="apple-login"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>Mit Apple anmelden</button><div class="or-line"><span>oder</span></div>` : '';
-  const mail = (value = '') => `<div class="field"><label class="label" for="a-email">E-Mail-Adresse</label><input class="input" id="a-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${esc(value)}"></div>`;
+  const mail = (value = '') => `<div class="field"><label class="label" for="a-email">${FE2 ? 'E-Mail' : 'E-Mail-Adresse'}</label><input class="input" id="a-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${esc(value)}"></div>`;
   const forms = {
     anmelden: `
       <form class="form auth-form" id="auth-form" novalidate>
@@ -5624,7 +5643,7 @@ RENDER.konto = () => {
         ${pw('a-pw', 'Passwort', 'current-password')}
         <button class="btn primary big" type="submit">Anmelden</button>
         <button class="linkish small center" type="button" data-amode="vergessen">Passwort vergessen?</button>
-        <button class="linkish small center" type="button" data-amode="registrieren">Neu hier? Konto erstellen</button>
+        ${FE2 ? '<p class="au3-new center">Neu hier? <button class="linkish" type="button" data-amode="registrieren">Konto erstellen</button></p>' : '<button class="linkish small center" type="button" data-amode="registrieren">Neu hier? Konto erstellen</button>'}
       </form>`,
     registrieren: `
       <form class="form auth-form" id="auth-form" novalidate>
@@ -5674,13 +5693,20 @@ RENDER.konto = () => {
 
   const backTo = { anmelden: pend?.code ? 'einladung' : 'willkommen', registrieren: pend?.code ? 'einladung' : 'willkommen', vergessen: 'anmelden', bestaetigen: 'anmelden' }[mode];
   const titles = { anmelden: 'Willkommen zurück', registrieren: 'Konto erstellen', vergessen: 'Passwort vergessen', 'neues-passwort': 'Neues Passwort' };
+  const AUTH_LINE = { anmelden: 'schön, dass ihr wieder da seid', registrieren: 'schön, dass ihr da seid', vergessen: 'kein Problem, das kriegen wir hin', 'neues-passwort': 'gleich geht es weiter' };
+  if (FE2) setThemeColor('#4D0E12');
   root.innerHTML = `
-    <section class="auth">
-      <header class="auth-top">
+    <section class="auth ${FE2 ? 'auth3' : ''}">
+      ${FE2 ? `<header class="au3-head v2-wave" style="--wave: var(--wein)">
+        ${backTo ? `<button type="button" class="auth-back au3-back" data-amode="${backTo}" aria-label="Zurück">${icon('left')}</button>` : ''}
+        ${icon('rings', 'au3-rings')}
+        <p class="au3-logo logo">Date<i>well</i></p>
+        ${AUTH_LINE[mode] ? `<p class="au3-line script">${AUTH_LINE[mode]}</p>` : ''}
+      </header>` : `<header class="auth-top">
         ${backTo ? `<button type="button" class="auth-back" data-amode="${backTo}" aria-label="Zurück">${icon('left')}</button>` : '<span></span>'}
         <span class="auth-mini">${icon('rings', 'brand-mark')}<span class="logo">Date<i>well</i></span></span>
         <span></span>
-      </header>
+      </header>`}
       ${titles[mode] ? `<h1 class="auth-title">${titles[mode]}</h1>` : ''}
       ${invitePending() && ['anmelden', 'registrieren'].includes(mode) ? `<div class="banner neutral-row">${icon('users')}<span><strong>${pend?.inviter ? `Einladung von ${esc(pend.inviter)}` : 'Deine Einladung'}${pend?.code || getConfig()?.code ? ` · Code ${esc(pend?.code || getConfig()?.code)}` : ''}</strong><br>${mode === 'anmelden' ? 'Melde dich an' : 'Erstelle dein Konto'} – danach seid ihr automatisch verbunden. Den Code musst du nicht eintippen.</span></div>` : ''}
       ${auth.error ? `<p class="warn-text" role="alert">${esc(auth.error)}</p>` : ''}
@@ -12074,8 +12100,22 @@ async function shareUrkunde() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+/** Leerer Zustand: Bogenfläche mit großem Liniensymbol, Titel, Pinyon-Zeile, kurzer Text, ein klarer Knopf */
+function emptyArch({ tone = 'butter', ic = 'heart', art = '', title, line = '', text = '', btn = '' }) {
+  return `
+    <div class="ea">
+      ${art || `<div class="ea-arch ea-${tone}" aria-hidden="true">${icon(ic)}</div>`}
+      <h2 class="ea-title">${esc(title)}</h2>
+      ${line ? `<p class="ea-line script">${esc(line)}</p>` : ''}
+      ${text ? `<p class="ea-text">${text}</p>` : ''}
+      ${btn ? `<div class="ea-btns">${btn}</div>` : ''}
+    </div>`;
+}
+const emptyStripArt = () => `<div class="ea-strip" aria-hidden="true"><i class="tape"></i>${'<span>+</span>'.repeat(3)}</div>`;
+
 function albumHTML(past) {
   const list = past.filter((d) => !d.failed);
+  if (!list.length && FE2) return emptyArch({ tone: 'rose', ic: 'camera', title: 'Noch keine Erinnerungen', line: 'die schönsten kommen noch', text: 'Nach eurem ersten Date klebt ihr hier das erste Foto ein.', btn: '<button class="btn primary" data-go-neu>Date planen</button>' });
   if (!list.length) {
     return `<div class="al-empty"><div class="al-pola dashed"><p>Hier entsteht euer Album.</p><small>Nach eurem ersten Date klebt ihr hier das erste Foto ein.</small></div><button class="btn primary" data-go-neu>Date planen</button></div>`;
   }
@@ -12130,7 +12170,7 @@ function albumListHTML(upcoming, past) {
   };
   return `
     ${upcoming.length ? `<p class="al-label">Geplant</p><div class="list-card">${upcoming.map((d) => item(d, false)).join('')}</div>` : ''}
-    ${past.length ? `<p class="al-label">Erlebt</p><div class="list-card">${past.map((d) => item(d, true)).join('')}</div>` : '<p class="muted">Hier sammeln sich eure vergangenen Dates.</p>'}`;
+    ${past.length ? `<p class="al-label">Erlebt</p><div class="list-card">${past.map((d) => item(d, true)).join('')}</div>` : FE2 ? emptyArch({ tone: 'butter', ic: 'calendar', title: 'Noch nichts erlebt', line: 'das Beste kommt noch', text: 'Hier sammeln sich eure vergangenen Dates – mit Stickern und Bewertungen.', btn: '<button class="btn primary" data-go-neu>Date planen</button>' }) : '<p class="muted">Hier sammeln sich eure vergangenen Dates.</p>'}`;
 }
 
 function drawDatesMap(all) {
@@ -12253,6 +12293,7 @@ function renderDatesAlbum() {
       : `<div class="v2-pola" style="--rot:${[-4, 3, -2][i]}deg">${dateStickerHTML(d, '')}<label class="v2-pola-ph add">${icon('camera')}<span>+ Foto</span><input type="file" accept="image/*" multiple hidden data-al-add="${d.id}"></label><button type="button" class="cap" data-open-date="${d.id}">${esc(dateTitle(d))}</button></div>`;
   }).join('')}</div></section>` : ''}`
     : view === 'erlebt' ? `<section class="al-sec">${albumListHTML([], past)}</section>`
+      : view === 'streifen' && !stripsSorted().length ? `<section class="al-sec">${emptyArch({ art: emptyStripArt(), title: 'Euer erster Streifen', line: 'bitte lächeln', text: 'Drei Fotos aus der Mediathek oder direkt mit dem Fotoautomaten.', btn: '<button type="button" class="btn primary" data-strip-start="booth">Fotoautomat</button><button type="button" class="btn" data-strip-start="file">Mediathek</button>' })}</section>`
       : view === 'streifen' ? `<section class="al-sec"><div class="fs-grid">${stripsSorted().map((x) => `<button type="button" class="v2-strip fs-strip mini" data-open-strip="${esc(x.id)}" aria-label="Fotostreifen ansehen">${[0, 1, 2].map((i) => stripCell(x.photos[i])).join('')}${captionHTML(x)}</button>`).join('')}
         <button type="button" class="v2-strip fs-strip mini empty" data-new-strip>${'<span class="fs-cell add"></span>'.repeat(3)}<span class="fs-cap"><b class="fs-add">+ Neuer Streifen</b></span></button></div></section>`
       : view === 'album' ? `
@@ -12264,6 +12305,10 @@ function renderDatesAlbum() {
         <p class="al-legend"><span><i class="al-dot done"></i>Erlebt</span><span><i class="al-dot plan"></i>Geplant</span></p>
         ${home ? `<p class="muted center">+ ${home} ${home === 1 ? 'Date' : 'Dates'} zuhause</p>` : ''}</section>`}`;
 
+  on('[data-strip-start]', 'click', (_, el) => {
+    newStrip();
+    $(el.dataset.stripStart === 'booth' ? '#fs-booth' : '#fs-file')?.click();
+  });
   on('[data-al-view]', 'click', (_, el) => {
     if (el.dataset.alView === 'kosten') return go('kosten');
     session.datesView = el.dataset.alView;
@@ -13021,6 +13066,17 @@ function settingsHeader() {
   } else if (canInvite()) {
     line = `<button type="button" class="linkish" data-go="einladen">${coupleState() === 'offen' ? `${esc(p || 'Einladung')} erinnern` : `${esc(p || 'Lieblingsmenschen')} einladen`} ›</button>`;
   }
+  if (FE2 && partnerJoined()) {
+    const days = st.anniversary ? daysBetween(parseISO(st.anniversary), today()) + 1 : 0;
+    const st8 = coupleState();
+    return `
+    <section class="me-card set-couple">
+      <span class="set-mono" aria-hidden="true">${monogram()}</span>
+      <span class="grow"><strong>${esc(`${me} & ${p || nameOf(other(role))}`)}</strong>
+        <small>${days > 0 ? `Tag ${days.toLocaleString('de-DE')} zu zweit · ` : ''}${st8 === 'verbunden' ? 'verbunden' : st8 === 'offen' ? 'eingeladen' : 'nicht verbunden'}</small>
+        ${st.anniversary ? '' : '<button type="button" class="linkish" data-section="tage">Jahrestag eintragen ›</button>'}</span>
+    </section>`;
+  }
   return `
     <section class="me-card">
       <span class="avatars"><span class="av">${init(me)}</span>${partnerJoined() || p ? `<span class="av two ${partnerJoined() ? '' : 'ghost'}">${init(p)}</span>` : ''}</span>
@@ -13154,7 +13210,14 @@ function openFeedback(kind) {
   });
 }
 
-const settingsBar = (title) => topbar({ title, back: ['mehr', '', 'Einstellungen'] });
+const SET_TAGLINE = { Aussehen: 'ganz euer Stil', 'Besondere Tage': 'Tage, die zählen', Vorlieben: 'was euch gefällt', 'Date-Rhythmus': 'Zeit füreinander', Kalender: 'alles im Blick', Mitteilungen: 'nichts verpassen', Community: 'gemeinsam inspirieren', Konto: 'sicher bei euch', 'Gemeinsam nutzen': 'zu zweit ist schöner', 'Daten & Rechtliches': 'offen und ehrlich' };
+const settingsBar = (title) => {
+  if (!FE2) return topbar({ title, back: ['mehr', '', 'Einstellungen'] });
+  const tag = SET_TAGLINE[title] ?? (/^Du &/.test(title) ? 'ihr zwei' : '');
+  return `
+    <div class="detail-bar set-bar"><button class="back" data-back="mehr||Einstellungen" aria-label="Zurück zu Einstellungen">${icon('left')}</button><span class="set-kicker">EINSTELLUNGEN</span></div>
+    <header class="topbar set-sub"><h1>${title}</h1>${tag ? `<p class="v2-script">${esc(tag)}</p>` : ''}</header>`;
+};
 const saved = () => toast('Gespeichert ✓');
 
 const SETTINGS_PAGES = {
@@ -13233,7 +13296,15 @@ const SETTINGS_PAGES = {
         srow('data-edit-rel', 'rings', 'Ihr seid', REL_OPTS.find(([v]) => v === rel)?.[1] ?? 'Zusammen'),
         ...(st.anniversary ? [] : [srow('data-edit-day="__anniv"', 'heart', 'Jahrestag', 'Eintragen')]),
       ])}
-      ${sgroup('Eure Tage', [
+      ${FE2 ? `<section class="sgroup"><h2 class="sgroup-title">Eure Tage</h2><div class="day-tickets">${rows.map((r) => {
+    const n = daysBetween(today(), nextOccurrence(r.date.slice(5)));
+    return `
+          <button type="button" class="day-ticket" data-edit-day="${r.id}">
+            <span class="dt-main"><strong>${esc(r.label)}</strong><small>${esc(fmtDayShort(r.date))}</small></span>
+            <span class="dt-stub">${n === 0 ? '<b>HEUTE</b>' : `<b>${n}</b><small>${n === 1 ? 'TAG' : 'TAGE'}</small>`}</span>
+          </button>`;
+  }).join('')}
+        <button type="button" class="srow srow-add day-add" id="day-add">${icon('plus')}<span class="srow-label">Tag hinzufügen</span></button></div></section>` : sgroup('Eure Tage', [
         ...rows.map((r) => `
           <button type="button" class="srow" data-edit-day="${r.id}">
             <span class="srow-label">${esc(r.label)}<small>${esc(fmtDayShort(r.date))} · ${esc(daysUntil(r.date))}</small></span>
