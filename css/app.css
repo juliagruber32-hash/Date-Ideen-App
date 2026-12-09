@@ -3291,29 +3291,11 @@ body.ds2 .view.enter > * { animation: v2-in .3s ease-out both !important; animat
 /* 1. Start-Animation V2 – höchstens 1,8 s, nur transform/opacity/clip-path */
 html, body { overflow-x: clip; }
 #splash { position: fixed; inset: 0; z-index: 100; pointer-events: auto; cursor: pointer; transition: opacity .2s ease; }
-#splash.s2-out { opacity: 0; pointer-events: none; }
-.s2-bg { position: absolute; inset: 0; background: var(--creme); }
-.s2-center { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-62%); display: grid; justify-items: center; }
-.s2-seal { position: relative; width: 120px; height: 120px; border-radius: 50%; background: var(--wein); box-shadow: 0 0 0 6px rgb(77 14 18 / 18%); display: grid; place-items: center; animation: s2-seal .4s cubic-bezier(.3,1.5,.5,1) both; }
-.s2-seal svg { width: 64px; height: 40px; }
-.s2-ring { position: absolute; top: -20px; left: 50%; width: 160px; height: 160px; margin-left: -80px; border-radius: 50%; border: 2px solid var(--rosenholz); opacity: 0; animation: s2-ring .5s ease-out .12s both; }
-.s2-word { margin-top: 30px; padding: 0 24px; white-space: nowrap; color: var(--wein); line-height: 1.15; }
-.s2-date { display: inline-block; font-family: var(--font-display); font-size: 46px; animation: s2-fade .2s ease-out .4s both; }
-.s2-well { display: inline-block; font-family: var(--font-script); font-size: 58px; color: var(--rosenholz); padding: 0 .28em .1em .02em; margin-right: -.2em; clip-path: inset(-30% 100% -40% 0); animation: s2-write .45s cubic-bezier(.45,.05,.4,1) .45s both; }
-.s2-slogan { margin-top: 10px; font-family: var(--font-body); font-size: 12px; letter-spacing: 4px; color: var(--text-leise); text-align: center; animation: s2-fade .3s ease-out .9s both; }
-.s2-curtain { position: absolute; left: 0; right: 0; top: 0; bottom: -20px; background: var(--wein); transform: translateY(110%); animation: s2-cur .4s cubic-bezier(.7,0,.3,1) 1.2s both; }
-.s2-curtain::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: radial-gradient(circle at 10px 14px, var(--wein) 10px, transparent 10.5px) 0 0 / 20px 14px repeat-x; }
-@keyframes s2-seal { from { transform: scale(1.8); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } to { transform: scale(1); opacity: 1; } }
-@keyframes s2-ring { from { opacity: .8; transform: scale(.8); } to { opacity: 0; transform: scale(1.5); } }
-@keyframes s2-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes s2-write { from { clip-path: inset(-30% 100% -40% 0); } to { clip-path: inset(-30% -10% -40% 0); } }
-@keyframes s2-cur { from { transform: translateY(110%); } to { transform: translateY(0); } }
+#splash.s3-out { opacity: 0; pointer-events: none; }
 html.splashing .tabbar { opacity: 0; }
 .hello-in .v2-greet, .hello-in .v2-slogan, .hello-in .v2-hero-top { animation: s2-hello .45s ease-out .05s both; }
 @keyframes s2-hello { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) {
-  .s2-seal, .s2-date, .s2-slogan, .s2-well { animation: none; opacity: 1; clip-path: none; transform: none; }
-  .s2-ring, .s2-curtain { display: none; }
 }
 /* 2. Monogramm: „&“ in Gloock, kleiner, Rosé, mit Luft */
 .amp { font-family: var(--font-display); font-size: .6em; color: var(--rose); margin: 0 .22em; vertical-align: .12em; }
@@ -3341,12 +3323,6 @@ body.ds2.scrolled .detail-bar { -webkit-backdrop-filter: none; backdrop-filter: 
 .v2-arches .fe2-coll-t { padding: 0; }
 
 /* ================= v144: Startanimation langsamer (ca. 3,2 s), „&“, Zoom, Statusleiste ================= */
-.s2-seal { animation-duration: .7s; }
-.s2-ring { animation-duration: .9s; animation-delay: .2s; }
-.s2-date { animation-duration: .4s; animation-delay: .75s; }
-.s2-well { animation-duration: .9s; animation-delay: .95s; }
-.s2-slogan { animation-duration: .45s; animation-delay: 1.85s; }
-.s2-curtain { animation-duration: .65s; animation-delay: 2.3s; }
 #splash { transition-duration: .3s; }
 .hello-in .v2-greet, .hello-in .v2-slogan, .hello-in .v2-hero-top { animation-duration: .6s; }
 /* „&“ auf der Grundlinie, etwa 60 % groß, mit Luft */
@@ -3607,167 +3583,145 @@ body.pg-olive .v2-tonight { margin-top: 6px; }
 /* v149: Aussehen – Vorschau nicht hinter der Menüleiste */
 .v2-lookprev { padding: 16px 0 calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom, 0px)); }
 
-/* v150: Papierkorn – feines, ruhendes Papierrauschen auf allen Creme-/Kartenflächen (nicht auf Fotos) */
+/* v150/v151: Papierkorn – NUR auf dem Seitenhintergrund (Creme-Fläche der Seite).
+   Karten, Tickets, Chips, Knöpfe, Eingaben, Polaroids, Menüleiste, Pop-ups und farbige Köpfe bleiben glatt. */
 :root { --grain: url("grain.png"); }
-.al-env,
-.al-next,
-.al-pin.plan span,
-.al-reco,
-.area-chip,
-.banner.neutral-row,
-.cal-choice,
-.cat-tile,
-.cc-mine,
-.chip,
-.community-card,
-.ctx-strip,
-.day-btn,
-.empty-now,
-.entry,
-.env-card,
-.fe2-crow,
-.fe2-hero,
-.feed-card,
-.filter-chip,
-.fs-big,
-.fs-slots,
-.fs-strip,
-.fs-x,
-.hero-card,
-.hint-box,
-.idea,
-.idea-row,
-.inbox-item,
-.input,
-.invite-box,
-.invite-row,
-.le-item,
-.link-card .lc-main,
-.list-card,
-.loc-suggest,
-.map-here,
-.match-row,
-.match-teaser,
-.me-card,
-.mini-card,
-.mk-row,
-.mm-card,
-.ms-card,
-.ob-choice,
-.ob-pairdata,
-.oclock-cta.soft,
-.own2-card,
-.own2-dot.ghost,
-.own2-prev,
-.own2-start,
-.panel,
-.panel.inset,
-.perm-card,
-.pl-dd-actions,
-.pl-filter-btn,
-.place,
-.plan-block,
-.plan-emoji,
-.radio-row,
-.rate-card,
-.rc-heart,
-.reco,
-.reco-ico.big,
-.s2-bg,
-.search-bar .input,
-.settings-list,
-.sgroup-card,
-.sh-card,
-.sheet,
-.skel,
-.st-bars-top i,
-.swipe-btn,
-.swipe-card,
-.sym,
-.talk,
-.talk-card,
-.ti-row,
-.tl-body,
-.tn-btn,
-.tn-card,
-.travel-opt,
-.v2-arches .fe2-coll,
-.v2-cal-btn,
-.v2-dc-front,
-.v2-deck,
-.v2-drawteaser,
-.v2-enthead #d-search,
-.v2-enthead .fe2-search,
-.v2-enthead .seg-ind,
-.v2-env-btn,
-.v2-ideasheet,
-.v2-qnext,
-.v2-reward,
-.v2-strip,
-.v2-ticket,
-.view,
-.vote,
-.welcome-points li,
-body,
-body.ds2,
-body.ds2 .area-tile,
-body.ds2 .banner,
-body.ds2 .banner.cold,
-body.ds2 .banner.neutral,
-body.ds2 .banner.neutral-row,
-body.ds2 .banner.rain,
-body.ds2 .banner.secret,
-body.ds2 .banner.special,
-body.ds2 .banner.sun,
-body.ds2 .banner.warn,
-body.ds2 .book-teaser,
-body.ds2 .cat-tile,
-body.ds2 .chip,
-body.ds2 .conflicts,
-body.ds2 .cost-summary,
-body.ds2 .ctx-strip,
-body.ds2 .dateday,
-body.ds2 .empty-now,
-body.ds2 .feed-card,
-body.ds2 .filter-panel,
-body.ds2 .hc-tag,
-body.ds2 .hero-card,
-body.ds2 .inbox-item,
-body.ds2 .input,
-body.ds2 .invite-row,
-body.ds2 .list-card,
-body.ds2 .main-card,
-body.ds2 .match-inline,
-body.ds2 .match-teaser,
-body.ds2 .mini-card,
-body.ds2 .panel,
-body.ds2 .place,
-body.ds2 .rate-card,
-body.ds2 .rc-heart,
-body.ds2 .reco,
-body.ds2 .surprise-card,
-body.ds2 .tabbar,
-body.ds2 .tl-body,
-body.ds2 .view,
-body.ds2 textarea.input,
-body.ds2.scrolled .home-head,
-body.form-mode .view,
-body.intro-screen.to-cream,
-body.pg-moos .detail-bar .back,
-body.pg-olive .fe2-search,
-body.pg-olive .seg-ind,
-body.pg-quest .detail-bar .back,
-body.pg-wein .detail-bar .back,
-body[data-page="pass"] .detail-bar .back,
-body[data-page="plan"] .detail-bar .back,
-body[data-page="plan"] .detail-bar .fav,
-body[data-page="plan"] .detail-bar .share-btn,
-body[data-page="plan"] .glass-actions .fav,
-body[data-page="plan"] .glass-actions .share-btn,
-body[data-page="plan"] .timeline .tl-body { background-image: var(--grain); background-size: 64px 64px; }
+.view, body.ds2 .view, body.form-mode .view { background-image: var(--grain); background-size: 64px 64px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --grain: none; } }
 :root[data-theme="dark"] { --grain: none; }
 /* v150: Pinyon Script hat weite Schwünge – nie direkt am Rand eines überlaufgeschützten Containers */
 .v2-day-what.script { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; font-size: 22px; line-height: 1.3; padding: 0 7px; white-space: nowrap; }
 .v2-day-in { overflow: visible; }
 .script { overflow: visible; }
+
+/* ================================================================ v151: Liebespost-Umschlag */
+.lp-preview { display: grid; gap: 8px; padding-top: 6px; }
+.lp-under { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; font-size: 13px; color: var(--text-leise); }
+.lp-under b { color: var(--text); font-weight: 600; }
+.lp-under .linkish { color: var(--rosenholz); font-weight: 600; white-space: nowrap; }
+.lp { --w: 100%; position: relative; width: 100%; max-width: 360px; margin: 34px auto 0; aspect-ratio: 1.6; perspective: 1400px; container-type: inline-size; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.lp:focus-visible { outline: 2px solid var(--wein); outline-offset: 6px; border-radius: 4px; }
+.lp-lg { max-width: 340px; margin-top: 40px; }
+.lp-k { margin: 0; font-family: var(--font-body); font-size: 2.6cqw; letter-spacing: .32em; text-transform: uppercase; color: var(--rosenholz); line-height: 1.3; }
+/* Hinweis-Karte schaut oben heraus */
+.lp-hint { position: absolute; left: 8%; right: 22%; top: -15%; height: 46%; background: var(--rose); transform: rotate(-2.5deg); box-shadow: 0 2px 6px rgb(35 24 21 / 12%); padding: 3.2cqw 4cqw; display: grid; align-content: start; gap: 1cqw; z-index: 0; transition: opacity .25s ease, transform .4s ease; }
+.lp-hint .lp-k { color: var(--wein); font-size: 2.4cqw; }
+.lp-hint .script { font-size: 6cqw; line-height: 1.1; color: var(--wein); padding: 0 4px; white-space: nowrap; overflow: visible; }
+.lp:not([data-state="front"]) .lp-hint { opacity: 0; transform: rotate(-2.5deg) translateY(12%); }
+.lp-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.7,.3,1); z-index: 1; }
+.lp:not([data-state="front"]) .lp-flip { transform: rotateY(180deg); }
+.lp-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.lp-back { transform: rotateY(180deg); }
+/* Vorderseite */
+.lp-front { box-shadow: 0 10px 22px -10px rgb(35 24 21 / 35%), 0 1px 2px rgb(35 24 21 / 10%); }
+.lp-air { position: absolute; inset: 0; padding: 5px; background: repeating-linear-gradient(-45deg, var(--rosenholz) 0 7px, var(--creme) 7px 10px, var(--rose) 10px 17px, var(--creme) 17px 20px); }
+.lp-paper { position: relative; height: 100%; background: var(--creme); padding: 6% 6.5%; }
+.lp-per { font-size: 2.5cqw; }
+.lp-from { margin: .8cqw 0 0; font-size: 3.2cqw; color: var(--text); }
+.lp-stamp { position: absolute; top: 7%; right: 6%; width: 15%; transform: rotate(4deg); filter: drop-shadow(0 1px 1px rgb(35 24 21 / 18%)); }
+.lp-postmark { position: absolute; top: 12%; right: 15%; width: 36%; opacity: .5; transform: rotate(-6deg); }
+.lp-to { position: absolute; left: 18%; right: 9%; top: 44%; margin: 0; padding: 0 6px 1cqw; font-size: 10cqw; line-height: 1.15; color: var(--wein); border-bottom: 1px solid rgb(133 56 62 / 45%); white-space: nowrap; overflow: visible; }
+.lp-nb { position: absolute; left: 18%; right: 6%; top: 76%; font-size: 2.5cqw; letter-spacing: .22em; color: var(--text-leise); }
+/* Rückseite */
+.lp-back { box-shadow: 0 10px 22px -10px rgb(35 24 21 / 35%); }
+.lp-inside { position: absolute; inset: 0; background: #E6DACA; }
+.lp-card { position: absolute; left: 6%; right: 6%; top: 5%; height: 92%; z-index: 1; background: var(--karte); border-top: 1.3cqw solid var(--rose); box-shadow: 0 4px 12px rgb(35 24 21 / 14%); display: grid; align-content: start; justify-items: center; text-align: center; padding: 6cqw 5cqw 0; transform: translateY(0); }
+.lp-card .lp-k { font-size: 2.3cqw; letter-spacing: .22em; }
+.lp-card h3 { margin: 2.4cqw 0 0; font-family: var(--font-display); font-weight: 400; font-size: 8.6cqw; line-height: 1; text-transform: uppercase; color: var(--wein); overflow-wrap: normal; hyphens: manual; }
+.lp-card .script { margin: 2cqw 0 0; padding: 0 6px; font-size: 6.4cqw; line-height: 1.2; color: var(--rosenholz); overflow: visible; }
+.lp-pocket { position: absolute; inset: 0; z-index: 2; background: var(--karte); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.lp-pocket svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3; background: linear-gradient(#EFE6D8, #F4EDE2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; filter: drop-shadow(0 2px 2px rgb(35 24 21 / 12%)); }
+.lp-seal { position: absolute; left: 50%; top: 58%; width: 19%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 4; cursor: pointer; }
+.lp-sh { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 48% 52% 50% 47% / 51% 47% 53% 49%; background: radial-gradient(circle at 36% 30%, #B65A64 0%, #85383E 52%, #5E1D25 100%); box-shadow: inset 0 0 0 2.2px rgb(0 0 0 / 10%), inset 0 0 0 5px rgb(255 255 255 / 6%), 0 2px 4px rgb(35 24 21 / 30%); }
+.lp-seal.oliv .lp-sh { background: radial-gradient(circle at 36% 30%, #9AA06A 0%, #71774B 52%, #4C5030 100%); }
+.lp-sh .script { font-size: 9cqw; line-height: 1; color: #F2D9D8; padding: 0 3px; text-shadow: 0 1px 0 rgb(0 0 0 / 25%); overflow: visible; }
+.lp-sh .script .amp { font-size: .6em; }
+.lp-sh.l { clip-path: polygon(0 0, 52% 0, 46% 22%, 55% 40%, 45% 62%, 53% 80%, 48% 100%, 0 100%); }
+.lp-sh.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 53% 80%, 45% 62%, 55% 40%, 46% 22%); }
+.lp-cap { position: absolute; left: 0; right: 0; bottom: 9%; z-index: 4; text-align: center; font-size: 2.5cqw; letter-spacing: .24em; transition: opacity .2s ease; }
+.lp-seal.nope { animation: lp-nope .4s ease; }
+@keyframes lp-nope { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(-56%, -50%) rotate(-6deg); } 75% { transform: translate(-44%, -50%) rotate(6deg); } }
+/* Öffnen: Siegel bricht → Klappe auf → Karte gleitet heraus */
+.lp[data-state="opening"] .lp-seal { animation: lp-wobble .25s ease both; }
+.lp[data-state="opening"] .lp-sh.l { animation: lp-break-l .5s cubic-bezier(.4,0,.6,1) .25s both; }
+.lp[data-state="opening"] .lp-sh.r { animation: lp-break-r .5s cubic-bezier(.4,0,.6,1) .25s both; }
+.lp[data-state="opening"] .lp-flap { animation: lp-flap .45s cubic-bezier(.4,0,.3,1) .45s both; }
+.lp[data-state="opening"] .lp-card { animation: lp-card .6s cubic-bezier(.25,.8,.3,1) .9s both; }
+.lp[data-state="opening"] .lp-cap, .lp[data-state="open"] .lp-cap { opacity: 0; }
+.lp[data-state="open"] .lp-flap { transform: scaleY(-1); z-index: 0; }
+.lp[data-state="open"] .lp-card { transform: translateY(-58%); cursor: pointer; }
+.lp[data-state="open"] .lp-sh.l { transform: translate(-46%, 46%) rotate(-24deg); }
+.lp[data-state="open"] .lp-sh.r { transform: translate(50%, 52%) rotate(18deg); }
+.lp { transition: margin-top .55s cubic-bezier(.25,.8,.3,1); }
+.lp[data-state="open"], .lp[data-state="opening"] { margin-top: 36%; }
+.lp[data-state="opening"] { transition-delay: .85s; }
+@keyframes lp-wobble { 0%, 100% { transform: translate(-50%, -50%); } 30% { transform: translate(-50%, -50%) rotate(-7deg); } 65% { transform: translate(-50%, -50%) rotate(6deg); } }
+@keyframes lp-break-l { 0% { transform: none; } 35% { transform: translate(-14%, -4%) rotate(-10deg); } 100% { transform: translate(-46%, 46%) rotate(-24deg); } }
+@keyframes lp-break-r { 0% { transform: none; } 35% { transform: translate(14%, -4%) rotate(10deg); } 100% { transform: translate(50%, 52%) rotate(18deg); } }
+@keyframes lp-flap { 0% { transform: scaleY(1); z-index: 3; } 49% { z-index: 3; } 50% { z-index: 0; } 100% { transform: scaleY(-1); z-index: 0; } }
+@keyframes lp-card { from { transform: translateY(0); } to { transform: translateY(-58%); } }
+.v2-envpage .lp-stage { width: min(340px, 88vw); margin-top: 6px; }
+.v2-envpage .lp-under { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-flip, .lp-hint { transition: none !important; }
+  .lp * { animation: none !important; }
+}
+/* v151: Advents-Quest-Karte – Kicker „ALS NÄCHSTES“, darunter nur der Stationsname */
+.v2-questcard .v2-qk { display: block; margin-top: 8px; font-size: 10px; letter-spacing: 3px; color: #FFFFFF; }
+.nobr { white-space: nowrap; }
+.v2-questcard strong.v2-qname { font-size: 22px; line-height: 1.15; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
+/* Farbige Seiten (Umschlag, Pass, Quest, Fotostreifen, Einstieg): kein Korn */
+body.pg-moos .view, body.pg-wein .view, body.pg-quest .view, body.pg-rose .view, body.pg-fs .view, body.intro-screen .view, body.auth-screen .view { background-image: none; }
+.lp-hint { top: -28%; height: 44%; padding-top: 2.6cqw; }
+.lp:has(.lp-hint) { margin-top: 64px; }
+.lp:has(.lp-hint)[data-state="open"], .lp:has(.lp-hint)[data-state="opening"] { margin-top: 36%; }
+
+/* ================================================================ v151: Startanimation „Liebesbrief“ (max. 2 s) */
+.s3-bg { position: absolute; inset: 0; background: var(--creme) url("grain.png"); background-size: 64px 64px; }
+.s3-stage { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% + var(--sp-dy, 0px))); display: grid; justify-items: center; }
+.s3-env { position: relative; width: 236px; aspect-ratio: 1.55; perspective: 1000px; animation: s3-fly .5s cubic-bezier(.2,.8,.3,1) both; }
+.s3-flip { position: absolute; inset: 0; transform-style: preserve-3d; animation: s3-turn .16s ease-in-out .4s both; }
+.s3-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: 0 14px 26px -12px rgb(35 24 21 / 40%); }
+.s3-back { transform: rotateY(180deg); }
+.s3-air { position: absolute; inset: 0; padding: 4px; background: repeating-linear-gradient(-45deg, var(--rosenholz) 0 6px, var(--creme) 6px 9px, var(--rose) 9px 15px, var(--creme) 15px 18px); }
+.s3-paper { height: 100%; display: grid; place-items: center; background: var(--karte); }
+.s3-an { font-family: var(--font-script); font-size: 34px; color: var(--wein); padding: 0 8px; transform: rotate(-4deg); }
+.s3-inside { position: absolute; inset: 0; background: #E6DACA; }
+.s3-card { position: absolute; left: 7%; right: 7%; top: 4%; height: 94%; z-index: 1; display: grid; justify-items: center; align-content: start; padding-top: 12px; background: var(--karte); box-shadow: 0 4px 12px rgb(35 24 21 / 14%); animation: s3-card .55s cubic-bezier(.25,.8,.3,1) 1.05s both, s3-away .45s cubic-bezier(.6,0,.4,1) 1.5s forwards; }
+.s3-rings { color: var(--wein); width: 40px; height: 25px; }
+.s3-rings svg { width: 100%; height: 100%; display: block; }
+.s3-word { margin-top: 6px; font-family: var(--font-display); font-size: 34px; line-height: 1.1; color: var(--wein); padding: 0 8px; white-space: nowrap; }
+.s3-word i { font-family: var(--font-script); font-style: normal; font-size: 1.2em; color: var(--rosenholz); padding-right: 4px; }
+.s3-slogan { margin-top: 4px; font-family: var(--font-body); font-size: 8.5px; letter-spacing: 2.6px; color: var(--text-leise); text-align: center; padding: 0 10px; }
+.s3-pocket { position: absolute; inset: 0; z-index: 2; background: var(--karte); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.s3-pocket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - .6px), #D7CAB7 50%, transparent calc(50% + .6px)) left bottom / 50% 47% no-repeat, linear-gradient(to top left, transparent calc(50% - .6px), #D7CAB7 50%, transparent calc(50% + .6px)) right bottom / 50% 47% no-repeat; }
+.s3-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 3; background: linear-gradient(#EFE6D8, #F4EDE2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; animation: s3-flap .3s cubic-bezier(.4,0,.3,1) .95s both; }
+.s3-seal { position: absolute; left: 50%; top: 58%; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 4; animation: s3-press .4s cubic-bezier(.3,1.4,.5,1) .5s both; }
+.s3-sh { position: absolute; inset: 0; display: grid; place-items: center; color: #F2D9D8; border-radius: 48% 52% 50% 47% / 51% 47% 53% 49%; background: radial-gradient(circle at 36% 30%, #B65A64 0%, #85383E 52%, #5E1D25 100%); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 10%), 0 2px 5px rgb(35 24 21 / 30%); }
+.s3-sh svg { width: 30px; height: 19px; }
+.s3-sh.l { clip-path: polygon(0 0, 52% 0, 46% 22%, 55% 40%, 45% 62%, 53% 80%, 48% 100%, 0 100%); animation: s3-br-l .35s cubic-bezier(.4,0,.6,1) .9s both; }
+.s3-sh.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 53% 80%, 45% 62%, 55% 40%, 46% 22%); animation: s3-br-r .35s cubic-bezier(.4,0,.6,1) .9s both; }
+.s3-ring { position: absolute; left: 50%; top: 58%; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 3; border-radius: 50%; border: 2px solid var(--rose); opacity: 0; animation: s3-ring .45s ease-out .72s both; }
+.s3-curtain { position: absolute; left: 0; right: 0; top: 0; bottom: -20px; background: var(--wein); transform: translateY(110%); animation: s3-cur .5s cubic-bezier(.7,0,.3,1) 1.5s both; }
+.s3-curtain::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: radial-gradient(circle at 10px 14px, var(--wein) 10px, transparent 10.5px) 0 0 / 20px 14px repeat-x; }
+@keyframes s3-fly { 0% { transform: translate(40px, -70vh) rotate(-14deg); } 70% { transform: translate(0, 6px) rotate(2deg); } 85% { transform: translate(0, -2px) rotate(-1.5deg); } 100% { transform: none; } }
+@keyframes s3-turn { from { transform: none; } to { transform: rotateY(180deg); } }
+@keyframes s3-press { 0% { transform: scale(1.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes s3-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.2); } }
+@keyframes s3-br-l { 0% { transform: none; } 30% { transform: rotate(-8deg); } 100% { transform: translate(-30px, 34px) rotate(-28deg); opacity: 0; } }
+@keyframes s3-br-r { 0% { transform: none; } 30% { transform: rotate(8deg); } 100% { transform: translate(30px, 38px) rotate(22deg); opacity: 0; } }
+@keyframes s3-flap { 0% { transform: scaleY(1); z-index: 3; } 49% { z-index: 3; } 50% { z-index: 0; } 100% { transform: scaleY(-1); z-index: 0; } }
+@keyframes s3-card { from { transform: translateY(0); } to { transform: translateY(-74%); } }
+@keyframes s3-away { from { transform: translateY(-74%); opacity: 1; } to { transform: translateY(-260%); opacity: 0; } }
+@keyframes s3-cur { from { transform: translateY(110%); } to { transform: translateY(0); } }
+.sp-dateday .s3-slogan::after { content: "IT’S DATE O’CLOCK"; display: block; margin-top: 4px; color: var(--rosenholz); }
+@media (prefers-reduced-motion: reduce) {
+  .s3-env, .s3-flip, .s3-seal, .s3-sh, .s3-flap, .s3-card { animation: none !important; }
+  .s3-flip { transform: rotateY(180deg); }
+  .s3-flap { transform: scaleY(-1); z-index: 0; }
+  .s3-card { transform: translateY(-74%); }
+  .s3-sh, .s3-ring, .s3-curtain { display: none; }
+}
+.lp { text-align: left; color: var(--text); }
+.lp-card { text-align: center; }

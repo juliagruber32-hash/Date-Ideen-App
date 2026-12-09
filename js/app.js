@@ -147,7 +147,7 @@ const splash = document.getElementById('splash');
 const splashT0 = performance.now();
 let splashState = splash ? 'run' : 'done';
 // Ab 1,2 s schiebt sich der weinrote Kopf hoch – dann auch die Statusleiste weinrot
-if (splash && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => splashState !== 'done' && document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#4D0E12'), 2300);
+if (splash && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => splashState !== 'done' && document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#4D0E12'), 1750);
 // Antippen überspringt die Animation
 splash?.addEventListener('pointerdown', () => {
   session.splashSkip = true;
@@ -157,8 +157,8 @@ function splashFinish() {
   if (splashState !== 'run') return;
   splashState = 'leaving';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Gesamtdauer höchstens 1,8 s: bis 1,6 s läuft die Animation, dann 0,2 s Übergang
-  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 900 : 2950) - (performance.now() - splashT0));
+  // Liebesbrief: 2 s Animation (der weinrote Vorhang ist dann oben), danach blendet die Startseite durch
+  const wait = session.splashSkip ? 0 : Math.max(0, (reduced ? 900 : 2000) - (performance.now() - splashT0));
   setTimeout(() => {
     document.documentElement.classList.remove('splashing');
     const onStart = !!document.querySelector('.v2-hero');
@@ -167,7 +167,7 @@ function splashFinish() {
       document.body.classList.add('hello-in');
       setTimeout(() => document.body.classList.remove('hello-in'), 900);
     }
-    splash.classList.add('s2-out');
+    splash.classList.add('s3-out');
     setTimeout(() => {
       splash.remove();
       splashState = 'done';
@@ -667,6 +667,138 @@ function plannerLabel(d) {
   return `Geplant von ${nameOf(d.plannedBy)}`;
 }
 
+/* ---------------------------------------------------------------- Liebespost-Umschlag (Überraschung)
+   Vorderseite: Luftpost-Rand, Briefmarke, Poststempel, „an …“. Antippen dreht ihn um (0,5 s);
+   hinten sitzt das Wachssiegel auf der Klappe. Siegel antippen (ab Öffnungszeit): Siegel bricht,
+   Klappe geht auf, die Karte mit dem Date gleitet heraus. */
+const WD_CAPS = ['SO', 'MO', 'DI', 'MI', 'DO', 'FR', 'SA'];
+const lpOpenAt = (d) => d.openAt || `${d.date}T${d.start || '19:00'}`;
+function lpNotBefore(d) {
+  const dt = new Date(lpOpenAt(d));
+  const h = dt.getHours();
+  const m = dt.getMinutes();
+  return `NICHT ÖFFNEN VOR ${WD_CAPS[dt.getDay()]}, ${h}${m ? `:${String(m).padStart(2, '0')}` : ''} UHR`;
+}
+/** Darf der Umschlag jetzt geöffnet werden? (Inhalt ist für mich freigegeben, noch nicht geöffnet) */
+const lpReady = (d) => !isHiddenFromMe(d) && !!d.revealed && !!d.openAt && d.plannedBy !== myRole() && d.plannedBy !== 'both' && !L().opened?.[d.id];
+/** Zeigt dieses Date (noch) einen Umschlag statt des Plans? */
+const lpShows = (d) => isHiddenFromMe(d) || (FE2 && lpReady(d) && !!d.openAt);
+const LP_HEART = '<path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12c-2.3 4.6-9.3 9-9.3 9z"/>';
+function lpStamp() {
+  const holes = [];
+  for (let x = 2; x <= 32; x += 4) holes.push(`<circle cx="${x}" cy="0" r="1.6"/><circle cx="${x}" cy="40" r="1.6"/>`);
+  for (let y = 2; y <= 38; y += 4) holes.push(`<circle cx="0" cy="${y}" r="1.6"/><circle cx="34" cy="${y}" r="1.6"/>`);
+  return `<svg class="lp-stamp" viewBox="0 0 34 40" aria-hidden="true"><rect width="34" height="40" fill="#FBF7F0"/><rect x="3.5" y="3.5" width="27" height="33" fill="#DFB4B5"/><g transform="translate(8 9) scale(.75)" fill="#4D0E12">${LP_HEART}</g><g fill="#F4EEE3">${holes.join('')}</g></svg>`;
+}
+function lpPostmark(iso) {
+  const [y, m, d] = String(iso || '').split('-');
+  const waves = [0, 1, 2, 3].map((i) => `<path d="M44 ${12 + i * 6} q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0"/>`).join('');
+  return `<svg class="lp-postmark" viewBox="0 0 120 44" aria-hidden="true" fill="none" stroke="#85383E" stroke-width="1.1"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="14.5" stroke-width=".7"/><text x="22" y="24.6" text-anchor="middle" font-size="7.2" fill="#85383E" stroke="none" font-family="DM Sans, sans-serif" letter-spacing=".3">${d ?? ''}·${m ?? ''}·${(y ?? '').slice(2)}</text>${waves}</svg>`;
+}
+function lpSealHTML(d) {
+  const lk = look();
+  const by = (nameOf(d.plannedBy) || '?').trim()[0]?.toUpperCase() ?? '?';
+  const mark = lk.mono ? monogram() : esc(by);
+  const half = (k) => `<span class="lp-sh ${k}"><span class="script">${mark}</span></span>`;
+  return `<span class="lp-seal ${lk.seal === 'oliv' ? 'oliv' : ''}" role="button" tabindex="0" aria-label="Siegel">${half('l')}${half('r')}</span>`;
+}
+/** size: 'sm' (Vorschau) | 'lg' (Umschlag-Seite) */
+function loveEnvHTML(d, { size = 'sm' } = {}) {
+  const ready = lpReady(d);
+  const hint = [d.wear, d.hint].filter(Boolean)[0];
+  const plan = ready ? fullPlan(d) : null;
+  const title = ready ? dateTitle(d) : '';
+  const tag = plan?.tagline || plan?.teaser || 'für euch zwei';
+  const st = new Date(`${d.date}T${d.start || '19:00'}`);
+  const cardDate = `${fmtDate(d.date, { weekday: 'long' }).toUpperCase()} · ${st.getDate()}. ${MONTHS[st.getMonth()].toUpperCase()} · ${st.getHours()}${st.getMinutes() ? `:${String(st.getMinutes()).padStart(2, '0')}` : ''} UHR`;
+  const until = ready ? '' : untilText(lpOpenAt(d));
+  const cap = ready ? 'ZUM ÖFFNEN SIEGEL ANTIPPEN' : until ? `NOCH ${until.toUpperCase()}` : 'BALD';
+  return `
+    <div class="lp lp-${size}" data-lp="${esc(d.id)}" data-state="front" data-ready="${ready ? 1 : 0}" role="button" tabindex="0" aria-label="Überraschung von ${esc(nameOf(d.plannedBy))} – antippen zum Umdrehen">
+      ${hint ? `<div class="lp-hint" aria-hidden="true"><span class="lp-k">HINWEIS 1</span><span class="script">${esc(hint)}</span></div>` : ''}
+      <div class="lp-flip">
+        <div class="lp-face lp-front">
+          <div class="lp-air"><div class="lp-paper">
+            <p class="lp-k lp-per">PER LIEBESPOST</p>
+            <p class="lp-from">von ${esc(nameOf(d.plannedBy))}</p>
+            ${lpPostmark(d.date)}
+            ${lpStamp()}
+            <p class="lp-to script">an ${esc(nameOf(myRole()) || 'dich')}</p>
+            <p class="lp-k lp-nb">${esc(lpNotBefore(d))}</p>
+          </div></div>
+        </div>
+        <div class="lp-face lp-back">
+          <div class="lp-inside"></div>
+          <div class="lp-card" ${ready ? 'role="button" tabindex="0" aria-label="Zum Date"' : 'aria-hidden="true"'}>
+            ${ready ? `<p class="lp-k">${esc(cardDate)}</p><h3>${esc(title)}</h3><p class="script">${esc(tag)}</p>` : ''}
+          </div>
+          <div class="lp-pocket"><svg viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 L50 33 L100 62" fill="none" stroke="#D7CAB7" stroke-width=".35" vector-effect="non-scaling-stroke"/></svg></div>
+          <div class="lp-flap"></div>
+          ${lpSealHTML(d)}
+          <p class="lp-k lp-cap">${esc(cap)}</p>
+        </div>
+      </div>
+    </div>`;
+}
+function lpFinish(id, sync = true) {
+  L().opened = { ...(L().opened ?? {}), [id]: Date.now() };
+  store.saveLocal();
+  if (!sync) return; // erst beim Antippen der Karte speichern – sonst baut die Seite neu auf und die Karte verschwindet
+  const d = S().dates.find((x) => x.id === id);
+  if (d && !d.openedAt) store.update((s) => {
+    const x = s.dates.find((y) => y.id === id);
+    if (x && !x.openedAt) x.openedAt = Date.now();
+  });
+}
+function lpOpen(lp) {
+  if (lp.dataset.state === 'opening' || lp.dataset.state === 'open') return;
+  const id = lp.dataset.lp;
+  if (calmMotion()) {
+    lp.dataset.state = 'open';
+    lpFinish(id, false);
+    return;
+  }
+  lp.dataset.state = 'opening';
+  setTimeout(() => {
+    lp.dataset.state = 'open';
+    lpFinish(id, false);
+  }, 1500);
+}
+function lpToDate(id) {
+  lpFinish(id);
+  if (current.name === 'date' && current.param === id) render(true);
+  else go('date', id);
+}
+document.addEventListener('click', (e) => {
+  const lp = e.target.closest?.('.lp');
+  if (!lp) return;
+  e.preventDefault();
+  const st = lp.dataset.state;
+  const ready = lp.dataset.ready === '1';
+  if (st === 'open') {
+    if (e.target.closest('.lp-card')) lpToDate(lp.dataset.lp);
+    return;
+  }
+  if (st === 'opening') return;
+  if (st === 'back' && e.target.closest('.lp-seal')) {
+    if (ready) return lpOpen(lp);
+    const seal = lp.querySelector('.lp-seal');
+    seal.classList.remove('nope');
+    void seal.offsetWidth;
+    seal.classList.add('nope');
+    return;
+  }
+  if (st === 'front' && ready && calmMotion()) return lpOpen(lp);
+  lp.dataset.state = st === 'front' ? 'back' : 'front';
+  lp.setAttribute('aria-label', lp.dataset.state === 'back' ? (ready ? 'Rückseite – Siegel antippen zum Öffnen' : 'Rückseite – noch versiegelt') : 'Vorderseite – antippen zum Umdrehen');
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('.lp')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
 /** Überraschungs-Umschlag für die überraschte Person. ready = Inhalt ist da, darf geöffnet werden. */
 function renderEnvelope(d, ready) {
   const until = !ready && d.openAt ? untilText(d.openAt) : '';
@@ -678,28 +810,34 @@ function renderEnvelope(d, ready) {
     const ms = Math.max(0, new Date(target) - new Date());
     const parts = [[Math.floor(ms / 864e5), 'TAGE'], [Math.floor((ms % 864e5) / 36e5), 'STD'], [Math.floor((ms % 36e5) / 6e4), 'MIN']];
     const when = d.openAt ? fmtDate(d.openAt.slice(0, 10), { weekday: 'long' }) + `, ${Number(d.openAt.slice(11, 13))}${d.openAt.slice(14, 16) !== '00' ? `:${d.openAt.slice(14, 16)}` : ''} Uhr` : 'nach dem Date';
-    const by = (nameOf(d.plannedBy) || '?').trim()[0]?.toUpperCase() ?? '?';
     root.innerHTML = `
       ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
       <section class="v2-envpage">
         <p class="v2-kicker">${ready ? 'ES IST SO WEIT' : 'EIN GEHEIMES DATE'}</p>
         <h1>${ready ? 'Jetzt<br>öffnen' : 'Nicht<br>öffnen'}</h1>
         ${ready ? '' : `<p class="script">bis ${esc(when)}</p>`}
-        <button type="button" class="env v2-env ${ready ? 'ready' : ''} ${look().seal === 'oliv' ? 'seal-oliv' : ''}" id="env" aria-label="${ready ? 'Umschlag öffnen' : 'Umschlag ist noch versiegelt'}">
-          <span class="env-card"><span class="env-card-t">${ready ? esc(dateTitle(d)) : ''}</span></span>
-          <span class="env-back"></span>
-          <span class="env-front"></span>
-          <span class="env-flap"></span>
-          <span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span><span class="script v2-seal-i ${look().mono ? 'mono' : ''}">${look().mono ? monogram() : esc(by)}</span></span>
-          <span class="script v2-env-for">für ${esc(nameOf(myRole()))}</span>
-        </button>
+        <div class="lp-stage">${loveEnvHTML(d, { size: 'lg' })}</div>
         ${ready ? '' : `<div class="v2-count">${parts.map(([v, l]) => `<span><b>${String(v).padStart(2, '0')}</b><small>${l}</small></span>`).join('')}</div>`}
         <p class="env-count" id="env-count">${ready ? 'Ihr dürft ihn jetzt öffnen.' : `${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(d.start)} Uhr`}</p>
         ${hints.length ? `<p class="v2-kicker v2-hk">HINWEISE</p><div class="v2-hints">${hints.map((h) => `<span>${esc(h)}</span>`).join('')}</div>` : ''}
-        ${ready ? '<button type="button" class="btn primary big" id="env-open">Umschlag öffnen</button>' : ''}
+        ${ready ? '<button type="button" class="btn primary big" id="lp-open">Umschlag öffnen</button>' : ''}
       </section>
       <div class="actions">${calendarButtons()}</div>
       <div class="v2-stripes v2-envstripes" aria-hidden="true"></div>`;
+    bindBack();
+    bindCalendarButtons({ ...d, title: `Überraschung von ${nameOf(d.plannedBy)}`, emoji: '🎁', steps: [] });
+    lastPlan = null;
+    $('#lp-open')?.addEventListener('click', (e) => {
+      const lp = $('.lp');
+      const btn = e.currentTarget;
+      if (lp.dataset.state === 'open') return lpToDate(d.id);
+      btn.textContent = 'Zum Date';
+      if (lp.dataset.state === 'front' && !calmMotion()) {
+        lp.dataset.state = 'back';
+        setTimeout(() => lpOpen(lp), 550);
+      } else lpOpen(lp);
+    });
+    return;
   } else root.innerHTML = `
     ${topbar({ title: '', back: ['dates', '', 'Unsere Dates'] })}
     <section class="env-wrap">
@@ -1657,7 +1795,7 @@ async function doConnectRemote(cfg, announce) {
   render(current.name === 'konto');
 }
 // Fehlerprotokoll: höchstens 5 Meldungen pro Sitzung, nur mit Konto, ohne Inhalte
-const APP_VERSION = 'v150';
+const APP_VERSION = 'v151';
 let errorsSent = 0;
 function reportError(err) {
   if (!auth.user || !auth.cfg || errorsSent >= 5 || navigator.onLine === false) return;
@@ -6844,9 +6982,13 @@ function inboxItems() {
       </article>`);
   }
 
-  for (const d of s.dates.filter((x) => isHiddenFromMe(x) && x.date >= t)) {
+  for (const d of s.dates.filter((x) => lpShows(x) && x.date >= t)) {
     const n = daysBetween(today(), parseISO(d.date));
-    items.push(`
+    items.push(FE2 ? `
+      <div class="lp-preview inbox-lp">
+        ${loveEnvHTML(d)}
+        <p class="lp-under"><span><b>Überraschung von ${esc(nameOf(d.plannedBy))}</b> · ${n === 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`}</span><button type="button" class="linkish" data-open-date="${d.id}">Ansehen ›</button></p>
+      </div>` : `
       <article class="inbox-item gift">
         <div class="inbox-ico">${icon('gift')}</div>
         <div class="grow">
@@ -7161,6 +7303,8 @@ function syncRewards() {
   const q = questNow();
   if (q?.rewardOpen && !gameState().rewards?.[q.def.reward.deck]) gameUpdate((g) => (g.rewards = { ...(g.rewards ?? {}), [q.def.reward.deck]: isoDate(today()) }));
 }
+/** Wörter mit Bindestrich nicht am Bindestrich umbrechen (Umbruch nur an Leerzeichen) */
+const keepHyphenWords = (t) => esc(t).replace(/(\S+-\S+)/g, '<span class="nobr">$1</span>');
 function questCardHTML() {
   const q = questNow();
   if (!q || !myRole()) return '';
@@ -7179,7 +7323,7 @@ function questCardHTML() {
   return `
     <button type="button" class="v2-questcard" data-go-quest>
       <span class="grow"><p class="v2-kicker">${esc(q.def.title)} · ${q.filled.length} von ${q.def.stations.length}</p>
-      <strong>${q.complete ? esc(q.def.texts.doneTitle) : q.expired ? 'Diesmal nicht ganz' : `${esc(q.def.texts.next)} ${esc(nx.title)}`}</strong></span>
+      ${!q.complete && !q.expired ? `<small class="v2-qk">${esc(q.def.texts.next.replace(':', '').toUpperCase())}</small>` : ''}<strong class="v2-qname">${q.complete ? esc(q.def.texts.doneTitle) : q.expired ? 'Diesmal nicht ganz' : keepHyphenWords(nx.title)}</strong></span>
       <span class="v2-qdots" aria-hidden="true">${q.def.stations.map((_, i) => `<i class="${i < q.filled.length ? 'on' : ''}"></i>`).join('')}</span>
     </button>`;
 }
@@ -11561,11 +11705,11 @@ function albumNextHTML(upcoming) {
   const chip = days <= 0 ? 'heute' : days === 1 ? 'morgen' : `noch ${days} Tage`;
   const when = `${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${esc(d.start)} Uhr`;
   const idea = d.ideaId ? ideaById(d.ideaId) : null;
-  const main = isHiddenFromMe(d) ? `
-    <button type="button" class="al-env" data-open-date="${d.id}">
-      <span class="al-env-art" aria-hidden="true"><span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span><span class="env-seal"><span class="seal-half l"></span><span class="seal-half r"></span>${icon('rings')}</span></span>
-      <span class="al-env-t"><small>Überraschung von ${esc(nameOf(d.plannedBy))} · ${chip}</small><strong>${when}</strong>${d.hint ? `<span class="muted small">${esc(d.hint)}</span>` : ''}</span>
-    </button>` : `
+  const main = lpShows(d) ? `
+    <div class="lp-preview">
+      ${loveEnvHTML(d)}
+      <p class="lp-under"><span><b>Überraschung von ${esc(nameOf(d.plannedBy))}</b> · ${chip}</span><button type="button" class="linkish" data-open-date="${d.id}">Ansehen ›</button></p>
+    </div>` : `
     <article class="al-next" data-open-date="${d.id}">
       <div class="al-next-media">${idea ? fe2Img(idea, 'wide') : fe2Ph(dateEmoji(d), 'wide')}<span class="fe2-label">${chip}</span></div>
       <div class="al-next-body">
@@ -11717,6 +11861,10 @@ function drawDatesMap(all) {
 /** Version 2: geplantes Date als Ticket mit Countdown */
 function v2TicketHTML(d, i) {
   const days = daysBetween(today(), parseISO(d.date));
+  if (FE2 && lpShows(d)) {
+    const chip = days <= 0 ? 'heute' : days === 1 ? 'morgen' : `in ${days} Tagen`;
+    return `<div class="lp-preview v2-tk-lp">${loveEnvHTML(d)}<p class="lp-under"><span><b>Überraschung von ${esc(nameOf(d.plannedBy))}</b> · ${chip}</span><button type="button" class="linkish" data-open-date="${d.id}">Ansehen ›</button></p></div>`;
+  }
   const hidden = isHiddenFromMe(d);
   const plan = hidden ? null : fullPlan(d);
   const kick = `${fmtDate(d.date, { weekday: 'long' }).toUpperCase()} · ${fmtDate(d.date, { day: 'numeric', month: 'short' }).toUpperCase().replace('.', '')} · ${d.start.replace(/:00$/, '')} UHR`;

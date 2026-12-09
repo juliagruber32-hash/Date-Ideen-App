@@ -47,16 +47,26 @@
 <!-- /page-head -->
 </head>
 <body>
-<!-- Start-Animation V2 (nur beim Kaltstart, wenn angemeldet): Siegel, „Datewell“, Slogan, dann schiebt sich der weinrote Kopf hoch -->
+<!-- Start-Animation „Liebesbrief“ (nur beim Kaltstart, wenn angemeldet; max. 2 s, Antippen überspringt):
+     Umschlag fliegt herein → Wachssiegel wird aufgedrückt → Siegel bricht, Karte gleitet heraus → weinroter Kopf schiebt sich hoch -->
 <div id="splash" aria-hidden="true">
-  <div class="s2-bg"></div>
-  <div class="s2-center">
-    <span class="s2-ring"></span>
-    <span class="s2-seal"><svg viewBox="0 0 64 40"><g fill="none" stroke="#F4EEE3" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span>
-    <div class="s2-word"><span class="s2-date">Date</span><span class="s2-well">well</span></div>
-    <div class="s2-slogan">FOR THE MOMENTS THAT MATTER</div>
+  <div class="s3-bg"></div>
+  <div class="s3-stage">
+    <div class="s3-env">
+      <div class="s3-flip">
+        <div class="s3-face s3-front"><div class="s3-air"><div class="s3-paper"><span class="s3-an">an euch</span></div></div></div>
+        <div class="s3-face s3-back">
+          <div class="s3-inside"></div>
+          <div class="s3-card"><span class="s3-rings"><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span><span class="s3-word">Date<i>well</i></span><span class="s3-slogan">FOR THE MOMENTS THAT MATTER</span></div>
+          <div class="s3-pocket"></div>
+          <div class="s3-flap"></div>
+          <span class="s3-ring"></span>
+          <span class="s3-seal"><span class="s3-sh l"><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span><span class="s3-sh r"><svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="22" cy="20" r="15"/><circle cx="42" cy="20" r="15"/></g></svg></span></span>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="s2-curtain"></div>
+  <div class="s3-curtain"></div>
 </div>
 <script>
   (function () {
